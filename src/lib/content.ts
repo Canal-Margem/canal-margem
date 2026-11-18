@@ -1,6 +1,6 @@
 import { type CollectionEntry, getCollection, getEntry } from 'astro:content';
 
-export type Video = CollectionEntry<'videos'>;
+export type LegacyVideo = CollectionEntry<'videos'>;
 export type Article = CollectionEntry<'analises'>;
 export type Tema = CollectionEntry<'temas'>;
 
@@ -9,33 +9,10 @@ const isPublished = ({ data }: { data: { draft?: boolean } }) => import.meta.env
 const byDateDesc = (a: { data: { publishedAt: Date } }, b: { data: { publishedAt: Date } }) =>
   b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf();
 
-/* ---------- vídeos ---------- */
+/* ---------- redirecionamentos legados de vídeo ---------- */
 
-export async function getVideos(): Promise<Video[]> {
-  const all = await getCollection('videos', isPublished);
-  return all.sort(byDateDesc);
-}
-
-export async function getEpisodes(): Promise<Video[]> {
-  return (await getVideos()).filter((v) => v.data.format === 'longo');
-}
-
-export async function getCuts(): Promise<Video[]> {
-  return (await getVideos()).filter((v) => v.data.format === 'corte');
-}
-
-export async function getFeaturedEpisodes(limit = 3): Promise<Video[]> {
-  const episodes = await getEpisodes();
-  const featured = episodes.filter((v) => v.data.featured);
-  return (featured.length ? featured : episodes).slice(0, limit);
-}
-
-export async function getLatestEpisode(): Promise<Video | undefined> {
-  return (await getEpisodes())[0];
-}
-
-export async function getCutsOf(episode: Video): Promise<Video[]> {
-  return (await getCuts()).filter((cut) => cut.data.parent?.id === episode.id);
+export async function getLegacyVideoEntries(): Promise<LegacyVideo[]> {
+  return getCollection('videos', isPublished);
 }
 
 /* ---------- análises ---------- */
@@ -67,20 +44,15 @@ export async function getTema(id: string): Promise<Tema> {
 }
 
 export async function getContentByTema(temaId: string) {
-  const [videos, articles] = await Promise.all([getVideos(), getArticles()]);
-  return {
-    episodes: videos.filter((v) => v.data.tema.id === temaId && v.data.format === 'longo'),
-    cuts: videos.filter((v) => v.data.tema.id === temaId && v.data.format === 'corte'),
-    articles: articles.filter((a) => a.data.tema.id === temaId),
-  };
+  return (await getArticles()).filter((article) => article.data.tema.id === temaId);
 }
 
-/** Quantidade de publicações por tema, para índices e contadores. */
+/** Quantidade de textos publicados por tema. */
 export async function getTemaCounts(): Promise<Map<string, number>> {
-  const [videos, articles] = await Promise.all([getVideos(), getArticles()]);
+  const articles = await getArticles();
   const counts = new Map<string, number>();
-  for (const item of [...videos, ...articles]) {
-    const id = item.data.tema.id;
+  for (const article of articles) {
+    const id = article.data.tema.id;
     counts.set(id, (counts.get(id) ?? 0) + 1);
   }
   return counts;
@@ -89,7 +61,6 @@ export async function getTemaCounts(): Promise<Map<string, number>> {
 /* ---------- rotas ---------- */
 
 export const routes = {
-  video: (entry: Video) => `/videos/${entry.id}`,
   article: (entry: Article) => `/analises/${entry.id}`,
   tema: (id: string) => `/temas/${id}`,
 } as const;

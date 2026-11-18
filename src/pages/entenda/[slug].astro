@@ -1,40 +1,105 @@
 ---
-import PlatformLayout from '@/layouts/PlatformLayout.astro';
+import type { GetStaticPaths } from 'astro';
 import EntendaLayout from '@/layouts/EntendaLayout.astro';
 import { concepts, conceptEditorial, type Concept } from '@/data/concepts';
-import { platform } from '@/lib/platform';
+
+export const getStaticPaths = (() => [
+  { params: { slug: 'como-ler-os-dados' }, props: {} },
+  ...concepts.map((concept) => ({ params: { slug: concept.slug }, props: { concept } })),
+]) satisfies GetStaticPaths;
+
 interface Props {
   concept?: Concept;
 }
-export function getStaticPaths() {
-  return [
-    { params: { slug: 'como-ler-os-dados' }, props: {} },
-    ...concepts.map((concept) => ({ params: { slug: concept.slug }, props: { concept } })),
-  ];
-}
+
 const { concept } = Astro.props;
-const indicators = platform.indicators.filter((item) => concept?.indicators.includes(item.slug));
-const related = concepts.filter((item) => concept?.related.includes(item.slug));
+const related = concept ? concepts.filter((item) => concept.related.includes(item.slug)) : [];
 ---
-{concept ? <EntendaLayout title={concept.title} description={concept.question} term={{ name: concept.title, description: concept.definition, sources: concept.sources.map((source) => source.url) }}>
-  <nav class="indicator-nav" aria-label="Nesta página"><a href="#conceito">O que é</a><a href="#importancia">Por que importa</a><a href="#interpretacao">Como interpretar</a><a href="#erros">Erros comuns</a><a href="#indicadores">Indicadores relacionados</a><a href="#fontes">Fontes</a></nav>
-  <section id="conceito"><h2>O que é {concept.title.toLowerCase()}?</h2><p>{concept.definition}</p></section>
-  <section id="importancia"><h2>Por que importa?</h2><p>{concept.importance}</p></section>
-  <section id="interpretacao"><h2>Como interpretar</h2><p>{concept.interpretation}</p><aside class="platform-card" aria-label="Exemplo hipotético"><h3>Exemplo hipotético</h3><p>{concept.example}</p><p>Exemplo educativo; não é um dado observado nem uma previsão.</p></aside></section>
-  <section id="erros"><h2>Erros comuns</h2><ul>{concept.pitfalls.map((pitfall) => <li>{pitfall}</li>)}</ul></section>
-  <section id="indicadores"><h2>Indicadores relacionados</h2><p>Estas medidas ajudam a ampliar a leitura; a relação não demonstra causalidade. Os dados disponíveis e seus recortes constam na página de cada indicador.</p>
-    {['divida-publica', 'deficit', 'selic', 'juros'].includes(concept.slug) && <p>Este conceito não tem uma série própria no MVP. Os indicadores abaixo oferecem contexto; não medem {concept.title.toLowerCase()}.</p>}
-    {indicators.length > 0 ? <ul>{indicators.map((item) => <li><a href={`/indicador/${item.slug}`}>{item.name}</a> · {item.question}</li>)}</ul> : <p>Nenhum indicador relacionado consta no catálogo desta edição.</p>}
-  </section>
-  <section id="aprofundar"><h2>Continue entendendo</h2><ul>{related.map((item) => <li><a href={`/entenda/${item.slug}`}>{item.title}</a> · {item.question}</li>)}</ul><a href="/entenda/como-ler-os-dados">Como ler os dados e suas limitações</a><a href="/entenda">Ver todos os conceitos</a></section>
-  <section id="fontes"><h2>Fontes e responsabilidade editorial</h2><p>Explicação editorial de {conceptEditorial.author}, apoiada nas referências abaixo. Revisão do texto: <time datetime={conceptEditorial.reviewedAt}>21 de outubro de 2026</time>. Esta data não indica atualização das séries.</p><ul>{concept.sources.map((source) => <li><a href={source.url}>{source.name}</a></li>)}</ul></section>
-</EntendaLayout> :
-<PlatformLayout title="Como ler os dados" description="Fontes, períodos, recortes e limites: o que conferir antes de interpretar um número.">
-  <p><a href="/entenda">Ver conceitos de economia no Entenda</a></p>
-  <section><h2>O período faz parte do dado</h2><p>Mês, trimestre civil e média móvel trimestral são recortes diferentes. Confira sempre o início e o fim do período, a geografia e a unidade.</p></section>
-  <section><h2>Coleta, publicação e revisão</h2><p>A data de coleta indica quando o Margem consultou a fonte. Ela não substitui a data de divulgação pela instituição. Uma revisão pode alterar um período antigo. Cada edição do site fixa uma publicação para manter suas consultas consistentes.</p></section>
-  <section><h2>Ausência não é zero</h2><p>Uma série pode estar fora da cobertura ou aguardando recálculo. Quando o último período está indisponível, não mostramos um número anterior como se fosse atual.</p></section>
-  <section><h2>Preços e tempo de trabalho</h2><p>Valores nominais e reais não são equivalentes. O tempo por cesta usa o salário mínimo nacional do mesmo mês e a referência de 220 horas mensais. É uma equivalência calculada; não descreve a jornada nem o salário de cada pessoa.</p></section>
-  <section><h2>Contexto antes de concluir</h2><p>Indicadores resumem populações e não descrevem todas as experiências. Médias escondem diferenças. Mudanças simultâneas não provam que uma causou a outra.</p><p>Confira as definições em <a href="/tema/trabalho-e-renda">Trabalho e renda</a> e <a href="/tema/custo-de-vida">Custo de vida</a>.</p></section>
-  <section><h2>Contexto e causalidade</h2><p>Comparar períodos não identifica automaticamente efeitos de políticas. Confira o contrafactual, as hipóteses e os limites dos estudos.</p><a href="/evidencias">Ler estudos e critérios de evidência</a></section>
-</PlatformLayout>}
+
+{concept ? (
+  <EntendaLayout
+    title={concept.title}
+    description={concept.question}
+    term={{ name: concept.title, description: concept.definition, sources: concept.sources.map((source) => source.url) }}
+  >
+    <nav class="concept-nav" aria-label="Nesta página">
+      <a href="#conceito">Definição</a>
+      <a href="#importancia">Por que importa</a>
+      <a href="#interpretacao">Como interpretar</a>
+      <a href="#limites">Limites e erros comuns</a>
+      <a href="#fontes">Fontes</a>
+    </nav>
+    <section id="conceito">
+      <h2>Definição</h2>
+      <p>{concept.definition}</p>
+    </section>
+    <section id="importancia">
+      <h2>Por que importa?</h2>
+      <p>{concept.importance}</p>
+    </section>
+    <section id="interpretacao">
+      <h2>Como interpretar</h2>
+      <p>{concept.interpretation}</p>
+      <aside class="concept-example" aria-label="Exemplo">
+        <h3>Exemplo</h3>
+        <p>{concept.example}</p>
+      </aside>
+    </section>
+    <section id="limites">
+      <h2>Limites e erros comuns</h2>
+      <ul>{concept.pitfalls.map((pitfall) => <li>{pitfall}</li>)}</ul>
+    </section>
+    {related.length > 0 && <section aria-labelledby="conceitos-relacionados">
+      <h2 id="conceitos-relacionados">Conceitos relacionados</h2>
+      <ul>{related.map((item) => <li><a href={`/entenda/${item.slug}`}>{item.title}</a> — {item.question}</li>)}</ul>
+    </section>}
+    <section id="fontes">
+      <h2>Fontes</h2>
+      <p>Texto revisado em <time datetime={conceptEditorial.reviewedAt}>17 de novembro de 2026</time>. A data se refere à explicação, não à atualização dos dados.</p>
+      <ul>{concept.sources.map((source) => <li><a href={source.url} rel="noopener" target="_blank">{source.name}</a></li>)}</ul>
+    </section>
+    <section aria-labelledby="leitura-ampliada">
+      <h2 id="leitura-ampliada">Leitura relacionada</h2>
+      <p><a href="/entenda/como-ler-os-dados">Como ler índices econômicos e seus limites</a></p>
+      <p><a href="/analises">Ler análises da MARGEM</a></p>
+    </section>
+  </EntendaLayout>
+) : (
+  <EntendaLayout
+    title="Como ler índices econômicos"
+    description="O que conferir antes de interpretar um índice: a pergunta que ele responde, quem está incluído, o período, o método e os limites da comparação."
+  >
+    <section aria-labelledby="pergunta">
+      <h2 id="pergunta">Comece pela pergunta</h2>
+      <p>Todo índice escolhe o que observar. Antes de interpretar um número, veja qual fenômeno ele tenta resumir, quem entra no cálculo e quem fica de fora.</p>
+      <p>Desemprego, por exemplo, não descreve sozinho salário, estabilidade, jornada, informalidade ou condições de trabalho. Cada medida responde a uma pergunta diferente.</p>
+    </section>
+    <section aria-labelledby="periodo">
+      <h2 id="periodo">Confira período e unidade</h2>
+      <p>Uma taxa mensal, uma variação acumulada em doze meses e um valor anual medem períodos diferentes. Compare unidades e intervalos equivalentes.</p>
+      <p>Em preços, inflação menor significa que os preços sobem mais devagar. Não significa que eles voltaram ao nível anterior.</p>
+    </section>
+    <section aria-labelledby="distribuicao">
+      <h2 id="distribuicao">Médias não mostram a distribuição</h2>
+      <p>Uma média pode subir enquanto parte da população perde renda. O custo de vida também varia conforme região, composição familiar, moradia e parcela da renda gasta em cada item.</p>
+      <p>Pergunte sempre: quem ganhou, quem perdeu e como a distribuição mudou?</p>
+    </section>
+    <section aria-labelledby="causalidade">
+      <h2 id="causalidade">Coincidência não prova causa</h2>
+      <p>Uma mudança ocorrida durante um governo não prova que uma política específica a causou. Uma análise causal precisa explicitar a comparação, as hipóteses, o mecanismo e a incerteza.</p>
+      <p>A ausência de efeito em um indicador também não prova que nada mudou.</p>
+    </section>
+    <section aria-labelledby="posicao">
+      <h2 id="posicao">Número e interpretação são coisas diferentes</h2>
+      <p>Fontes e métodos podem ser verificados. Escolher quais perguntas importam e como pesar seus efeitos envolve valores e posições políticas. A MARGEM declara esse ponto de vista e expõe os limites de cada interpretação.</p>
+      <p><a href="/manifesto">Leia o manifesto editorial</a> · <a href="/analises">Explore as análises</a></p>
+    </section>
+  </EntendaLayout>
+)}
+
+<style>
+  .concept-nav { display: flex; flex-wrap: wrap; gap: var(--space-sm) var(--space-md); }
+  .concept-nav a { min-height: 44px; align-content: center; text-underline-offset: .25em; }
+  :global(.entenda-page section h2) { font-family: var(--font-display); font-size: var(--display-sm); line-height: .95; text-transform: uppercase; margin-bottom: var(--space-sm); }
+  :global(.entenda-page section p + p) { margin-top: var(--space-sm); }
+</style>

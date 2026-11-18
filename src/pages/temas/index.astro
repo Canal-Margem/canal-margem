@@ -10,13 +10,13 @@ const [temas, counts] = await Promise.all([getTemas(), getTemaCounts()]);
 
 <BaseLayout
   title="Temas"
-  description="Os temas editoriais da MARGEM: trabalho, custo de vida, habitação, cidade, tecnologia, tributação e vida cotidiana."
+  description="Os temas editoriais da MARGEM: trabalho, custo de vida, habitação, cidade, tecnologia e trabalho, tributação e vida cotidiana."
   image="avenida-paulista"
 >
   <PageHeader
     label="Temas"
     title="Política começa na [vida real]"
-    lede="Temas para entender o Brasil a partir do que se vive todo dia. Cada um parte de uma pergunta concreta — e não de uma conclusão pronta."
+    lede="Cada tema parte de uma pergunta concreta e reúne análises sobre as evidências e as decisões que afetam a vida cotidiana."
     aside={`${padIndex(temas.length)} temas`}
   />
 
@@ -40,7 +40,7 @@ const [temas, counts] = await Promise.all([getTemas(), getTemaCounts()]);
                     <span class="tema-card__name">{tema.data.name}</span>
                     <span class="tema-card__q">{tema.data.question}</span>
                     <span class="tema-card__count label">
-                      {count > 0 ? `${padIndex(count)} ${count === 1 ? 'publicação' : 'publicações'}` : 'Em breve'}
+                      {count > 0 ? `${padIndex(count)} ${count === 1 ? 'texto' : 'textos'}` : 'Explorar tema'}
                     </span>
                   </span>
                 </a>

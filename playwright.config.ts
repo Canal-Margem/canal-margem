@@ -16,15 +16,13 @@ export default defineConfig({
   projects: [
     {
       name: 'desktop',
-      testIgnore: '**/content-build.spec.ts',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 1000 } },
     },
-    { name: 'mobile', testIgnore: '**/content-build.spec.ts', use: { ...devices['Pixel 5'] } },
-    { name: 'build', testMatch: '**/content-build.spec.ts' },
+    { name: 'mobile', use: { ...devices['Pixel 5'] } },
   ],
   webServer: {
     command: 'pnpm preview --host 127.0.0.1 --port 4322 --ignore-lock',
-    url: 'http://127.0.0.1:4322/design-system',
+    url: 'http://127.0.0.1:4322/',
     reuseExistingServer: !process.env.CI,
   },
 });

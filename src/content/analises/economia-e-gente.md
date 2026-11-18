@@ -1,6 +1,6 @@
 ---
 title: "Economia [é gente]"
-dek: "Por trás de cada média, taxa e índice há pessoas fazendo escolhas difíceis. Uma proposta de como ler os números sem perder de vista quem eles descrevem."
+dek: "Médias, índices e taxas resumem partes da economia. Para entender seus efeitos, é preciso saber quem entra na medida e o que ela deixa de fora."
 author: "Redação MARGEM"
 tema: vida-cotidiana
 publishedAt: 2026-10-03
@@ -11,39 +11,28 @@ sources:
   - { label: "IBGE — Pesquisa Nacional por Amostra de Domicílios Contínua (PNAD Contínua)" }
 ---
 
-O noticiário econômico tem um vocabulário próprio: PIB, Selic, IPCA, taxa de desocupação, rendimento médio real. São palavras precisas, úteis, necessárias. E quase sempre distantes da vida de quem elas descrevem.
+PIB, Selic, IPCA e taxa de desocupação resumem fenômenos diferentes. Para interpretar cada número, confira a população, o período e o método usados no cálculo.
 
-Este texto é sobre essa distância.
+## Média não mostra a distribuição
 
-## A média esconde
+A renda média pode subir sem que todos recebam aumento: os ganhos podem se concentrar no topo ou pessoas com salários menores podem deixar de estar ocupadas. A média, sozinha, não mostra como a renda se distribui.
 
-Quando se diz que a renda média subiu, a frase é verdadeira. Mas a média pode subir porque quem já ganhava muito passou a ganhar mais, enquanto a maioria ficou onde estava. Pode subir porque os empregos de menor salário desapareceram, e não porque os salários melhoraram.
+Compare a média com a mediana e com os resultados por faixa de renda. Assim fica mais claro quais grupos tiveram aumento.
 
-Por isso, ao lado de toda média, vale perguntar: **e a mediana? E a distribuição? Quem está nas pontas?**
+## O índice mede uma cesta
 
-## O índice mede uma cesta que não é a sua
+O IPCA acompanha a variação de preços de uma cesta definida pelo IBGE para sua população de referência. A cesta tem pesos baseados nos hábitos de consumo dessa população; não corresponde às compras de cada família.
 
-A inflação oficial acompanha uma cesta de consumo representativa. É um retrato fiel de uma família média — que talvez não exista. Para quem gasta a maior parte da renda com comida, transporte e energia, a inflação sentida pode ser bem diferente da divulgada.
+Uma família que gasta grande parte da renda com comida, transporte e energia pode sentir mais pressão quando esses itens sobem. O IPCA mede a variação dos preços; a composição do orçamento mostra como a alta pesa em cada casa.
 
-> Um índice não está errado por não descrever a sua vida. Ele só não foi feito para isso.
+## Ocupação não mede proteção
 
-## Ocupado não quer dizer protegido
+Na PNAD Contínua, pessoas em situações de trabalho diferentes podem ser classificadas como ocupadas: quem tem carteira assinada, trabalha por conta própria ou presta serviços por aplicativo. A taxa de ocupação não informa, sozinha, renda, estabilidade ou acesso a direitos.
 
-Na estatística do trabalho, quem fez qualquer atividade remunerada na semana de referência conta como ocupado. O motorista de aplicativo, a diarista, o vendedor ambulante, o jovem que fez um bico no fim de semana. Todos importam para o número — e todos vivem realidades muito diferentes de quem tem carteira assinada, férias e décimo terceiro.
+## O que conferir
 
-## Ler número é fazer pergunta
-
-Nada disso é motivo para desconfiar dos dados. As estatísticas oficiais brasileiras são produzidas com rigor e reconhecidas internacionalmente. O problema não está no número, e sim no uso apressado dele.
-
-Uma leitura honesta começa com perguntas simples:
-
-- O que exatamente esse indicador mede?
-- Quem fica de fora dele?
-- Comparado com quê, e desde quando?
-- Como isso aparece na rotina de alguém concreto?
+Antes de comparar resultados, confira o que o indicador mede, quem inclui, qual período cobre e qual unidade usa. Depois, leia o número junto com a distribuição e com outras medidas relevantes.
 
 ## Mesmas pessoas, outras perguntas
 
-A MARGEM parte de uma ideia: **economia é gente**. Não no sentido sentimental, mas no sentido material. Cada decimal de juros vira parcela no cartão de alguém. Cada ponto de inflação vira um item a menos no carrinho. Cada mudança na lei trabalhista vira horário, folga, salário.
-
-Os números contam muito. O nosso trabalho é olhar para o que eles não contam.
+Um indicador ajuda a responder uma pergunta específica. Para entender quem ganhou, quem perdeu e como as condições de vida mudaram, combine medidas e observe sua distribuição.

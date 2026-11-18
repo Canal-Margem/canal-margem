@@ -5,8 +5,6 @@ import Photo from '@/components/ui/Photo.astro';
 import SectionHeader from '@/components/ui/SectionHeader.astro';
 import MetaLine from '@/components/ui/MetaLine.astro';
 import Icon from '@/components/ui/Icon.astro';
-import VideoCard from '@/components/cards/VideoCard.astro';
-import CutCard from '@/components/cards/CutCard.astro';
 import ArticleCard from '@/components/cards/ArticleCard.astro';
 import { getContentByTema, getTemas, routes, type Tema } from '@/lib/content';
 import { padIndex } from '@/lib/format';
@@ -33,8 +31,8 @@ interface Props {
 
 const { tema, prev, next } = Astro.props;
 const { data } = tema;
-const { episodes, cuts, articles } = await getContentByTema(tema.id);
-const isEmpty = episodes.length + cuts.length + articles.length === 0;
+const articles = await getContentByTema(tema.id);
+const isEmpty = articles.length === 0;
 const photoClip = tornClipPath('bottom', { seed: data.order * 9, depth: 4, steps: 70 });
 ---
 
@@ -52,32 +50,8 @@ const photoClip = tornClipPath('bottom', { seed: data.order * 9, depth: 4, steps
 
   <div class="container tema-intro">
     <p class="tema-intro__summary">{data.summary}</p>
-    <MetaLine
-      items={[
-        `${padIndex(episodes.length)} episódios`,
-        `${padIndex(cuts.length)} cortes`,
-        `${padIndex(articles.length)} análises`,
-      ]}
-    />
+    <MetaLine items={[`${padIndex(articles.length)} ${articles.length === 1 ? 'texto' : 'textos'}`]} />
   </div>
-
-  {
-    episodes.length > 0 && (
-      <section class="section" aria-labelledby="tema-videos">
-        <div class="container">
-          <SectionHeader label="Episódios" />
-          <h2 id="tema-videos" class="visually-hidden">Episódios</h2>
-          <ul class="tema-grid" role="list">
-            {episodes.map((video) => (
-              <li>
-                <VideoCard video={video} sizes="(min-width: 1080px) 30vw, 100vw" />
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-    )
-  }
 
   {
     articles.length > 0 && (
@@ -98,30 +72,12 @@ const photoClip = tornClipPath('bottom', { seed: data.order * 9, depth: 4, steps
   }
 
   {
-    cuts.length > 0 && (
-      <section class="section" aria-labelledby="tema-cortes">
-        <div class="container">
-          <SectionHeader label="Cortes" />
-          <h2 id="tema-cortes" class="visually-hidden">Cortes</h2>
-          <ul class="tema-cuts" role="list">
-            {cuts.map((cut) => (
-              <li>
-                <CutCard video={cut} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-    )
-  }
-
-  {
     isEmpty && (
       <section class="section">
         <div class="container tema-empty">
           <p class="tema-empty__title">Pauta em apuração.</p>
           <p class="tema-empty__text">
-            Ainda não publicamos sobre este tema. Tem uma história, um dado ou uma pergunta que deveria estar aqui?
+            Ainda não há textos publicados neste tema. Tem uma pergunta que deveria estar aqui?
           </p>
           <a class="tema-empty__link label" href="/sobre#contato">
             Sugira uma pauta <Icon name="arrow-right" size={16} />
@@ -214,12 +170,6 @@ const photoClip = tornClipPath('bottom', { seed: data.order * 9, depth: 4, steps
   .tema-grid {
     display: grid;
     gap: var(--space-xl) var(--column-gap);
-  }
-
-  .tema-cuts {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: var(--space-lg) var(--column-gap);
   }
 
   .tema-empty {

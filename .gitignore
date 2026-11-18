@@ -22,9 +22,5 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 
-# local ingestion PoC (raw, logs, accepted snapshots)
+# local audit reports and generated artifacts
 .data/
-
-# backend Go
-backend/margem
-backend/coverage.out

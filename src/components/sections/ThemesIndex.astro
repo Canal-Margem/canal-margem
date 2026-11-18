@@ -14,7 +14,7 @@ interface Props {
   headingLevel?: 'h2' | 'h3';
 }
 
-const { index = 3 } = Astro.props;
+const { index = 1 } = Astro.props;
 const [temas, counts] = await Promise.all([getTemas(), getTemaCounts()]);
 ---
 
@@ -25,12 +25,12 @@ const [temas, counts] = await Promise.all([getTemas(), getTemaCounts()]);
     <div class="temas__grid">
       <div class="temas__intro">
         <h2 id="temas-titulo" class="temas__title">
-          Política começa
+          Sete temas.
           <br />
-          na <span class="hl">vida real</span>
+          <span class="hl">Perguntas concretas.</span>
         </h2>
         <p class="temas__lede">
-          Temas para olhar o Brasil a partir das condições materiais do dia a dia: trabalho, moradia, cidade e vida cotidiana.
+          Os temas reúnem análises sobre trabalho, custo de vida, moradia, cidade, tecnologia, tributação e vida cotidiana.
         </p>
 
         <div class="temas__preview" aria-hidden="true">
@@ -56,7 +56,7 @@ const [temas, counts] = await Promise.all([getTemas(), getTemaCounts()]);
                   <span class="temas__name">{tema.data.name}</span>
                   <span class="temas__q">{tema.data.question}</span>
                   <span class="temas__count label">
-                    {count > 0 ? `${padIndex(count)} ${count === 1 ? 'peça' : 'peças'}` : 'Em breve'}
+                    {count > 0 ? `${padIndex(count)} ${count === 1 ? 'texto' : 'textos'}` : 'Explorar tema'}
                   </span>
                   <Icon name="arrow-right" class="temas__arrow" />
                 </a>

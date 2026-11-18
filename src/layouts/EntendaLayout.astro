@@ -43,17 +43,21 @@ const jsonLd = [
 ];
 ---
 <BaseLayout title={title} description={description} jsonLd={jsonLd}>
-  <div class="container platform-page entenda-page">
+  <div class="container editorial-page entenda-page">
     <nav aria-label="Caminho"><a href="/">Início</a> / {term ? <><a href="/entenda">Entenda</a> / <span aria-current="page">{title}</span></> : <span aria-current="page">Entenda</span>}</nav>
-    <header><p class="label">Margem / Entenda</p><h1>{title}</h1><p class="platform-intro">{description}</p></header>
+    <header><p class="label">Margem / Entenda</p><h1>{title}</h1><p class="editorial-intro">{description}</p></header>
     <slot />
   </div>
 </BaseLayout>
 <style>
+  .editorial-page { display: grid; gap: var(--space-xl); padding-block: var(--space-xl) var(--section-y); }
+  .editorial-page > header { display: grid; gap: var(--space-md); }
+  .editorial-page h1 { font-family: var(--font-display); font-size: var(--display-xl); line-height: .9; text-transform: uppercase; max-width: 16ch; }
+  .editorial-intro { max-width: 54ch; font-size: var(--text-lg); }
   .entenda-page > :global(section > p) { max-width: var(--measure); }
   .entenda-page > :global(section) { scroll-margin-top: var(--space-xl); }
   .entenda-page > :global(section > ul) { padding-left: var(--space-md); }
   .entenda-page > :global(section > ul > li + li) { margin-top: var(--space-sm); }
   .entenda-page > :global(section:not(.entenda-intro)) { border-top: var(--rule); padding-top: var(--space-lg); }
-  .entenda-page :global(aside[aria-label="Exemplo hipotético"]) { border-left: 3px solid var(--red); max-width: var(--measure); }
+  .entenda-page :global(.concept-example) { border-left: 3px solid var(--red); max-width: var(--measure); padding: var(--space-md); background: var(--paper-light); }
 </style>

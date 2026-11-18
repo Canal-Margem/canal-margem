@@ -3,7 +3,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Headline from '@/components/ui/Headline.astro';
 import Photo from '@/components/ui/Photo.astro';
 import Button from '@/components/ui/Button.astro';
-import { editorialFormula, manifesto } from '@/data/manifesto';
+import { editorialChecks, manifesto } from '@/data/manifesto';
 import { keyPhrases, site } from '@/config/site';
 import { padIndex } from '@/lib/format';
 import { tornClipPath, tornStripClipPath } from '@/lib/torn';
@@ -14,7 +14,7 @@ const photoClip = tornClipPath('right', { seed: 31, depth: 3, steps: 60 });
 
 <BaseLayout
   title="Manifesto"
-  description="Por que a MARGEM existe: política a partir da vida real, economia como gente, pergunta antes da conclusão e contraponto honesto."
+  description="O ponto de vista, os princípios e os critérios editoriais da MARGEM."
   image="maos"
 >
   <article class="manifesto-page">
@@ -45,18 +45,17 @@ const photoClip = tornClipPath('right', { seed: 31, depth: 3, steps: 60 });
 
     <section class="method tex-black on-dark" aria-labelledby="metodo">
       <div class="container">
-        <p class="label method__label">Como construímos cada análise</p>
-        <h2 id="metodo" class="method__title">Argumento antes da <span class="hl">conclusão</span></h2>
-        <ol class="method__steps" role="list">
+        <p class="label method__label">Critérios de revisão</p>
+        <h2 id="metodo" class="method__title">O que cada análise precisa esclarecer</h2>
+        <ul class="method__steps" role="list">
           {
-            editorialFormula.map((step, i) => (
+            editorialChecks.map((check) => (
               <li>
-                <span class="method__num">{padIndex(i + 1)}</span>
-                <span class="method__step">{step}</span>
+                <span class="method__step">{check}</span>
               </li>
             ))
           }
-        </ol>
+        </ul>
       </div>
     </section>
 
@@ -72,7 +71,7 @@ const photoClip = tornClipPath('right', { seed: 31, depth: 3, steps: 60 });
           {manifesto.closing}
         </p>
         <div class="phrases__actions">
-          <Button href="/videos" icon="arrow-right">Ver vídeos</Button>
+          <Button href="/sobre#canais" icon="arrow-right">Acompanhar nas redes</Button>
           <Button href="/sobre" variant="outline">Sobre a MARGEM</Button>
         </div>
       </div>
@@ -182,12 +181,6 @@ const photoClip = tornClipPath('right', { seed: 31, depth: 3, steps: 60 });
     border-bottom: var(--rule);
   }
 
-  .method__num {
-    font-family: var(--font-mono);
-    font-size: var(--label);
-    color: var(--red-on-dark);
-  }
-
   .method__step {
     font-family: var(--font-display);
     font-size: var(--display-sm);
@@ -247,10 +240,10 @@ const photoClip = tornClipPath('right', { seed: 31, depth: 3, steps: 60 });
 
   @media (min-width: 720px) {
     .method__steps {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
-    .method__steps li:not(:nth-child(4n + 1)) {
+    .method__steps li:not(:nth-child(3n + 1)) {
       padding-left: var(--space-sm);
       border-left: var(--rule);
     }

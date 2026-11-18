@@ -14,7 +14,7 @@ export default defineConfig({
       reportOnFailure: true,
       // Limites definidos após medir a base; cada arquivo crítico mantém sua cobertura.
       thresholds: {
-        'src/lib/{format,headline,presentation-date}.ts': {
+        'src/lib/{format,headline}.ts': {
           perFile: true,
           statements: 100,
           functions: 100,

@@ -3,7 +3,7 @@ import Icon from './Icon.astro';
 import { site } from '@/config/site';
 
 /**
- * "Envie para quem precisa ver isso" — compartilhamento sem scripts de terceiros.
+ * Compartilhamento sem scripts de terceiros.
  * Usa a Web Share API quando disponível; senão, links diretos e copiar link.
  */
 interface Props {
@@ -12,7 +12,7 @@ interface Props {
   cta?: string;
 }
 
-const { title, path, cta = 'Envie para quem precisa ver isso.' } = Astro.props;
+const { title, path, cta = 'Compartilhe esta página.' } = Astro.props;
 const url = new URL(path, Astro.site ?? site.url).toString();
 const text = `${title} — ${site.name}`;
 

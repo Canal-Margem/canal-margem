@@ -6,22 +6,22 @@ import { manifesto } from '@/data/manifesto';
 import { padIndex } from '@/lib/format';
 import { tornClipPath } from '@/lib/torn';
 
-const highlights = manifesto.theses.slice(0, 4);
+const highlights = manifesto.theses.slice(1, 5);
 const topEdge = tornClipPath('top', { seed: 44, depth: 1.6, steps: 90 });
 ---
 
 <section class="manifesto tex-paper-light" aria-labelledby="manifesto-titulo" style={`clip-path: ${topEdge}`}>
   <div class="container">
-    <SectionHeader index={4} label="Manifesto" />
+    <SectionHeader index={2} label="Manifesto" />
 
     <div class="manifesto__grid">
       <div class="manifesto__statement">
         <h2 id="manifesto-titulo" class="manifesto__title" data-reveal>
-          A vida real
+          Como a MARGEM
           <br />
-          também é
+          lê política e
           <br />
-          <span class="manifesto__marker">política.</span>
+          <span class="manifesto__marker">economia.</span>
         </h2>
         <p class="manifesto__opening" data-reveal>{manifesto.opening}</p>
         <div data-reveal>

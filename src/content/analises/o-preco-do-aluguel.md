@@ -1,45 +1,40 @@
 ---
 title: "Imóvel vazio, [cidade cheia]"
-dek: "Faltam casas para quem precisa e sobram imóveis fechados nas regiões centrais. O paradoxo da moradia não é falta de prédio — é de quem pode pagar por ele."
+dek: "Imóveis vagos e famílias em déficit habitacional coexistem. A localização, as condições do imóvel e o preço determinam se uma moradia atende a quem precisa."
 author: "Redação MARGEM"
 tema: habitacao
 publishedAt: 2026-09-26
 cover: morro-casas
-episode: m020-o-preco-do-aluguel
 sources:
   - { label: "Fundação João Pinheiro — Déficit Habitacional no Brasil" }
   - { label: "IBGE — Censo Demográfico 2022" }
   - { label: "Estatuto da Cidade — Lei nº 10.257/2001" }
 ---
 
-Ande pelo centro de qualquer grande cidade brasileira e conte as janelas fechadas. Prédios inteiros sem morador, salas comerciais com placa de "aluga-se" desbotada, andares abandonados. Agora pegue um ônibus até a periferia e conte as casas construídas em cima de outras casas.
+Imóveis vagos e famílias em déficit habitacional aparecem nos mesmos centros urbanos. A existência de uma unidade vazia, por si só, não mostra se ela está disponível, em condições de moradia ou perto de onde as famílias precisam viver.
 
-As duas cenas fazem parte do mesmo problema.
+## O que entra no déficit
 
-## O déficit que não é só de tijolo
+O déficit habitacional reúne famílias em moradias precárias, que dividem a casa sem desejar fazê-lo ou comprometem parcela excessiva da renda com aluguel. Cada situação exige uma resposta diferente: melhorar a moradia, ampliar a oferta ou reduzir o peso do aluguel.
 
-O Brasil tem milhões de famílias em situação de déficit habitacional — morando em condições precárias, dividindo casa com outras famílias sem querer ou comprometendo uma parcela excessiva da renda com aluguel. Esse último grupo cresceu de forma consistente na última década.
+O Censo 2022 também registrou milhões de domicílios vagos. Esse total não informa, por si só, quantas unidades podem ser ocupadas, quanto custaria prepará-las ou se ficam perto de emprego e serviços.
 
-Ao mesmo tempo, o Censo identificou milhões de domicílios vagos no país. Não se trata de casas de veraneio: boa parte está em áreas urbanas consolidadas, com rua asfaltada, transporte e emprego por perto.
-
-> O problema da moradia no Brasil não é a falta de imóveis. É a distância entre o preço e o salário.
+O número de imóveis vagos e o déficit habitacional medem situações distintas. Colocá-los lado a lado ajuda a formular perguntas sobre preço, localização e acesso; não prova que toda unidade vazia possa atender uma família em déficit.
 
 ## Quem define o preço
 
-O aluguel é reajustado, na maioria dos contratos, por índices que pouco têm a ver com a renda de quem paga. Em anos de alta do câmbio ou de commodities, esses índices sobem bem acima da inflação ao consumidor — e o inquilino descobre que o reajuste do contrato superou o do próprio salário.
-
-Do outro lado, manter um imóvel vazio raramente custa caro ao proprietário. Em muitos casos, esperar a valorização é mais rentável do que alugar.
+O contrato define o índice e a periodicidade do reajuste. Quando o aluguel sobe mais rápido que a renda de quem paga, a moradia ocupa uma parte maior do orçamento. A localização e a oferta de imóveis também influenciam o preço.
 
 ## A lei já prevê ferramentas
 
-O Estatuto da Cidade, de 2001, criou instrumentos para combater a retenção especulativa: parcelamento e edificação compulsórios, IPTU progressivo no tempo, desapropriação com pagamento em títulos. A aplicação, porém, é rara. Exige cadastro atualizado, vontade política e disposição para enfrentar interesses organizados.
+O Estatuto da Cidade permite que municípios exijam o uso adequado de imóveis urbanos. Entre os instrumentos estão o parcelamento ou a edificação compulsórios, o IPTU progressivo no tempo e, em último caso, a desapropriação com pagamento em títulos. A aplicação depende de regras e decisões municipais.
 
 ## O outro lado
 
-Proprietários argumentam que imóveis vazios muitas vezes estão em inventário, com problemas jurídicos ou precisando de reformas que não compensam. Também lembram que controlar aluguel pode reduzir a oferta no longo prazo — um efeito observado em algumas cidades do mundo. São argumentos que precisam entrar na conta de qualquer política séria.
+Proprietários apontam imóveis em inventário, disputas jurídicas e reformas como razões para manter unidades vazias. Também há preocupação de que limites aos reajustes desestimulem a oferta de aluguel. A avaliação de cada política precisa acompanhar preços, novas locações e condições dos imóveis.
 
-## Morar é condição
+## Moradia, preço e localização
 
-Moradia não é um item entre outros no orçamento. Ela define onde a pessoa trabalha, quanto tempo gasta no transporte, em que escola os filhos estudam, que hospital fica perto.
+O preço e a localização da moradia afetam o acesso ao trabalho, ao transporte, à escola e à saúde. Uma política habitacional precisa considerar essas condições junto com o número de unidades disponíveis.
 
-**Quando o aluguel come metade da renda, o resto da vida vira ajuste.** E a cidade, com seus prédios vazios, continua decidindo quem pode morar onde.
+Contar imóveis vagos não basta para resolver o déficit. É preciso saber quais unidades podem ser ocupadas, onde ficam e se o preço cabe na renda de quem precisa de moradia.

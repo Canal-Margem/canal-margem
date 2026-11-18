@@ -1,56 +1,29 @@
 ---
 title: "Quem paga [a conta?]"
-dek: "O sistema tributário brasileiro cobra proporcionalmente mais de quem ganha menos. Entender por que exige olhar para o carrinho de compras, não para o contracheque."
+dek: "Tributos sobre consumo tendem a pesar mais no orçamento de quem recebe menos. A carga também depende dos impostos sobre renda e patrimônio."
 author: "Redação MARGEM"
 tema: tributacao
 publishedAt: 2026-09-19
 cover: loterica-noite
-episode: m019-quem-paga-a-conta
 featured: true
 sources:
-  - { label: "Emenda Constitucional nº 132/2023 — Reforma Tributária do consumo" }
-  - { label: "Receita Federal — Carga Tributária no Brasil" }
-  - { label: "IPEA — estudos sobre progressividade tributária" }
+  - { label: "Emenda Constitucional nº 132/2023", url: "https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc132.htm" }
+  - { label: "Lei Complementar nº 214/2025", url: "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm" }
+  - { label: "Receita Federal — Reforma Tributária do Consumo", url: "https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/programas-e-atividades/reforma-tributaria-do-consumo/entenda" }
+  - { label: "Ministério da Fazenda — Reforma Tributária", url: "https://www.gov.br/fazenda/pt-br/acesso-a-informacao/acoes-e-programas/futuro-seguro/reforma-tributaria" }
+  - { label: "Ipea — Tributação e consumo oneram de maneira distinta", url: "https://www.ipea.gov.br/portal/categorias/45-todas-as-noticias/noticias/13758-tributacao-e-consumo-oneram-de-maneira-distinta-homens-e-mulheres-negros-e-brancos-no-brasil" }
 ---
 
-Pergunte a alguém quanto paga de imposto e a resposta provavelmente vai girar em torno do Imposto de Renda. Faz sentido: é o tributo que aparece no contracheque, que exige declaração, que tem prazo e multa. Mas, para a maior parte dos brasileiros, ele não é o que mais pesa.
+O Imposto de Renda incide sobre a renda. Tributos sobre consumo estão embutidos nos preços de produtos e serviços. Para comparar o peso de cada grupo, é preciso olhar quanto as famílias recebem, gastam e pagam em tributos.
 
-O imposto que mais pesa é o que ninguém vê.
+## O imposto no preço
 
-## O tributo escondido no preço
-
-Quando você compra arroz, paga a conta de luz ou abastece a moto, uma parte do valor vai para o Estado. Esses tributos sobre o consumo estão embutidos no preço — e são cobrados da mesma forma de quem ganha um salário mínimo e de quem ganha cem.
-
-Parece justo à primeira vista: todo mundo paga a mesma alíquota. O problema aparece quando se olha para a renda.
-
-Imagine duas famílias. A primeira gasta praticamente tudo o que ganha em comida, transporte, moradia e contas básicas. A segunda consome bem mais em valores absolutos, mas ainda consegue guardar ou investir uma parte grande da renda. Na primeira família, quase toda a renda passa pela tributação do consumo. Na segunda, uma fatia expressiva escapa dela.
-
-> A mesma alíquota cobrada de todo mundo pesa muito mais para quem gasta tudo o que ganha.
-
-Economistas chamam isso de **tributação regressiva**: proporcionalmente à renda, quem tem menos paga mais.
-
-## Por que o Brasil chegou aqui
-
-Tributar consumo é mais simples. O imposto é recolhido na cadeia produtiva, é difícil de sonegar em larga escala e não depende de fiscalizar cada contribuinte. Ao longo de décadas, a arrecadação brasileira se apoiou nessa base — enquanto renda alta, lucros distribuídos e grandes patrimônios ficaram, em comparação com outros países, relativamente pouco tributados.
-
-Não é acaso nem conspiração. É resultado de escolhas políticas acumuladas, feitas em contextos de crise fiscal, inflação e pressão de setores com mais capacidade de influenciar o Congresso.
+A alíquota de um produto não costuma variar conforme a renda de quem compra. Como famílias de renda menor destinam uma parcela maior do orçamento ao consumo, esses tributos tendem a pesar mais proporcionalmente para elas. Esse padrão é chamado de **tributação regressiva**.
 
 ## O que a reforma muda
 
-A reforma tributária do consumo, aprovada em 2023 e em fase de transição desde 2026, substitui uma série de tributos por um modelo de IVA dual — a CBS, federal, e o IBS, de estados e municípios. A promessa é simplificar, acabar com a cumulatividade e reduzir a guerra fiscal entre estados.
+O novo IVA reúne a Contribuição sobre Bens e Serviços (CBS), federal, e o Imposto sobre Bens e Serviços (IBS), de estados e municípios. Eles substituem PIS, Cofins, ICMS e ISS em etapas, até 2033. Em 2026 começou o ano de teste da CBS e do IBS.
 
-Para a questão da regressividade, dois pontos importam: a cesta básica com alíquota reduzida ou zerada, e o mecanismo de *cashback*, que devolve parte do imposto pago por famílias de baixa renda inscritas em programas sociais.
+Na cesta básica nacional, a alíquota de CBS e IBS será zero. O *cashback* devolve parte desses tributos às famílias inscritas no CadÚnico com renda de até meio salário mínimo por pessoa.
 
-São avanços reais. Mas a reforma trata principalmente de **como** se cobra sobre o consumo — não de **quanto** da arrecadação depende dele.
-
-## O argumento de quem discorda
-
-Há quem defenda que tributar mais renda e patrimônio afastaria investimento, estimularia a saída de capital e reduziria a arrecadação no médio prazo. É um argumento sério e merece ser enfrentado com dados, não com rótulos.
-
-A experiência internacional mostra resultados mistos: alguns países ampliaram a tributação sobre altas rendas sem fuga significativa; outros recuaram. O desenho importa — e muito.
-
-## A pergunta que fica
-
-Discutir imposto costuma soar técnico, distante, assunto de contador. Mas a pergunta de fundo é simples e cotidiana: **quando o Estado precisa de dinheiro para pagar escola, hospital e ônibus, de quem ele cobra primeiro?**
-
-Hoje, a resposta está no preço do arroz.
+O efeito distributivo também depende dos tributos sobre renda e patrimônio. Para avaliar quem paga proporcionalmente mais, compare os tributos pagos com a renda em cada faixa; a alíquota de um produto, sozinha, não mostra o peso total do sistema.

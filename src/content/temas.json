@@ -3,16 +3,16 @@
     "id": "trabalho",
     "order": 1,
     "name": "Trabalho",
-    "question": "Quem trabalha, quanto, e em que condições?",
-    "summary": "Jornada, escala, informalidade, sindicatos e o que mudou no emprego de quem vive de salário.",
+    "question": "Quem trabalha, por quanto tempo e em que condições?",
+    "summary": "Jornadas, escalas, informalidade, sindicatos e condições de trabalho.",
     "cover": "obra"
   },
   {
     "id": "custo-de-vida",
     "order": 2,
     "name": "Custo de vida",
-    "question": "Por que subiu — e quem sente primeiro?",
-    "summary": "Inflação de comida, energia e transporte lida a partir do carrinho de compras, não do gráfico.",
+    "question": "Por que os preços sobem e quem sente mais?",
+    "summary": "Preços de comida, energia e transporte e o peso deles no orçamento.",
     "cover": "feira-peixe"
   },
   {
@@ -20,7 +20,7 @@
     "order": 3,
     "name": "Habitação",
     "question": "Quem pode morar onde?",
-    "summary": "Aluguel, periferia, especulação, despejos e o peso da moradia no orçamento das famílias.",
+    "summary": "Aluguel, déficit habitacional, imóveis vazios e acesso à moradia perto de trabalho e serviços.",
     "cover": "morro-casas"
   },
   {
@@ -35,8 +35,8 @@
     "id": "tecnologia-e-trabalho",
     "order": 5,
     "name": "Tecnologia e trabalho",
-    "question": "Quem controla o algoritmo que controla o turno?",
-    "summary": "Plataformas, automação e inteligência artificial vistas pelo lado de quem executa o serviço.",
+    "question": "Quem define as regras do trabalho em um app?",
+    "summary": "Como plataformas, automação e inteligência artificial organizam o trabalho e afetam quem trabalha.",
     "cover": "motorista-onibus"
   },
   {
@@ -44,7 +44,7 @@
     "order": 6,
     "name": "Tributação",
     "question": "Quem paga a conta?",
-    "summary": "Impostos sobre consumo, renda e patrimônio — e por que a mesma alíquota pesa diferente em cada bolso.",
+    "summary": "Como os impostos sobre consumo, renda e patrimônio são distribuídos entre as pessoas.",
     "cover": "loterica-noite"
   },
   {
@@ -52,7 +52,7 @@
     "order": 7,
     "name": "Vida cotidiana",
     "question": "Onde a política aparece no seu dia?",
-    "summary": "Fila, ônibus, conta de luz, almoço fora: a economia que acontece longe de Brasília.",
+    "summary": "Como decisões econômicas aparecem no transporte, nas contas e no orçamento de cada dia.",
     "cover": "sombras-calcada"
   }
 ]

@@ -12,7 +12,7 @@ const year = new Date().getFullYear();
   <div class="container">
     <div class="site-footer__motto">
       <p class="label site-footer__eyebrow">
-        <span class="site-footer__mark" aria-hidden="true"></span>Regra-mãe
+        <span class="site-footer__mark" aria-hidden="true"></span>Princípio editorial
       </p>
       <p class="site-footer__quote">{site.motto}</p>
     </div>
@@ -23,6 +23,7 @@ const year = new Date().getFullYear();
         <ul role="list">
           <li><a href="/">Início</a></li>
           {primaryNav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+          <li><a href="/sobre">Sobre</a></li>
           <li><a href="/busca">Busca</a></li>
           <li><a href="/rss.xml">RSS</a></li>
         </ul>
@@ -131,6 +132,16 @@ const year = new Date().getFullYear();
     text-decoration: none;
     color: var(--paper);
     transition: color var(--dur-fast) var(--ease);
+  }
+
+  .site-footer__col {
+    min-width: 0;
+  }
+
+  .site-footer__col a[href^='mailto:'] {
+    display: flex;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 
   .site-footer__col a:hover {

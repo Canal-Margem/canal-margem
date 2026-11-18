@@ -1,33 +1,17 @@
 import type { APIRoute } from 'astro';
-import { getArticles, getTemas, getVideos, routes } from '@/lib/content';
-import { episodeCode, formatDateMono } from '@/lib/format';
+import { concepts } from '@/data/concepts';
+import { conceptAliases } from '@/data/search-aliases';
+import { getArticles, getTemas, routes } from '@/lib/content';
+import { formatDateMono } from '@/lib/format';
 import { plainHeadline } from '@/lib/headline';
-import { platform } from '@/lib/platform';
-import { platformSearchItems } from '@/lib/platform-search';
 import type { SearchItem } from '@/lib/search';
 
 /** Índice estático para a busca no cliente. Gerado no build, sem servidor. */
 export const GET: APIRoute = async () => {
-  const [videos, articles, temas] = await Promise.all([getVideos(), getArticles(), getTemas()]);
+  const [articles, temas] = await Promise.all([getArticles(), getTemas()]);
   const temaName = new Map(temas.map((t) => [t.id, t.data.name]));
 
   const items: SearchItem[] = [
-    ...platformSearchItems(platform),
-    ...videos.map((video) => ({
-      type: video.data.format === 'corte' ? ('Corte' as const) : ('Episódio' as const),
-      title: plainHeadline(video.data.title),
-      text: [
-        video.data.dek,
-        video.body ?? '',
-        video.data.chapters.map((c) => c.label).join(' '),
-      ].join(' '),
-      url: routes.video(video),
-      meta: [
-        episodeCode(video.data.episode),
-        temaName.get(video.data.tema.id),
-        video.data.duration,
-      ].join(' / '),
-    })),
     ...articles.map((article) => ({
       type: 'Análise' as const,
       title: plainHeadline(article.data.title),
@@ -44,6 +28,22 @@ export const GET: APIRoute = async () => {
       url: routes.tema(tema.id),
       meta: 'Tema',
     })),
+    ...concepts.map((concept) => ({
+      type: 'Entenda' as const,
+      title: concept.title,
+      text: `${concept.question} ${concept.definition} ${concept.importance} ${concept.interpretation}`,
+      url: `/entenda/${concept.slug}`,
+      meta: 'Conceito',
+      aliases: conceptAliases[concept.slug] ?? [],
+    })),
+    {
+      type: 'Entenda' as const,
+      title: 'Como ler índices econômicos',
+      text: 'O que um índice mede, quem inclui, período, unidade, distribuição e causalidade.',
+      url: '/entenda/como-ler-os-dados',
+      meta: 'Guia de leitura',
+      aliases: ['como interpretar um índice', 'limites dos dados', 'o que o índice não mostra'],
+    },
   ];
 
   return new Response(JSON.stringify(items), {

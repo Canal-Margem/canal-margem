@@ -1,6 +1,6 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import { getEntry, render } from 'astro:content';
+import { render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Headline from '@/components/ui/Headline.astro';
 import MetaLine from '@/components/ui/MetaLine.astro';
@@ -8,7 +8,6 @@ import Photo from '@/components/ui/Photo.astro';
 import Prose from '@/components/ui/Prose.astro';
 import ShareBar from '@/components/ui/ShareBar.astro';
 import SectionHeader from '@/components/ui/SectionHeader.astro';
-import VideoCard from '@/components/cards/VideoCard.astro';
 import ArticleCard from '@/components/cards/ArticleCard.astro';
 import { getArticles, getTema, routes, type Article } from '@/lib/content';
 import { formatDateLong, readingTime, toISODate } from '@/lib/format';
@@ -29,7 +28,6 @@ const { article } = Astro.props;
 const { data } = article;
 const { Content } = await render(article);
 const tema = await getTema(data.tema.id);
-const episode = data.episode ? await getEntry(data.episode) : undefined;
 const minutes = readingTime(article.body);
 const title = plainHeadline(data.title);
 
@@ -122,24 +120,10 @@ const jsonLd = {
           )
         }
 
-        <ShareBar title={title} path={routes.article(article)} cta="Compartilhe com contexto." />
+        <ShareBar title={title} path={routes.article(article)} cta="Compartilhe esta análise." />
       </div>
     </div>
   </article>
-
-  {
-    episode && (
-      <section class="section" aria-labelledby="assista">
-        <div class="container">
-          <SectionHeader label="Assista ao vídeo completo" />
-          <h2 id="assista" class="visually-hidden">
-            Assista ao vídeo completo
-          </h2>
-          <VideoCard video={episode} size="lead" sizes="(min-width: 1080px) 62vw, 100vw" />
-        </div>
-      </section>
-    )
-  }
 
   {
     more.length > 0 && (

@@ -1,20 +1,18 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Icon from '@/components/ui/Icon.astro';
-import { getTemas, routes } from '@/lib/content';
-import { platform } from '@/lib/platform';
-import { platformSearchItems } from '@/lib/platform-search';
+import { getArticles, getTemas, routes } from '@/lib/content';
+import { concepts } from '@/data/concepts';
+import { plainHeadline } from '@/lib/headline';
 
-const temas = await getTemas();
-const catalog = platformSearchItems(platform);
-const explanations = catalog.filter((item) => item.type === 'Entenda');
+const [temas, articles] = await Promise.all([getTemas(), getArticles()]);
 ---
 
-<BaseLayout title="Busca" description="Encontre indicadores, conceitos econômicos, vídeos e análises com palavras do dia a dia: comida, salário, aluguel e dívida.">
+<BaseLayout title="Busca" description="Encontre análises, temas e explicações sobre política, economia e vida cotidiana.">
   <section class="search container" aria-labelledby="busca-titulo">
     <p class="label search__label"><span class="search__mark" aria-hidden="true"></span>Busca</p>
     <h1 id="busca-titulo">O que você quer entender?</h1>
-    <p class="search__intro" id="search-hint">Busque com suas palavras. Encontre indicadores, explicações e conteúdo editorial.</p>
+    <p class="search__intro" id="search-hint">Busque com suas palavras. Encontre textos, temas e conceitos explicados.</p>
 
     <form id="search-form" class="search__form" role="search" action="/busca" method="get" data-search-form>
       <label for="q" class="visually-hidden">O que você procura?</label>
@@ -40,18 +38,15 @@ const explanations = catalog.filter((item) => item.type === 'Entenda');
       <label for="search-type">Buscar em</label>
       <select id="search-type" name="tipo" form="search-form" data-search-type>
         <option value="">Tudo</option>
-        <option value="indicadores">Indicadores</option>
-        <option value="entenda">Entenda</option>
-        <option value="acervo">Vídeos e análises</option>
+        <option value="analises">Análises</option>
+        <option value="entenda">Conceitos</option>
         <option value="temas">Temas</option>
-        <option value="politicas">Políticas públicas</option>
-        <option value="estudos">Estudos e evidências</option>
       </select>
     </div>
     <ul class="search__temas search__examples" role="list" aria-label="Experimente buscar">
-      {['comida', 'gasolina', 'salário', 'aluguel', 'dívida'].map((word) => <li><a href={`/busca?q=${encodeURIComponent(word)}`} data-search-example={word}>{word}</a></li>)}
+      {['inflação', 'salário', 'trabalho', 'aluguel', 'desigualdade'].map((word) => <li><a href={`/busca?q=${encodeURIComponent(word)}`} data-search-example={word}>{word}</a></li>)}
     </ul>
-    <noscript><p class="search__intro">A pesquisa por palavras usa JavaScript. Você pode explorar todos os indicadores e conceitos pelos links abaixo.</p></noscript>
+    <noscript><p class="search__intro">A pesquisa por palavras usa JavaScript. Você pode explorar os temas, textos e conceitos nos links abaixo.</p></noscript>
 
     <p class="search__status label" role="status" aria-live="polite" data-search-status></p>
 
@@ -60,32 +55,18 @@ const explanations = catalog.filter((item) => item.type === 'Entenda');
     <ol class="search__results" role="list" data-search-results></ol>
 
     <div class="search__suggest" data-search-suggest>
-      <h2>Explore os indicadores</h2>
-      <p>Os resultados levam às definições e aos recortes de cada indicador. A disponibilidade dos dados é informada na página de destino.</p>
-      <div class="search__catalog">
-        {platform.themes.map((theme) => <details>
-          <summary>{theme.name}</summary>
-          <ul role="list">{platform.indicators.filter((indicator) => indicator.theme === theme.slug).map((indicator) => <li>
-            <a href={`/indicador/${indicator.slug}`}>{indicator.name}</a>
-            <p>{indicator.question}</p>
-          </li>)}</ul>
-          <a href={`/tema/${theme.slug}`}>Explorar o tema: {theme.name}</a>
-        </details>)}
-        <details><summary>Entenda a economia</summary>
-          <ul role="list">{explanations.map((item) => <li><a href={item.url}>{item.title}</a></li>)}</ul>
-        </details>
-        <details><summary>Políticas públicas e história</summary>
-          <ul role="list">{catalog.filter((item) => item.type === 'Política').map((item) => <li><a href={item.url}>{item.title}</a></li>)}</ul>
-          <a href="/politicas">Explorar legislação, vigências e governos</a>
-        </details>
-        <details><summary>Estudos e evidências</summary>
-          <ul role="list">{catalog.filter((item) => item.type === 'Estudo').map((item) => <li><a href={item.url}>{item.title}</a></li>)}</ul>
-          <a href="/evidencias">Entender os critérios e limites da evidência</a>
-        </details>
-      </div>
-      <h2>Temas editoriais</h2>
+      <h2>Temas</h2>
       <ul role="list" class="search__temas">
         {temas.map((tema) => <li><a href={routes.tema(tema.id)}>{tema.data.name}</a></li>)}
+      </ul>
+      <h2>Análises</h2>
+      <ul role="list" class="search__temas">
+        {articles.map((article) => <li><a href={routes.article(article)}>{plainHeadline(article.data.title)}</a></li>)}
+      </ul>
+      <h2>Conceitos</h2>
+      <ul role="list" class="search__temas">
+        <li><a href="/entenda/como-ler-os-dados">Como ler índices econômicos</a></li>
+        {concepts.map((concept) => <li><a href={`/entenda/${concept.slug}`}>{concept.title}</a></li>)}
       </ul>
     </div>
   </section>
@@ -113,12 +94,6 @@ const explanations = catalog.filter((item) => item.type === 'Entenda');
   .search__tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); margin-block: var(--space-md); }
   .search__tools select { max-width: 100%; min-height: 44px; padding: var(--space-xs); border: var(--rule); background: var(--paper); }
   .search__retry { min-height: 44px; text-decoration: underline; }
-  .search__catalog { display: grid; gap: var(--space-sm); margin-block: var(--space-md) var(--space-lg); }
-  .search__catalog details { border: var(--rule); padding: var(--space-sm) var(--space-md); }
-  .search__catalog summary { cursor: pointer; min-height: 44px; align-content: center; font-weight: 600; }
-  .search__catalog li { margin-block: var(--space-sm); }
-  .search__catalog a { display: inline-block; padding-block: var(--space-xs); }
-  .search__catalog p { font-size: var(--text-sm); }
   .search__suggest h2 { font-family: var(--font-display); font-size: var(--display-sm); margin-bottom: var(--space-sm); }
   .search__results :global(.result__description) { max-width: var(--measure); }
 

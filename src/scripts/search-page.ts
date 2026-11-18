@@ -24,7 +24,7 @@ export function mountSearch() {
       ['type', item.type],
       ['title', item.title],
       ['meta', item.meta],
-      ...(item.type === 'Indicador' || item.type === 'Entenda' ? [['description', item.text]] : []),
+      ...(item.type === 'Entenda' ? [['description', item.text]] : []),
     ]) {
       const span = document.createElement('span');
       span.className = `result__${className}`;
@@ -56,7 +56,7 @@ export function mountSearch() {
     } catch {
       if (current !== revision) return;
       status.textContent =
-        'Não foi possível carregar a busca. Tente novamente ou explore os indicadores e temas abaixo.';
+        'Não foi possível carregar a busca. Tente novamente ou explore os textos, temas e conceitos abaixo.';
       retry.hidden = false;
       suggest.hidden = false;
     } finally {

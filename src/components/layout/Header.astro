@@ -2,27 +2,15 @@
 import Logo from '@/components/brand/Logo.astro';
 import Icon from '@/components/ui/Icon.astro';
 import { primaryNav, site } from '@/config/site';
-import { episodeCode, formatDateMono } from '@/lib/format';
-import { getLatestEpisode, routes } from '@/lib/content';
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
-
-const latest = await getLatestEpisode();
 ---
 
 <div class="dateline" role="region" aria-label="Edição editorial">
   <div class="container dateline__inner label">
     <span>{site.signature.join(' / ')}</span>
-    {
-      latest && (
-        <a class="dateline__edition" href={routes.video(latest)}>
-          <span class="dateline__muted">Última edição</span>
-          <span>{episodeCode(latest.data.episode)}</span>
-          <span class="dateline__muted">{formatDateMono(latest.data.publishedAt)}</span>
-        </a>
-      )
-    }
+    <span class="dateline__edition">Informação com contexto e ponto de vista.</span>
   </div>
 </div>
 
@@ -140,21 +128,12 @@ const latest = await getLatestEpisode();
 
   .dateline__edition {
     display: none;
-    gap: 1.2em;
-    text-decoration: none;
-  }
-
-  .dateline__edition:hover span:not(.dateline__muted) {
-    color: var(--red);
-  }
-
-  .dateline__muted {
     color: var(--fg-muted);
   }
 
   @media (min-width: 720px) {
     .dateline__edition {
-      display: inline-flex;
+      display: inline;
     }
   }
 

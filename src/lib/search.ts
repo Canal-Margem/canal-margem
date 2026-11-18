@@ -1,14 +1,5 @@
 /** Item do índice de busca gerado em /busca.json. */
-export const searchTypes = [
-  'Episódio',
-  'Corte',
-  'Análise',
-  'Tema',
-  'Indicador',
-  'Entenda',
-  'Política',
-  'Estudo',
-] as const;
+export const searchTypes = ['Análise', 'Tema', 'Entenda'] as const;
 
 export type SearchItem = {
   type: (typeof searchTypes)[number];
@@ -34,24 +25,10 @@ const stopWords = new Set(
   ),
 );
 
-export type SearchFilter =
-  | ''
-  | 'indicadores'
-  | 'entenda'
-  | 'acervo'
-  | 'temas'
-  | 'politicas'
-  | 'estudos';
+export type SearchFilter = '' | 'entenda' | 'analises' | 'temas';
 
 export function searchFilter(value: string | null): SearchFilter {
-  return value === 'indicadores' ||
-    value === 'entenda' ||
-    value === 'acervo' ||
-    value === 'temas' ||
-    value === 'politicas' ||
-    value === 'estudos'
-    ? value
-    : '';
+  return value === 'entenda' || value === 'analises' || value === 'temas' ? value : '';
 }
 
 type IndexedItem = {
@@ -79,16 +56,13 @@ export function searchItems(index: IndexedItem[], query: string, filter: SearchF
   if (!terms.length) return [];
   return index
     .filter(({ item }) => {
-      if (filter === 'indicadores') return item.type === 'Indicador';
       if (filter === 'entenda') return item.type === 'Entenda';
       if (filter === 'temas') return item.type === 'Tema';
-      if (filter === 'politicas') return item.type === 'Política';
-      if (filter === 'estudos') return item.type === 'Estudo';
-      if (filter === 'acervo') return ['Episódio', 'Corte', 'Análise'].includes(item.type);
+      if (filter === 'analises') return item.type === 'Análise';
       return true;
     })
     .map((entry) => {
-      let score = entry.item.type === 'Indicador' ? 20 : entry.item.type === 'Entenda' ? 10 : 0;
+      let score = entry.item.type === 'Entenda' ? 10 : 0;
       for (const term of terms) {
         const title = entry.title.includes(term);
         const alias = entry.aliases.includes(term);

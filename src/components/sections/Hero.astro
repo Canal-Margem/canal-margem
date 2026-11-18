@@ -3,12 +3,12 @@ import Button from '@/components/ui/Button.astro';
 import Headline from '@/components/ui/Headline.astro';
 import Photo from '@/components/ui/Photo.astro';
 import { hero } from '@/config/site';
-import { getLatestEpisode, routes } from '@/lib/content';
-import { episodeCode, formatDateMono } from '@/lib/format';
+import { getArticles, routes } from '@/lib/content';
+import { formatDateLong } from '@/lib/format';
 import { plainHeadline } from '@/lib/headline';
 import { tornClipPath, tornStripClipPath } from '@/lib/torn';
 
-const latest = await getLatestEpisode();
+const latest = (await getArticles())[0];
 
 const photoClip = tornClipPath('left', { seed: 21, depth: 3.2, steps: 64 });
 const stripClip = tornStripClipPath({ seed: 5, depth: 7, steps: 36 });
@@ -29,17 +29,17 @@ const scrapClip = tornClipPath('top', { seed: 13, depth: 9, steps: 18 });
     <p class="hero__sub">{hero.subheadline}</p>
 
     <div class="hero__actions">
-      <Button href="/videos" icon="arrow-right">Ver vídeos</Button>
-      <Button href="/manifesto" variant="outline">Ler manifesto</Button>
+      <Button href="/analises" icon="arrow-right">Ler análises</Button>
+      <Button href="/temas" variant="outline">Explorar temas</Button>
     </div>
 
     {
       latest && (
-        <a class="hero__latest" href={routes.video(latest)}>
-          <span class="label hero__latest-tag">Novo</span>
+        <a class="hero__latest" href={routes.article(latest)}>
+          <span class="label hero__latest-tag">Leitura recente</span>
           <span class="hero__latest-body">
             <span class="label hero__latest-meta">
-              {episodeCode(latest.data.episode)} — {formatDateMono(latest.data.publishedAt)} — {latest.data.duration}
+              {formatDateLong(latest.data.publishedAt)}
             </span>
             <span class="hero__latest-title">{plainHeadline(latest.data.title)}</span>
           </span>

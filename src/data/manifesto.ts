@@ -11,50 +11,48 @@ export type Thesis = {
 export const manifesto = {
   title: 'Outro ponto de vista é [possível]',
   opening:
-    'A MARGEM nasce de uma suspeita simples: boa parte do debate sobre política e economia acontece longe de onde a vida acontece. Entre o gráfico e a fila do ônibus, alguma coisa se perde. É desse intervalo que a gente fala.',
+    'O debate sobre política e economia costuma começar por indicadores, leis e decisões oficiais. A MARGEM também parte das condições que esses números resumem: trabalho, renda, moradia, serviços e tempo.',
   theses: [
     {
       title: 'A vida real também é política',
-      body: 'Política não acontece só em Brasília. Ela está no preço da passagem, na fila do posto de saúde, no aluguel que vence dia cinco e na escala que não deixa tempo para os filhos. Começamos por aí.',
+      body: 'Política aparece no preço da passagem, na fila do posto de saúde, no aluguel e na escala de trabalho. Começamos a análise por essas condições.',
     },
     {
       title: 'Economia é gente',
-      body: 'Antes de ser juro, índice e projeção, economia é o que se come, onde se mora e quanto se trabalha. Nosso trabalho é traduzir os números de volta para as pessoas que eles descrevem.',
+      body: 'Juros, índices e projeções afetam o que as pessoas podem comprar, onde vivem e quanto trabalham. Explicamos os números a partir dessas condições.',
     },
     {
-      title: 'Pergunta antes da conclusão',
-      body: 'Não começamos pelo veredito. Começamos pela pergunta — quem paga? quem ganha? quem decide? — e construímos o argumento à vista de quem lê, passo a passo.',
+      title: 'Perguntas e evidências',
+      body: 'Começamos por perguntas concretas — quem paga, quem ganha, quem decide — e mostramos as evidências e o raciocínio que sustentam a conclusão.',
     },
     {
       title: 'Dado com contexto',
-      body: 'Número sem contexto pode enganar tanto quanto uma mentira. Mostramos de onde vem o dado, o que ele mede, desde quando e o que fica de fora dele.',
+      body: 'Identificamos a fonte, o período, a população e o método. Também explicamos o que o dado não permite concluir.',
     },
     {
       title: 'Contraponto honesto',
-      body: 'Apresentamos o melhor argumento de quem discorda, não a caricatura dele. Quem nos acompanha merece decidir com a informação completa na mesa.',
+      body: 'Apresentamos os argumentos contrários em sua forma mais consistente e respondemos ao que eles dizem. Quem lê pode avaliar o debate por conta própria.',
     },
     {
       title: 'Ponto de vista, sem bandeira',
-      body: 'Não somos braço de partido, nem neutros de fachada. Temos um olhar declarado: o de quem vive de salário, depende do serviço público e mora longe do centro das decisões.',
+      body: 'A MARGEM não tem vínculo partidário e declara seu ponto de vista: o de quem vive de salário, depende de serviços públicos e mora longe do centro das decisões.',
     },
     {
       title: 'Da margem se constrói um país',
-      body: 'Olhar a partir da margem é olhar para a maioria. É dali que vêm as perguntas que nem sempre cabem no centro do debate — e é para lá que as respostas precisam voltar.',
+      body: 'A perspectiva de quem vive à margem mostra efeitos que o centro do debate costuma ignorar. As decisões precisam considerar essas experiências.',
     },
   ] satisfies Thesis[],
   closing: 'Mesmas pessoas. Outras perguntas.',
 } as const;
 
-/** Formato editorial recomendado pelo manual (seção 13). */
-export const editorialFormula = [
-  'Gancho',
-  'Problema',
-  'Dado',
-  'Contexto',
-  'Exemplo',
-  'Contraponto',
-  'Interpretação',
-  'Conclusão',
+/** Critérios de revisão, não uma sequência obrigatória de seções. */
+export const editorialChecks = [
+  'Qual pergunta a análise responde?',
+  'Que fontes sustentam os fatos?',
+  'A que período, população e método os dados se referem?',
+  'O que os dados não mostram?',
+  'Que argumentos contrários merecem resposta?',
+  'Onde termina a evidência e começa a interpretação?',
 ] as const;
 
 export const voice = ['Crítico', 'Claro', 'Humano', 'Popular', 'Objetivo', 'Contextual'] as const;

@@ -61,7 +61,7 @@ export const photos = {
   },
   'retrato-chapeu': {
     src: unsplash('photo-1503164412421-0512323df4e7'),
-    alt: 'Retrato em preto e branco de um homem idoso de chapéu, olhando para a câmera',
+    alt: 'Homem de chapéu olha para a câmera em um retrato em preto e branco',
     credit: 'Angelo Sartori',
     creditUrl: 'https://unsplash.com/@angelosartori',
     focus: '50% 30%',

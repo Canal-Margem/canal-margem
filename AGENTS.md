@@ -1,5 +1,9 @@
 # Instruções permanentes do Canal Margem
 
+## Exemplos didáticos
+
+Apresente o exemplo diretamente. Use “Exemplo” como rótulo quando a estrutura pedir. Não acrescente adjetivos nem avisos para dizer que o trecho não é medição ou previsão. Faça essa distinção só quando houver risco concreto de confusão com dado publicado, previsão ou caso real.
+
 ## Regra obrigatória: SEO e descoberta por agentes de IA
 
 Todas as páginas públicas destinadas à descoberta devem ser concebidas e mantidas com foco em SEO, para que motores de busca, indexadores e agentes de IA possam encontrar, ler e compreender o projeto e seu conteúdo de forma eficiente. Este é um requisito permanente de produto e um critério de aceitação de alterações nas páginas.
@@ -18,4 +22,8 @@ Antes de concluir alterações que afetem esses pontos, verifique o HTML gerado 
 
 ## Continuidade das instruções
 
-Estas instruções complementam as instruções aplicáveis dos diretórios superiores. Consulte também o [README](README.md) e o [índice de documentação](docs/README.md). Preserve a regra de SEO e descoberta em toda evolução do site editorial e da futura plataforma Margem.
+Estas instruções complementam as instruções aplicáveis dos diretórios superiores. Consulte também o [README](README.md) e o [índice de documentação](docs/README.md). Preserve a regra de SEO e descoberta em toda evolução do site editorial da MARGEM.
+
+## Mensagens de commit
+
+Use Conventional Commits em português, conforme as regras e os exemplos de [CONTRIBUTING.md](CONTRIBUTING.md).

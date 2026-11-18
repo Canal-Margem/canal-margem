@@ -1,17 +1,15 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import FeaturedVideos from '@/components/sections/FeaturedVideos.astro';
-import LatestCuts from '@/components/sections/LatestCuts.astro';
+import Hero from '@/components/sections/Hero.astro';
 import ThemesIndex from '@/components/sections/ThemesIndex.astro';
 import ManifestoTeaser from '@/components/sections/ManifestoTeaser.astro';
 import LatestAnalyses from '@/components/sections/LatestAnalyses.astro';
 import AboutContact from '@/components/sections/AboutContact.astro';
-import PlatformEntry from '@/components/platform/PlatformEntry.astro';
 import { site, socials } from '@/config/site';
 
-const title = 'O que você quer entender?';
+const title = 'Política, economia e vida cotidiana';
 const description =
-  'Explore perguntas sobre trabalho, renda, custo de vida, dívidas e condições de vida no Brasil. Encontre indicadores, fontes e explicações, além de vídeos e análises.';
+  'Análises de política e economia a partir do trabalho, da renda, dos serviços públicos e da vida cotidiana. Conceitos e índices com contexto e ponto de vista declarado.';
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -25,9 +23,7 @@ const jsonLd = {
 ---
 
 <BaseLayout title={title} description={description} jsonLd={jsonLd}>
-  <PlatformEntry />
-  <FeaturedVideos />
-  <LatestCuts />
+  <Hero />
   <ThemesIndex />
   <ManifestoTeaser />
   <LatestAnalyses />

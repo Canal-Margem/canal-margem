@@ -190,11 +190,6 @@
     --focus-color: var(--paper);
     --surface: var(--charcoal);
     --surface-muted: #32302d;
-    --control-border: #a8a29a;
-    --status-info: #9cc6db;
-    --status-warning: #e4bb84;
-    --status-error: var(--red-on-dark);
-    --status-neutral: var(--fg-muted);
     color: var(--fg);
   }
 }
