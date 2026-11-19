@@ -24,3 +24,4 @@ Thumbs.db
 
 # local audit reports and generated artifacts
 .data/
+.wrangler/

@@ -42,7 +42,7 @@ for (const [name, viewport, javascriptEnabled, reducedMotion] of [
         await page.evaluate(() => ({
           title: document.title,
           h1: [...document.querySelectorAll('h1')].map((x) => x.textContent.trim()),
-          mainText: document.querySelector('main')?.innerText.trim().length || 0,
+          mainText: document.querySelector('main')?.textContent.trim().length || 0,
           overflow: document.documentElement.scrollWidth > innerWidth,
           canonical: document.querySelector('link[rel=canonical]')?.getAttribute('href') || '',
           description:

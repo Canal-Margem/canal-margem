@@ -53,15 +53,15 @@ Renda, indústria, descanso, serviços públicos, democracia, desigualdade e pod
 
 ### Cores
 
-| Nome | Cor | Uso |
-|---|---|---|
-| Papel | `#E8E2D9` | Fundo principal |
-| Papel claro | `#F2EEE7` | Áreas de leitura |
-| Vermelho queimado | `#8F2D24` | Acentos |
-| Carvão | `#1F1F1F` | Texto e estrutura |
-| Preto vídeo | `#0D0D0D` | Peças de vídeo |
-| Concreto | `#9A9A9A` | Apoio visual |
-| Tinta secundária | `#66625D` | Texto secundário |
+| Nome              | Cor       | Uso               |
+| ----------------- | --------- | ----------------- |
+| Papel             | `#E8E2D9` | Fundo principal   |
+| Papel claro       | `#F2EEE7` | Áreas de leitura  |
+| Vermelho queimado | `#8F2D24` | Acentos           |
+| Carvão            | `#1F1F1F` | Texto e estrutura |
+| Preto vídeo       | `#0D0D0D` | Peças de vídeo    |
+| Concreto          | `#9A9A9A` | Apoio visual      |
+| Tinta secundária  | `#66625D` | Texto secundário  |
 
 Deixe papel e tons claros predominarem. Use carvão para estrutura e vermelho como marca-texto, não como fundo dominante.
 
@@ -99,4 +99,3 @@ Use chamadas coerentes com o destino: “Assista ao vídeo completo” para víd
 
 - [P01 — Identidade](MARGEM_Manual_P01_Identidade.png)
 - [P02 — Vídeo social](MARGEM_Manual_P02_Video_Social.png)
-

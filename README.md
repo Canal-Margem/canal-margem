@@ -37,6 +37,17 @@ pnpm preview   # serve o build local
 
 O conteúdo público fica no repositório: temas em `src/content/temas.json`, análises em `src/content/analises/*.md`, conceitos em `src/data/concepts.ts`. Para redigir, consulte o [manual de marca](docs/brand/MARGEM_Manual_Marca_Conteudo_Site.md) e os arquivos de conteúdo existentes.
 
+## Publicação
+
+O site é publicado como Worker com assets estáticos na Cloudflare. A configuração fica em `wrangler.jsonc`: o build gera `dist/` e o deploy publica essa pasta no Worker `canal-margem`.
+
+```bash
+pnpm build
+pnpm deploy   # wrangler deploy
+```
+
+Na integração Git da Cloudflare, use `pnpm build` como comando de build e `pnpm deploy` (ou `npx wrangler deploy`) como comando de deploy. O Node.js 24 está declarado em `.nvmrc`; o deploy manual exige autenticação na conta que possui o Worker.
+
 ## Validação automatizada
 
 ```bash
