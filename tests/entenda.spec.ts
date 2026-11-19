@@ -79,7 +79,7 @@ test('guia explica limites de leitura e declara o ponto de vista editorial', asy
     'Uma média pode subir',
   );
   await expect(page.locator('section[aria-labelledby="causalidade"]')).toContainText(
-    'não substitui evidência',
+    'não prova causa',
   );
   const position = page.locator('section[aria-labelledby="posicao"]');
   await expect(position).toContainText('A MARGEM declara esse ponto de vista');

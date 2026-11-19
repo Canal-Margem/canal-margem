@@ -28,7 +28,7 @@ test('home apresenta o projeto editorial, navegação curta e metadados de desco
   await expect(page).toHaveTitle('Política, economia e vida cotidiana | MARGEM');
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     'content',
-    /projeto editorial sobre política, economia, indústria, trabalho, descanso e humanidades/,
+    /Análises de política e economia a partir do trabalho/,
   );
   for (const selector of ['link[rel="canonical"]', 'meta[property="og:url"]']) {
     await expect(page.locator(selector)).toHaveAttribute(
@@ -37,7 +37,9 @@ test('home apresenta o projeto editorial, navegação curta e metadados de desco
     );
   }
   await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
-  const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').innerText());
+  const schema = JSON.parse(
+    (await page.locator('script[type="application/ld+json"]').textContent()) ?? '',
+  );
   expect(schema['@type']).toBe('Organization');
   expect(schema.url).toBe('https://margem.com.br');
   await expect(page.locator('.hero__actions')).toHaveCSS('opacity', '1');
