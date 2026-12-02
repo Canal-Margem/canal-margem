@@ -41,12 +41,17 @@ O conteúdo público fica no repositório: temas em `src/content/temas.json`, an
 
 O site é publicado como Worker com assets estáticos na Cloudflare. A configuração fica em `wrangler.jsonc`: o build gera `dist/` e o deploy publica essa pasta no Worker `canal-margem`.
 
+O workflow `Testes` publica o Worker depois que lint, tipos, cobertura, build e testes de navegador passam. A publicação automática acontece em pushes para `main`; também pode ser iniciada manualmente pelo GitHub Actions na branch `main`. Configure estes secrets no repositório:
+
+- `CLOUDFLARE_API_TOKEN`: token com permissão de edição de Workers, limitado à conta que hospeda o Worker.
+- `CLOUDFLARE_ACCOUNT_ID`: ID da conta Cloudflare que hospeda o Worker.
+
 ```bash
 pnpm build
-pnpm deploy   # wrangler deploy
+pnpm deploy   # deploy manual; requer autenticação Wrangler na conta do Worker
 ```
 
-Na integração Git da Cloudflare, use `pnpm build` como comando de build e `pnpm deploy` (ou `npx wrangler deploy`) como comando de deploy. O Node.js 24 está declarado em `.nvmrc`; o deploy manual exige autenticação na conta que possui o Worker.
+O Node.js 24 está declarado em `.nvmrc`. O deploy automático usa a action oficial `cloudflare/wrangler-action` e as credenciais armazenadas nos secrets do GitHub.
 
 ## Validação automatizada
 

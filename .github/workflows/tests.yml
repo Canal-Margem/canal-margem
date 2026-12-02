@@ -8,15 +8,14 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: tests-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
-
 jobs:
   tests:
     name: Lint, tipos, cobertura, build e navegador
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    concurrency:
+      group: tests-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
     env:
       CI: "true"
       ASTRO_TELEMETRY_DISABLED: "1"
@@ -37,6 +36,12 @@ jobs:
         run: pnpm test:coverage
       - name: Verificar lint, tipos, build e fluxos no navegador
         run: pnpm test:e2e
+      - name: Guardar o build aprovado
+        uses: actions/upload-artifact@v7
+        with:
+          name: site-dist
+          path: dist/
+          retention-days: 7
       - name: Guardar relatórios, capturas e traces
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
@@ -48,3 +53,43 @@ jobs:
             test-results/
           retention-days: 14
           if-no-files-found: warn
+
+  deploy:
+    name: Publicar Worker na Cloudflare
+    needs: tests
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - name: Validar credenciais de publicação
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "Falta configurar o secret CLOUDFLARE_API_TOKEN."; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "Falta configurar o secret CLOUDFLARE_ACCOUNT_ID."; exit 1; }
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - name: Instalar pnpm na versão do projeto
+        run: npm install --global "$(node --print 'require("./package.json").packageManager')"
+      - name: Instalar dependências pelo lockfile
+        run: pnpm install --frozen-lockfile
+      - name: Baixar o build aprovado nos testes
+        uses: actions/download-artifact@v8
+        with:
+          name: site-dist
+          path: dist
+      - name: Publicar Worker
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          packageManager: pnpm
+          command: deploy
