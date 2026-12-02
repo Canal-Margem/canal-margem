@@ -1,0 +1,46 @@
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "America/Sao_Paulo"
+    # Segura versões recém-publicadas: ataques de supply chain vivem poucas horas.
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+    open-pull-requests-limit: 4
+    commit-message:
+      prefix: "build"
+      include: "scope"
+    groups:
+      astro:
+        patterns: ["astro", "@astrojs/*"]
+        update-types: ["minor", "patch"]
+      navegador:
+        patterns: ["@playwright/*", "playwright"]
+        update-types: ["minor", "patch"]
+      ferramentas:
+        patterns:
+          [
+            "@biomejs/*",
+            "@cloudflare/*",
+            "@types/*",
+            "typescript",
+            "vitest",
+            "@vitest/*",
+            "wrangler",
+          ]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "America/Sao_Paulo"
+    commit-message:
+      prefix: "ci"

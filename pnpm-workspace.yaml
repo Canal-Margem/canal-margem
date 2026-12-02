@@ -1,6 +1,10 @@
 allowBuilds:
   esbuild: true
   workerd: true
+# Declarar explicitamente liga o modo estrito: instalação falha em vez de cair
+# para uma versão mais nova que a janela. Casa com o cooldown de 7 dias do Dependabot.
+minimumReleaseAge: 1440
+minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
   - "@cloudflare/kv-asset-handler@0.5.1"
   - "@cloudflare/workers-utils@0.55.0"

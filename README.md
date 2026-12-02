@@ -64,6 +64,14 @@ pnpm test           # cobertura unitária + fluxos Playwright
 
 Os testes descrevem a cobertura automatizada disponível; não significam que uma execução recente passou. A CI está em [`.github/workflows/tests.yml`](.github/workflows/tests.yml). Os testes de navegador usam o Chromium instalado pelo Playwright, e a publicação é pulada quando nenhum arquivo do site mudou.
 
+## Dependências
+
+O Dependabot abre semanalmente PRs agrupados em [`.github/dependabot.yml`](.github/dependabot.yml): Astro, Playwright, ferramentas e GitHub Actions. Atualizações de versão esperam 7 dias após a publicação, e versões maiores ficam em PRs separados. Cada PR passa pela pipeline antes do merge; nada é publicado sem revisão.
+
+Um workflow separado, [`.github/workflows/seguranca.yml`](.github/workflows/seguranca.yml), roda o [OSV-Scanner](https://google.github.io/osv-scanner/) toda segunda-feira e falha quando encontra vulnerabilidade conhecida no lockfile.
+
+A instalação aplica `minimumReleaseAge: 1440` em `pnpm-workspace.yaml`, então versões com menos de 24 horas de vida não entram. Para aplicar um patch de segurança urgente, adicione a versão em `minimumReleaseAgeExclude` no mesmo commit do bump.
+
 ## Documentação
 
 Consulte o [índice da documentação](docs/README.md) para a visão editorial, a experiência do site e a arquitetura.

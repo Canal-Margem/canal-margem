@@ -51,7 +51,7 @@ jobs:
           fi
           echo "Arquivos alterados:"
           cat "$RUNNER_TEMP/mudancas.txt"
-          if grep -qE '^(src/|public/|astro\.config\.mjs|package\.json|pnpm-lock\.yaml|wrangler\.jsonc|\.nvmrc)' "$RUNNER_TEMP/mudancas.txt"; then
+          if grep -qE '^(src/|public/|astro\.config\.mjs|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|wrangler\.jsonc|\.nvmrc)' "$RUNNER_TEMP/mudancas.txt"; then
             echo "site=true" >> "$GITHUB_OUTPUT"
           else
             echo "site=false" >> "$GITHUB_OUTPUT"

@@ -1,0 +1,25 @@
+name: Dependências vulneráveis
+
+on:
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  osv:
+    name: OSV-Scanner
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@v2.7.1
+    permissions:
+      actions: read
+      contents: read
+      # O workflow reutilizável declara esta permissão e o chamador precisa concedê-la,
+      # mesmo com o envio de SARIF desligado.
+      security-events: write
+    with:
+      runs-on: "ubuntu-24.04"
+      # Code scanning exige GitHub Advanced Security, indisponível em repositório privado no Free.
+      upload-sarif: false
+      fail-on-vuln: true
