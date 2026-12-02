@@ -1,37 +1,46 @@
 ---
-title: "Um dia de descanso [não basta]"
-dek: "A nova regra reduz a jornada e garante dois dias de repouso. A escala define quando as folgas acontecem e como a mudança chega a cada categoria."
+title: "Quem decide quando você [descansa?]"
+dek: "A redução gradual da jornada e as duas folgas semanais começam em dezembro de 2026. O efeito real dependerá de renda preservada, escala previsível e fiscalização."
 author: "Redação MARGEM"
 tema: trabalho
 publishedAt: 2026-11-17
+updatedAt: 2026-11-28
 cover: trabalhador-retrato
 sources:
-  - { label: "Ministério do Trabalho e Emprego — Promulgação da EC nº 141/2026", url: "https://www.gov.br/trabalho-e-emprego/pt-br/noticias-e-conteudo/2026/outubro/congresso-nacional-promulga-pec-que-reduz-jornada-de-trabalho-e-estabelece-dois-dias-de-descanso-remunerado/" }
-  - { label: "Emenda Constitucional nº 141/2026 — texto promulgado", url: "https://legis.senado.leg.br/norma/44184944/publicacao/44189027" }
-  - { label: "STF — decisão cautelar nas ADIs 8.041 e 8.042", url: "https://portal.stf.jus.br/processos/downloadPeca.asp?ext=.pdf&id=15392248509" }
-  - { label: "STF — andamento da ADI 8.041", url: "https://portal.stf.jus.br/processos/abaAndamentos.asp?imprimir=&incidente=7740896" }
+  - { label: "Emenda Constitucional nº 141/2026", url: "https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc141.htm" }
+  - { label: "MTE — Regras para escala 5x2 e redução da jornada", url: "https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/perguntas-frequentes/escala-5x2/o-que-e-a-escala" }
+  - { label: "MTE — Portaria nº 2.041/2026, retificada em 25 de novembro", url: "https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/legislacao/portarias-1/portarias-vigentes-3/copy2_of_Portaria_MTE_2041_2026_retificada.pdf/%40%40download/file" }
+  - { label: "MTE — Congresso promulga emenda sobre jornada", url: "https://www.gov.br/trabalho-e-emprego/pt-br/noticias-e-conteudo/2026/outubro/congresso-nacional-promulga-pec-que-reduz-jornada-de-trabalho-e-estabelece-dois-dias-de-descanso-remunerado/" }
+  - { label: "STF — Andamento da ADI 8.041", url: "https://portal.stf.jus.br/processos/listarProcessos.asp?classe=ADI&numeroProcesso=8041" }
+  - { label: "STF — Andamento da ADI 8.042", url: "https://portal.stf.jus.br/processos/detalhe.asp?incidente=7741658" }
 ---
 
-Na escala 6x1, o único dia de folga concentra descanso, tarefas domésticas e compromissos pessoais. A escala define quanto tempo sobra fora do trabalho e quando esse tempo pode ser usado.
+O descanso não é um prêmio que a empresa concede quando a produção permite. É uma condição para que quem trabalha recupere o corpo, organize a vida e tenha tempo que não esteja subordinado ao expediente. A escala define quando esse tempo existe e se ele pode ser usado para dormir, cuidar de alguém, estudar ou simplesmente não trabalhar.
 
-Em dezembro de 2025, 14,7 milhões dos 44,5 milhões de trabalhadores com vínculo formal pela CLT estavam na escala 6x1, segundo o Ministério do Trabalho e Emprego.
+Em dezembro de 2025, 14,7 milhões de trabalhadores com carteira assinada estavam na escala 6x1, segundo o Ministério do Trabalho e Emprego. Um único dia de folga precisa acomodar necessidades que não desaparecem durante a semana: tarefas domésticas, consultas, deslocamentos e convivência. O resultado é que o descanso formal pode virar apenas o dia em que se tenta recuperar o desgaste acumulado.
 
-## O que muda na jornada
+## O que muda — e quando
 
-Promulgada em outubro de 2026, a Emenda Constitucional 141 reduz o limite semanal de 44 para 40 horas em etapas e garante dois dias de repouso remunerado. Dois meses após a promulgação, o limite cai para 42 horas; um ano depois, passa a 40. A mudança vale sem redução salarial.
+A Emenda Constitucional 141/2026 foi promulgada em 16 de outubro. Em 28 de novembro, as regras atuais ainda valem até 15 de dezembro. A partir de 16 de dezembro de 2026, o limite semanal passa a 42 horas e o repouso semanal remunerado passa a dois períodos de 24 horas; a partir de 16 de dezembro de 2027, o limite cai para 40 horas. A emenda proíbe redução salarial por causa da mudança.
 
-Os dois dias não garantem folgas aos sábados e domingos nem que elas sejam consecutivas. A distribuição pode ser definida por negociação coletiva, desde que preserve o repouso previsto na Constituição.
+Uma das folgas deve ocorrer preferencialmente no domingo; as duas não precisam coincidir com sábado e domingo nem ser consecutivas. Emenda, decreto e Portaria do Ministério do Trabalho detalham a implementação, e o STF analisa ações que contestam regras da mudança. A situação jurídica deve ser conferida novamente antes da publicação, porque a implementação está em curso.
 
-Em decisão cautelar de 12 de novembro, Flávio Dino autorizou que, na falta de acordo ou convenção coletiva até 15 de dezembro de 2026, as 42 horas sejam distribuídas em cinco jornadas de até 8 horas e 24 minutos, sem adicional de horas extras sobre os 24 minutos que excedem a oitava hora. A regra vale até 15 de dezembro de 2027.
+## Reduzir horas não basta
 
-O ministro Luiz Fux destacou o referendo em 14 de novembro. Em 17 de novembro, Dino determinou que as ações sigam para julgamento de mérito e manteve as cautelares em vigor até a decisão do Plenário.
+O ganho de tempo depende de como a jornada é distribuída. Se a escala muda sem aviso, trabalhadores não conseguem planejar cuidado, estudo ou compromissos. Se a empresa intensifica o ritmo, reduz equipes ou amplia horas extras para compensar o novo limite, parte do benefício pode ser consumida por mais pressão no trabalho.
 
-## Quando a folga acontece
+Por isso, a redução da jornada precisa ser acompanhada de escala previsível, pausas e fiscalização. A negociação coletiva tem importância porque trabalhadores organizados conseguem discutir particularidades de cada setor com mais força do que uma pessoa isolada diante da empresa. A flexibilidade exigida pelo funcionamento de hospitais, comércio e transporte não pode significar disponibilidade permanente de quem trabalha.
 
-O efeito da redução depende de quando as folgas caem e de quanto tempo antes a escala é divulgada. Folgas que mudam toda semana dificultam marcar consultas, estudar e organizar o cuidado com outras pessoas. Um ritmo de trabalho mais intenso também pode consumir o tempo liberado pela redução da jornada.
+Também é preciso observar quem ficará coberto por cada regra e como será calculada a remuneração por hora, comissão ou tarefa. Preservar apenas o valor nominal mensal não basta se o pagamento por hora efetivamente trabalhada cai ou se a pessoa precisa aceitar jornadas adicionais para manter o orçamento. A proteção contra corte salarial deve valer na prática e alcançar formas distintas de remuneração.
 
-Serviços que funcionam todos os dias precisam cobrir turnos diferentes. A negociação coletiva pode ajustar as escalas a cada setor e definir como preservar a renda, o atendimento e a previsibilidade para quem trabalha.
+## O conflito sobre o tempo
 
-## O tempo fora do trabalho
+Empregadores podem precisar organizar turnos e atender clientes em horários variados. Isso não apaga o conflito sobre quem deve arcar com a cobertura dos serviços: ampliar equipes e reorganizar processos custa recursos; exigir que as mesmas pessoas trabalhem mais intensamente transfere o custo para os corpos e o tempo da força de trabalho.
 
-Uma jornada menor devolve tempo quando as folgas são previsíveis e o ritmo de trabalho não aumenta para compensar as horas reduzidas.
+O argumento de que menos horas podem elevar custos deve ser examinado junto com produtividade, emprego, rotatividade, saúde e qualidade do serviço. Ele não justifica tratar o tempo dos trabalhadores como recurso gratuito. A pergunta pública não é apenas como manter a operação empresarial, mas como manter serviços funcionando sem devolver aos trabalhadores, por meio da sobrecarga, o tempo que a lei reconheceu como direito.
+
+## A conclusão
+
+As duas folgas semanais e a redução para 40 horas são uma conquista material importante, mas a lei no papel não garante, sozinha, descanso de qualidade. Para que o tempo volte a pertencer a quem trabalha, é preciso preservar salário e remuneração, divulgar escalas com previsibilidade, impedir a intensificação compensatória e garantir fiscalização e organização coletiva.
+
+O critério é simples: a mudança será efetiva se ampliar o tempo livre da classe trabalhadora sem diminuir sua renda nem aumentar a exploração dentro das horas restantes. O descanso deve ser direito exercido, não uma pausa nominal entre jornadas cada vez mais intensas.

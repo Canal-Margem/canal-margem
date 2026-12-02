@@ -53,6 +53,7 @@ const jsonLd = {
   image={data.cover}
   type="article"
   publishedAt={data.publishedAt}
+  updatedAt={data.updatedAt}
   jsonLd={jsonLd}
 >
   <div class="progress" aria-hidden="true" data-progress></div>
@@ -72,6 +73,11 @@ const jsonLd = {
         <span class="label article__muted">
           <time datetime={toISODate(data.publishedAt)}>{formatDateLong(data.publishedAt)}</time>
         </span>
+        {data.updatedAt && (
+          <span class="label article__muted">
+            Atualizado em <time datetime={toISODate(data.updatedAt)}>{formatDateLong(data.updatedAt)}</time>
+          </span>
+        )}
         <span class="label article__muted">{minutes} min de leitura</span>
       </div>
     </header>

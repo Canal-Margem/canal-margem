@@ -6,32 +6,32 @@ Referência para identidade visual, linguagem editorial e peças de vídeo socia
 
 **Assinatura:** POLÍTICA / ECONOMIA / PESSOAS
 
-**Frase institucional:** OUTRO PONTO DE VISTA É POSSÍVEL.
+**Frase institucional:** POLÍTICA E ECONOMIA PELO LADO DE QUEM TRABALHA.
 
 A MARGEM faz análise crítica do Brasil a partir da vida cotidiana: trabalho, renda, moradia, comida, transporte, cidade, serviços públicos, cultura e poder. O ponto de vista político é explícito; a comunicação deve ser clara, contextual e aberta à conferência das fontes.
 
-A marca é crítica, humana, contemporânea, documental e acessível. Evite linguagem panfletária, partidária em títulos, professoral, moralista ou de clickbait.
+A marca é crítica, humana, contemporânea, documental e acessível. A posição editorial se coloca ao lado da classe trabalhadora e não busca neutralidade entre trabalhadores e grupos que concentram riqueza e poder. Não use slogans de partido nem linguagem de campanha eleitoral; apresente conclusões apoiadas por evidências e responda aos argumentos contrários. Evite tom panfletário, professoral, moralista ou de clickbait.
 
 Frases da marca:
 
-- A vida real também é política.
-- O que os números não contam.
-- Economia é gente.
-- Realidade contra discurso.
-- Da margem também se constrói um país.
+- A riqueza é produzida pelo trabalho. Quem fica com ela é disputa política.
+- Quem trabalha, quem decide, quem recebe.
+- Dados com contexto. Análises com conclusão.
+- Direitos e serviços públicos também são riqueza social.
+- Política e economia pelo lado de quem trabalha.
 
 ## Linguagem editorial
 
-Faça perguntas diretas, explique causas com evidência e dê contexto. Apresente contrapontos honestos. Explique jargões e diferencie dado observado, exemplo e interpretação.
+Faça perguntas diretas, explique mecanismos materiais com evidência e dê contexto. Diga quem trabalha, quem decide, quem recebe os resultados e quem paga os custos. Apresente contrapontos honestos e responda a eles; não crie falsa equivalência entre interesses de classe. Encerre com uma conclusão clara dentro dos limites da apuração. Explique jargões e diferencie dado observado, exemplo e interpretação.
 
 Ao citar uma medida ou fonte, informe período e unidade quando forem necessários à leitura. Diga o que a medida não mostra e não atribua causalidade apenas porque dois fatos ocorreram ao mesmo tempo.
 
 Prefira títulos concretos, com duas a cinco palavras quando couber. Perguntas e conflitos específicos ajudam a aproximar o tema da vida cotidiana:
 
-- **QUEM PAGA A CONTA?**
-- **O PREÇO DO ALUGUEL**
-- **DUAS HORAS POR DIA**
-- **O QUE OS NÚMEROS NÃO CONTAM**
+- **QUEM PAGA PELO TEMPO DO TRAJETO?**
+- **QUEM GANHA QUANDO A ECONOMIA CRESCE?**
+- **IMÓVEIS VAZIOS, MORADIA INACESSÍVEL**
+- **QUEM CONTROLA A FILA DO APP?**
 
 Não use uma fórmula fixa de roteiro. Organize cada texto em torno da pergunta, das evidências e dos limites daquela pauta.
 

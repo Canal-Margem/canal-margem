@@ -1,38 +1,43 @@
 ---
-title: "Economia [é gente]"
-dek: "Médias, índices e taxas resumem partes da economia. Para entender seus efeitos, é preciso saber quem entra na medida e o que ela deixa de fora."
+title: "Quem ganha quando a [economia cresce?]"
+dek: "Crescimento mede a expansão da produção. Para saber se a vida melhorou, é preciso acompanhar salários, empregos, patrimônio e quem fica com os resultados."
 author: "Redação MARGEM"
 tema: vida-cotidiana
 publishedAt: 2026-10-03
-cover: retrato-chapeu
+updatedAt: 2026-11-28
+cover: obra
 featured: true
 sources:
-  - { label: "IBGE — Índice Nacional de Preços ao Consumidor Amplo (IPCA)" }
-  - { label: "IBGE — Pesquisa Nacional por Amostra de Domicílios Contínua (PNAD Contínua)" }
+  - { label: "IBGE — Produto Interno Bruto", url: "https://www.ibge.gov.br/explica/pib.php" }
+  - { label: "IBGE — Texto sobre desigualdade de rendimentos na POF (reprodução da divulgação)", url: "https://ifz.org.br/familias-de-maior-renda-recebem-em-media-34-vezes-mais-que-as-de-menor-renda/" }
+  - { label: "IBGE — Rendimento de todas as fontes 2025", url: "https://agenciadenoticias.ibge.gov.br/media/com_mediaibge/arquivos/01a76679f450b86e5fff76c6887b0b2b.pdf" }
+  - { label: "Ipea — Distribuição de renda, desigualdade e pobreza (1995–2024)", url: "https://www.ipea.gov.br/portal/publicacao-item?id=f84595e0-a9fe-44e2-805b-cada6da354c9" }
 ---
 
-PIB, Selic, IPCA e taxa de desocupação resumem fenômenos diferentes. Para interpretar cada número, confira a população, o período e o método usados no cálculo.
+O PIB pode crescer enquanto milhões seguem sem renda suficiente, moradia adequada ou acesso a serviços públicos. Isso não torna o indicador inútil: mostra que ele responde a uma pergunta específica — quanto se produziu — e não à pergunta sobre quem se apropriou do resultado.
 
-## Média não mostra a distribuição
+O [IBGE define o PIB](https://www.ibge.gov.br/explica/pib.php) como medida do valor dos bens e serviços finais produzidos em um território durante certo período. É um indicador de atividade econômica. Ele não informa, por si, quanto cada trabalhador recebeu, quanto ficou com proprietários e credores, nem como o Estado transformou receitas em direitos.
 
-A renda média pode subir sem que todos recebam aumento: os ganhos podem se concentrar no topo ou pessoas com salários menores podem deixar de estar ocupadas. A média, sozinha, não mostra como a renda se distribui.
+## Produzir não é distribuir
 
-Compare a média com a mediana e com os resultados por faixa de renda. Assim fica mais claro quais grupos tiveram aumento.
+Uma expansão da produção pode elevar vendas, emprego e arrecadação. Mas o resultado chega às pessoas por caminhos distintos: salários e benefícios, renda de autônomos, lucros, juros, aluguéis, impostos e serviços públicos. A força de cada caminho depende de como o trabalho é organizado, de quem controla os meios de produção e de quais grupos têm poder para negociar salários, preços e regras.
 
-## O índice mede uma cesta
+Por isso, crescimento agregado não é sinônimo de melhora compartilhada. O PIB pode aumentar sem que os rendimentos dos trabalhadores cresçam no mesmo ritmo. Uma média de renda também pode subir concentrada no topo. Para avaliar o que mudou, é preciso observar distribuição por faixas, mediana, emprego, jornada, renda real e acesso a serviços.
 
-O IPCA acompanha a variação de preços de uma cesta definida pelo IBGE para sua população de referência. A cesta tem pesos baseados nos hábitos de consumo dessa população; não corresponde às compras de cada família.
+## O que a distribuição revela
 
-Uma família que gasta grande parte da renda com comida, transporte e energia pode sentir mais pressão quando esses itens sobem. O IPCA mede a variação dos preços; a composição do orçamento mostra como a alta pesa em cada casa.
+Os primeiros resultados da [POF 2024–2025](https://ifz.org.br/familias-de-maior-renda-recebem-em-media-34-vezes-mais-que-as-de-menor-renda/) mostram o tamanho da distância entre grupos familiares: famílias com rendimento superior a 25 salários mínimos recebiam, em média, 34 vezes o rendimento daquelas com até dois salários mínimos. As três faixas de até seis salários reuniam 70,2% das famílias, mas respondiam por 33,7% do rendimento total e da variação patrimonial; as faixas acima de dez salários eram 14,1% das famílias e concentravam 46,5% desse total.
 
-## Ocupação não mede proteção
+Essas categorias medem rendimentos e variação patrimonial das famílias, não a divisão direta do PIB entre salários e lucros. A diferença é importante: a POF descreve como rendas e patrimônio aparecem nos domicílios; as Contas Nacionais registram produção e renda em outro sistema estatístico. O dado não prova sozinho que o crescimento causou concentração. Ele mostra por que não se pode usar crescimento como atalho para concluir que a população inteira ganhou.
 
-Na PNAD Contínua, pessoas em situações de trabalho diferentes podem ser classificadas como ocupadas: quem tem carteira assinada, trabalha por conta própria ou presta serviços por aplicativo. A taxa de ocupação não informa, sozinha, renda, estabilidade ou acesso a direitos.
+## A pergunta material
 
-## O que conferir
+Quando uma atividade cresce, quem trabalhou mais para produzir? Que parte do valor voltou como salário e proteção? Quem detém os ativos que recebem lucros, juros e aluguéis? O gasto público ampliou escola, saúde, transporte e moradia ou priorizou outros usos? Essas perguntas ligam os indicadores à vida concreta e à relação entre quem produz e quem controla os recursos.
 
-Antes de comparar resultados, confira o que o indicador mede, quem inclui, qual período cobre e qual unidade usa. Depois, leia o número junto com a distribuição e com outras medidas relevantes.
+Também é preciso olhar o período e os preços. Crescimento nominal pode refletir alta de preços; crescimento em volume procura separar essa mudança. PIB per capita divide a produção pela população, mas continua sendo uma média, não o salário recebido por cada pessoa. Nenhuma dessas medidas substitui a análise da distribuição.
 
-## Mesmas pessoas, outras perguntas
+## A conclusão
 
-Um indicador ajuda a responder uma pergunta específica. Para entender quem ganhou, quem perdeu e como as condições de vida mudaram, combine medidas e observe sua distribuição.
+Crescimento é necessário para ampliar a capacidade de produzir bens e financiar direitos, mas não distribui automaticamente seus frutos. Sem aumento real de salários, trabalho protegido e serviços públicos, o indicador pode melhorar sem que a maioria tenha mais poder sobre a própria vida.
+
+Por isso, a MARGEM lê o crescimento junto com a distribuição de renda e patrimônio, as condições de trabalho e o destino da arrecadação. O critério político não deve ser apenas se a economia cresceu, mas se esse crescimento reduziu a distância entre quem trabalha e quem concentra os resultados. Se a produção avança e a riqueza continua concentrada, a promessa de prosperidade não chegou à maioria.

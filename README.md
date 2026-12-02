@@ -4,7 +4,7 @@ Política, economia e vida cotidiana. Site estático em [Astro](https://astro.bu
 
 ## Escopo atual
 
-A MARGEM é um projeto editorial com ponto de vista político declarado. Publica análises, organiza pautas por temas e explica conceitos econômicos com fontes, contexto e limites de interpretação. As pautas atravessam indústria, trabalho, descanso e humanidades sem exigir uma página para cada assunto.
+A MARGEM é um projeto editorial do lado da classe trabalhadora. Publica análises com fontes, contexto e conclusões sobre como política e economia distribuem renda, tempo, propriedade e direitos. As pautas atravessam indústria, trabalho, descanso e humanidades sem exigir uma página para cada assunto.
 
 O site tem:
 

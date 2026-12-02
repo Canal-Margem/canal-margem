@@ -8,28 +8,28 @@ export const site = {
   url: 'https://margem.com.br',
   locale: 'pt-BR',
   signature: ['Política', 'Economia', 'Pessoas'],
-  tagline: 'Outro ponto de vista é possível.',
+  tagline: 'Política e economia pelo lado de quem trabalha.',
   description:
-    'Análises de política e economia a partir do trabalho, da renda, dos serviços públicos e da vida cotidiana.',
+    'Análises de política, economia e políticas públicas a partir da classe trabalhadora, com evidências, referências e conclusões.',
   positioning:
-    'A MARGEM analisa política e economia a partir do trabalho, da renda, dos serviços públicos e da vida cotidiana.',
-  shortDescription: 'Política e economia a partir do trabalho, da renda e da vida cotidiana.',
-  motto: 'Partimos da vida cotidiana para analisar as decisões que a afetam.',
+    'A MARGEM analisa política, economia e políticas públicas do lado da classe trabalhadora. Investiga quem trabalha, quem decide, quem concentra recursos e como as decisões distribuem renda, tempo e direitos.',
+  shortDescription: 'Política e economia do lado da classe trabalhadora.',
+  motto: 'A riqueza é produzida pelo trabalho. Quem fica com ela é disputa política.',
 } as const;
 
 export const hero = {
-  headline: 'O que os números\n[não contam]',
-  subheadline: 'Análises de política e economia a partir da vida cotidiana.',
+  headline: 'Quem decide\n[quem ganha?]',
+  subheadline: 'Análises de política e economia do lado da classe trabalhadora.',
   stack: ['Trabalho', 'Cidade', 'Renda', 'Democracia', 'Vida real'],
 } as const;
 
 export const keyPhrases = [
-  'A vida real também é política.',
-  'O que os números não contam.',
-  'Economia é gente.',
-  'Evidências, contexto e interpretação.',
-  'Da margem também se constrói um país.',
-  'Mesmas pessoas. Outras perguntas.',
+  'A riqueza é produzida pelo trabalho. Quem fica com ela é disputa política.',
+  'Quem trabalha, quem decide, quem recebe.',
+  'Dados com contexto. Análises com conclusão.',
+  'Direitos e serviços públicos também são riqueza social.',
+  'Política e economia pelo lado de quem trabalha.',
+  'Sem falsa neutralidade diante da desigualdade.',
 ] as const;
 
 export type NavItem = { label: string; href: string };

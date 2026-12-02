@@ -6,13 +6,13 @@ import Photo from '@/components/ui/Photo.astro';
 
 <EntendaLayout
   title="Entenda política e economia"
-  description="Conceitos para interpretar índices econômicos: o que medem, quais limites têm e como comparar períodos e populações."
+  description="Conceitos de política e economia para entender o que índices medem, seus limites e como produção, renda e poder se distribuem entre grupos sociais."
 >
   <section class="entenda-intro" aria-label="Economia no cotidiano">
     <div>
       <p class="label">Economia é gente</p>
       <p class="entenda-intro__title">Toda pergunta começa na vida real.</p>
-      <p>Entenda inflação, PIB, renda, juros e outros termos usados nas análises.</p>
+      <p>Entenda inflação, PIB, renda, juros e outros termos para interpretar quem trabalha, quem recebe e como os indicadores são construídos.</p>
       <a href="#conceitos">Explore os conceitos <span aria-hidden="true">↓</span></a>
     </div>
     <Photo photo="mercado-paulista" ratio="3/2" sizes="(max-width: 760px) 100vw, 45vw" widths={[480, 800, 1200]} credit />
@@ -20,7 +20,7 @@ import Photo from '@/components/ui/Photo.astro';
 
   <section id="conceitos" aria-labelledby="conceitos-title">
     <h2 id="conceitos-title">Comece pela sua dúvida</h2>
-    <p>Leia definições, exemplos e cuidados de interpretação.</p>
+    <p>Leia definições, exemplos e limites. Um indicador descreve uma parte da economia; as condições de vida dependem também de como recursos e decisões são distribuídos.</p>
     <div class="concept-grid">
       {concepts.map((concept) => <article class="concept-card">
         <h3><a href={`/entenda/${concept.slug}`}>{concept.title}</a></h3>
@@ -32,7 +32,7 @@ import Photo from '@/components/ui/Photo.astro';
 
   <section aria-labelledby="leitura-title">
     <h2 id="leitura-title">Um índice não conta tudo</h2>
-    <p>Antes de comparar números, confira a população, o período, o método e a distribuição que cada medida apresenta.</p>
+    <p>Antes de comparar números, confira a população, o período, o método e a distribuição. Depois pergunte quem produz, quem decide e quem se apropria dos resultados.</p>
     <p><a href="/entenda/como-ler-os-dados">Como ler índices econômicos e seus limites</a></p>
     <p><a href="/analises">Leia as análises da MARGEM</a></p>
   </section>

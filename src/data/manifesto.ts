@@ -1,6 +1,6 @@
 /**
  * Manifesto editorial — fonte única para a página /manifesto e o trecho da home.
- * Teses curtas (2–5 palavras no título), argumento antes de conclusão.
+ * Teses editoriais: posição explícita, argumento e conclusão.
  */
 
 export type Thesis = {
@@ -9,37 +9,37 @@ export type Thesis = {
 };
 
 export const manifesto = {
-  title: 'Outro ponto de vista é [possível]',
+  title: 'Do lado de quem [trabalha]',
   opening:
-    'O debate sobre política e economia costuma começar por indicadores, leis e decisões oficiais. A MARGEM também parte das condições que esses números resumem: trabalho, renda, moradia, serviços e tempo.',
+    'A política e a economia organizam a vida material: definem quem trabalha, quem controla recursos, quem recebe os resultados e quem arca com os custos. A MARGEM parte das condições da classe trabalhadora e assume posição diante dessas disputas.',
   theses: [
     {
-      title: 'A vida real também é política',
-      body: 'Política aparece no preço da passagem, na fila do posto de saúde, no aluguel e na escala de trabalho. Começamos a análise por essas condições.',
+      title: 'A vida real é política',
+      body: 'Política aparece no preço da passagem, na fila do posto de saúde, no aluguel, no salário e na escala de trabalho. Essas condições são produzidas por decisões sobre orçamento, propriedade e organização do trabalho; não são fatos isolados da vida privada.',
     },
     {
-      title: 'Economia é gente',
-      body: 'Juros, índices e projeções afetam o que as pessoas podem comprar, onde vivem e quanto trabalham. Explicamos os números a partir dessas condições.',
+      title: 'Quem produz, quem controla',
+      body: 'O trabalho produz bens, serviços e riqueza; a propriedade e as regras econômicas organizam quem decide sobre a produção e quem se apropria de seus resultados. A análise começa por essa relação e por seus efeitos na renda, no tempo e nos direitos.',
     },
     {
-      title: 'Perguntas e evidências',
-      body: 'Começamos por perguntas concretas — quem paga, quem ganha, quem decide — e mostramos as evidências e o raciocínio que sustentam a conclusão.',
+      title: 'Perguntas concretas, conclusões claras',
+      body: 'Perguntamos quem paga, quem ganha, quem decide e quem trabalha. Apresentamos as evidências e o raciocínio, respondemos aos argumentos contrários e concluímos o que os dados permitem afirmar.',
     },
     {
-      title: 'Dado com contexto',
-      body: 'Identificamos a fonte, o período, a população e o método. Também explicamos o que o dado não permite concluir.',
+      title: 'Dados com contexto e limites',
+      body: 'Identificamos fonte, período, população e método. Explicamos o que cada indicador mede, quem fica de fora e quais conclusões ele sustenta — e não usamos seus limites para fugir de uma conclusão bem fundamentada.',
     },
     {
-      title: 'Contraponto honesto',
-      body: 'Apresentamos os argumentos contrários em sua forma mais consistente e respondemos ao que eles dizem. Quem lê pode avaliar o debate por conta própria.',
+      title: 'Contraponto com resposta',
+      body: 'Apresentamos argumentos contrários em sua forma mais consistente e respondemos ao que eles dizem. Não fingimos que interesses de trabalhadores e grandes grupos econômicos são equivalentes nem chamamos ausência de posição de equilíbrio.',
     },
     {
-      title: 'Ponto de vista, sem bandeira',
-      body: 'A MARGEM não tem vínculo partidário e declara seu ponto de vista: o de quem vive de salário, depende de serviços públicos e mora longe do centro das decisões.',
+      title: 'Posição de classe, sem campanha',
+      body: 'A MARGEM não é órgão de partido nem espaço de campanha eleitoral. Seu ponto de vista é declarado: estamos ao lado da classe trabalhadora, de quem vive do próprio trabalho e depende de direitos e serviços públicos. Não defendemos a neutralidade entre quem trabalha e quem concentra riqueza e poder.',
     },
     {
-      title: 'Da margem se constrói um país',
-      body: 'A perspectiva de quem vive à margem mostra efeitos que o centro do debate costuma ignorar. As decisões precisam considerar essas experiências.',
+      title: 'A margem constrói o país',
+      body: 'A perspectiva de quem vive à margem mostra quem arca com os custos que o centro do debate costuma ignorar. Uma política deve ser julgada também pelo efeito concreto que produz na vida da maioria trabalhadora.',
     },
   ] satisfies Thesis[],
   closing: 'Mesmas pessoas. Outras perguntas.',
@@ -47,12 +47,19 @@ export const manifesto = {
 
 /** Critérios de revisão, não uma sequência obrigatória de seções. */
 export const editorialChecks = [
-  'Qual pergunta a análise responde?',
-  'Que fontes sustentam os fatos?',
-  'A que período, população e método os dados se referem?',
-  'O que os dados não mostram?',
-  'Que argumentos contrários merecem resposta?',
-  'Onde termina a evidência e começa a interpretação?',
+  'Qual conflito material e qual pergunta a análise esclarece?',
+  'Quem trabalha, quem decide e quem se apropria dos resultados?',
+  'Quem paga os custos e quem recebe os benefícios?',
+  'Que fontes, período, população e método sustentam os fatos?',
+  'Que argumento contrário merece resposta e o que a evidência responde?',
+  'Qual conclusão está sustentada e quais são os limites da interpretação?',
 ] as const;
 
-export const voice = ['Crítico', 'Claro', 'Humano', 'Popular', 'Objetivo', 'Contextual'] as const;
+export const voice = [
+  'Crítico',
+  'Claro',
+  'Humano',
+  'Popular',
+  'Posicionado',
+  'Conclusivo',
+] as const;

@@ -10,13 +10,13 @@ const [temas, counts] = await Promise.all([getTemas(), getTemaCounts()]);
 
 <BaseLayout
   title="Temas"
-  description="Os temas editoriais da MARGEM: trabalho, custo de vida, habitação, cidade, tecnologia e trabalho, tributação e vida cotidiana."
+  description="Temas da MARGEM sobre trabalho, custo de vida, habitação, cidade, tecnologia, tributação e vida cotidiana, vistos pelas condições e interesses da classe trabalhadora."
   image="avenida-paulista"
 >
   <PageHeader
     label="Temas"
     title="Política começa na [vida real]"
-    lede="Cada tema parte de uma pergunta concreta e reúne análises sobre as evidências e as decisões que afetam a vida cotidiana."
+    lede="Cada tema parte de um conflito concreto e reúne análises sobre quem decide, quem recebe os benefícios e quem suporta os custos."
     aside={`${padIndex(temas.length)} temas`}
   />
 

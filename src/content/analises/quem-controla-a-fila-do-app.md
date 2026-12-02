@@ -1,24 +1,42 @@
 ---
 title: "Quem controla [a fila do app?]"
-dek: "Plataformas distribuem tarefas, registram avaliações e podem condicionar o acesso ao trabalho. As regras do aplicativo também organizam a jornada e a renda."
+dek: "Aplicativos organizam tarefas, pagamentos e avaliações. Os dados do IBGE mostram jornadas mais longas e menor remuneração por hora para trabalhadores plataformizados."
 author: "Redação MARGEM"
 tema: tecnologia-e-trabalho
 publishedAt: 2026-11-17
-cover: multidao-rua
+updatedAt: 2026-11-28
+cover: vendedor-rua
 sources:
+  - { label: "IBGE — Trabalho por meio de plataformas digitais 2025", url: "https://www.ibge.gov.br/estatisticas/sociais/trabalho/17270-pnad-continua.html?=&t=publicacoes" }
   - { label: "IBGE — Trabalho por meio de plataformas digitais 2024", url: "https://agenciadenoticias.ibge.gov.br/media/com_mediaibge/arquivos/59722d4ac24bd853f52f54f12b9514f7.pdf" }
-  - { label: "OIT — The Algorithmic Management of Work and its Implications in Different Contexts", url: "https://www.ilo.org/publications/algorithmic-management-work-and-its-implications-different-contexts" }
-  - { label: "OIT — The role of digital labour platforms in transforming the world of work", url: "https://www.ilo.org/resource/role-digital-labour-platforms-transforming-world-work-0" }
+  - { label: "OIT — Gestão algorítmica do trabalho", url: "https://www.ilo.org/publications/algorithmic-management-work-and-its-implications-different-contexts" }
+  - { label: "Fairwork Brasil — Relatório 2025", url: "https://fair.work/wp-content/uploads/sites/17/2025/09/Fairwork-Brazil-Report-PT-2025-V4-FINALFINAL.pdf" }
 ---
 
-No trabalho por aplicativo, a plataforma pode definir quais tarefas aparecem, os valores ofertados e como as avaliações afetam o acesso a novos serviços. O uso de sistemas digitais para coordenar esse trabalho é chamado de gestão algorítmica. A OIT também identifica práticas semelhantes em empresas tradicionais.
+Um aplicativo pode parecer apenas uma ferramenta que conecta cliente e trabalhador. Na prática, a plataforma também organiza o acesso às tarefas, define como o serviço é oferecido e registra avaliações que podem influenciar novas oportunidades. A pergunta política é quem escreve essas regras, quem pode contestá-las e quem assume os custos quando o trabalho não rende.
 
-## O alcance do trabalho por plataforma
+Em 2025, cerca de 1,96 milhão de pessoas utilizaram plataformas digitais de serviço em atividade principal ou secundária. A pesquisa passou a captar também o trabalho secundário e investigou plataformas de comércio eletrônico; por isso, o total não pode ser comparado diretamente com os 1,7 milhão de 2024, quando o recorte se limitava ao trabalho principal. Considerando apenas o trabalho principal, o recorte comparável é de 1,8 milhão em 2025, ante 1,7 milhão em 2024. O IBGE classifica essas estatísticas como experimentais.
 
-No terceiro trimestre de 2024, 1,7 milhão de pessoas tinham o trabalho por meio de plataformas digitais de serviços como atividade principal, segundo o IBGE. Eram 1,9% da população ocupada no setor privado considerada pela pesquisa. O levantamento conta o trabalho principal ou único e dimensiona essa forma de ocupação; não mede o efeito de cada algoritmo.
+## O que os números mostram sobre o trabalho
 
-## Flexibilidade e prestação de contas
+No trabalho principal, pessoas plataformizadas trabalharam em média 44,7 horas por semana em 2025, contra 39,3 horas entre as não plataformizadas do setor privado. O rendimento mensal médio foi praticamente igual: R$ 3.147 para plataformizados e R$ 3.148 para os demais. Com mais horas para obter valor mensal semelhante, o rendimento médio por hora ficou em R$ 16,20, ante R$ 18,40 — cerca de 12% a menos.
 
-Alguns aplicativos permitem que a pessoa escolha quando se conectar; a plataforma define como distribui tarefas e quais critérios afetam o acesso e o pagamento. Regras claras e um canal de revisão ajudam o trabalhador a planejar a renda e contestar decisões.
+Essas médias não descrevem todos os motoristas, entregadores ou prestadores de serviço. Há diferenças entre ocupações, cidades, plataformas e formas de remuneração; os números também não demonstram que o aplicativo, sozinho, causou cada diferença. Eles indicam, porém, que a promessa de autonomia precisa ser avaliada junto com jornada, renda por hora e proteção social, e não apenas pela possibilidade de escolher quando abrir o app.
 
-A classificação do IBGE identifica quem trabalha por plataformas, mas não determina se existe vínculo de emprego.
+## Flexibilidade sob regras privadas
+
+Para algumas pessoas, poder escolher quando se conectar ajuda a conciliar trabalho e outras responsabilidades. Mas a flexibilidade não elimina a dependência de uma plataforma quando ela concentra clientes, distribui as chamadas e define critérios que afetam pagamento ou acesso à próxima tarefa. O trabalhador pode escolher o horário e, ao mesmo tempo, ter pouco controle sobre o preço do serviço, o prazo, a avaliação ou a desativação da conta.
+
+É essa organização mediada por sistemas digitais que estudos do trabalho chamam de gestão algorítmica. O algoritmo não é uma força sem dono: a empresa define objetivos, variáveis e consequências. Quando as regras são opacas, trabalhadores têm dificuldade para prever a renda, corrigir erros e negociar em condições de igualdade. O relatório Fairwork também avalia transparência, condições, contratos, gestão e representação coletiva; suas avaliações complementam, mas não substituem, as estatísticas oficiais.
+
+## Quem assume os riscos
+
+Uma corrida ou entrega pode exigir veículo, combustível, manutenção, telefone, internet e tempo de espera. Esses custos ficam com a pessoa que trabalha, enquanto a plataforma controla partes decisivas do encontro entre serviço, cliente e pagamento. O valor recebido precisa ser lido depois desses custos e junto com as horas conectadas e não conectadas que são necessárias para completar a jornada.
+
+A classificação estatística do IBGE identifica trabalho realizado por meio de plataformas; ela não decide se há vínculo de emprego em cada relação. Essa questão depende das condições concretas e da legislação aplicável. Separar a definição estatística da discussão jurídica evita que a empresa use o rótulo “autônomo” como resposta automática sobre direitos.
+
+## A conclusão
+
+Flexibilidade não é sinônimo de poder. Quando uma empresa controla a infraestrutura digital, os clientes e as regras de acesso ao trabalho, a negociação entre ela e cada trabalhador não acontece em condições equivalentes. A tecnologia pode organizar o serviço; não deve servir para esconder quem decide nem transferir todos os riscos a quem trabalha.
+
+Uma regulação justa precisa assegurar remuneração por hora que considere os custos e o tempo de trabalho, transparência sobre critérios automatizados, possibilidade real de revisão de decisões e liberdade de organização coletiva. O debate não se encerra dizendo que o aplicativo oferece autonomia: os dados de 2025 apontam jornadas maiores e menor retorno por hora. O ponto de partida deve ser proteger quem produz o serviço e limitar o poder privado de definir unilateralmente as condições.

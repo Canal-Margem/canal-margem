@@ -3,56 +3,56 @@
     "id": "trabalho",
     "order": 1,
     "name": "Trabalho",
-    "question": "Quem trabalha, por quanto tempo e em que condições?",
-    "summary": "Jornadas, escalas, informalidade, sindicatos e condições de trabalho.",
+    "question": "Quem controla o trabalho e quem recebe seus resultados?",
+    "summary": "Jornadas, salários, informalidade, organização coletiva e a disputa pelo tempo e pela riqueza produzida.",
     "cover": "obra"
   },
   {
     "id": "custo-de-vida",
     "order": 2,
     "name": "Custo de vida",
-    "question": "Por que os preços sobem e quem sente mais?",
-    "summary": "Preços de comida, energia e transporte e o peso deles no orçamento.",
+    "question": "Quem consegue acompanhar a alta dos preços?",
+    "summary": "Preços, salários e orçamento: quem consegue absorver as altas e quem precisa cortar necessidades.",
     "cover": "feira-peixe"
   },
   {
     "id": "habitacao",
     "order": 3,
     "name": "Habitação",
-    "question": "Quem pode morar onde?",
-    "summary": "Aluguel, déficit habitacional, imóveis vazios e acesso à moradia perto de trabalho e serviços.",
+    "question": "Quem consegue morar perto de trabalho e serviços?",
+    "summary": "Propriedade, aluguel, déficit habitacional e disputa por terra, moradia e acesso à cidade.",
     "cover": "morro-casas"
   },
   {
     "id": "cidade",
     "order": 4,
     "name": "Cidade",
-    "question": "A cidade é desenhada para quem?",
-    "summary": "Mobilidade, tempo de deslocamento, espaço público e as decisões que moldam a rotina urbana.",
+    "question": "Quem alcança empregos, serviços e espaços da cidade?",
+    "summary": "Mobilidade, tempo de deslocamento, moradia e investimento público que distribuem acesso e oportunidades.",
     "cover": "avenida-paulista"
   },
   {
     "id": "tecnologia-e-trabalho",
     "order": 5,
     "name": "Tecnologia e trabalho",
-    "question": "Quem define as regras do trabalho em um app?",
-    "summary": "Como plataformas, automação e inteligência artificial organizam o trabalho e afetam quem trabalha.",
-    "cover": "motorista-onibus"
+    "question": "Quem controla as regras e os dados do trabalho por aplicativo?",
+    "summary": "Como plataformas e sistemas automatizados organizam tarefas, remuneração, avaliação e direitos de quem trabalha.",
+    "cover": "vendedor-rua"
   },
   {
     "id": "tributacao",
     "order": 6,
     "name": "Tributação",
-    "question": "Quem paga a conta?",
-    "summary": "Como os impostos sobre consumo, renda e patrimônio são distribuídos entre as pessoas.",
-    "cover": "loterica-noite"
+    "question": "Quem financia o Estado e quem recebe seus serviços?",
+    "summary": "Tributos sobre consumo, renda e patrimônio: quem contribui proporcionalmente mais e como a arrecadação vira direitos.",
+    "cover": "mercado-paulista"
   },
   {
     "id": "vida-cotidiana",
     "order": 7,
     "name": "Vida cotidiana",
-    "question": "Onde a política aparece no seu dia?",
-    "summary": "Como decisões econômicas aparecem no transporte, nas contas e no orçamento de cada dia.",
+    "question": "Como decisões econômicas mudam a vida de quem trabalha?",
+    "summary": "Como preços, salários, serviços e políticas públicas distribuem renda, tempo e segurança no cotidiano.",
     "cover": "sombras-calcada"
   }
 ]

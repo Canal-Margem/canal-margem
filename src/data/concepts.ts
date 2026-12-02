@@ -25,7 +25,7 @@ const fiscal = {
   url: 'https://www.bcb.gov.br/estatisticas/estatisticasfiscais',
 };
 
-export const conceptEditorial = { author: 'MARGEM', reviewedAt: '2026-11-17' };
+export const conceptEditorial = { author: 'MARGEM', reviewedAt: '2026-11-28' };
 
 export const concepts: Concept[] = [
   {
@@ -33,17 +33,18 @@ export const concepts: Concept[] = [
     title: 'Inflação',
     question: 'Por que o dinheiro compra menos?',
     definition:
-      'Inflação é o aumento dos preços de bens e serviços ao longo do tempo. Um índice como o IPCA reúne mudanças de muitos preços em uma cesta de consumo, com pesos diferentes.',
+      'Inflação é o aumento generalizado dos preços de bens e serviços ao longo do tempo. O IPCA acompanha uma cesta de consumo com itens e pesos definidos a partir dos gastos da população de referência; não mede a compra de uma família específica.',
     importance:
-      'Quando os preços sobem e a renda não acompanha, fica mais difícil manter as mesmas compras. A cesta de cada família pode diferir da cesta do índice.',
+      'Quando preços sobem acima dos rendimentos, o salário compra menos. O impacto varia conforme a renda e a parte do orçamento destinada a itens essenciais: uma família que gasta quase tudo com comida, moradia e transporte tem menos margem para absorver aumentos.',
     interpretation:
-      'Confira o índice e o período: inflação do mês e acumulada em 12 meses são medidas distintas. Uma taxa positiva menor indica que os preços continuam subindo, mais devagar.',
+      'Confira qual índice e período estão sendo comparados. Inflação mensal e acumulada em 12 meses são medidas diferentes. Uma taxa positiva menor significa que os preços sobem mais devagar, não que caíram; compare também a evolução da renda real e os pesos de cada grupo de consumo.',
     example:
       'Uma cesta de R$ 100 que sobe 10% passa a R$ 110. Se depois sobe 5%, chega a R$ 115,50: a inflação diminuiu, mas a cesta não ficou mais barata.',
     pitfalls: [
       'Confundir inflação menor com queda de preços.',
       'Somar taxas mensais para obter a acumulada; as variações se compõem.',
       'Tratar o IPCA como a mudança exata dos gastos de toda família.',
+      'Concluir que a população ganhou poder de compra sem comparar preços, salários e transferências.',
     ],
     related: ['renda-real', 'renda-nominal', 'selic'],
     sources: [inflation],
@@ -53,17 +54,18 @@ export const concepts: Concept[] = [
     title: 'Renda real',
     question: 'Ganhar mais significa comprar mais?',
     definition:
-      'Renda real é a renda ajustada por um índice de preços para expressar poder de compra em uma base de referência. O ajuste permite comparar valores de períodos diferentes.',
+      'Renda real é o rendimento ajustado pela variação de preços para expressar poder de compra em uma base comum. O cálculo converte valores nominais de períodos diferentes, usando um índice e um método definidos.',
     importance:
-      'Um aumento em reais pode apenas repor preços mais altos. A renda real ajuda a distinguir esse efeito de um ganho de poder de compra.',
+      'Um aumento no contracheque pode apenas recompor uma parte da inflação. A renda real ajuda a identificar se o rendimento compra mais, mas a média de um grupo não garante que cada trabalhador tenha recebido o mesmo ganho.',
     interpretation:
-      'Compare valores na mesma base de preços e confira o deflator. Séries diferentes podem usar índices, populações e métodos distintos.',
+      'Compare valores na mesma base e confira o deflator, a população e a definição de rendimento. O resultado pode variar entre faixas de renda, ocupações e regiões; leia médias junto com mediana, distribuição e jornada de trabalho.',
     example:
       'Se a renda passa de R$ 1.000 para R$ 1.100 e os preços da referência sobem 10%, o poder de compra fica igual. Os R$ 100 adicionais não são ganho real.',
     pitfalls: [
       'Comparar reais de bases diferentes.',
       'Trocar o deflator de uma série sem preservar seu método.',
       'Confundir a média dos ocupados com o ganho de cada pessoa.',
+      'Tratar poder de compra como medida suficiente de segurança no trabalho ou acesso a serviços.',
     ],
     related: ['renda-nominal', 'inflacao', 'desigualdade'],
     sources: [income, inflation],
@@ -73,17 +75,18 @@ export const concepts: Concept[] = [
     title: 'Renda nominal',
     question: 'O que o valor em reais conta?',
     definition:
-      'Renda nominal é o valor em dinheiro no período a que se refere, sem descontar a mudança dos preços. Ela informa a quantia recebida ou definida, como o piso salarial de um mês.',
+      'Renda nominal é o valor em dinheiro recebido ou definido em determinado período, sem descontar mudanças de preços. Pode ser salário, rendimento de trabalho, benefício ou renda domiciliar; essas medidas não são intercambiáveis.',
     importance:
-      'Esse valor entra no orçamento e no pagamento das contas. Para saber se ele compra mais ao longo do tempo, também precisamos conhecer a inflação.',
+      'É o valor que aparece no orçamento e no pagamento das contas. Para saber se trabalhadores ganharam poder de compra, é preciso compará-lo com os preços e observar quem recebeu os aumentos, não apenas a média nacional.',
     interpretation:
-      'Confira se a renda é habitual ou efetivamente recebida, individual ou domiciliar. Relacione preços e renda nominal do mesmo período antes de calcular uma proporção.',
+      'Confira se o dado é bruto ou líquido, habitual ou efetivamente recebido, individual ou domiciliar. Compare rendimentos e preços no mesmo intervalo e pergunte como salários, lucros, aluguéis e transferências compõem a renda observada.',
     example:
       'Uma renda que passa de R$ 2.000 para R$ 2.100 aumenta 5% em termos nominais. Sem a mudança dos preços, esse dado não informa se houve ganho de poder de compra.',
     pitfalls: [
       'Chamar todo aumento nominal de ganho real.',
       'Confundir salário mínimo com rendimento médio.',
       'Misturar renda individual com renda domiciliar por pessoa.',
+      'Usar crescimento da renda média para afirmar que todos os grupos foram beneficiados.',
     ],
     related: ['renda-real', 'inflacao'],
     sources: [income],
@@ -93,17 +96,18 @@ export const concepts: Concept[] = [
     title: 'PIB',
     question: 'O que significa a economia crescer?',
     definition:
-      'O Produto Interno Bruto mede o valor dos bens e serviços finais produzidos em um território durante um período. É uma medida de produção, não um estoque de riqueza.',
+      'O Produto Interno Bruto mede o valor dos bens e serviços finais produzidos em um território durante um período. É uma medida de produção e renda gerada, não um estoque de riqueza nem uma contagem de quanto cada pessoa recebeu.',
     importance:
-      'Ajuda a acompanhar a atividade econômica. Para entender as condições de vida, é preciso olhar também para renda, distribuição e população.',
+      'Ajuda a acompanhar se a produção se expandiu ou recuou. Mas a atividade econômica é organizada por relações de trabalho e propriedade: o PIB não mostra sozinho quanto foi para salários, lucros, juros ou serviços públicos.',
     interpretation:
-      'Separe valores a preços correntes de mudanças em volume, que descontam o efeito dos preços. Confira também se a comparação é anual ou trimestral.',
+      'Separe valores a preços correntes de mudanças em volume, que descontam a variação dos preços. Confira período, setor e revisões da série; depois compare o resultado com emprego, salários reais, produtividade, distribuição de renda e investimento público.',
     example:
       'Se a produção mantém a quantidade e apenas seus preços dobram, seu valor nominal dobra. Isso não significa que o volume produzido dobrou.',
     pitfalls: [
       'Tratar o PIB como dinheiro disponível para gastar.',
       'Confundir crescimento nominal com crescimento em volume.',
       'Concluir que toda pessoa ganhou renda quando o PIB cresceu.',
+      'Apresentar o PIB per capita como pagamento recebido por cada habitante.',
     ],
     related: ['pib-per-capita', 'desigualdade'],
     sources: [gdp],
@@ -113,17 +117,18 @@ export const concepts: Concept[] = [
     title: 'PIB per capita',
     question: 'Produção por pessoa é renda de cada pessoa?',
     definition:
-      'PIB per capita é o PIB dividido pela população. Expressa a produção média por habitante, sem indicar como ela é distribuída.',
+      'PIB per capita é o PIB dividido pela população. Expressa a produção média por habitante, mas não revela como essa produção e a renda gerada são distribuídas entre trabalhadores, proprietários e grupos sociais.',
     importance:
-      'Permite ler a produção considerando o tamanho da população. Uma produção total maior pode acompanhar uma produção por habitante menor.',
+      'Permite comparar o valor médio da produção levando em conta o tamanho da população. É útil para algumas comparações, mas médias podem conviver com pobreza e concentração de renda, inclusive quando o indicador cresce.',
     interpretation:
-      'Separe a produção por habitante da renda recebida pelas pessoas. O valor médio não mostra como a produção e a renda são distribuídas.',
+      'Separe produção média de rendimento efetivamente recebido. Leia o indicador junto com salários, renda domiciliar por faixa, pobreza, acesso a serviços e distribuição patrimonial; nenhum valor médio mostra por si quem controla os recursos.',
     example:
       'Uma economia com produção de R$ 1.000 e dez habitantes tem PIB per capita de R$ 100. Isso não significa que cada habitante recebeu R$ 100.',
     pitfalls: [
       'Ler a média como pagamento recebido por cada pessoa.',
       'Ignorar diferenças de distribuição da renda.',
       'Comparar taxas em volume com valores em reais correntes.',
+      'Usar melhora do indicador para encerrar o debate sobre desigualdade e condições de vida.',
     ],
     related: ['pib', 'desigualdade'],
     sources: [gdp],
@@ -133,17 +138,18 @@ export const concepts: Concept[] = [
     title: 'Dívida pública',
     question: 'O que o governo deve e como se financia?',
     definition:
-      'Dívida pública é o conjunto de obrigações financeiras dos governos em uma data. Pode incluir títulos e contratos, com diferentes prazos e formas de remuneração.',
+      'Dívida pública é o conjunto de obrigações financeiras de governos em determinada data. Pode incluir títulos e contratos com prazos e formas de remuneração diferentes; o conceito e a abrangência mudam conforme a estatística consultada.',
     importance:
-      'O custo e o vencimento dessas obrigações influenciam o financiamento do Estado. Parte da dívida que vence pode ser refinanciada por novas emissões.',
+      'A dívida financia compromissos públicos e tem custos que entram no orçamento. Juros e vencimentos afetam as escolhas fiscais; quem detém os títulos também importa, porque o pagamento de juros transfere renda pública aos credores.',
     interpretation:
-      'Confira o conceito: dívida bruta, líquida e Dívida Pública Federal têm abrangências diferentes. O estoque é medido em uma data; déficit é um resultado ao longo de um período.',
+      'Confira se o dado é dívida bruta, líquida, federal ou de outro conjunto de governos. Diferencie estoque, medido numa data, de déficit, medido ao longo de um período. Para avaliar efeitos, observe juros pagos, perfil dos credores, prazo, moeda, receitas e composição do gasto público.',
     example:
       'Refinanciar R$ 100 que vencem, emitindo outros R$ 100, substitui uma obrigação. O valor emitido, sozinho, não revela o aumento líquido da dívida.',
     pitfalls: [
       'Confundir dívida do governo com dívidas das famílias.',
       'Tratar toda emissão como novo gasto.',
       'Comparar percentuais do PIB sem observar também o denominador.',
+      'Apresentar a dívida como se fosse, por si só, prova de que serviços públicos devem ser cortados.',
     ],
     related: ['deficit', 'juros', 'pib'],
     sources: [
@@ -156,17 +162,18 @@ export const concepts: Concept[] = [
     title: 'Déficit',
     question: 'Qual é a diferença entre déficit e dívida?',
     definition:
-      'Déficit é um resultado negativo das contas públicas em um período. O resultado primário exclui os juros; o resultado nominal também considera os juros nominais apropriados.',
+      'Déficit é o resultado negativo das contas públicas durante um período. O resultado primário compara receitas e despesas sem juros; o nominal também incorpora os juros nominais apropriados.',
     importance:
-      'Ajuda a compreender as necessidades de financiamento do setor público. A leitura depende de quais entes e quais contas entram na apuração.',
+      'Indica uma necessidade de financiamento segundo um recorte contábil, mas não explica sozinho por que o saldo ocorreu nem quem se beneficiou das despesas. Cortes e aumento de receitas têm efeitos diferentes sobre emprego, renda e serviços.',
     interpretation:
-      'Confira se o número é primário ou nominal, o período e a abrangência institucional. Déficit é um fluxo; dívida é um estoque, que também pode mudar por outros ajustes.',
+      'Confira se o número é primário ou nominal, o período, as instituições incluídas e como foram tratados os juros. Compare receitas e despesas por função: um mesmo saldo pode resultar de menos arrecadação, juros maiores ou expansão de serviços e investimento.',
     example:
       'Se receitas e despesas primárias se igualam, o resultado primário é zero. Com R$ 10 de juros líquidos apropriados, o resultado nominal pode ser deficitário em R$ 10.',
     pitfalls: [
       'Usar déficit primário e nominal como sinônimos.',
       'Confundir o resultado de um mês com o acumulado do ano.',
       'Inferir qualidade de cada gasto apenas pelo saldo agregado.',
+      'Tratar qualquer déficit como justificativa automática para cortar políticas sociais.',
     ],
     related: ['divida-publica', 'juros', 'pib'],
     sources: [fiscal],
@@ -176,17 +183,18 @@ export const concepts: Concept[] = [
     title: 'Juros',
     question: 'Quanto custa usar dinheiro ao longo do tempo?',
     definition:
-      'Juros são a remuneração pelo uso de dinheiro durante um período. Para quem toma um empréstimo, compõem seu custo; para quem empresta, compõem o retorno.',
+      'Juros são a remuneração pelo uso do dinheiro durante um período. Para quem toma crédito, são custo; para quem empresta ou mantém certos títulos, podem ser rendimento. A taxa contratada, o prazo, as tarifas e os riscos alteram o valor final.',
     importance:
-      'Mudam o valor a pagar por uma dívida e a remuneração de aplicações. Prazo e forma de capitalização alteram o resultado.',
+      'Afetam dívidas de famílias e empresas, investimento e remuneração de ativos financeiros. A mesma taxa não afeta todos da mesma forma: devedores podem pagar mais, enquanto credores recebem renda financeira, e as mudanças se espalham pela economia com ritmos diferentes.',
     interpretation:
-      'Leia a taxa junto com sua periodicidade. Em juros compostos, os juros passam a integrar a base do período seguinte. O custo efetivo total do crédito inclui também outros encargos.',
+      'Leia taxa e periodicidade juntas, compare o custo efetivo total e confira se a taxa é nominal ou real. Para interpretar os efeitos sociais, identifique quem toma crédito, quem recebe juros e que atividade está sendo financiada.',
     example:
       'R$ 100 a 10% ao mês, sem pagamentos, tornam-se R$ 110 após um mês e R$ 121 após dois, sob juros compostos.',
     pitfalls: [
       'Comparar taxa mensal com anual diretamente.',
       'Confundir taxa de juros com o custo total do empréstimo.',
       'Achar que a Selic é a taxa cobrada em todo crédito.',
+      'Falar de juros como se fossem somente um preço técnico, sem identificar devedor e credor.',
     ],
     related: ['selic', 'inflacao', 'divida-publica'],
     sources: [
@@ -201,17 +209,18 @@ export const concepts: Concept[] = [
     title: 'Selic',
     question: 'Por que a taxa básica aparece nas notícias?',
     definition:
-      'A Selic é a taxa básica de juros da economia brasileira. O Copom define uma meta, e o Banco Central atua para que a taxa efetiva das operações de referência fique próxima dela.',
+      'A Selic é a taxa básica de juros do Brasil. O Copom define uma meta para a taxa Selic, e o Banco Central atua para manter a taxa efetiva das operações de referência próxima desse alvo.',
     importance:
-      'Ela influencia outras taxas, o custo do crédito e decisões de consumo e investimento. É um instrumento da política monetária para o controle da inflação.',
+      'Ela influencia outras taxas, o crédito, o custo de financiar o Estado e decisões de consumo e investimento. A política monetária afeta preços e atividade, mas seus custos não recaem igualmente sobre trabalhadores, devedores, empresas e detentores de ativos.',
     interpretation:
-      'Diferencie a meta da taxa efetiva e confira o período de vigência. Uma mudança influencia a economia ao longo do tempo; o efeito não é imediato nem igual para todos.',
+      'Diferencie meta e taxa efetiva, confira a data de vigência e não atribua toda mudança de preços à Selic. Analise inflação, atividade, crédito, emprego e distribuição de renda; os efeitos variam por setor, contrato e posição econômica.',
     example:
       'Uma mudança na meta não altera automaticamente, na mesma proporção, a prestação de um contrato já firmado. As condições do contrato também importam.',
     pitfalls: [
       'Confundir Selic com juros do cartão ou de qualquer financiamento.',
       'Tratar meta e taxa efetiva como a mesma série.',
       'Atribuir toda mudança da inflação apenas à Selic.',
+      'Tratar uma decisão do Copom como neutra quanto a emprego, renda e pagamento de juros da dívida pública.',
     ],
     related: ['juros', 'inflacao'],
     sources: [
@@ -226,23 +235,24 @@ export const concepts: Concept[] = [
     title: 'Informalidade',
     question: 'Estar trabalhando significa ter proteção?',
     definition:
-      'Na PNAD Contínua, a informalidade reúne empregados privados e domésticos sem carteira, empregadores e trabalhadores por conta própria sem CNPJ, além de trabalhadores familiares auxiliares.',
+      'Na classificação da PNAD Contínua, a informalidade reúne grupos como empregados privados e domésticos sem carteira, empregadores e trabalhadores por conta própria sem CNPJ e trabalhadores familiares auxiliares. É uma definição estatística específica, não uma avaliação moral de quem trabalha.',
     importance:
-      'Mostra uma dimensão da inserção no trabalho que a taxa de desemprego não revela. Estar ocupado não garante vínculo formal.',
+      'Revela uma dimensão que a taxa de desemprego não mostra. Estar ocupado não garante carteira assinada, contribuição previdenciária, renda estável ou poder de negociar condições; esses efeitos aparecem na vida de quem trabalha e na proteção social coletiva.',
     interpretation:
-      'A taxa usa a população ocupada como denominador. Compare a mesma classificação e o mesmo período; leia junto com rendimento e desemprego.',
+      'A taxa usa a população ocupada como denominador. Compare a mesma classificação, universo e período; leia junto com rendimento real, jornada, contribuição previdenciária, setor e posição na ocupação. A classificação não explica sozinha por que o vínculo é informal.',
     example:
       'Se quatro de dez pessoas ocupadas forem classificadas como informais, a taxa será 40%. As pessoas desocupadas não entram nesse denominador.',
     pitfalls: [
       'Confundir informalidade com desemprego.',
       'Classificar todo trabalho por conta própria como informal.',
       'Concluir que a taxa mede a renda ou toda a proteção de cada pessoa.',
+      'Responsabilizar individualmente quem trabalha sem direitos sem examinar oferta de empregos, organização produtiva e fiscalização.',
     ],
     related: ['renda-real', 'desigualdade'],
     sources: [
       {
         name: 'IBGE — PNAD Contínua: classificação da informalidade',
-        url: 'https://agenciadenoticias.ibge.gov.br/agencia-sala-de-imprensa/2013-agencia-de-noticias/releases/46676-pnad-continua-trimestral-desocupacao-sobe-em-15-das-27-ufs-no-1-trimestre-de-2026',
+        url: 'https://www.ibge.gov.br/estatisticas/sociais/trabalho/9173-informalidade.html',
       },
     ],
   },
@@ -251,23 +261,28 @@ export const concepts: Concept[] = [
     title: 'Desigualdade',
     question: 'Como a renda se distribui?',
     definition:
-      'Desigualdade de renda descreve diferenças na distribuição dos rendimentos. O índice de Gini resume a concentração em uma escala de zero a um: valores menores indicam menor desigualdade medida.',
+      'Desigualdade de renda descreve como os rendimentos se distribuem entre pessoas ou famílias. O índice de Gini resume uma dimensão dessa distribuição numa escala de zero a um: valores menores indicam menor desigualdade medida, conforme a definição e o universo usados.',
     importance:
-      'Uma média de renda pode subir sem que o ganho alcance todos. Observar a distribuição ajuda a interpretar quem participa dos resultados da economia.',
+      'A distribuição mostra quem participa dos resultados da produção e das políticas públicas. Uma média pode subir enquanto trabalhadores de baixa renda ficam para trás; renda, patrimônio e acesso a serviços também são dimensões distintas da desigualdade.',
     interpretation:
-      'Confira qual renda e população entram no cálculo. Índices com universos ou definições diferentes não devem ser comparados sem ressalvas.',
+      'Confira qual renda, período, população e unidade entram no cálculo. Compare o indicador com parcelas por faixa de renda, pobreza, salários, patrimônio e dados por raça, gênero e região, quando disponíveis. O número agregado não revela sozinho a origem da desigualdade.',
     example:
       'Duas populações podem ter a mesma renda média e distribuições diferentes: em uma, todos recebem valores próximos; na outra, poucos concentram a maior parte.',
     pitfalls: [
       'Confundir menor desigualdade com menor pobreza em qualquer situação.',
       'Usar Gini para identificar o ganho de cada grupo.',
       'Comparar índices de rendas e universos diferentes.',
+      'Reduzir desigualdade a diferenças individuais sem observar propriedade, remuneração do trabalho e concentração patrimonial.',
     ],
     related: ['renda-real', 'pib-per-capita'],
     sources: [
       {
         name: 'IBGE — Indicadores Sociais Mínimos: conceito de Gini',
         url: 'https://www.ibge.gov.br/estatisticas/sociais/populacao/17374-indicadores-sociaisminimos.html',
+      },
+      {
+        name: 'Ipea — Distribuição de renda, desigualdade e pobreza (1995–2024)',
+        url: 'https://www.ipea.gov.br/portal/publicacao-item?id=f84595e0-a9fe-44e2-805b-cada6da354c9',
       },
     ],
   },

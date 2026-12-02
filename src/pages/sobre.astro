@@ -7,8 +7,8 @@ import Icon from '@/components/ui/Icon.astro';
 import { contact, site, socials } from '@/config/site';
 import { photos, type Photo as PhotoData } from '@/data/photos';
 
-const is = ['Crítica', 'Clara', 'Contextual', 'Popular', 'Documental'];
-const isNot = ['Partidária', 'Panfletária', 'Sensacionalista', 'Professoral'];
+const is = ['Crítica', 'Clara', 'Contextual', 'Popular', 'Conclusiva'];
+const isNot = ['Órgão de partido', 'Campanha eleitoral', 'Sensacionalista', 'Professoral'];
 
 const credits: PhotoData[] = [
   ...new Map(Object.values(photos as Record<string, PhotoData>).map((p) => [p.credit, p])).values(),
@@ -19,7 +19,7 @@ const credits: PhotoData[] = [
   <PageHeader
     label="Sobre a MARGEM"
     title="Mesmas pessoas. [Outras perguntas.]"
-    lede="Análises de política e economia que começam nas condições da vida cotidiana."
+    lede="Política e economia pelo lado de quem trabalha, com evidências e conclusões."
   />
 
   <section class="section" aria-labelledby="o-que-e">
@@ -31,15 +31,16 @@ const credits: PhotoData[] = [
         <h2 id="o-que-e" class="about-grid__title">O que é</h2>
         <p>
           Analisamos trabalho, indústria, descanso, renda, cidade, poder, desigualdade e democracia a partir das
-          condições de vida.
+          condições materiais da vida e das relações que as produzem.
         </p>
         <p>
           Publicamos análises neste site e vídeos curtos nas redes. Explicamos conceitos e índices, mostramos os
-          limites das medidas e respondemos a argumentos contrários.
+          limites das medidas, respondemos a argumentos contrários e apresentamos conclusões sustentadas por fontes.
         </p>
         <p>
-          Nosso ponto de vista é o de quem vive de salário, depende de serviço público e mora longe de onde as
-          decisões são tomadas. Não temos vínculo com partidos.
+          Nossa posição é inequívoca: estamos ao lado da classe trabalhadora. Investigamos quem produz riqueza, quem
+          controla os recursos e como o Estado e as empresas distribuem renda, tempo, custos e direitos. A MARGEM não
+          é órgão de partido nem espaço de campanha eleitoral.
         </p>
 
         <div class="traits">

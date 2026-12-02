@@ -1,38 +1,44 @@
 ---
-title: "O tempo [que ninguém paga]"
-dek: "Deslocamentos longos consomem o tempo fora do expediente e limitam o acesso a trabalho, estudo e serviços."
+title: "Quem paga pelo [tempo do trajeto?]"
+dek: "O deslocamento até o trabalho consome horas e dinheiro. A distância entre moradia, emprego e transporte é produzida pelas escolhas sobre a cidade."
 author: "Redação MARGEM"
 tema: cidade
 publishedAt: 2026-09-12
+updatedAt: 2026-11-28
 cover: metro-interior
 sources:
-  - { label: "IBGE — Pesquisa Nacional por Amostra de Domicílios Contínua (PNAD Contínua)" }
-  - { label: "NTU — Anuário do transporte público urbano" }
-  - { label: "Rede Nossa São Paulo — Pesquisa de Mobilidade Urbana" }
+  - { label: "IBGE — Censo 2022: deslocamentos para trabalho e estudo", url: "https://www.ibge.gov.br/estatisticas/Sociais/populacao/22827-censo-demografico-2022.html?edicao=44665" }
+  - { label: "IBGE — Como a população se desloca para estudar e trabalhar?", url: "https://educa.ibge.gov.br/jovens/materias-especiais/23064-censo-2022-como-a-populacao-se-desloca-para-estudar-e-trabalhar.html" }
+  - { label: "Ipea — Acesso a Oportunidades", url: "https://inclua.ipea.gov.br/recurso/projeto-acesso-a-oportunidades/" }
+  - { label: "Lei nº 12.587/2012 — Política Nacional de Mobilidade Urbana", url: "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12587.htm" }
 ---
 
-Uma rotina com duas horas de deslocamento por dia, cinco dias por semana, soma 480 horas ao longo de 48 semanas. São doze jornadas de quarenta horas gastas no trajeto.
+O trajeto entre casa e trabalho não é um intervalo neutro entre duas partes do dia. Ele custa tempo, tarifa e energia de quem precisa chegar ao emprego. Esse custo depende também de onde a moradia cabe no orçamento, onde as vagas se concentram e de quais bairros recebem transporte frequente.
 
-## O custo em horas
+Nos resultados preliminares da amostra do Censo 2022, a maior parte das pessoas que trabalham fora de casa levava de seis minutos a meia hora até o trabalho. Mas cerca de 1,3 milhão levava mais de duas horas só para chegar. A pesquisa registra o deslocamento habitual de ida; não se deve confundir esse número com tempo total diário nem afirmar que a maioria enfrenta trajetos longos. Ainda assim, para esse grupo, a distância transforma o acesso ao salário em uma parcela extensa do dia.
 
-O tempo de deslocamento não entra na jornada remunerada, mas reduz o período disponível para descanso, estudo e cuidado. Esse custo pesa mais para quem mora longe das áreas com maior concentração de empregos.
+## O tempo que fica fora da jornada
 
-> O tempo de deslocamento é um custo. A pergunta é quem paga por ele.
+O tempo de deslocamento geralmente não conta como hora trabalhada. Mesmo assim, é necessário para que muitas pessoas estejam disponíveis no local de trabalho. Quem depende de transporte lento, com integrações ou longas esperas entrega horas da própria vida à organização espacial da cidade, sem receber por esse período.
 
-## Quem mora longe — e por quê
+**Exemplo:** se uma pessoa gasta duas horas por dia no percurso de ida e volta, cinco dias por semana, durante 48 semanas, soma 480 horas anuais. São doze jornadas de quarenta horas. O cálculo ilustra uma rotina possível; não é a média nacional nem inclui atrasos, espera ou deslocamentos para cuidar de outras pessoas.
 
-Em muitas cidades, empregos e moradias acessíveis ficam em regiões diferentes. A distância entre casa e trabalho depende da localização dos empregos, do preço da moradia e da rede de transporte disponível.
+Esse tempo também não está disponível para descanso, estudo, convívio e cuidado. A distribuição do trabalho doméstico e das responsabilidades familiares muda a forma como a viagem pesa, especialmente quando alguém precisa combinar o emprego com escola, creche ou atendimento de saúde.
 
-Quando o aluguel perto dos empregos e do transporte custa mais do que a família pode pagar, morar longe vira parte da rotina de trabalho.
+## A geografia não é acidente
 
-## A tarifa pesa duas vezes
+O Censo registra milhões de pessoas que trabalham em município diferente daquele em que vivem. Moradia, emprego e transporte não se distribuem de maneira independente. Preço da terra e dos aluguéis, localização dos postos de trabalho, investimento público e decisões de zoneamento organizam quem consegue viver perto dos serviços e quem precisa cruzar a cidade.
 
-Quem não recebe vale-transporte paga a tarifa diretamente. O deslocamento consome tempo e dinheiro, especialmente para quem precisa fazer várias viagens por dia.
+Não é preciso supor que cada trajeto longo tenha uma única causa para reconhecer o mecanismo: quando moradias bem localizadas custam mais do que a renda permite, trabalhadores são empurrados para áreas distantes; quando empregos e serviços se concentram, a viagem cotidiana acompanha essa separação. O Ipea trata acesso a oportunidades como medida importante da desigualdade urbana: importa não apenas a velocidade do veículo, mas a quantidade de empregos, escolas e serviços que as pessoas conseguem alcançar.
 
-**Tarifa zero** elimina a cobrança por viagem, mas não reduz o tempo do trajeto nem aumenta a frequência dos ônibus por conta própria. A operação, a manutenção e a renovação da frota continuam exigindo financiamento estável e serviço suficiente para atender quem usa o sistema.
+## Tarifa, frequência e controle público
 
-## Acesso à cidade
+O deslocamento pode cobrar duas vezes: na tarifa e no tempo. A gratuidade reduz o desembolso por viagem, mas, sozinha, não encurta o percurso, não aumenta a frequência dos veículos e não garante cobertura em bairros pouco atendidos. Sem financiamento estável, frota, integração e planejamento, a tarifa zero não resolve a precariedade do serviço.
 
-Corredores, integração e frequência melhoram o transporte. A localização de moradias e empregos também determina quanto tempo cada pessoa passa no trajeto.
+Ao mesmo tempo, cobrar passagem de quem precisa viajar diariamente pesa mais sobre orçamentos apertados. O direito de circular não pode depender da capacidade individual de pagar cada embarque. Transporte público deve ser tratado como infraestrutura de acesso à cidade, com planejamento que priorize quem depende dele e prestação de contas sobre qualidade e recursos.
 
-Uma política de mobilidade precisa reduzir o tempo e o custo necessários para chegar ao trabalho, ao estudo e aos serviços públicos.
+## Quem deve pagar por esse custo
+
+O trajeto longo não é uma falha individual de organização. Ele expressa escolhas coletivas sobre habitação, localização de empregos e investimento em transporte. Enquanto empresas recebem trabalhadores que chegam depois de gastar tempo e renda próprios, o custo de manter essa força de trabalho circulando fica concentrado nas famílias.
+
+A resposta precisa combinar transporte público frequente e acessível, integração entre linhas, moradia perto de empregos e serviços e planejamento que reduza deslocamentos obrigatórios. A conclusão é que mobilidade não se mede só por quilômetros ou velocidade: uma cidade justa reduz o tempo que a classe trabalhadora precisa entregar para acessar trabalho e direitos.
