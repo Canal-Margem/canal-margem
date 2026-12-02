@@ -62,7 +62,7 @@ pnpm test:e2e       # build e fluxos Playwright
 pnpm test           # cobertura unitária + fluxos Playwright
 ```
 
-Os testes descrevem a cobertura automatizada disponível; não significam que uma execução recente passou. A CI está em [`.github/workflows/tests.yml`](.github/workflows/tests.yml). Os testes de navegador usam o Chrome já instalado no runner, e a publicação é pulada quando nenhum arquivo do site mudou.
+Os testes descrevem a cobertura automatizada disponível; não significam que uma execução recente passou. A CI está em [`.github/workflows/tests.yml`](.github/workflows/tests.yml). Os testes de navegador usam o Chromium instalado pelo Playwright, e a publicação é pulada quando nenhum arquivo do site mudou.
 
 ## Documentação
 

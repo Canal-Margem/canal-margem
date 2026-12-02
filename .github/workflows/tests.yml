@@ -64,6 +64,8 @@ jobs:
           node-version-file: .nvmrc
       - name: Instalar dependências pelo lockfile
         run: pnpm install --frozen-lockfile
+      - name: Instalar o Chromium do Playwright
+        run: pnpm exec playwright install --only-shell
       - name: Testar funções compartilhadas e limites de cobertura
         run: pnpm test:coverage
       - name: Verificar lint, tipos e build

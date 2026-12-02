@@ -13,8 +13,6 @@ export default defineConfig({
     baseURL: 'http://127.0.0.1:4322',
     // Gravar trace de todos os testes custa I/O; no CI só interessa quando há retry.
     trace: process.env.CI ? 'on-first-retry' : 'retain-on-failure',
-    // O runner do GitHub já traz o Chrome; evita baixar e instalar o Chromium.
-    channel: process.env.CI ? 'chrome' : undefined,
     launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH },
   },
   projects: [
