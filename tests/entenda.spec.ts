@@ -28,7 +28,7 @@ test('índice Entenda lista conceitos e o guia sem JavaScript', async ({ browser
   await expect(page.locator('main a[href^="/indicador/"]')).toHaveCount(0);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
-    'https://margem.com.br/entenda/',
+    'https://canalmargem.com/entenda/',
   );
   await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
   await context.close();
@@ -47,7 +47,7 @@ for (const slug of slugs) {
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.+/);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
-      `https://margem.com.br/entenda/${slug}/`,
+      `https://canalmargem.com/entenda/${slug}/`,
     );
     await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
 
@@ -95,9 +95,9 @@ test('sitemap inclui as páginas Entenda e robots aponta para o sitemap', async 
     'entenda/como-ler-os-dados',
     ...slugs.map((slug) => `entenda/${slug}`),
   ])
-    expect(sitemap).toContain(`https://margem.com.br/${route}/`);
+    expect(sitemap).toContain(`https://canalmargem.com/${route}/`);
   const robots = await readFile('dist/robots.txt', 'utf8');
-  expect(robots).toContain('Sitemap: https://margem.com.br/sitemap-index.xml');
+  expect(robots).toContain('Sitemap: https://canalmargem.com/sitemap-index.xml');
   expect(robots).not.toMatch(/Disallow:\s*\/(?:entenda)?\s*$/m);
 });
 

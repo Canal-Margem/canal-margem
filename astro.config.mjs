@@ -23,7 +23,7 @@ const retiredPrefixes = [
 
 // Domínio definitivo: atualize também `site.url` em src/config/site.ts.
 export default defineConfig({
-  site: 'https://margem.com.br',
+  site: 'https://canalmargem.com',
   trailingSlash: 'ignore',
   redirects: {
     '/auditoria': '/sobre',

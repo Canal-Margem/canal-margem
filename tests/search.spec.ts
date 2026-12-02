@@ -75,15 +75,15 @@ test.describe('catálogo sem JavaScript', () => {
     await expect(catalog.locator('a[href^="/videos/"]')).toHaveCount(0);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
-      'https://margem.com.br/busca/',
+      'https://canalmargem.com/busca/',
     );
     await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
     const sitemap = await readFile('dist/sitemap-0.xml', 'utf8');
-    expect(sitemap).toContain('https://margem.com.br/busca/');
+    expect(sitemap).toContain('https://canalmargem.com/busca/');
     expect(sitemap).not.toContain('/dados');
     expect(sitemap).not.toContain('/videos/');
     expect(await readFile('dist/robots.txt', 'utf8')).toContain(
-      'Sitemap: https://margem.com.br/sitemap-index.xml',
+      'Sitemap: https://canalmargem.com/sitemap-index.xml',
     );
   });
 });

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://margem.com.br/sitemap-index.xml
+Sitemap: https://canalmargem.com/sitemap-index.xml

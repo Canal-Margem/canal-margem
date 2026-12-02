@@ -5,7 +5,7 @@
 
 export const site = {
   name: 'MARGEM',
-  url: 'https://margem.com.br',
+  url: 'https://canalmargem.com',
   locale: 'pt-BR',
   signature: ['Política', 'Economia', 'Pessoas'],
   tagline: 'Política e economia pelo lado de quem trabalha.',
