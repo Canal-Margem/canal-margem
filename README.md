@@ -41,7 +41,7 @@ O conteúdo público fica no repositório: temas em `src/content/temas.json`, an
 
 O site é publicado como Worker com assets estáticos na Cloudflare. A configuração fica em `wrangler.jsonc`: o build gera `dist/` e o deploy publica essa pasta no Worker `canal-margem`.
 
-O workflow `Testes e publicação` publica o Worker depois que lint, tipos, cobertura, build e testes de navegador passam. A publicação automática acontece em pushes para `main`; também pode ser iniciada manualmente pelo GitHub Actions na branch `main`. Configure estes secrets no repositório:
+O workflow `Testes e publicação` publica o Worker depois que lint, tipos, cobertura, build e testes de navegador passam. A publicação automática acontece em pushes para `main` que alterem o site (conteúdo, páginas, estilos, configuração ou dependências); mudanças apenas em testes, documentação ou CI não publicam. Também pode ser iniciada manualmente pelo GitHub Actions na branch `main`. Configure estes secrets no repositório:
 
 - `CLOUDFLARE_API_TOKEN`: token com permissão de edição de Workers, limitado à conta que hospeda o Worker.
 - `CLOUDFLARE_ACCOUNT_ID`: ID da conta Cloudflare que hospeda o Worker.
@@ -62,7 +62,7 @@ pnpm test:e2e       # build e fluxos Playwright
 pnpm test           # cobertura unitária + fluxos Playwright
 ```
 
-Os testes descrevem a cobertura automatizada disponível; não significam que uma execução recente passou. A CI está em [`.github/workflows/tests.yml`](.github/workflows/tests.yml). Ela reaproveita o store do pnpm e os navegadores do Playwright entre execuções; o primeiro run depois de mudar o `pnpm-lock.yaml` baixa tudo de novo.
+Os testes descrevem a cobertura automatizada disponível; não significam que uma execução recente passou. A CI está em [`.github/workflows/tests.yml`](.github/workflows/tests.yml). Os testes de navegador usam o Chrome já instalado no runner, e a publicação é pulada quando nenhum arquivo do site mudou.
 
 ## Documentação
 
