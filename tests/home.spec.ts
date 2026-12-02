@@ -5,7 +5,7 @@ test('home apresenta o projeto editorial, navegação curta e metadados de desco
   page,
 }) => {
   await page.goto('/');
-  await expect(page.locator('main h1')).toContainText('O que os números');
+  await expect(page.locator('main h1')).toContainText('Quem decide');
   await expect(page.locator('h1')).toHaveCount(1);
   const mobileMenu = page.getByRole('button', { name: 'Abrir menu' });
   if (await mobileMenu.isVisible()) {
@@ -28,7 +28,7 @@ test('home apresenta o projeto editorial, navegação curta e metadados de desco
   await expect(page).toHaveTitle('Política, economia e vida cotidiana | MARGEM');
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     'content',
-    /Análises de política e economia a partir do trabalho/,
+    /Análises de política e economia do lado da classe trabalhadora/,
   );
   for (const selector of ['link[rel="canonical"]', 'meta[property="og:url"]']) {
     await expect(page.locator(selector)).toHaveAttribute(

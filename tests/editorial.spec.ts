@@ -50,7 +50,7 @@ test('busca com e sem acentos abre o mesmo tema', async ({ page }) => {
       .locator('a')
       .evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
   ).toEqual(accented);
-  await results.getByRole('link', { name: /Habitação/ }).click();
+  await results.locator('a[href="/temas/habitacao"]').click();
   await expect(page).toHaveURL(/\/temas\/habitacao\/?$/);
 });
 

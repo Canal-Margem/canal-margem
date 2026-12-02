@@ -82,7 +82,9 @@ test('guia explica limites de leitura e declara o ponto de vista editorial', asy
     'não prova causa',
   );
   const position = page.locator('section[aria-labelledby="posicao"]');
-  await expect(position).toContainText('A MARGEM declara esse ponto de vista');
+  await expect(position).toContainText(
+    'A MARGEM parte das condições de vida da classe trabalhadora',
+  );
   await expect(position.locator('a[href="/manifesto"]')).toBeVisible();
 });
 
