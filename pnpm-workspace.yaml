@@ -10,3 +10,7 @@ minimumReleaseAgeExclude:
   - "@cloudflare/workers-utils@0.55.0"
   - miniflare@5.20261118.0-beta
   - wrangler@4.165.0
+# O miniflare do wrangler fixa ws@8.21.0, afetado por GHSA-37g9-w4hg-h9qr.
+# Remover quando o wrangler passar a fixar uma versão corrigida.
+overrides:
+  ws: "^8.23.0"
