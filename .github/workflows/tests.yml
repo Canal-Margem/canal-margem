@@ -1,47 +1,54 @@
-name: Testes
+name: Testes e publicação
 
 on:
-  pull_request:
   push:
+    branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
+env:
+  CI: "true"
+  ASTRO_TELEMETRY_DISABLED: "1"
+
 jobs:
-  tests:
+  testes:
     name: Lint, tipos, cobertura, build e navegador
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 12
     concurrency:
-      group: tests-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+      group: testes-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
       cancel-in-progress: true
-    env:
-      CI: "true"
-      ASTRO_TELEMETRY_DISABLED: "1"
     steps:
-      - uses: actions/checkout@v6
+      - name: Baixar o código
+        uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v6
+      - name: Preparar pnpm
+        uses: pnpm/action-setup@v6
+      - name: Preparar Node.js
+        uses: actions/setup-node@v6
         with:
-          node-version: "24"
-      - name: Instalar pnpm na versão do projeto
-        run: npm install --global "$(node --print 'require("./package.json").packageManager')"
+          node-version-file: .nvmrc
+          cache: pnpm
       - name: Instalar dependências pelo lockfile
         run: pnpm install --frozen-lockfile
+      - name: Restaurar navegadores do Playwright
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: ${{ runner.os }}-playwright-
       - name: Instalar Chromium e dependências de sistema
-        run: pnpm exec playwright install --with-deps chromium
+        run: pnpm exec playwright install --with-deps --only-shell chromium
       - name: Testar funções compartilhadas e limites de cobertura
         run: pnpm test:coverage
-      - name: Verificar lint, tipos, build e fluxos no navegador
-        run: pnpm test:e2e
-      - name: Guardar o build aprovado
-        uses: actions/upload-artifact@v7
-        with:
-          name: site-dist
-          path: dist/
-          retention-days: 7
+      - name: Verificar lint, tipos e build
+        run: pnpm build
+      - name: Testar fluxos no navegador
+        run: pnpm exec playwright test
       - name: Guardar relatórios, capturas e traces
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
@@ -53,13 +60,20 @@ jobs:
             test-results/
           retention-days: 14
           if-no-files-found: warn
+      - name: Guardar o build aprovado
+        uses: actions/upload-artifact@v7
+        with:
+          name: site-dist
+          path: dist/
+          retention-days: 7
+          if-no-files-found: error
 
-  deploy:
+  publicar:
     name: Publicar Worker na Cloudflare
-    needs: tests
+    needs: testes
     if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 10
     concurrency:
       group: deploy-production
       cancel-in-progress: false
@@ -69,16 +83,19 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          test -n "$CLOUDFLARE_API_TOKEN" || { echo "Falta configurar o secret CLOUDFLARE_API_TOKEN."; exit 1; }
-          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "Falta configurar o secret CLOUDFLARE_ACCOUNT_ID."; exit 1; }
-      - uses: actions/checkout@v6
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Falta configurar o secret CLOUDFLARE_API_TOKEN."; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Falta configurar o secret CLOUDFLARE_ACCOUNT_ID."; exit 1; }
+      - name: Baixar o código
+        uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v6
+      - name: Preparar pnpm
+        uses: pnpm/action-setup@v6
+      - name: Preparar Node.js
+        uses: actions/setup-node@v6
         with:
-          node-version: "24"
-      - name: Instalar pnpm na versão do projeto
-        run: npm install --global "$(node --print 'require("./package.json").packageManager')"
+          node-version-file: .nvmrc
+          cache: pnpm
       - name: Instalar dependências pelo lockfile
         run: pnpm install --frozen-lockfile
       - name: Baixar o build aprovado nos testes
@@ -87,9 +104,12 @@ jobs:
           name: site-dist
           path: dist
       - name: Publicar Worker
+        id: publicar
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           packageManager: pnpm
           command: deploy
+      - name: Registrar endereço publicado
+        run: echo "### Worker publicado em ${{ steps.publicar.outputs.deployment-url }}" >> "$GITHUB_STEP_SUMMARY"

@@ -6,11 +6,13 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
-  workers: 2,
+  // O runner padrão do GitHub tem 4 vCPU; localmente mantemos 2 para não saturar.
+  workers: process.env.CI ? 4 : 2,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: 'http://127.0.0.1:4322',
-    trace: 'retain-on-failure',
+    // Gravar trace de todos os testes custa I/O; no CI só interessa quando há retry.
+    trace: process.env.CI ? 'on-first-retry' : 'retain-on-failure',
     launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH },
   },
   projects: [
