@@ -31,7 +31,7 @@ jobs:
       site: ${{ steps.mudancas.outputs.site }}
     steps:
       - name: Baixar o código
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
           fetch-depth: 0
@@ -109,7 +109,7 @@ jobs:
           test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Falta configurar o secret CLOUDFLARE_API_TOKEN."; exit 1; }
           test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Falta configurar o secret CLOUDFLARE_ACCOUNT_ID."; exit 1; }
       - name: Baixar o código
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Preparar pnpm
