@@ -35,12 +35,12 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "^4.14.1",
-    "@biomejs/biome": "2.6.8",
+    "@biomejs/biome": "2.6.9",
     "@playwright/test": "^1.65.1",
     "@vitest/coverage-v8": "5.1.2",
     "typescript": "^6.0.3",
     "vitest": "5.1.2",
-    "wrangler": "^4.165.0"
+    "wrangler": "^4.168.0"
   },
   "packageManager": "pnpm@11.22.0"
 }
