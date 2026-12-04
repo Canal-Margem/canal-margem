@@ -1,17 +1,28 @@
 import type { APIRoute } from 'astro';
 import { concepts } from '@/data/concepts';
 import { conceptAliases } from '@/data/search-aliases';
-import { getArticles, getTemas, routes } from '@/lib/content';
+import { getArticles, getAtualidades, getTemas, routes } from '@/lib/content';
 import { formatDateMono } from '@/lib/format';
 import { plainHeadline } from '@/lib/headline';
 import type { SearchItem } from '@/lib/search';
 
 /** Índice estático para a busca no cliente. Gerado no build, sem servidor. */
 export const GET: APIRoute = async () => {
-  const [articles, temas] = await Promise.all([getArticles(), getTemas()]);
+  const [articles, atualidades, temas] = await Promise.all([
+    getArticles(),
+    getAtualidades(),
+    getTemas(),
+  ]);
   const temaName = new Map(temas.map((t) => [t.id, t.data.name]));
 
   const items: SearchItem[] = [
+    ...atualidades.map((item) => ({
+      type: 'Atualidade' as const,
+      title: plainHeadline(item.data.title),
+      text: `${item.data.dek} ${item.body ?? ''}`,
+      url: routes.atualidade(item),
+      meta: [temaName.get(item.data.tema.id), formatDateMono(item.data.publishedAt)].join(' / '),
+    })),
     ...articles.map((article) => ({
       type: 'Análise' as const,
       title: plainHeadline(article.data.title),

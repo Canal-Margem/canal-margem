@@ -5,6 +5,7 @@ import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
 import '@fontsource/ibm-plex-mono/600.css';
 import '@/styles/base.css';
+import '@/styles/editorial-article.css';
 
 import Seo, { type SeoProps } from '@/components/layout/Seo.astro';
 import Header from '@/components/layout/Header.astro';
@@ -26,7 +27,7 @@ const { mainClass, ...seo } = Astro.props;
     <meta name="theme-color" content="#E8E2D9" />
     <meta name="generator" content={Astro.generator} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="alternate" type="application/rss+xml" title="MARGEM" href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title="MARGEM — Atualidades e análises" href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="preconnect" href="https://images.unsplash.com" />
     <script is:inline>

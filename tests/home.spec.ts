@@ -13,13 +13,13 @@ test('home apresenta o projeto editorial, navegação curta e metadados de desco
     const navigation = page
       .getByRole('dialog', { name: 'Menu' })
       .getByRole('navigation', { name: 'Menu principal' });
-    await expect(navigation.getByRole('link')).toHaveCount(5);
-    for (const path of ['/temas', '/entenda', '/analises', '/manifesto'])
+    await expect(navigation.getByRole('link')).toHaveCount(6);
+    for (const path of ['/atualidades', '/temas', '/entenda', '/analises', '/manifesto'])
       await expect(navigation.locator(`a[href="${path}"]`)).toBeVisible();
   } else {
     const navigation = page.getByRole('navigation', { name: 'Principal' });
-    await expect(navigation.getByRole('link')).toHaveCount(4);
-    for (const path of ['/temas', '/entenda', '/analises', '/manifesto'])
+    await expect(navigation.getByRole('link')).toHaveCount(5);
+    for (const path of ['/atualidades', '/temas', '/entenda', '/analises', '/manifesto'])
       await expect(navigation.locator(`a[href="${path}"]`)).toBeVisible();
   }
   await expect(page.locator('main a[href^="/analises/"]').first()).toBeVisible();
@@ -28,7 +28,7 @@ test('home apresenta o projeto editorial, navegação curta e metadados de desco
   await expect(page).toHaveTitle('Política, economia e vida cotidiana | MARGEM');
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     'content',
-    /Análises de política e economia do lado da classe trabalhadora/,
+    /Atualidades e análises de política e economia do lado da classe trabalhadora/,
   );
   for (const selector of ['link[rel="canonical"]', 'meta[property="og:url"]']) {
     await expect(page.locator(selector)).toHaveAttribute(
@@ -51,12 +51,12 @@ test('home apresenta o projeto editorial, navegação curta e metadados de desco
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
-test('links da home continuam disponíveis sem JavaScript', async ({ browser }) => {
+test('CTA de atualidades continua disponível sem JavaScript', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto('/');
-  await page.getByRole('link', { name: 'Ler análises' }).click();
-  await expect(page).toHaveURL(/\/analises\/?$/);
-  await expect(page.locator('h1')).toHaveText('Economia é gente');
+  await page.getByRole('link', { name: 'Acompanhar atualidades' }).click();
+  await expect(page).toHaveURL(/\/atualidades\/?$/);
+  await expect(page.locator('h1')).toHaveText('O presente também tem contexto');
   await context.close();
 });

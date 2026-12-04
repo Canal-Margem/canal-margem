@@ -18,6 +18,8 @@ O PIB pode crescer enquanto milhões seguem sem renda suficiente, moradia adequa
 
 O [IBGE define o PIB](https://www.ibge.gov.br/explica/pib.php) como medida do valor dos bens e serviços finais produzidos em um território durante certo período. É um indicador de atividade econômica. Ele não informa, por si, quanto cada trabalhador recebeu, quanto ficou com proprietários e credores, nem como o Estado transformou receitas em direitos.
 
+O verbete da MARGEM sobre [PIB detalha a pergunta que o indicador responde](/entenda/pib); o de [PIB per capita](/entenda/pib-per-capita) explica por que dividir a produção pela população não significa que cada pessoa recebeu aquele valor.
+
 ## Produzir não é distribuir
 
 Uma expansão da produção pode elevar vendas, emprego e arrecadação. Mas o resultado chega às pessoas por caminhos distintos: salários e benefícios, renda de autônomos, lucros, juros, aluguéis, impostos e serviços públicos. A força de cada caminho depende de como o trabalho é organizado, de quem controla os meios de produção e de quais grupos têm poder para negociar salários, preços e regras.

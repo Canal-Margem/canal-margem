@@ -17,11 +17,11 @@ O trabalho editorial aproxima conceitos e índices da vida concreta, sem reduzir
 
 ## O que o projeto publica
 
-O site organiza análises por tema, apresenta o manifesto editorial e explica conceitos econômicos. Vídeos curtos são publicados nos canais sociais.
+O site publica atualidades com fontes, contexto e links de aprofundamento; organiza análises por tema; apresenta o manifesto editorial; e explica conceitos econômicos. Vídeos curtos são publicados nos canais sociais.
 
 ## Critério editorial
 
-Antes de publicar uma análise ou explicação, deixe claro:
+Antes de publicar uma atualidade, análise ou explicação, deixe claro:
 
 - Qual pergunta está sendo feita e por que ela importa.
 - Quais fontes sustentam a informação e a que período se referem.

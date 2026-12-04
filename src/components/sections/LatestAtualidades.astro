@@ -1,0 +1,37 @@
+---
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import AtualidadeCard from '@/components/cards/AtualidadeCard.astro';
+import { getHomeAtualidades } from '@/lib/content';
+
+const [lead, ...rest] = await getHomeAtualidades(4);
+---
+
+{lead && (
+  <section class="section current-section" aria-labelledby="atualidades-home-title">
+    <div class="container">
+      <SectionHeader index={1} label="Atualidades" link={{ href: '/atualidades', label: 'Todas as atualidades' }} />
+      <h2 id="atualidades-home-title" class="visually-hidden">Atualidades recentes</h2>
+      <div class="current-section__lead" data-reveal>
+        <AtualidadeCard atualidade={lead} variant="lead" headingLevel="h2" />
+      </div>
+      {rest.length > 0 && (
+        <ol class="timeline current-section__timeline" role="list" data-reveal-group>
+          {rest.map((atualidade, index) => (
+            <li data-reveal>
+              <AtualidadeCard atualidade={atualidade} variant="timeline" index={index + 2} />
+            </li>
+          ))}
+        </ol>
+      )}
+      <p class="current-section__note">Acompanhe fatos, decisões e debates com fontes, dados e contexto.</p>
+    </div>
+  </section>
+)}
+
+<style>
+  .current-section__lead { padding-bottom: var(--space-xl); border-bottom: var(--rule-strong); }
+  .current-section__timeline { display: grid; margin-top: var(--space-sm); margin-left: var(--space-sm); padding-left: var(--space-lg); border-left: var(--rule); }
+  .current-section__timeline li { position: relative; }
+  .current-section__timeline li::before { content: ''; position: absolute; top: calc(var(--space-lg) + 0.25rem); left: calc(-1 * var(--space-lg) - 4px); width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+  .current-section__note { margin-top: var(--space-lg); color: var(--fg-muted); font-family: var(--font-mono); font-size: var(--text-sm); }
+</style>

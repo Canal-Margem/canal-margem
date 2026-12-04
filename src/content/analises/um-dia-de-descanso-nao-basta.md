@@ -17,6 +17,8 @@ sources:
 
 O descanso não é um prêmio que a empresa concede quando a produção permite. É uma condição para que quem trabalha recupere o corpo, organize a vida e tenha tempo que não esteja subordinado ao expediente. A escala define quando esse tempo existe e se ele pode ser usado para dormir, cuidar de alguém, estudar ou simplesmente não trabalhar.
 
+Essa disputa faz parte do tema [Trabalho, que reúne textos sobre jornada, renda e poder de decisão](/temas/trabalho). Para quem vive de trabalho sem proteção, a previsibilidade do descanso também se cruza com a [informalidade](/entenda/informalidade).
+
 Em dezembro de 2025, 14,7 milhões de trabalhadores com carteira assinada estavam na escala 6x1, segundo o Ministério do Trabalho e Emprego. Um único dia de folga precisa acomodar necessidades que não desaparecem durante a semana: tarefas domésticas, consultas, deslocamentos e convivência. O resultado é que o descanso formal pode virar apenas o dia em que se tenta recuperar o desgaste acumulado.
 
 ## O que muda — e quando
@@ -44,3 +46,5 @@ O argumento de que menos horas podem elevar custos deve ser examinado junto com 
 As duas folgas semanais e a redução para 40 horas são uma conquista material importante, mas a lei no papel não garante, sozinha, descanso de qualidade. Para que o tempo volte a pertencer a quem trabalha, é preciso preservar salário e remuneração, divulgar escalas com previsibilidade, impedir a intensificação compensatória e garantir fiscalização e organização coletiva.
 
 O critério é simples: a mudança será efetiva se ampliar o tempo livre da classe trabalhadora sem diminuir sua renda nem aumentar a exploração dentro das horas restantes. O descanso deve ser direito exercido, não uma pausa nominal entre jornadas cada vez mais intensas.
+
+O tempo disponível também é reduzido por deslocamentos longos. Leia [quem paga pelo tempo do trajeto](/analises/duas-horas-por-dia) para ver como moradia, transporte e trabalho se combinam na rotina.

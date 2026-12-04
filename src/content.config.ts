@@ -7,7 +7,13 @@ const photo = z.enum(photoKeys);
 
 const source = z.object({
   label: z.string(),
-  url: z.url().optional(),
+  url: z.url(),
+});
+
+const relatedPage = z.object({
+  title: z.string(),
+  description: z.string(),
+  href: z.string().regex(/^\/(?!\/)/),
 });
 
 /**
@@ -51,9 +57,25 @@ const analises = defineCollection({
     updatedAt: z.coerce.date().optional(),
     cover: photo,
     featured: z.boolean().default(false),
-    sources: z.array(source).default([]),
+    sources: z.array(source).min(2),
     draft: z.boolean().default(false),
   }),
 });
 
-export const collections = { temas, videos, analises };
+const atualidades = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/atualidades' }),
+  schema: z.object({
+    title: headline,
+    dek: z.string(),
+    author: z.string(),
+    tema: reference('temas'),
+    publishedAt: z.coerce.date(),
+    updatedAt: z.coerce.date().optional(),
+    cover: photo,
+    sources: z.array(source).min(2),
+    related: z.array(relatedPage).default([]),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { temas, videos, analises, atualidades };

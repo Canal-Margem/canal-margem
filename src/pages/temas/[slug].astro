@@ -6,9 +6,10 @@ import SectionHeader from '@/components/ui/SectionHeader.astro';
 import MetaLine from '@/components/ui/MetaLine.astro';
 import Icon from '@/components/ui/Icon.astro';
 import ArticleCard from '@/components/cards/ArticleCard.astro';
-import { getContentByTema, getTemas, routes, type Tema } from '@/lib/content';
+import { getAtualidadesByTema, getContentByTema, getTemas, routes, type Tema } from '@/lib/content';
 import { padIndex } from '@/lib/format';
 import { tornClipPath } from '@/lib/torn';
+import AtualidadeCard from '@/components/cards/AtualidadeCard.astro';
 
 export const getStaticPaths = (async () => {
   const temas = await getTemas();
@@ -31,8 +32,12 @@ interface Props {
 
 const { tema, prev, next } = Astro.props;
 const { data } = tema;
-const articles = await getContentByTema(tema.id);
-const isEmpty = articles.length === 0;
+const [articles, atualidades] = await Promise.all([
+  getContentByTema(tema.id),
+  getAtualidadesByTema(tema.id),
+]);
+const total = articles.length + atualidades.length;
+const isEmpty = total === 0;
 const photoClip = tornClipPath('bottom', { seed: data.order * 9, depth: 4, steps: 70 });
 ---
 
@@ -50,8 +55,24 @@ const photoClip = tornClipPath('bottom', { seed: data.order * 9, depth: 4, steps
 
   <div class="container tema-intro">
     <p class="tema-intro__summary">{data.summary}</p>
-    <MetaLine items={[`${padIndex(articles.length)} ${articles.length === 1 ? 'texto' : 'textos'}`]} />
+    <MetaLine items={[`${padIndex(total)} ${total === 1 ? 'texto' : 'textos'}`]} />
   </div>
+
+  {
+    atualidades.length > 0 && (
+      <section class="section" aria-labelledby="tema-atualidades">
+        <div class="container">
+          <SectionHeader label="Atualidades" />
+          <h2 id="tema-atualidades" class="visually-hidden">Atualidades sobre {data.name}</h2>
+          <ol class="tema-current-list" role="list">
+            {atualidades.map((atualidade, index) => (
+              <li><AtualidadeCard atualidade={atualidade} variant="timeline" index={index + 1} /></li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    )
+  }
 
   {
     articles.length > 0 && (
@@ -136,13 +157,13 @@ const photoClip = tornClipPath('bottom', { seed: data.order * 9, depth: 4, steps
 
   .tema-hero__title {
     font-size: var(--display-2xl);
-    line-height: 0.84;
+    line-height: var(--leading-display);
   }
 
   .tema-hero__q {
     font-family: var(--font-display);
     font-size: var(--display-md);
-    line-height: 0.95;
+    line-height: var(--leading-display);
     text-transform: uppercase;
     max-width: 18ch;
   }
@@ -172,6 +193,17 @@ const photoClip = tornClipPath('bottom', { seed: data.order * 9, depth: 4, steps
     gap: var(--space-xl) var(--column-gap);
   }
 
+  .tema-current-list {
+    display: grid;
+    margin-top: var(--space-lg);
+    margin-left: var(--space-sm);
+    padding-left: var(--space-lg);
+    border-left: var(--rule);
+  }
+
+  .tema-current-list li { position: relative; }
+  .tema-current-list li::before { content: ''; position: absolute; top: calc(var(--space-lg) + 0.25rem); left: calc(-1 * var(--space-lg) - 4px); width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+
   .tema-empty {
     display: grid;
     gap: var(--space-md);
@@ -181,7 +213,7 @@ const photoClip = tornClipPath('bottom', { seed: data.order * 9, depth: 4, steps
   .tema-empty__title {
     font-family: var(--font-display);
     font-size: var(--display-lg);
-    line-height: 0.9;
+    line-height: var(--leading-display);
     text-transform: uppercase;
   }
 
@@ -237,7 +269,7 @@ const photoClip = tornClipPath('bottom', { seed: data.order * 9, depth: 4, steps
   .tema-pager__name {
     font-family: var(--font-display);
     font-size: var(--display-sm);
-    line-height: 1;
+    line-height: var(--leading-display);
     text-transform: uppercase;
     transition: color var(--dur) var(--ease);
   }

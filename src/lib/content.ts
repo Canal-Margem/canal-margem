@@ -2,6 +2,7 @@ import { type CollectionEntry, getCollection, getEntry } from 'astro:content';
 
 export type LegacyVideo = CollectionEntry<'videos'>;
 export type Article = CollectionEntry<'analises'>;
+export type Atualidade = CollectionEntry<'atualidades'>;
 export type Tema = CollectionEntry<'temas'>;
 
 const isPublished = ({ data }: { data: { draft?: boolean } }) => import.meta.env.DEV || !data.draft;
@@ -30,6 +31,22 @@ export async function getHomeArticles(limit = 4): Promise<Article[]> {
   return [lead, ...articles.filter((a) => a.id !== lead.id)].slice(0, limit);
 }
 
+/* ---------- atualidades ---------- */
+
+export async function getAtualidades(): Promise<Atualidade[]> {
+  const all = await getCollection('atualidades', isPublished);
+  return all.sort(byDateDesc);
+}
+
+/** Publicações em ordem cronológica inversa. */
+export async function getHomeAtualidades(limit = 4): Promise<Atualidade[]> {
+  return (await getAtualidades()).slice(0, limit);
+}
+
+export async function getAtualidadesByTema(temaId: string): Promise<Atualidade[]> {
+  return (await getAtualidades()).filter((item) => item.data.tema.id === temaId);
+}
+
 /* ---------- temas ---------- */
 
 export async function getTemas(): Promise<Tema[]> {
@@ -49,10 +66,10 @@ export async function getContentByTema(temaId: string) {
 
 /** Quantidade de textos publicados por tema. */
 export async function getTemaCounts(): Promise<Map<string, number>> {
-  const articles = await getArticles();
+  const [articles, atualidades] = await Promise.all([getArticles(), getAtualidades()]);
   const counts = new Map<string, number>();
-  for (const article of articles) {
-    const id = article.data.tema.id;
+  for (const item of [...articles, ...atualidades]) {
+    const id = item.data.tema.id;
     counts.set(id, (counts.get(id) ?? 0) + 1);
   }
   return counts;
@@ -62,5 +79,6 @@ export async function getTemaCounts(): Promise<Map<string, number>> {
 
 export const routes = {
   article: (entry: Article) => `/analises/${entry.id}`,
+  atualidade: (entry: Atualidade) => `/atualidades/${entry.id}`,
   tema: (id: string) => `/temas/${id}`,
 } as const;

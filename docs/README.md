@@ -8,3 +8,4 @@ O [README principal](../README.md) reúne escopo, comandos de desenvolvimento e 
 - [Manual de marca](brand/MARGEM_Manual_Marca_Conteudo_Site.md): identidade visual, linguagem e vídeos sociais.
 
 As instruções técnicas permanentes estão em [AGENTS.md](../AGENTS.md).
+O padrão editorial e visual das páginas públicas está na [skill de revisão](../.agents/skills/revisao-paginas-publicas/SKILL.md); a auditoria automatizada roda com `pnpm audit:public` após o build.

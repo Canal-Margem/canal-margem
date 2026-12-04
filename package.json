@@ -21,7 +21,8 @@
     "test:unit": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test": "pnpm test:coverage && pnpm test:e2e",
-    "test:e2e": "pnpm build && playwright test",
+    "test:e2e": "pnpm build && pnpm audit:public && playwright test",
+    "audit:public": "node scripts/audit-public-pages.mjs",
     "test:e2e:ui": "playwright test --ui"
   },
   "dependencies": {

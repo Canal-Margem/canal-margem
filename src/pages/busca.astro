@@ -1,11 +1,15 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Icon from '@/components/ui/Icon.astro';
-import { getArticles, getTemas, routes } from '@/lib/content';
+import { getArticles, getAtualidades, getTemas, routes } from '@/lib/content';
 import { concepts } from '@/data/concepts';
 import { plainHeadline } from '@/lib/headline';
 
-const [temas, articles] = await Promise.all([getTemas(), getArticles()]);
+const [temas, articles, atualidades] = await Promise.all([
+  getTemas(),
+  getArticles(),
+  getAtualidades(),
+]);
 ---
 
 <BaseLayout title="Busca" description="Encontre análises, temas e explicações sobre política, economia e vida cotidiana.">
@@ -38,6 +42,7 @@ const [temas, articles] = await Promise.all([getTemas(), getArticles()]);
       <label for="search-type">Buscar em</label>
       <select id="search-type" name="tipo" form="search-form" data-search-type>
         <option value="">Tudo</option>
+        <option value="atualidades">Atualidades</option>
         <option value="analises">Análises</option>
         <option value="entenda">Conceitos</option>
         <option value="temas">Temas</option>
@@ -58,6 +63,10 @@ const [temas, articles] = await Promise.all([getTemas(), getArticles()]);
       <h2>Temas</h2>
       <ul role="list" class="search__temas">
         {temas.map((tema) => <li><a href={routes.tema(tema.id)}>{tema.data.name}</a></li>)}
+      </ul>
+      <h2>Atualidades</h2>
+      <ul role="list" class="search__temas">
+        {atualidades.map((item) => <li><a href={routes.atualidade(item)}>{plainHeadline(item.data.title)}</a></li>)}
       </ul>
       <h2>Análises</h2>
       <ul role="list" class="search__temas">
@@ -194,7 +203,7 @@ const [temas, articles] = await Promise.all([getTemas(), getArticles()]);
   .search__results :global(.result__title) {
     font-family: var(--font-display);
     font-size: var(--display-sm);
-    line-height: 1;
+    line-height: var(--leading-display);
     text-transform: uppercase;
   }
 

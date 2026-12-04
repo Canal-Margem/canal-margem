@@ -10,7 +10,7 @@ export const site = {
   signature: ['Política', 'Economia', 'Pessoas'],
   tagline: 'Política e economia pelo lado de quem trabalha.',
   description:
-    'Análises de política, economia e políticas públicas a partir da classe trabalhadora, com evidências, referências e conclusões.',
+    'Atualidades e análises de política, economia e políticas públicas a partir da classe trabalhadora, com evidências, referências e conclusões.',
   positioning:
     'A MARGEM analisa política, economia e políticas públicas do lado da classe trabalhadora. Investiga quem trabalha, quem decide, quem concentra recursos e como as decisões distribuem renda, tempo e direitos.',
   shortDescription: 'Política e economia do lado da classe trabalhadora.',
@@ -35,6 +35,7 @@ export const keyPhrases = [
 export type NavItem = { label: string; href: string };
 
 export const primaryNav: NavItem[] = [
+  { label: 'Atualidades', href: '/atualidades' },
   { label: 'Temas', href: '/temas' },
   { label: 'Entenda', href: '/entenda' },
   { label: 'Análises', href: '/analises' },

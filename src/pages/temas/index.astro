@@ -100,7 +100,7 @@ const [temas, counts] = await Promise.all([getTemas(), getTemaCounts()]);
   .tema-card__name {
     font-family: var(--font-display);
     font-size: var(--display-sm);
-    line-height: 1;
+    line-height: var(--leading-display);
     text-transform: uppercase;
     transition: color var(--dur) var(--ease);
   }

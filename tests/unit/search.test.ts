@@ -25,7 +25,15 @@ const topic: SearchItem = {
   url: '/temas/habitacao',
   meta: 'Tema',
 };
+const actuality: SearchItem = {
+  type: 'Atualidade',
+  title: 'Trabuco na Fazenda',
+  text: 'Debate sobre banco, orçamento e economia.',
+  url: '/atualidades/trabuco-na-fazenda',
+  meta: 'Atualidade / 03.12.2026',
+};
 const catalog: SearchItem[] = [
+  actuality,
   editorial,
   topic,
   ...concepts.map((concept) => ({
@@ -62,9 +70,10 @@ describe('busca editorial em linguagem cotidiana', () => {
     expect(urls('salário inexistente')).toEqual([]);
   });
 
-  it('filtra somente análises, temas e explicações', () => {
+  it('filtra por análises, atualidades, temas e explicações', () => {
     for (const [filter, type, query] of [
       ['analises', 'Análise', 'aluguel'],
+      ['atualidades', 'Atualidade', 'trabuco'],
       ['entenda', 'Entenda', 'salário'],
       ['temas', 'Tema', 'aluguel'],
     ] as const) {
@@ -72,11 +81,12 @@ describe('busca editorial em linguagem cotidiana', () => {
       expect(results.length).toBeGreaterThan(0);
       expect(results.every((item) => item.type === type)).toBe(true);
     }
-    expect(searchTypes).toEqual(['Análise', 'Tema', 'Entenda']);
+    expect(searchTypes).toEqual(['Atualidade', 'Análise', 'Tema', 'Entenda']);
     expect(searchFilter('desconhecido')).toBe('');
     expect(searchFilter(null)).toBe('');
     expect(searchFilter('entenda')).toBe('entenda');
     expect(searchFilter('analises')).toBe('analises');
+    expect(searchFilter('atualidades')).toBe('atualidades');
     expect(searchFilter('temas')).toBe('temas');
   });
 });

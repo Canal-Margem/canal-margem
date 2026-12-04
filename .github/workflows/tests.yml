@@ -70,6 +70,8 @@ jobs:
         run: pnpm test:coverage
       - name: Verificar lint, tipos e build
         run: pnpm build
+      - name: Auditar HTML, SEO e links das páginas públicas
+        run: pnpm audit:public
       - name: Testar fluxos no navegador
         run: pnpm exec playwright test
       - name: Guardar relatórios, capturas e traces

@@ -36,17 +36,17 @@ const lines = (value: string) => value.split('\n');
     font-family: var(--font-display);
     font-weight: 400;
     text-transform: uppercase;
-    line-height: 0.9;
+    line-height: var(--leading-display);
     letter-spacing: 0.002em;
     text-wrap: balance;
   }
 
-  .headline--2xl { font-size: var(--display-2xl); line-height: 0.84; }
-  .headline--xl { font-size: var(--display-xl); line-height: 0.86; }
-  .headline--lg { font-size: var(--display-lg); line-height: 0.88; }
+  .headline--2xl { font-size: var(--display-2xl); }
+  .headline--xl { font-size: var(--display-xl); }
+  .headline--lg { font-size: var(--display-lg); }
   .headline--md { font-size: var(--display-md); }
-  .headline--sm { font-size: var(--display-sm); line-height: 0.95; }
-  .headline--xs { font-size: var(--display-xs); line-height: 1; }
+  .headline--sm { font-size: var(--display-sm); }
+  .headline--xs { font-size: var(--display-xs); }
 
   .headline__hl {
     color: var(--accent-text, var(--red));

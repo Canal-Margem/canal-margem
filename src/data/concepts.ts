@@ -8,6 +8,8 @@ export type Concept = {
   example: string;
   pitfalls: string[];
   related: string[];
+  relatedArticles: string[];
+  monitoring: string;
   sources: { name: string; url: string }[];
 };
 
@@ -24,8 +26,36 @@ const fiscal = {
   name: 'Banco Central — Estatísticas fiscais',
   url: 'https://www.bcb.gov.br/estatisticas/estatisticasfiscais',
 };
+const ipcaPanel = {
+  name: 'IBGE — Painel do IPCA: frequência, abrangência e resultados',
+  url: 'https://www.ibge.gov.br/indicadores/indices-precos/ipca.html',
+};
+const pnadAnnual = {
+  name: 'IBGE — PNAD Contínua: rendimentos e mercado de trabalho',
+  url: 'https://www.ibge.gov.br/estatisticas/sociais/trabalho/17270-pnad-continua.html',
+};
+const nationalAccounts = {
+  name: 'IBGE — Contas Nacionais Trimestrais: conceitos e métodos',
+  url: 'https://www.ibge.gov.br/estatisticas/economicas/contas-nacionais/9300-contas-nacionaistrimestrais.html',
+};
+const debtReports = {
+  name: 'Tesouro Transparente — Estatísticas e relatórios da dívida pública federal',
+  url: 'https://www.tesourotransparente.gov.br/temas/divida-publica-federal/estatisticas-e-relatorios-da-divida-publica-federal',
+};
+const treasuryResult = {
+  name: 'Tesouro Nacional — Resultado do Tesouro Nacional',
+  url: 'https://www.gov.br/tesouronacional/pt-br/estatisticas-fiscais-e-planejamento/resultado-do-tesouro-nacional-rtn',
+};
+const loanRates = {
+  name: 'Banco Central — Taxas de juros das operações de crédito',
+  url: 'https://www.bcb.gov.br/estatisticas/txjuros',
+};
+const copom = {
+  name: 'Banco Central — Comitê de Política Monetária (Copom)',
+  url: 'https://www.bcb.gov.br/controleinflacao/copom',
+};
 
-export const conceptEditorial = { author: 'MARGEM', reviewedAt: '2026-11-28' };
+export const conceptEditorial = { author: 'MARGEM', reviewedAt: '2026-12-03' };
 
 export const concepts: Concept[] = [
   {
@@ -47,7 +77,10 @@ export const concepts: Concept[] = [
       'Concluir que a população ganhou poder de compra sem comparar preços, salários e transferências.',
     ],
     related: ['renda-real', 'renda-nominal', 'selic'],
-    sources: [inflation],
+    relatedArticles: ['a-inflacao-nao-pesa-igual', 'quem-paga-a-conta'],
+    monitoring:
+      'Compare a variação mensal com a acumulada em 12 meses e veja quais grupos de produtos puxaram o resultado. Leia IPCA e INPC conforme a população de referência de cada índice. Para saber o efeito no orçamento, compare os preços com renda real e despesas por faixa de rendimento.',
+    sources: [inflation, ipcaPanel],
   },
   {
     slug: 'renda-real',
@@ -68,7 +101,10 @@ export const concepts: Concept[] = [
       'Tratar poder de compra como medida suficiente de segurança no trabalho ou acesso a serviços.',
     ],
     related: ['renda-nominal', 'inflacao', 'desigualdade'],
-    sources: [income, inflation],
+    relatedArticles: ['a-inflacao-nao-pesa-igual', 'duas-horas-por-dia'],
+    monitoring:
+      'Confira o período, a população e o índice usado para descontar a inflação. Compare rendimento habitual e efetivamente recebido, além de observar mediana e faixas de renda. Um ganho médio não mostra sozinho se trabalhadores de diferentes ocupações e regiões ganharam poder de compra.',
+    sources: [income, inflation, pnadAnnual],
   },
   {
     slug: 'renda-nominal',
@@ -89,7 +125,10 @@ export const concepts: Concept[] = [
       'Usar crescimento da renda média para afirmar que todos os grupos foram beneficiados.',
     ],
     related: ['renda-real', 'inflacao'],
-    sources: [income],
+    relatedArticles: ['a-inflacao-nao-pesa-igual', 'duas-horas-por-dia'],
+    monitoring:
+      'Observe se o valor é bruto ou líquido, mensal ou por hora, habitual ou recebido no mês. Compare o mesmo conceito em períodos equivalentes e veja sua distribuição por ocupação e faixa de renda. Para saber se o aumento melhorou a vida material, confronte o valor nominal com preços e jornada.',
+    sources: [income, pnadAnnual],
   },
   {
     slug: 'pib',
@@ -110,7 +149,10 @@ export const concepts: Concept[] = [
       'Apresentar o PIB per capita como pagamento recebido por cada habitante.',
     ],
     related: ['pib-per-capita', 'desigualdade'],
-    sources: [gdp],
+    relatedArticles: ['economia-e-gente', 'quem-decide-a-politica-economica'],
+    monitoring:
+      'Separe o valor corrente do índice de volume, que procura medir a mudança na quantidade produzida. Confira o período e as revisões da série e observe os componentes do PIB, como consumo das famílias, investimento e gasto público. Depois compare crescimento com salários, emprego e distribuição.',
+    sources: [gdp, nationalAccounts],
   },
   {
     slug: 'pib-per-capita',
@@ -131,7 +173,10 @@ export const concepts: Concept[] = [
       'Usar melhora do indicador para encerrar o debate sobre desigualdade e condições de vida.',
     ],
     related: ['pib', 'desigualdade'],
-    sources: [gdp],
+    relatedArticles: ['economia-e-gente', 'quem-paga-a-conta'],
+    monitoring:
+      'Confira o ano de referência, a população usada na divisão e se o valor está em reais correntes ou em termos reais. Compare a média com renda domiciliar, pobreza, emprego e acesso a serviços. O indicador pode crescer sem que cada pessoa receba essa parcela da produção.',
+    sources: [gdp, nationalAccounts],
   },
   {
     slug: 'divida-publica',
@@ -152,10 +197,10 @@ export const concepts: Concept[] = [
       'Apresentar a dívida como se fosse, por si só, prova de que serviços públicos devem ser cortados.',
     ],
     related: ['deficit', 'juros', 'pib'],
-    sources: [
-      { name: 'Tesouro Nacional — A dinâmica da dívida', url: 'https://tesouro.github.io/divida/' },
-      fiscal,
-    ],
+    relatedArticles: ['como-o-orcamento-vira-politica', 'quem-decide-a-politica-economica'],
+    monitoring:
+      'Leia junto a medida usada — dívida bruta ou líquida, Governo Federal ou Governo Geral — e sua data de referência. Observe juros, vencimentos, moeda, indexadores e quem detém os títulos. A razão dívida/PIB também muda quando o PIB nominal cresce ou cai, mesmo sem emissão líquida equivalente.',
+    sources: [debtReports, fiscal],
   },
   {
     slug: 'deficit',
@@ -176,7 +221,10 @@ export const concepts: Concept[] = [
       'Tratar qualquer déficit como justificativa automática para cortar políticas sociais.',
     ],
     related: ['divida-publica', 'juros', 'pib'],
-    sources: [fiscal],
+    relatedArticles: ['como-o-orcamento-vira-politica', 'quem-paga-a-conta'],
+    monitoring:
+      'Identifique se o resultado é primário ou nominal, qual esfera de governo abrange e se o período é mensal, anual ou acumulado em 12 meses. Compare receitas e despesas por categoria e acompanhe separadamente os juros. O saldo agregado não informa quais serviços foram prestados nem quem pagou a conta.',
+    sources: [fiscal, treasuryResult],
   },
   {
     slug: 'juros',
@@ -197,11 +245,15 @@ export const concepts: Concept[] = [
       'Falar de juros como se fossem somente um preço técnico, sem identificar devedor e credor.',
     ],
     related: ['selic', 'inflacao', 'divida-publica'],
+    relatedArticles: ['quem-decide-a-politica-economica', 'quem-paga-a-conta'],
+    monitoring:
+      'Compare taxas mensais e anuais da mesma modalidade e confira o Custo Efetivo Total, que reúne juros e outros encargos do contrato. Identifique quem toma crédito e quem recebe a remuneração. Taxas médias ajudam a comparar modalidades, mas variam conforme prazo, garantia e perfil de risco.',
     sources: [
       {
         name: 'Banco Central — Caderno de Educação Financeira',
         url: 'https://www.bcb.gov.br/content/cidadaniafinanceira/documentos_cidadania/Cuidando_do_seu_dinheiro_Gestao_de_Financas_Pessoais/caderno_cidadania_financeira.pdf',
       },
+      loanRates,
     ],
   },
   {
@@ -223,11 +275,15 @@ export const concepts: Concept[] = [
       'Tratar uma decisão do Copom como neutra quanto a emprego, renda e pagamento de juros da dívida pública.',
     ],
     related: ['juros', 'inflacao'],
+    relatedArticles: ['quem-decide-a-politica-economica', 'como-o-orcamento-vira-politica'],
+    monitoring:
+      'Acompanhe a meta definida pelo Copom e a taxa efetiva observada no mercado, sem tratá-las como uma só medida. Veja também as taxas de crédito por modalidade, a inflação e a atividade econômica. A transmissão leva tempo e os efeitos variam entre devedores, credores, empresas e trabalhadores.',
     sources: [
       {
         name: 'Banco Central — Taxa Selic',
         url: 'https://www.bcb.gov.br/controleinflacao/taxaselic',
       },
+      copom,
     ],
   },
   {
@@ -249,11 +305,15 @@ export const concepts: Concept[] = [
       'Responsabilizar individualmente quem trabalha sem direitos sem examinar oferta de empregos, organização produtiva e fiscalização.',
     ],
     related: ['renda-real', 'desigualdade'],
+    relatedArticles: ['quem-controla-a-fila-do-app', 'duas-horas-por-dia'],
+    monitoring:
+      'Confira a definição de informalidade, o trabalho principal observado e o total de pessoas ocupadas que serve de denominador. Compare por atividade, posição na ocupação, região e perfil dos trabalhadores. Rendimento, contribuição previdenciária e jornada ajudam a descrever outras dimensões que a taxa não resume.',
     sources: [
       {
         name: 'IBGE — PNAD Contínua: classificação da informalidade',
         url: 'https://www.ibge.gov.br/estatisticas/sociais/trabalho/9173-informalidade.html',
       },
+      pnadAnnual,
     ],
   },
   {
@@ -275,6 +335,9 @@ export const concepts: Concept[] = [
       'Reduzir desigualdade a diferenças individuais sem observar propriedade, remuneração do trabalho e concentração patrimonial.',
     ],
     related: ['renda-real', 'pib-per-capita'],
+    relatedArticles: ['a-inflacao-nao-pesa-igual', 'quem-paga-a-conta'],
+    monitoring:
+      'Leia o Gini junto com a renda por faixa, a participação dos grupos no total, a pobreza e a distribuição de patrimônio. Confira a população e o conceito de renda de cada pesquisa antes de comparar períodos. Uma medida agregada não mostra quem ganhou ou perdeu nem explica sozinha a origem da desigualdade.',
     sources: [
       {
         name: 'IBGE — Indicadores Sociais Mínimos: conceito de Gini',

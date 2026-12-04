@@ -17,15 +17,18 @@ flowchart LR
 ## Fontes de conteúdo
 
 - `src/content/temas.json`: temas e metadados de navegação.
-- `src/content/analises/*.md`: análises, com metadados validados pelo schema de conteúdo.
+- `src/content/atualidades/*.md`: publicações recentes em ordem cronológica, com fontes e links relacionados.
+- `src/content/analises/*.md`: análises de aprofundamento, com metadados validados pelo schema de conteúdo.
 - `src/data/concepts.ts`: definições, exemplos e referências da seção Entenda.
 - `src/content/videos/*.md`: registros antigos dos quais o site usa apenas o slug e o tema para redirecionar URLs.
 
-`src/lib/content.ts` concentra consultas a temas e análises. `src/pages/busca.json.ts` gera o índice estático usado pela busca no navegador. Sem JavaScript, a página ainda publica links para temas, artigos e conceitos.
+`src/lib/content.ts` concentra consultas a temas, atualidades e análises. `src/pages/busca.json.ts` gera o índice estático usado pela busca no navegador. Sem JavaScript, a página ainda publica links para atualidades, temas, artigos e conceitos.
 
 ## Rotas públicas
 
-As páginas ativas estão em `src/pages/`: home, temas, análises, manifesto, sobre, busca, Entenda, RSS e página 404. Rotas antigas redirecionam para páginas editoriais por regras estáticas ou dinâmicas.
+As páginas ativas estão em `src/pages/`: home, atualidades, temas, análises, manifesto, sobre, busca, Entenda, RSS e página 404. Rotas antigas redirecionam para páginas editoriais por regras estáticas ou dinâmicas.
+
+O RSS reúne atualidades e análises em ordem cronológica inversa. As páginas de tema exibem os dois tipos de publicação, enquanto os guias conceituais continuam na seção Entenda.
 
 ## Descoberta
 

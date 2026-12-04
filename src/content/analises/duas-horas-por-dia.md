@@ -29,6 +29,8 @@ Esse tempo também não está disponível para descanso, estudo, convívio e cui
 
 O Censo registra milhões de pessoas que trabalham em município diferente daquele em que vivem. Moradia, emprego e transporte não se distribuem de maneira independente. Preço da terra e dos aluguéis, localização dos postos de trabalho, investimento público e decisões de zoneamento organizam quem consegue viver perto dos serviços e quem precisa cruzar a cidade.
 
+Essa distância entre moradia e oportunidades é uma questão de [acesso à cidade](/temas/cidade). O custo do aluguel também empurra famílias para longe dos centros de emprego, como mostra a análise sobre [imóveis vazios e moradia inacessível](/analises/o-preco-do-aluguel).
+
 Não é preciso supor que cada trajeto longo tenha uma única causa para reconhecer o mecanismo: quando moradias bem localizadas custam mais do que a renda permite, trabalhadores são empurrados para áreas distantes; quando empregos e serviços se concentram, a viagem cotidiana acompanha essa separação. O Ipea trata acesso a oportunidades como medida importante da desigualdade urbana: importa não apenas a velocidade do veículo, mas a quantidade de empregos, escolas e serviços que as pessoas conseguem alcançar.
 
 ## Tarifa, frequência e controle público

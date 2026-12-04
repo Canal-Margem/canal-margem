@@ -1,0 +1,72 @@
+---
+import Headline from '@/components/ui/Headline.astro';
+import MetaLine from '@/components/ui/MetaLine.astro';
+import Photo from '@/components/ui/Photo.astro';
+import { getTema, routes, type Atualidade } from '@/lib/content';
+import { formatDateMono, readingTime } from '@/lib/format';
+
+interface Props {
+  atualidade: Atualidade;
+  variant?: 'lead' | 'timeline';
+  headingLevel?: 'h2' | 'h3';
+  index?: number;
+}
+
+const { atualidade, variant = 'timeline', headingLevel = 'h3', index } = Astro.props;
+const { data } = atualidade;
+const tema = await getTema(data.tema.id);
+const minutes = readingTime(atualidade.body);
+---
+
+<article class:list={['current-card', `current-card--${variant}`]}>
+  {variant === 'lead' && (
+    <Photo
+      photo={data.cover}
+      ratio="4/5"
+      sizes="(min-width: 1080px) 40vw, 100vw"
+      class="current-card__photo"
+    />
+  )}
+  <div class="current-card__body">
+    {index !== undefined && <span class="current-card__index" aria-hidden="true">{String(index).padStart(2, '0')}</span>}
+    <MetaLine
+      items={[
+        { text: tema.data.name, href: routes.tema(tema.id), accent: true },
+        formatDateMono(data.publishedAt),
+        `${minutes} min de leitura`,
+      ]}
+    />
+    <a class="current-card__link" href={routes.atualidade(atualidade)}>
+      <Headline as={headingLevel} text={data.title} size={variant === 'lead' ? 'xl' : 'sm'} />
+    </a>
+    <p class="current-card__dek">{data.dek}</p>
+    {variant === 'lead' && <p class="current-card__author label">Por {data.author}</p>}
+    {data.updatedAt && <p class="label current-card__updated">Atualizado em {formatDateMono(data.updatedAt)}</p>}
+  </div>
+</article>
+
+<style>
+  .current-card {
+    position: relative;
+    display: grid;
+    gap: var(--space-md);
+    align-content: start;
+  }
+
+  .current-card__body { display: grid; gap: var(--space-sm); align-content: start; }
+  .current-card__index { font-family: var(--font-display); font-size: var(--display-sm); line-height: 1; color: var(--red); }
+  .current-card__link { text-decoration: none; }
+  .current-card__dek { color: var(--fg-muted); max-width: 54ch; }
+  .current-card__author, .current-card__updated { color: var(--fg-muted); }
+  .current-card__author { padding-top: var(--space-sm); border-top: var(--rule); }
+  .current-card__link:hover :global(.headline) { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.12em; text-decoration-color: var(--red); }
+
+  .current-card--timeline { padding: var(--space-lg) 0; border-bottom: var(--rule); }
+  .current-card--timeline .current-card__dek { max-width: 68ch; }
+
+  @media (min-width: 900px) {
+    .current-card--lead { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--column-gap); align-items: end; }
+    .current-card--lead .current-card__body { padding-left: var(--space-md); gap: var(--space-md); }
+    .current-card--lead .current-card__dek { font-size: var(--text-lg); line-height: 1.5; color: var(--fg); }
+  }
+</style>

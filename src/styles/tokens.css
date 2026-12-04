@@ -33,6 +33,8 @@
     --font-display: 'Bebas Neue', 'Arial Narrow', sans-serif;
     --font-body: 'Inter Variable', 'Inter', system-ui, sans-serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    /* Evita colisões dos acentos quando títulos em caixa alta quebram linha. */
+    --leading-display: 1.08;
 
     /* Escala fluida — display em Bebas, sempre caixa alta */
     --display-2xl: clamp(4.25rem, 3rem + 7.6vw, 11.5rem);

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Hero from '@/components/sections/Hero.astro';
+import LatestAtualidades from '@/components/sections/LatestAtualidades.astro';
 import ThemesIndex from '@/components/sections/ThemesIndex.astro';
 import ManifestoTeaser from '@/components/sections/ManifestoTeaser.astro';
 import LatestAnalyses from '@/components/sections/LatestAnalyses.astro';
@@ -9,7 +10,7 @@ import { site, socials } from '@/config/site';
 
 const title = 'Política, economia e vida cotidiana';
 const description =
-  'Análises de política e economia do lado da classe trabalhadora. Evidências, contexto e conclusões sobre quem trabalha, quem decide e como renda, tempo e direitos são distribuídos.';
+  'Atualidades e análises de política e economia do lado da classe trabalhadora. Fontes, dados e contexto sobre quem trabalha, quem decide e como renda, tempo e direitos são distribuídos.';
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -24,8 +25,9 @@ const jsonLd = {
 
 <BaseLayout title={title} description={description} jsonLd={jsonLd}>
   <Hero />
-  <ThemesIndex />
-  <ManifestoTeaser />
+  <LatestAtualidades />
   <LatestAnalyses />
+  <ThemesIndex index={3} />
+  <ManifestoTeaser />
   <AboutContact />
 </BaseLayout>

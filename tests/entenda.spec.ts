@@ -38,12 +38,23 @@ for (const slug of slugs) {
   test(`conceito editorial tem conteúdo, fontes e SEO: ${slug}`, async ({ page }) => {
     await page.goto(`/entenda/${slug}`);
     await expect(page.locator('h1')).toHaveCount(1);
-    for (const id of ['conceito', 'importancia', 'interpretacao', 'limites', 'fontes'])
+    for (const id of [
+      'conceito',
+      'importancia',
+      'interpretacao',
+      'limites',
+      'acompanhar',
+      'fontes',
+      'aprofundar',
+    ])
       await expect(page.locator(`#${id}`)).toBeVisible();
     const example = page.getByRole('complementary', { name: 'Exemplo', exact: true });
     await expect(example.locator('h3')).toHaveText('Exemplo');
     await expect(example.locator('p')).toHaveCount(1);
-    await expect(page.locator('#fontes a').first()).toHaveAttribute('href', /^https:\/\//);
+    expect(await page.locator('#fontes a[href^="https://"]').count()).toBeGreaterThanOrEqual(2);
+    expect(await page.locator('#aprofundar a[href^="/analises/"]').count()).toBeGreaterThanOrEqual(
+      2,
+    );
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.+/);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
@@ -112,4 +123,27 @@ test('índice e conceito mantêm acessibilidade e largura em telas estreitas', a
     ).toBe(true);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   }
+});
+
+test('verbete da Selic preserva hierarquia e respiro do design system', async ({ page }) => {
+  await page.goto('/entenda/selic');
+  const metrics = await page.evaluate(() => {
+    const pageRoot = document.querySelector('.entenda-page');
+    const section = document.querySelector('#conceito');
+    const heading = section?.querySelector('h2');
+    const related = document.querySelector('.related-articles');
+    if (!pageRoot || !section || !heading || !related)
+      throw new Error('Estrutura do verbete incompleta');
+    return {
+      pageGap: Number.parseFloat(getComputedStyle(pageRoot).rowGap),
+      sectionPadding: Number.parseFloat(getComputedStyle(section).paddingTop),
+      headingFont: getComputedStyle(heading).fontFamily,
+      relatedGap: Number.parseFloat(getComputedStyle(related).rowGap),
+    };
+  });
+
+  expect(metrics.pageGap).toBeGreaterThanOrEqual(64);
+  expect(metrics.sectionPadding).toBeGreaterThanOrEqual(40);
+  expect(metrics.headingFont).toContain('Bebas Neue');
+  expect(metrics.relatedGap).toBeGreaterThanOrEqual(24);
 });

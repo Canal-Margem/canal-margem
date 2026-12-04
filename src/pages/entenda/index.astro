@@ -41,7 +41,7 @@ import Photo from '@/components/ui/Photo.astro';
 <style>
   .entenda-intro { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; border-block: var(--rule); padding-block: var(--space-lg); }
   .entenda-intro > div { display: grid; gap: var(--space-md); }
-  .entenda-intro__title { font-family: var(--font-display); font-size: clamp(2.3rem, 4vw, 4rem); text-transform: uppercase; line-height: 1; max-width: 15ch; }
+  .entenda-intro__title { font-family: var(--font-display); font-size: clamp(2.3rem, 4vw, 4rem); text-transform: uppercase; line-height: var(--leading-display); max-width: 15ch; }
   .entenda-intro a { justify-self: start; font-family: var(--font-mono); font-size: var(--text-sm); text-underline-offset: .3em; }
   .entenda-intro a span { color: var(--red); }
   .concept-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-md); margin-top: var(--space-lg); }

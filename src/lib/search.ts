@@ -1,5 +1,5 @@
 /** Item do índice de busca gerado em /busca.json. */
-export const searchTypes = ['Análise', 'Tema', 'Entenda'] as const;
+export const searchTypes = ['Atualidade', 'Análise', 'Tema', 'Entenda'] as const;
 
 export type SearchItem = {
   type: (typeof searchTypes)[number];
@@ -25,10 +25,12 @@ const stopWords = new Set(
   ),
 );
 
-export type SearchFilter = '' | 'entenda' | 'analises' | 'temas';
+export type SearchFilter = '' | 'atualidades' | 'entenda' | 'analises' | 'temas';
 
 export function searchFilter(value: string | null): SearchFilter {
-  return value === 'entenda' || value === 'analises' || value === 'temas' ? value : '';
+  return value === 'atualidades' || value === 'entenda' || value === 'analises' || value === 'temas'
+    ? value
+    : '';
 }
 
 type IndexedItem = {
@@ -56,6 +58,7 @@ export function searchItems(index: IndexedItem[], query: string, filter: SearchF
   if (!terms.length) return [];
   return index
     .filter(({ item }) => {
+      if (filter === 'atualidades') return item.type === 'Atualidade';
       if (filter === 'entenda') return item.type === 'Entenda';
       if (filter === 'temas') return item.type === 'Tema';
       if (filter === 'analises') return item.type === 'Análise';

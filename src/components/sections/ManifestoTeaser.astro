@@ -12,7 +12,7 @@ const topEdge = tornClipPath('top', { seed: 44, depth: 1.6, steps: 90 });
 
 <section class="manifesto tex-paper-light" aria-labelledby="manifesto-titulo" style={`clip-path: ${topEdge}`}>
   <div class="container">
-    <SectionHeader index={2} label="Manifesto" />
+    <SectionHeader index={4} label="Manifesto" />
 
     <div class="manifesto__grid">
       <div class="manifesto__statement">
@@ -59,7 +59,7 @@ const topEdge = tornClipPath('top', { seed: 44, depth: 1.6, steps: 90 });
 
   .manifesto__title {
     font-size: var(--display-xl);
-    line-height: 0.86;
+    line-height: var(--leading-display);
   }
 
   .manifesto__marker {
@@ -106,7 +106,7 @@ const topEdge = tornClipPath('top', { seed: 44, depth: 1.6, steps: 90 });
   .manifesto__thesis {
     font-family: var(--font-display);
     font-size: var(--display-sm);
-    line-height: 1;
+    line-height: var(--leading-display);
     text-transform: uppercase;
   }
 

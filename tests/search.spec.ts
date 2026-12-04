@@ -65,12 +65,15 @@ test('resultados não interpretam HTML e a página mantém acessibilidade', asyn
 
 test.describe('catálogo sem JavaScript', () => {
   test.use({ javaScriptEnabled: false });
-  test('temas, análises e conceitos permanecem como links e no sitemap', async ({ page }) => {
+  test('temas, atualidades, análises e conceitos permanecem como links e no sitemap', async ({
+    page,
+  }) => {
     await page.goto('/busca');
     await expect(page.locator('noscript p')).toContainText('explorar os temas, textos e conceitos');
     const catalog = page.locator('[data-search-suggest]');
     await expect(catalog.locator('a[href^="/temas/"]')).toHaveCount(7);
-    await expect(catalog.locator('a[href^="/analises/"]')).toHaveCount(7);
+    await expect(catalog.locator('a[href^="/atualidades/"]')).toHaveCount(1);
+    await expect(catalog.locator('a[href^="/analises/"]')).toHaveCount(9);
     await expect(catalog.locator('a[href^="/entenda/"]')).toHaveCount(12);
     await expect(catalog.locator('a[href^="/videos/"]')).toHaveCount(0);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
@@ -80,6 +83,7 @@ test.describe('catálogo sem JavaScript', () => {
     await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
     const sitemap = await readFile('dist/sitemap-0.xml', 'utf8');
     expect(sitemap).toContain('https://canalmargem.com/busca/');
+    expect(sitemap).toContain('https://canalmargem.com/atualidades/trabuco-na-fazenda/');
     expect(sitemap).not.toContain('/dados');
     expect(sitemap).not.toContain('/videos/');
     expect(await readFile('dist/robots.txt', 'utf8')).toContain(

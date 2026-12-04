@@ -10,7 +10,7 @@ test('menu mobile permite navegar por teclado e fecha ao sair', async ({ page })
   await expect(menu).toBeVisible();
   await expect(trigger).toHaveAttribute('aria-expanded', 'true');
   await expect(menu.getByRole('button', { name: 'Fechar menu' })).toBeFocused();
-  for (const name of ['Temas', 'Entenda', 'Análises', 'Manifesto', 'Busca']) {
+  for (const name of ['Atualidades', 'Temas', 'Entenda', 'Análises', 'Manifesto', 'Busca']) {
     await page.keyboard.press('Tab');
     await expect(menu.getByRole('link', { name: new RegExp(name) })).toBeFocused();
   }
@@ -58,4 +58,13 @@ test('a antiga página de design system encaminha para Sobre', async ({ page }) 
   await page.goto('/design-system');
   await expect(page).toHaveURL(/\/sobre\/?$/);
   await expect(page.locator('main h1')).toContainText('Mesmas pessoas');
+});
+
+test('página 404 informa o erro, oferece saídas e não entra no índice', async ({ page }) => {
+  const response = await page.goto('/rota-que-nao-existe');
+  expect(response?.status()).toBe(404);
+  await expect(page.locator('main h1')).toContainText('à margem');
+  await expect(page.locator('main a[href="/"]')).toBeVisible();
+  await expect(page.locator('main a[href="/busca"]')).toBeVisible();
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
 });

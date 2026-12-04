@@ -39,4 +39,6 @@ Também não basta observar uma alíquota anunciada. A avaliação deve acompanh
 
 O Estado precisa de recursos para oferecer direitos, mas a forma de arrecadar distribui custos entre classes. Um sistema que retira proporcionalmente mais de quem gasta a renda em bens essenciais e poupa grandes patrimônios protege os grupos com maior poder econômico e aperta o orçamento de quem trabalha.
 
+Para acompanhar como escolhas de receita e despesa chegam aos serviços, veja [como o orçamento vira política](/analises/como-o-orcamento-vira-politica). O verbete sobre [déficit](/entenda/deficit) diferencia o saldo fiscal da discussão sobre quais gastos e direitos devem ser priorizados.
+
 A MARGEM defende uma direção clara: reduzir o peso dos tributos indiretos sobre os mais pobres, ampliar a progressividade sobre renda elevada, lucros e patrimônio e garantir que a arrecadação financie serviços universais. Isso exige dados atualizados e avaliação pública da implementação da reforma. “Todo mundo paga imposto” não é conclusão suficiente; é preciso dizer quem paga quanto, em relação à própria renda, e quem se beneficia do Estado financiado por essa cobrança.

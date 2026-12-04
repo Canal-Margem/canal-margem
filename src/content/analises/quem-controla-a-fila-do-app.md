@@ -35,6 +35,8 @@ Uma corrida ou entrega pode exigir veículo, combustível, manutenção, telefon
 
 A classificação estatística do IBGE identifica trabalho realizado por meio de plataformas; ela não decide se há vínculo de emprego em cada relação. Essa questão depende das condições concretas e da legislação aplicável. Separar a definição estatística da discussão jurídica evita que a empresa use o rótulo “autônomo” como resposta automática sobre direitos.
 
+Essa forma de contratação também se relaciona à [informalidade e à proteção social](/entenda/informalidade). E o controle sobre a jornada conecta o trabalho por aplicativo à disputa mais ampla sobre [quem paga pelo tempo do trajeto](/analises/duas-horas-por-dia).
+
 ## A conclusão
 
 Flexibilidade não é sinônimo de poder. Quando uma empresa controla a infraestrutura digital, os clientes e as regras de acesso ao trabalho, a negociação entre ela e cada trabalhador não acontece em condições equivalentes. A tecnologia pode organizar o serviço; não deve servir para esconder quem decide nem transferir todos os riscos a quem trabalha.

@@ -1,0 +1,174 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Headline from '@/components/ui/Headline.astro';
+import MetaLine from '@/components/ui/MetaLine.astro';
+import Photo from '@/components/ui/Photo.astro';
+import Prose from '@/components/ui/Prose.astro';
+import ShareBar from '@/components/ui/ShareBar.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import AtualidadeCard from '@/components/cards/AtualidadeCard.astro';
+import { getAtualidades, getTema, routes, type Atualidade } from '@/lib/content';
+import { formatDateLong, readingTime, toISODate } from '@/lib/format';
+import { plainHeadline } from '@/lib/headline';
+import { site } from '@/config/site';
+import { getPhoto, photoUrl } from '@/data/photos';
+
+export const getStaticPaths = (async () => {
+  const atualidades = await getAtualidades();
+  return atualidades.map((atualidade) => ({
+    params: { slug: atualidade.id },
+    props: { atualidade },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  atualidade: Atualidade;
+}
+
+const { atualidade } = Astro.props;
+const { data } = atualidade;
+const { Content } = await render(atualidade);
+const tema = await getTema(data.tema.id);
+const minutes = readingTime(atualidade.body);
+const title = plainHeadline(data.title);
+const more = (await getAtualidades()).filter((item) => item.id !== atualidade.id).slice(0, 3);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description: data.dek,
+  image: photoUrl(getPhoto(data.cover), 1200, 630),
+  datePublished: data.publishedAt.toISOString(),
+  ...(data.updatedAt ? { dateModified: data.updatedAt.toISOString() } : {}),
+  author: { '@type': 'Organization', name: data.author },
+  publisher: { '@type': 'Organization', name: site.name },
+  inLanguage: 'pt-BR',
+};
+---
+
+<BaseLayout
+  title={title}
+  description={data.dek}
+  image={data.cover}
+  type="article"
+  publishedAt={data.publishedAt}
+  updatedAt={data.updatedAt}
+  jsonLd={jsonLd}
+>
+  <div class="progress" aria-hidden="true" data-progress></div>
+
+  <article class="article">
+    <header class="article__header container">
+      <MetaLine
+        items={[
+          { text: 'Atualidades', href: '/atualidades' },
+          { text: tema.data.name, href: routes.tema(tema.id), accent: true },
+        ]}
+      />
+      <Headline as="h1" text={data.title} size="2xl" class="article__title" />
+      <p class="article__dek">{data.dek}</p>
+      <div class="article__byline">
+        <span class="label">Por {data.author}</span>
+        <span class="label article__muted"><time datetime={toISODate(data.publishedAt)}>{formatDateLong(data.publishedAt)}</time></span>
+        {data.updatedAt && <span class="label article__muted">Atualizado em <time datetime={toISODate(data.updatedAt)}>{formatDateLong(data.updatedAt)}</time></span>}
+        <span class="label article__muted">{minutes} min de leitura</span>
+      </div>
+    </header>
+
+    <div class="article__cover container">
+      <Photo photo={data.cover} ratio="21/9" eager sizes="(min-width: 1440px) 1360px, 100vw" credit />
+    </div>
+
+    <div class="article__layout container">
+      <aside class="article__rail" aria-label="Sobre este texto">
+        <dl class="article__facts">
+          <div><dt class="label">Tema</dt><dd><a href={routes.tema(tema.id)}>{tema.data.name}</a></dd></div>
+          <div><dt class="label">Pergunta</dt><dd>{tema.data.question}</dd></div>
+        </dl>
+      </aside>
+
+      <div class="article__body">
+        <Prose dropcap><Content /></Prose>
+
+        {data.sources.length > 0 && (
+          <section class="article__sources" aria-labelledby="fontes">
+            <h2 id="fontes" class="label">Fontes consultadas</h2>
+            <ul role="list">
+              {data.sources.map((source) => (
+                <li>{source.url ? <a href={source.url} rel="noopener" target="_blank">{source.label}</a> : source.label}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <ShareBar title={title} path={routes.atualidade(atualidade)} cta="Compartilhe esta pauta." />
+      </div>
+    </div>
+  </article>
+
+  {data.related.length > 0 && (
+    <section class="section related" aria-labelledby="aprofundar">
+      <div class="container">
+        <SectionHeader label="Para aprofundar" />
+        <h2 id="aprofundar" class="visually-hidden">Textos relacionados para aprofundar</h2>
+        <ul role="list" class="related__grid">
+          {data.related.map((item) => (
+            <li><a class="related__card" href={item.href}><span class="label">Continue lendo</span><strong>{item.title}</strong><span>{item.description}</span></a></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {more.length > 0 && (
+    <section class="section" aria-labelledby="mais-atualidades">
+      <div class="container">
+        <SectionHeader label="Mais atualidades" link={{ href: '/atualidades', label: 'Ver linha do tempo' }} />
+        <h2 id="mais-atualidades" class="visually-hidden">Mais atualidades da MARGEM</h2>
+        <ol class="more-list" role="list">
+          {more.map((item, index) => <li><AtualidadeCard atualidade={item} variant="timeline" index={index + 1} /></li>)}
+        </ol>
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-progress]');
+  const body = document.querySelector<HTMLElement>('.article__body');
+  if (bar && body) {
+    let ticking = false;
+    const update = () => {
+      const rect = body.getBoundingClientRect();
+      const total = rect.height - window.innerHeight * 0.6;
+      const progress = Math.min(1, Math.max(0, -rect.top / Math.max(total, 1)));
+      bar.style.transform = `scaleX(${progress})`;
+      ticking = false;
+    };
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          requestAnimationFrame(update);
+          ticking = true;
+        }
+      },
+      { passive: true },
+    );
+    update();
+  }
+</script>
+
+<style>
+  .related__grid { display: grid; gap: var(--space-md); margin-top: var(--space-lg); }
+  .related__card { display: grid; align-content: start; gap: var(--space-sm); height: 100%; padding: var(--space-md); border: var(--rule); border-top: 3px solid var(--red); background: var(--paper-light); text-decoration: none; }
+  .related__card strong { font-family: var(--font-display); font-size: var(--display-sm); line-height: var(--leading-display); text-transform: uppercase; }
+  .related__card span:last-child { color: var(--fg-muted); }
+  .related__card:hover strong { color: var(--red); }
+  .more-list { display: grid; margin-top: var(--space-lg); }
+  @media (min-width: 720px) { .related__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1080px) { .related__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>

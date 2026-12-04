@@ -30,7 +30,7 @@ const { dropcap = false, class: className } = Astro.props;
   .prose :global(h2) {
     margin-top: 2.2em;
     font-size: var(--display-sm);
-    line-height: 1;
+    line-height: var(--leading-display);
   }
 
   .prose :global(h2 + *) {
@@ -86,7 +86,7 @@ const { dropcap = false, class: className } = Astro.props;
   .prose :global(blockquote p) {
     font-family: var(--font-display);
     font-size: var(--display-sm);
-    line-height: 1;
+    line-height: var(--leading-display);
     text-transform: uppercase;
     text-wrap: balance;
   }

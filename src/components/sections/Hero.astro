@@ -3,12 +3,12 @@ import Button from '@/components/ui/Button.astro';
 import Headline from '@/components/ui/Headline.astro';
 import Photo from '@/components/ui/Photo.astro';
 import { hero } from '@/config/site';
-import { getArticles, routes } from '@/lib/content';
+import { getAtualidades, routes } from '@/lib/content';
 import { formatDateLong } from '@/lib/format';
 import { plainHeadline } from '@/lib/headline';
 import { tornClipPath, tornStripClipPath } from '@/lib/torn';
 
-const latest = (await getArticles())[0];
+const latest = (await getAtualidades())[0];
 
 const photoClip = tornClipPath('left', { seed: 21, depth: 3.2, steps: 64 });
 const stripClip = tornStripClipPath({ seed: 5, depth: 7, steps: 36 });
@@ -29,14 +29,14 @@ const scrapClip = tornClipPath('top', { seed: 13, depth: 9, steps: 18 });
     <p class="hero__sub">{hero.subheadline}</p>
 
     <div class="hero__actions">
-      <Button href="/analises" icon="arrow-right">Ler análises</Button>
+      <Button href="/atualidades" icon="arrow-right">Acompanhar atualidades</Button>
       <Button href="/temas" variant="outline">Explorar temas</Button>
     </div>
 
     {
       latest && (
-        <a class="hero__latest" href={routes.article(latest)}>
-          <span class="label hero__latest-tag">Leitura recente</span>
+        <a class="hero__latest" href={routes.atualidade(latest)}>
+          <span class="label hero__latest-tag">Em pauta</span>
           <span class="hero__latest-body">
             <span class="label hero__latest-meta">
               {formatDateLong(latest.data.publishedAt)}
@@ -167,7 +167,7 @@ const scrapClip = tornClipPath('top', { seed: 13, depth: 9, steps: 18 });
   .hero__latest-title {
     font-family: var(--font-display);
     font-size: 1.625rem;
-    line-height: 1;
+    line-height: var(--leading-display);
     text-transform: uppercase;
     transition: color var(--dur) var(--ease);
   }
@@ -209,7 +209,7 @@ const scrapClip = tornClipPath('top', { seed: 13, depth: 9, steps: 18 });
     display: grid;
     font-family: var(--font-display);
     font-size: clamp(1.3rem, 0.75rem + 1.6vw, 2.5rem);
-    line-height: 0.92;
+    line-height: var(--leading-display);
     text-transform: uppercase;
     color: var(--paper-light);
     transform: rotate(-4deg);
@@ -254,7 +254,7 @@ const scrapClip = tornClipPath('top', { seed: 13, depth: 9, steps: 18 });
       padding: 1.4rem 1.6rem 1rem;
       font-family: var(--font-display);
       font-size: 1.875rem;
-      line-height: 0.95;
+      line-height: var(--leading-display);
       text-transform: uppercase;
       color: var(--charcoal);
       transform: rotate(-2.5deg);

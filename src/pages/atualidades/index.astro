@@ -1,0 +1,67 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/layout/PageHeader.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import AtualidadeCard from '@/components/cards/AtualidadeCard.astro';
+import { getAtualidades } from '@/lib/content';
+import { padIndex } from '@/lib/format';
+
+const atualidades = await getAtualidades();
+const [lead, ...rest] = atualidades;
+---
+
+<BaseLayout
+  title="Atualidades"
+  description="Acompanhe decisões e debates recentes sobre política, economia e vida cotidiana, com fontes, dados e contexto do lado de quem trabalha."
+  image="mercado-paulista"
+>
+  <PageHeader
+    label="O que está em pauta"
+    title="O presente também tem contexto"
+    lede="Fatos e decisões recentes explicados com fontes, dados e atenção ao que muda na vida de quem trabalha."
+    aside={`${padIndex(atualidades.length)} ${atualidades.length === 1 ? 'publicação' : 'publicações'}`}
+  />
+
+  {lead ? (
+    <>
+      <section class="section" aria-labelledby="destaque-atualidades">
+        <div class="container">
+          <SectionHeader label="Mais recente" />
+          <h2 id="destaque-atualidades" class="visually-hidden">Publicação mais recente</h2>
+          <AtualidadeCard atualidade={lead} variant="lead" headingLevel="h2" />
+        </div>
+      </section>
+      {rest.length > 0 && (
+        <section class="section" aria-labelledby="linha-do-tempo">
+          <div class="container">
+            <SectionHeader label="Linha do tempo" />
+            <h2 id="linha-do-tempo" class="visually-hidden">Publicações anteriores</h2>
+            <ol class="timeline" role="list">
+              {rest.map((atualidade, index) => (
+                <li>
+                  <AtualidadeCard atualidade={atualidade} variant="timeline" index={index + 2} />
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
+    </>
+  ) : (
+    <section class="section">
+      <div class="container empty">
+        <p class="empty__title">Em breve, novas pautas.</p>
+        <p>Enquanto isso, explore os <a href="/temas">temas</a> e as <a href="/analises">análises</a> da MARGEM.</p>
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .timeline { display: grid; margin: var(--space-lg) 0 0 var(--space-sm); padding-left: var(--space-lg); border-left: var(--rule); }
+  .timeline li { position: relative; }
+  .timeline li::before { content: ''; position: absolute; top: calc(var(--space-lg) + 0.25rem); left: calc(-1 * var(--space-lg) - 4px); width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+  .empty { display: grid; gap: var(--space-md); }
+  .empty__title { font-family: var(--font-display); font-size: var(--display-md); text-transform: uppercase; }
+  .empty a { text-underline-offset: .25em; }
+</style>

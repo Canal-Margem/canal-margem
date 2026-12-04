@@ -9,11 +9,12 @@ A MARGEM é um projeto editorial do lado da classe trabalhadora. Publica anális
 O site tem:
 
 - Home editorial, manifesto, página sobre e canais sociais.
+- Seção **Atualidades**, com linha do tempo de decisões e debates recentes.
 - Índice de temas e páginas temáticas.
 - Índice e páginas de análises.
 - Seção **Entenda**, com 11 conceitos e um guia de leitura de índices.
-- Busca por análises, temas e conceitos, com catálogo navegável sem JavaScript.
-- RSS das análises e páginas estáticas com links rastreáveis.
+- Busca por atualidades, análises, temas e conceitos, com catálogo navegável sem JavaScript.
+- RSS de atualidades e análises, além de páginas estáticas com links rastreáveis.
 
 Os vídeos curtos são publicados nos canais sociais. `src/content/videos/` mantém os slugs e temas usados para redirecionar URLs antigas para páginas editoriais.
 
@@ -22,6 +23,8 @@ Os vídeos curtos são publicados nos canais sociais. `src/content/videos/` mant
 SEO é um requisito permanente para as páginas públicas: conteúdo principal em HTML semântico, acessível sem JavaScript, títulos e descrições adequados, canonical, metadados de compartilhamento, URLs estáveis, redirecionamentos, sitemap e `robots.txt`. Use dados estruturados quando corresponderem ao conteúdo, sem inventar informação.
 
 Os critérios completos estão em [AGENTS.md](AGENTS.md). Antes de concluir mudanças de páginas, confira o HTML gerado, metadados, links internos e sitemap. Validação local não comprova indexação externa.
+
+A revisão de cada tipo de página está documentada na [skill local de páginas públicas](.agents/skills/revisao-paginas-publicas/SKILL.md). O gate `pnpm audit:public`, executado após `pnpm build` e na CI, confere todas as páginas do sitemap.
 
 ## Desenvolvimento
 
@@ -35,7 +38,7 @@ pnpm build     # check + build estático em dist/
 pnpm preview   # serve o build local
 ```
 
-O conteúdo público fica no repositório: temas em `src/content/temas.json`, análises em `src/content/analises/*.md`, conceitos em `src/data/concepts.ts`. Para redigir, consulte o [manual de marca](docs/brand/MARGEM_Manual_Marca_Conteudo_Site.md) e os arquivos de conteúdo existentes.
+O conteúdo público fica no repositório: temas em `src/content/temas.json`, atualidades em `src/content/atualidades/*.md`, análises em `src/content/analises/*.md`, conceitos em `src/data/concepts.ts`. Para redigir, consulte o [manual de marca](docs/brand/MARGEM_Manual_Marca_Conteudo_Site.md) e os arquivos de conteúdo existentes.
 
 ## Publicação
 
@@ -59,6 +62,7 @@ O Node.js 24 está declarado em `.nvmrc`. O deploy automático usa a action ofic
 pnpm test:unit      # funções de busca, formatação, títulos e datas
 pnpm test:coverage  # testes unitários com relatório de cobertura
 pnpm test:e2e       # build e fluxos Playwright
+pnpm audit:public   # verifica o HTML gerado, SEO e links das páginas públicas (após build)
 pnpm test           # cobertura unitária + fluxos Playwright
 ```
 

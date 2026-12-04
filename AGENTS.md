@@ -20,6 +20,12 @@ Ao criar ou alterar páginas, layouts, conteúdo, navegação ou configuração 
 
 Antes de concluir alterações que afetem esses pontos, verifique o HTML gerado das páginas afetadas, os metadados, as URLs canônicas, os links internos, os dados estruturados aplicáveis e a configuração de sitemap e rastreamento. Informe o que foi validado e o que depende de publicação; uma validação local não comprova indexação externa.
 
+## Revisão obrigatória de páginas públicas
+
+Antes de criar ou alterar uma rota, layout, conteúdo, navegação, referências ou estilos de páginas públicas, leia e aplique a skill local [`revisao-paginas-publicas`](.agents/skills/revisao-paginas-publicas/SKILL.md). Ela define padrões para artigos, conceitos e páginas de navegação, com links internos contextuais, fontes externas confiáveis e aderência ao design system.
+
+O gate automatizado é `pnpm audit:public`, executado depois do build e também na CI antes dos testes de navegador. Ele verifica todas as URLs do sitemap, HTML, SEO, links internos, imagens e requisitos mínimos de artigos e conceitos. A mudança só está revisada depois de passar por esse gate e pelos testes de navegador relevantes; a auditoria automatizada complementa a revisão editorial e visual descrita na skill.
+
 ## Continuidade das instruções
 
 Estas instruções complementam as instruções aplicáveis dos diretórios superiores. Consulte também o [README](README.md) e o [índice de documentação](docs/README.md). Preserve a regra de SEO e descoberta em toda evolução do site editorial da MARGEM.

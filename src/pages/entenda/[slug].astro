@@ -2,6 +2,9 @@
 import type { GetStaticPaths } from 'astro';
 import EntendaLayout from '@/layouts/EntendaLayout.astro';
 import { concepts, conceptEditorial, type Concept } from '@/data/concepts';
+import { getArticles, routes } from '@/lib/content';
+import { plainHeadline } from '@/lib/headline';
+import { formatDateLong } from '@/lib/format';
 
 export const getStaticPaths = (() => [
   { params: { slug: 'como-ler-os-dados' }, props: {} },
@@ -14,6 +17,12 @@ interface Props {
 
 const { concept } = Astro.props;
 const related = concept ? concepts.filter((item) => concept.related.includes(item.slug)) : [];
+const articles = concept ? await getArticles() : [];
+const relatedArticles = concept
+  ? concept.relatedArticles
+      .map((slug) => articles.find((article) => article.id === slug))
+      .filter((article) => article !== undefined)
+  : [];
 ---
 
 {concept ? (
@@ -27,6 +36,8 @@ const related = concept ? concepts.filter((item) => concept.related.includes(ite
       <a href="#importancia">Por que importa</a>
       <a href="#interpretacao">Como interpretar</a>
       <a href="#limites">Limites e erros comuns</a>
+      <a href="#acompanhar">O que acompanhar?</a>
+      <a href="#aprofundar">Leitura relacionada</a>
       <a href="#fontes">Fontes</a>
     </nav>
     <section id="conceito">
@@ -49,19 +60,23 @@ const related = concept ? concepts.filter((item) => concept.related.includes(ite
       <h2>Limites e erros comuns</h2>
       <ul>{concept.pitfalls.map((pitfall) => <li>{pitfall}</li>)}</ul>
     </section>
+    <section id="acompanhar">
+      <h2>O que acompanhar?</h2>
+      <p>{concept.monitoring}</p>
+    </section>
     {related.length > 0 && <section aria-labelledby="conceitos-relacionados">
       <h2 id="conceitos-relacionados">Conceitos relacionados</h2>
       <ul>{related.map((item) => <li><a href={`/entenda/${item.slug}`}>{item.title}</a> — {item.question}</li>)}</ul>
     </section>}
     <section id="fontes">
       <h2>Fontes</h2>
-      <p>Texto revisado em <time datetime={conceptEditorial.reviewedAt}>28 de novembro de 2026</time>. A data se refere à explicação, não à atualização dos dados.</p>
+      <p>Texto revisado em <time datetime={conceptEditorial.reviewedAt}>{formatDateLong(new Date(`${conceptEditorial.reviewedAt}T00:00:00Z`))}</time>. A data se refere à explicação, não à atualização dos dados.</p>
       <ul>{concept.sources.map((source) => <li><a href={source.url} rel="noopener" target="_blank">{source.name}</a></li>)}</ul>
     </section>
-    <section aria-labelledby="leitura-ampliada">
+    <section id="aprofundar" aria-labelledby="leitura-ampliada">
       <h2 id="leitura-ampliada">Leitura relacionada</h2>
       <p><a href="/entenda/como-ler-os-dados">Como ler índices econômicos e seus limites</a></p>
-      <p><a href="/analises">Ler análises da MARGEM</a></p>
+      {relatedArticles.length > 0 && <ul class="related-articles">{relatedArticles.map((article) => <li><a href={routes.article(article)}>{plainHeadline(article.data.title)}</a><p>{article.data.dek}</p></li>)}</ul>}
     </section>
   </EntendaLayout>
 ) : (
@@ -92,7 +107,11 @@ const related = concept ? concepts.filter((item) => concept.related.includes(ite
     <section aria-labelledby="posicao">
       <h2 id="posicao">Número e interpretação são coisas diferentes</h2>
       <p>Fontes e métodos podem ser verificados. Escolher quais perguntas importam e como pesar seus efeitos envolve valores e posições políticas. A MARGEM parte das condições de vida da classe trabalhadora, apresenta conclusões e mostra onde termina o dado e começa a interpretação.</p>
-      <p><a href="/manifesto">Leia o manifesto editorial</a> · <a href="/analises">Explore as análises</a></p>
+      <p>Veja como esse método se aplica a <a href="/entenda/selic">Selic</a>, <a href="/entenda/inflacao">inflação</a> e <a href="/entenda/pib">PIB</a>, ou <a href="/manifesto">leia o manifesto editorial</a>.</p>
+    </section>
+    <section aria-labelledby="fontes-para-consultar">
+      <h2 id="fontes-para-consultar">Fontes para consultar</h2>
+      <p>Comece pelas instituições responsáveis pelas séries: o IBGE explica <a href="https://www.ibge.gov.br/explica/inflacao.php" rel="noopener" target="_blank">inflação</a> e <a href="https://www.ibge.gov.br/explica/pib.php" rel="noopener" target="_blank">PIB</a>; o Banco Central publica <a href="https://www.bcb.gov.br/estatisticas/estatisticasfiscais" rel="noopener" target="_blank">estatísticas fiscais</a>. Confira em cada página o universo, o período e a metodologia antes de comparar números.</p>
     </section>
   </EntendaLayout>
 )}
@@ -100,6 +119,10 @@ const related = concept ? concepts.filter((item) => concept.related.includes(ite
 <style>
   .concept-nav { display: flex; flex-wrap: wrap; gap: var(--space-sm) var(--space-md); }
   .concept-nav a { min-height: 44px; align-content: center; text-underline-offset: .25em; }
-  :global(.entenda-page section h2) { font-family: var(--font-display); font-size: var(--display-sm); line-height: .95; text-transform: uppercase; margin-bottom: var(--space-sm); }
+  :global(.entenda-page section h2) { font-family: var(--font-display); font-size: var(--display-sm); line-height: var(--leading-display); text-transform: uppercase; margin-bottom: var(--space-sm); }
   :global(.entenda-page section p + p) { margin-top: var(--space-sm); }
+  .related-articles { display: grid; gap: var(--space-md); list-style: none; margin: var(--space-md) 0 0; padding: 0; }
+  .related-articles li { border-top: var(--rule); padding-top: var(--space-md); }
+  .related-articles a { font-family: var(--font-display); font-size: var(--display-sm); line-height: var(--leading-display); text-transform: uppercase; }
+  .related-articles p { margin-top: var(--space-xs); }
 </style>

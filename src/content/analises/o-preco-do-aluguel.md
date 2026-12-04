@@ -28,6 +28,8 @@ Quando o aluguel sobe mais rápido que a renda, a moradia absorve uma parcela ma
 
 O mercado de moradia opera sobre um bem indispensável à vida e, ao mesmo tempo, uma forma de patrimônio e fonte de renda. Essa tensão não se resolve esperando que a propriedade privada, sozinha, distribua moradia conforme a necessidade. O poder público define zoneamento, infraestrutura, transporte, financiamento e regras de uso; essas decisões valorizam alguns terrenos e podem deslocar moradores que não conseguem acompanhar os preços.
 
+O tema da [habitação reúne outras análises sobre propriedade e acesso à cidade](/temas/habitacao). O deslocamento diário mostra outra consequência de morar longe de empregos e serviços: veja [quem paga pelo tempo do trajeto](/analises/duas-horas-por-dia).
+
 ## Ferramentas existem; falta decisão
 
 O Estatuto da Cidade prevê instrumentos para que municípios exijam o cumprimento da função social da propriedade urbana, incluindo parcelamento, edificação ou utilização compulsórios, IPTU progressivo no tempo e desapropriação nas condições legais. Esses instrumentos dependem de plano diretor, delimitação de áreas, regulamentação local e aplicação efetiva. A lei não transforma automaticamente um imóvel vazio em habitação popular.

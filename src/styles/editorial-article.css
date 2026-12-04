@@ -1,0 +1,134 @@
+@layer components {
+  .progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: calc(var(--z-header) + 1);
+    height: 3px;
+    background: var(--red);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  .article {
+    padding-bottom: var(--section-y);
+  }
+
+  .article__header {
+    display: grid;
+    gap: var(--space-lg);
+    padding-block: var(--space-xl) var(--space-lg);
+  }
+
+  .article__title {
+    max-width: 14ch;
+  }
+
+  .article__dek {
+    max-width: 48ch;
+    font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+    line-height: 1.45;
+  }
+
+  .article__byline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm) var(--space-lg);
+    padding-top: var(--space-md);
+    border-top: var(--rule-strong);
+  }
+
+  .article__muted {
+    color: var(--fg-muted);
+  }
+
+  .article__cover {
+    margin-bottom: var(--space-xl);
+  }
+
+  .article__layout {
+    display: grid;
+    gap: var(--space-lg) var(--column-gap);
+  }
+
+  .article__facts {
+    display: grid;
+    gap: var(--space-md);
+    padding-top: var(--space-sm);
+    border-top: var(--rule-strong);
+  }
+
+  .article__facts dt {
+    margin-bottom: 4px;
+    color: var(--fg-muted);
+    font-size: var(--label-sm);
+  }
+
+  .article__facts dd {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+
+  .article__facts a {
+    text-decoration-color: var(--red);
+  }
+
+  .article__body {
+    display: grid;
+    gap: var(--space-xl);
+    min-width: 0;
+  }
+
+  .article__sources {
+    max-width: var(--measure);
+    padding-top: var(--space-md);
+    border-top: var(--rule-strong);
+  }
+
+  .article__sources h2 {
+    margin-bottom: var(--space-sm);
+    font-family: var(--font-mono);
+    font-weight: 600;
+  }
+
+  .article__sources li {
+    padding-block: 0.4rem;
+    border-bottom: var(--rule);
+    font-size: var(--text-sm);
+  }
+
+  .article__more {
+    display: grid;
+    gap: var(--space-lg) var(--column-gap);
+  }
+
+  @media (min-width: 720px) {
+    .article__more {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .article__more li + li {
+      padding-left: var(--column-gap);
+      border-left: var(--rule);
+    }
+  }
+
+  @media (min-width: 1080px) {
+    .article__layout {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    }
+
+    .article__rail {
+      position: sticky;
+      top: calc(var(--header-h) + var(--space-lg));
+      align-self: start;
+    }
+
+    .article__body {
+      padding-left: var(--space-lg);
+    }
+  }
+}
