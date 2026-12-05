@@ -59,25 +59,31 @@ export async function tratarWebhookGithub(request: Request, env: Env): Promise<R
   const novo = await registrarEvento(env, delivery, tipo, payload);
   if (!novo) return json({ ok: true, duplicado: true });
 
-  if (tipo !== 'pull_request') return json({ ok: true, ignorado: tipo });
+  try {
+    if (tipo !== 'pull_request') return json({ ok: true, ignorado: tipo });
 
-  const numero = payload.pull_request?.number;
-  const sha = payload.pull_request?.head?.sha;
-  if (!numero || !sha) return json({ error: 'payload_invalido' }, 400);
+    const numero = payload.pull_request?.number;
+    const sha = payload.pull_request?.head?.sha;
+    if (!numero || !sha) return json({ error: 'payload_invalido' }, 400);
 
-  const acao = payload.action ?? 'desconhecida';
-  if (!ACOES_DE_REVISAO.has(acao)) return json({ ok: true, ignorado: `pull_request.${acao}` });
+    const acao = payload.action ?? 'desconhecida';
+    if (!ACOES_DE_REVISAO.has(acao)) return json({ ok: true, ignorado: `pull_request.${acao}` });
 
-  const job = await enfileirarJob(env, {
-    repo: payload.repository?.full_name ?? 'desconhecido',
-    pullRequest: numero,
-    sha,
-  });
+    const job = await enfileirarJob(env, {
+      repo: payload.repository?.full_name ?? 'desconhecido',
+      pullRequest: numero,
+      sha,
+    });
 
-  await sincronizarAgente(env, job);
-  await notificarJobEnfileirado(env, job);
+    await sincronizarAgente(env, job);
+    await notificarJobEnfileirado(env, job);
 
-  return json({ ok: true, job }, 202);
+    return json({ ok: true, job }, 202);
+  } catch (erro) {
+    // Libera o delivery para retry do GitHub se o processamento falhar depois do lock.
+    await env.DB.prepare('DELETE FROM events WHERE delivery = ?').bind(delivery).run();
+    throw erro;
+  }
 }
 
 async function registrarEvento(
