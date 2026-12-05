@@ -26,6 +26,10 @@ Os critérios completos estão em [AGENTS.md](AGENTS.md). Antes de concluir muda
 
 A revisão de cada tipo de página está documentada na [skill local de páginas públicas](.agents/skills/revisao-paginas-publicas/SKILL.md). O gate `pnpm audit:public`, executado após `pnpm build` e na CI, confere todas as páginas do sitemap.
 
+## Fábrica de software
+
+O projeto usa agentes de IA para planejar, implementar e revisar mudanças. A implementação é local; revisão de PR, aprovação e notificação rodam na Cloudflare, com o Discord como painel. Merge é automático por padrão e só `risk:high` exige aprovação humana. A arquitetura, a política de merge, os checks obrigatórios e os guardrails estão em [docs/04-fabrica-de-software.md](docs/04-fabrica-de-software.md).
+
 ## Desenvolvimento
 
 Requer Node.js 22.13+ e a versão de pnpm declarada em `packageManager`.
@@ -44,7 +48,7 @@ O conteúdo público fica no repositório: temas em `src/content/temas.json`, at
 
 O site é publicado como Worker com assets estáticos na Cloudflare. A configuração fica em `wrangler.jsonc`: o build gera `dist/` e o deploy publica essa pasta no Worker `canal-margem`.
 
-O workflow `Testes e publicação` publica o Worker depois que lint, tipos, cobertura, build e testes de navegador passam. A publicação automática acontece em pushes para `main` que alterem o site (conteúdo, páginas, estilos, configuração ou dependências); mudanças apenas em testes, documentação ou CI não publicam. Também pode ser iniciada manualmente pelo GitHub Actions na branch `main`. Configure estes secrets no repositório:
+O workflow `Testes e publicação` roda lint, tipos, cobertura, build, auditoria de páginas públicas e testes de navegador. Um push na `main` que altere o site (conteúdo, páginas, estilos, configuração ou dependências) gera o candidato a publicação, mas **não vai ao ar sozinho**: o job de publicação usa o ambiente `production`, que exige aprovação humana. Mudanças apenas em testes, documentação ou CI não publicam. O workflow também pode ser iniciado manualmente pelo GitHub Actions na branch `main`. Configure estes secrets no repositório:
 
 - `CLOUDFLARE_API_TOKEN`: token com permissão de edição de Workers, limitado à conta que hospeda o Worker.
 - `CLOUDFLARE_ACCOUNT_ID`: ID da conta Cloudflare que hospeda o Worker.
@@ -75,6 +79,10 @@ O Dependabot abre semanalmente PRs agrupados em [`.github/dependabot.yml`](.gith
 Um workflow separado, [`.github/workflows/seguranca.yml`](.github/workflows/seguranca.yml), roda o [OSV-Scanner](https://google.github.io/osv-scanner/) toda segunda-feira e falha quando encontra vulnerabilidade conhecida no lockfile.
 
 A instalação aplica `minimumReleaseAge: 1440` em `pnpm-workspace.yaml`, então versões com menos de 24 horas de vida não entram. Para aplicar um patch de segurança urgente, adicione a versão em `minimumReleaseAgeExclude` no mesmo commit do bump.
+
+## Licença
+
+O código é [MIT](LICENSE). O texto editorial é [CC BY-NC-SA 4.0](LICENSE-CONTENT), com atribuição ao Canal Margem e sem uso comercial. Marca, nome, logotipo e identidade visual ficam fora das duas licenças. Imagens, vídeos e fontes de terceiros mantêm a licença de origem.
 
 ## Documentação
 

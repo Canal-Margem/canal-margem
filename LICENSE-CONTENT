@@ -1,0 +1,35 @@
+# Licença do conteúdo editorial
+
+O conteúdo editorial deste repositório — textos em `src/content/**`, o texto das páginas
+em `src/pages/**` e os textos de apresentação do projeto — está licenciado sob
+**Creative Commons Atribuição-NãoComercial-CompartilhaIgual 4.0 Internacional
+(CC BY-NC-SA 4.0)**.
+
+Texto legal completo: <https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.pt>
+
+Resumo dos termos:
+
+- **Atribuição**: cite o Canal Margem, o título do texto e o endereço original.
+- **NãoComercial**: não use o conteúdo para fins comerciais.
+- **CompartilhaIgual**: obras derivadas precisam ser distribuídas sob a mesma licença.
+- **Sem restrições adicionais**: não aplique termos legais ou medidas tecnológicas que
+  impeçam outros de fazer o que a licença permite.
+
+Sugestão de atribuição:
+
+```text
+"Título do texto", Canal Margem, https://canalmargem.com/caminho/do/texto
+```
+
+## Fora desta licença
+
+- Código-fonte, scripts, testes e configuração: licença [MIT](LICENSE).
+- Nome, logotipo, identidade visual e demais sinais distintivos do Canal Margem: todos os
+  direitos reservados. A licença de conteúdo não autoriza uso de marca.
+- Imagens, fotografias, ilustrações, vídeos e fontes de terceiros: mantêm a licença e os
+  créditos de origem, indicados no próprio arquivo ou na página em que aparecem.
+
+## Contribuições
+
+Ao enviar contribuição de texto ou código, você concorda em licenciá-la sob a licença
+correspondente ao escopo descrito acima. Veja [CONTRIBUTING.md](CONTRIBUTING.md).

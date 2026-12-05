@@ -48,3 +48,15 @@ ci: valida o build do site
 ```
 
 O escopo deve nomear a área alterada, como `home`, `busca`, `temas`, `analises`, `seo`, `rotas`, `docs` ou `ci`. A convenção vale para novos commits; não reescreva o histórico para adaptá-lo.
+
+Não adicione coautor, trailer `Co-Authored-By` ou qualquer linha de atribuição a ferramenta, agente ou modelo. A autoria é de quem assina o commit.
+
+## Licenças
+
+Código, scripts, testes e configuração entram sob a licença [MIT](LICENSE). Texto editorial entra sob [CC BY-NC-SA 4.0](LICENSE-CONTENT). Ao abrir um PR, você concorda com essas licenças para a parte que está contribuindo.
+
+Imagens, vídeos e fontes de terceiros só entram com licença compatível e crédito explícito. Marca, nome e identidade visual não são licenciados.
+
+## Revisão
+
+Todo PR passa pelos checks obrigatórios descritos em [docs/04-fabrica-de-software.md](docs/04-fabrica-de-software.md). PR de conteúdo também passa pela revisão editorial especializada. Mudanças de risco alto exigem aprovação humana antes do merge.
