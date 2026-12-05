@@ -1,0 +1,59 @@
+name: Tarefa
+description: Pedido de mudança no site ou na fábrica de software
+labels: ["tarefa"]
+body:
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Contexto
+      description: O que existe hoje e por que isso precisa mudar.
+    validations:
+      required: true
+  - type: textarea
+    id: resultado
+    attributes:
+      label: Resultado esperado
+      description: Como saber que a tarefa terminou, do ponto de vista de quem usa o site.
+    validations:
+      required: true
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Critérios de aceite
+      description: Lista verificável. Inclua o que não pode regredir.
+      placeholder: |
+        - [ ] A página X mostra Y
+        - [ ] `pnpm audit:public` continua passando
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      options:
+        - Conteúdo editorial
+        - Página ou componente
+        - Busca e navegação
+        - SEO e descoberta
+        - Infraestrutura e CI
+        - Fábrica de software
+    validations:
+      required: true
+  - type: dropdown
+    id: risco
+    attributes:
+      label: Risco esperado
+      description: O risco final é calculado pela regra de merge, não pelo label.
+      options:
+        - low
+        - medium
+        - high
+    validations:
+      required: true
+  - type: textarea
+    id: notas
+    attributes:
+      label: Notas
+      description: Dependências, links, decisões anteriores ou o que não deve ser feito.
+    validations:
+      required: false

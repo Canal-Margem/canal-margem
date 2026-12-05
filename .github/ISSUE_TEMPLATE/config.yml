@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Segurança
+    url: https://github.com/Canal-Margem/canal-margem/security/advisories/new
+    about: Relate vulnerabilidade em canal privado, não em issue pública.

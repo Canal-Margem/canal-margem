@@ -1,0 +1,16 @@
+# Quem revisa o quê. O revisor é exigido pelo ruleset apenas quando há aprovação obrigatória.
+* @Acauhi99
+
+/.github/ @Acauhi99
+/.opencode/ @Acauhi99
+/.agents/ @Acauhi99
+/scripts/ @Acauhi99
+/AGENTS.md @Acauhi99
+/opencode.jsonc @Acauhi99
+/wrangler.jsonc @Acauhi99
+/astro.config.mjs @Acauhi99
+
+/src/content/ @Acauhi99
+/src/pages/ @Acauhi99
+/src/layouts/ @Acauhi99
+/src/components/layout/ @Acauhi99

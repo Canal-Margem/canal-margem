@@ -3,13 +3,7 @@ name: Testes e publicação
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - "docs/**"
-      - "*.md"
   pull_request:
-    paths-ignore:
-      - "docs/**"
-      - "*.md"
   workflow_dispatch:
 
 permissions:
@@ -63,16 +57,22 @@ jobs:
         with:
           node-version-file: .nvmrc
       - name: Instalar dependências pelo lockfile
+        if: ${{ steps.mudancas.outputs.site == 'true' }}
         run: pnpm install --frozen-lockfile
       - name: Instalar o Chromium do Playwright
+        if: ${{ steps.mudancas.outputs.site == 'true' }}
         run: pnpm exec playwright install --only-shell
       - name: Testar funções compartilhadas e limites de cobertura
+        if: ${{ steps.mudancas.outputs.site == 'true' }}
         run: pnpm test:coverage
       - name: Verificar lint, tipos e build
+        if: ${{ steps.mudancas.outputs.site == 'true' }}
         run: pnpm build
       - name: Auditar HTML, SEO e links das páginas públicas
+        if: ${{ steps.mudancas.outputs.site == 'true' }}
         run: pnpm audit:public
       - name: Testar fluxos no navegador
+        if: ${{ steps.mudancas.outputs.site == 'true' }}
         run: pnpm exec playwright test
       - name: Guardar relatórios, capturas e traces
         if: ${{ !cancelled() }}
@@ -86,6 +86,7 @@ jobs:
           retention-days: 14
           if-no-files-found: warn
       - name: Guardar o build aprovado
+        if: ${{ steps.mudancas.outputs.site == 'true' }}
         uses: actions/upload-artifact@v7
         with:
           name: site-dist
@@ -99,6 +100,9 @@ jobs:
     if: ${{ needs.testes.outputs.site == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    environment:
+      name: production
+      url: https://canalmargem.com
     concurrency:
       group: deploy-production
       cancel-in-progress: false
