@@ -1,0 +1,251 @@
+# Fábrica de software
+
+Como o Canal Margem usa agentes de IA para planejar, implementar, revisar e publicar sem
+transformar o repositório em um experimento sem controle.
+
+O princípio é simples: **agente propõe, automação verifica, pessoa decide o que importa**.
+A implementação continua na máquina do mantenedor; a nuvem hospeda só o que precisa ficar
+de pé, como revisão de PR, aprovação, notificação e auditoria editorial.
+
+## Decisões
+
+| Tema                | Decisão                                                         |
+| ------------------- | --------------------------------------------------------------- |
+| Repositório         | Público, no plano GitHub Free                                   |
+| Runtime dos agentes | OpenCode Go com DeepSeek V4.1 Flash em modo `high`              |
+| Implementação       | Local. Agente remoto não escreve código                         |
+| Infra remota        | Cloudflare Workers Paid: Worker, Durable Objects, D1, R2 e Cron |
+| Merge               | Automático por padrão; `risk:high` exige aprovação humana       |
+| Conteúdo editorial  | Automático quando a revisão editorial especializada passa       |
+| Licença             | Código MIT, conteúdo CC BY-NC-SA 4.0, marca reservada           |
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+  L[Máquina local: OpenCode + Go] -->|push, PR| G[GitHub]
+  G -->|webhook| W[Worker]
+  W --> D[Durable Object por PR]
+  D -->|sessão| O[OpenCode Go / DeepSeek]
+  W --> Q[(D1: índice)]
+  W --> R[(R2: logs)]
+  W <-->|interactions e webhooks| X[Discord]
+  C[Cron] --> W
+```
+
+- **Local**: escreve o código, roda `pnpm check`, `test:coverage`, `build`, `audit:public` e
+  e2e, abre o PR. É o único com permissão de escrita em código.
+- **Cloudflare**: recebe eventos do GitHub, mantém o estado de cada job, executa os
+  revisores, aplica a política de merge e conversa com o Discord.
+- **GitHub**: fonte da verdade de issues, PRs, checks, revisões e histórico. O Projects é
+  a visão humana do backlog.
+- **Discord**: feed, aprovações e comandos. Não é fonte da verdade.
+
+### Durable Object por PR
+
+Cada PR em revisão tem um Durable Object `job:{repo}:{pr}:{sha}`. O SQLite do objeto
+guarda etapa atual, tentativas, veredito, consumo e a sessão do OpenCode. Um alarme
+agendado retoma o trabalho quando a cota volta. Quando o objeto é despejado, o estado
+volta do SQLite; nada depende de processo vivo.
+
+O handler de alarme tem 15 minutos de parede. Se uma revisão passar disso, o job grava
+checkpoint e reagenda. Revisões de PR neste site cabem com folga nessa janela.
+
+### Pausa e retomada por cota
+
+1. O webhook cria ou atualiza o job.
+2. Antes de chamar o modelo, o job consulta `GET /inference/go/v1/usage`.
+3. Se `rolling`, `weekly` ou `monthly` estiver `rate-limited`, o estado vira
+   `paused_quota`, o `resetsAt` é gravado, um alarme é agendado e o Discord avisa.
+4. Um 429 ou 403 no meio da execução faz o mesmo: checkpoint, pausa, alarme.
+5. O alarme reconsulta; se ainda limitado, reagenda em 15 min, 1 h e 6 h, sem passar do
+   `resetsAt`. Liberado, retoma do último passo.
+6. Efeitos no GitHub são idempotentes: o check é atualizado e o comentário usa marcador
+   para ser editado, nunca duplicado.
+
+Enquanto pausado, Worker, bot, `/status` e a fila continuam respondendo. Só a chamada ao
+modelo para. Não há teto extra de tokens: o único limite de cota é o do plano.
+
+## Revisão remota
+
+O agente remoto roda dentro de um Durable Object e **não tem shell**. Ele lê o card, o
+diff, os arquivos, os checks e os logs do CI pela API do GitHub, aplica a rubrica das
+skills e publica o veredito.
+
+O CI do GitHub é o verificador autoritativo. O revisor confere o **SHA revisado**, o
+resultado real dos checks e o conteúdo do diff; não aceita o relato do implementador. Se
+em algum momento for necessária uma verificação independente com shell, entra um
+Container da Cloudflare clonando o SHA — não é pré-requisito.
+
+## Política de merge
+
+O padrão é **auto-merge**. A exceção é `risk:high`. O risco é calculado por regra sobre
+os caminhos e o tamanho do diff; o label do agente pode subir o risco, nunca derrubar. O
+que a regra não souber classificar vira `high`.
+
+| Categoria                         | Caminhos ou condição                                                                          | Risco |
+| --------------------------------- | --------------------------------------------------------------------------------------------- | ----- |
+| Documentação, testes, comentários | `docs/**`, `tests/**`, `*.md`                                                                 | baixo |
+| Código isolado                    | `src/components/**`, `src/styles/**`, `src/lib/**`                                            | médio |
+| Conteúdo editorial com revisão    | `src/content/**`, `src/pages/**` e check `agent/editorial` verde                              | médio |
+| Conteúdo editorial sem revisão    | diff de conteúdo sem `agent/editorial`                                                        | alto  |
+| Sinalização editorial             | afirmação factual sem fonte, número, citação, alegação jurídica, financeira ou de saúde       | alto  |
+| SEO e estrutura                   | `Seo.astro`, `BaseLayout.astro`, `astro.config.mjs`, `robots.txt`, redirects, mudança de slug | alto  |
+| Infra e CI                        | `.github/**`, `wrangler.jsonc`, `scripts/**`                                                  | alto  |
+| Configuração de agentes           | `AGENTS.md`, `opencode.jsonc`, `.opencode/**`, `.agents/**`                                   | alto  |
+| Dependências                      | `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`                                       | alto  |
+| Diff grande                       | mais de 300 linhas ou 15 arquivos                                                             | alto  |
+| Não classificado                  | regra não reconheceu                                                                          | alto  |
+
+Fluxo:
+
+1. Confere SHA revisado, checks verdes, conversas resolvidas e ausência de conflito.
+2. Calcula o risco.
+3. `high`: mensagem no Discord com **Aprovar**, **Segurar** e **Rejeitar**. Só cargos
+   autorizados clicam.
+4. `low` e `medium`: habilita auto-merge, faz squash, apaga a branch, fecha a issue,
+   atualiza o Projects e notifica.
+5. Commit novo depois da revisão invalida o check e reinicia o ciclo.
+
+Não existe janela de veto. Os freios humanos são o label `hold`, o comando
+`/segurar <pr>` antes dos checks fecharem e o kill switch `/pausar`.
+
+### Checks obrigatórios
+
+| Check                                       | O que garante                                                                                        |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `Lint, tipos, cobertura, build e navegador` | lint, tipos, testes unitários, build, auditoria de páginas públicas e Playwright                     |
+| `Política de PR`                            | título em Conventional Commits, corpo preenchido, sem atribuição de agente, tamanho dentro do limite |
+| `agent/review`                              | revisão técnica com rubrica, vinculada ao SHA                                                        |
+| `agent/editorial`                           | revisão editorial especializada, exigida quando o diff toca conteúdo ou páginas editoriais           |
+
+`agent/review` e `agent/editorial` são publicados pelo Worker. Enquanto não existirem,
+o ruleset exige apenas os dois primeiros.
+
+## Discord
+
+Servidor **Canal Margem**, com o bot separado dos humanos e sem gateway: o bot usa só o
+endpoint HTTP de interactions, com verificação Ed25519, allowlist de guild e canal e
+checagem de cargo.
+
+### Cargos
+
+| Cargo      | Pode                                                                     |
+| ---------- | ------------------------------------------------------------------------ |
+| Admin      | tudo: política, permissões, guardrails                                   |
+| Mantenedor | aprovar merge `high` de infra, pausar e retomar, aprovar backlog técnico |
+| Editor     | aprovar merge `high` de conteúdo e pautas editoriais                     |
+| Agente     | enviar embeds e componentes nos canais da fábrica                        |
+| Leitor     | ler canais liberados                                                     |
+
+### Canais
+
+| Canal         | Escrita | Função                                             |
+| ------------- | ------- | -------------------------------------------------- |
+| `#painel`     | bot     | fila, cota, próximos jobs, última execução, pausas |
+| `#feed`       | webhook | PR aberto, revisão concluída, merge, issue criada  |
+| `#aprovacoes` | bot     | botões de backlog e de merge `high`                |
+| `#alertas`    | webhook | CI vermelho, cota esgotada, erro do Worker, deploy |
+| `#custo`      | bot     | uso diário e semanal do Go, allowance por job      |
+| `#backlog`    | bot     | propostas de decomposição, uma thread por épica    |
+| `#editorial`  | bot     | auditorias de links, SEO e conteúdo                |
+
+### Comandos
+
+`/status`, `/fila`, `/custo`, `/pausar`, `/retomar`, `/segurar <pr>`, `/revisar <pr>`,
+`/backlog <issue>`, `/ajuda`.
+
+Botões: `approve:backlog:<id>`, `reject:backlog:<id>`, `approve:merge:<pr>`,
+`hold:merge:<pr>`, `resume`.
+
+Toda aprovação é registrada no D1 com o ID do Discord e o handle do GitHub, e comentada
+no PR.
+
+## Guardrails
+
+Da camada mais rígida para a mais flexível:
+
+1. **Ruleset e CI**: autoridade final. Nada entra na `main` com check vermelho.
+2. **Permissions e policies do OpenCode**: bloqueiam ações perigosas sem depender do
+   humor do modelo. Policy não pergunta e vale mais que aprovação salva.
+3. **Hooks e plugins**: validam caminhos, comandos, commits e diff durante a execução.
+4. **Skills**: padronizam o julgamento. Ficam em `.opencode/skills/` e `.agents/skills/`.
+5. **Templates, labels e CODEOWNERS**: reduzem ambiguidade e direcionam o fluxo.
+
+O agente local carrega as skills do working tree. O agente remoto usa uma cópia pinada
+por SHA, empacotada no Worker: um PR não pode alterar o próprio revisor.
+
+### Skills
+
+| Skill                      | Uso                                                                  |
+| -------------------------- | -------------------------------------------------------------------- |
+| `revisao-pr`               | rubrica de correção, escopo, testes, segurança, SEO e acessibilidade |
+| `politica-de-merge`        | matriz de risco, checks exigidos e o que exige humano                |
+| `decomposicao-backlog`     | formato de issue, critérios de aceite e dependências                 |
+| `editorial-margem`         | tom, fontes, fact-check e limites de autonomia editorial             |
+| `revisao-paginas-publicas` | padrão de página pública, com links internos e design system         |
+
+## Operação
+
+- Logs estruturados em JSON no Worker, com job, PR, SHA, etapa, modelo, tokens,
+  `allowance`, duração e resultado. Retenção em R2.
+- D1 com `jobs`, `reviews`, `approvals`, `runs`, `usage_snapshots` e `audit`.
+- `/status` e `/health` públicos. Heartbeat por Cron a cada 15 minutos, mais um monitor
+  externo gratuito batendo em `/health`.
+- Alertas: PR aberto, revisão iniciada e concluída, veredito, merge, CI vermelho, cota em
+  80%, pausa, retomada, erro e deploy.
+- Métricas: latência de revisão, concordância com revisão humana, falsos aprovados, custo
+  por revisão, cota consumida, merges e reversões.
+
+### Deploy
+
+Merge na `main` não publica em produção. O build da `main` vira candidato e a publicação
+passa pelo ambiente `production`, que exige aprovação humana. Assim um merge automático
+não chega ao ar sozinho.
+
+## Licenças
+
+| Escopo                                                                    | Licença                      |
+| ------------------------------------------------------------------------- | ---------------------------- |
+| Código (`src/**` exceto conteúdo, `scripts/**`, `tests/**`, configuração) | MIT                          |
+| Texto editorial (`src/content/**` e texto das páginas)                    | CC BY-NC-SA 4.0              |
+| Marca, nome, logotipo e identidade visual                                 | Todos os direitos reservados |
+
+Detalhes em [LICENSE](../LICENSE), [LICENSE-CONTENT](../LICENSE-CONTENT) e na seção de
+licença do [README](../README.md). Imagens e vídeos de terceiros mantêm a licença de
+origem.
+
+## Fases
+
+| Fase | Foco                                                                                        |
+| ---- | ------------------------------------------------------------------------------------------- |
+| 0    | Fundação: licença, repositório público, ruleset, CI, Discord e spike do Worker com OpenCode |
+| 1    | Guardrails: skills, hooks, permissions, policies, templates e suíte adversarial             |
+| 2    | Plano de controle: webhooks, App do GitHub, D1, Discord, `/health` e `/status`              |
+| 3    | Revisor remoto com pausa e retomada por cota                                                |
+| 4    | Merge gate determinístico                                                                   |
+| 5    | Revisor editorial e backlog aprovado no Discord                                             |
+| 6    | Observabilidade, runbooks, kill switch e limite de gasto                                    |
+| 7    | Evolução: Slack, Container de verificação, multi-repo e evals                               |
+
+## Custos
+
+| Item                             | Mensal              |
+| -------------------------------- | ------------------- |
+| GitHub Free, repositório público | US$ 0               |
+| OpenCode Go                      | US$ 10              |
+| Cloudflare Workers Paid          | US$ 5               |
+| Discord                          | US$ 0               |
+| **Total**                        | **cerca de US$ 15** |
+
+## Riscos conhecidos
+
+| Risco                                               | Mitigação                                                                             |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Auto-merge sem veto depende inteiramente dos checks | Matriz fail-closed, `agent/editorial` obrigatório para conteúdo, `hold` e kill switch |
+| SDK do OpenCode para Cloudflare é novo              | Spike antes do resto; alternativa é Container ou VPS mínima                           |
+| Check obrigatório que nunca roda trava o merge      | `paths-ignore` removido do `pull_request`; passos pesados condicionais                |
+| Conteúdo automático publicar erro factual           | Revisor editorial obrigatório, gatilhos de risco alto e `hold`                        |
+| Injeção de prompt em issue ou PR público            | Conteúdo tratado como dado, sem shell no remoto, menor privilégio                     |
+| Cota do Go compartilhada entre local e remoto       | Revisões têm prioridade; Go Plus se a cota apertar                                    |
+| Acoplamento à Cloudflare                            | Skills e prompts no repositório, adaptadores finos, logs exportáveis                  |
