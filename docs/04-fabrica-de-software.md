@@ -66,6 +66,44 @@ checkpoint e reagenda. Revisões de PR neste site cabem com folga nessa janela.
 Enquanto pausado, Worker, bot, `/status` e a fila continuam respondendo. Só a chamada ao
 modelo para. Não há teto extra de tokens: o único limite de cota é o do plano.
 
+## Worker da fábrica
+
+O plano de controle fica em `factory/`, um Worker separado do site.
+
+| Rota            | Função                                                                                                                      |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `GET /health`   | verificação de vida, sem detalhe interno                                                                                    |
+| `GET /status`   | fila, pausas e último snapshot de cota; exige `STATUS_TOKEN` quando configurado                                             |
+| `POST /github`  | webhook com validação HMAC do GitHub; enfileira job em `pull_request` aberto, reaberto, sincronizado ou pronto para revisão |
+| `POST /discord` | interactions com validação Ed25519; responde `PING` e os comandos `/status` e `/fila`                                       |
+
+Estrutura:
+
+- `factory/src/index.ts`: rotas.
+- `factory/src/github.ts`: assinatura HMAC e enfileiramento.
+- `factory/src/discord.ts`: assinatura Ed25519, comandos e resumo.
+- `factory/src/agent.ts`: Durable Object `JobAgent`, com estado em SQLite e alarme de retomada.
+- `factory/migrations/`: schema D1 (`jobs`, `events`, `approvals`, `usage_snapshots`, `audit`).
+
+### Rodar localmente
+
+```bash
+cp factory/.dev.vars.example factory/.dev.vars
+pnpm factory:dev     # Worker local com D1 local
+pnpm factory:test    # testes de assinatura, rotas e fila
+pnpm factory:check   # tipos do Worker
+```
+
+O deploy usa `wrangler` com o `factory/wrangler.jsonc`. O `database_id` precisa ser preenchido com o ID real do D1 antes do primeiro deploy; o arquivo mantém um placeholder para não publicar por acidente.
+
+### Segredos do Worker
+
+| Nome                    | Uso                          |
+| ----------------------- | ---------------------------- |
+| `GITHUB_WEBHOOK_SECRET` | valida `X-Hub-Signature-256` |
+| `DISCORD_PUBLIC_KEY`    | valida `X-Signature-Ed25519` |
+| `STATUS_TOKEN`          | protege `/status`            |
+
 ## Revisão remota
 
 O agente remoto roda dentro de um Durable Object e **não tem shell**. Ele lê o card, o

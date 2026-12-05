@@ -13,7 +13,7 @@
     "build": "pnpm check && astro build",
     "preview": "astro preview",
     "deploy": "wrangler deploy",
-    "check": "biome check . && astro check",
+    "check": "biome check . && astro check && tsc -p factory/tsconfig.json",
     "astro": "astro",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
@@ -24,7 +24,10 @@
     "test": "pnpm test:coverage && pnpm test:e2e",
     "test:e2e": "pnpm build && pnpm audit:public && playwright test",
     "audit:public": "node scripts/audit-public-pages.mjs",
-    "test:e2e:ui": "playwright test --ui"
+    "test:e2e:ui": "playwright test --ui",
+    "factory:check": "tsc -p factory/tsconfig.json",
+    "factory:test": "vitest run --config factory/vitest.config.ts",
+    "factory:dev": "wrangler dev --config factory/wrangler.jsonc"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",
@@ -38,6 +41,7 @@
     "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "^4.14.1",
     "@biomejs/biome": "2.6.9",
+    "@cloudflare/workers-types": "^5.20261202.1",
     "@playwright/test": "^1.65.1",
     "@vitest/coverage-v8": "5.1.2",
     "typescript": "^6.0.3",

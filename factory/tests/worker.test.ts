@@ -1,0 +1,222 @@
+import { describe, expect, it } from 'vitest';
+import type { Env } from '../src/env';
+import worker from '../src/index';
+
+interface OpcoesBanco {
+  changes?: number;
+  resultados?: unknown[];
+  primeiro?: unknown;
+}
+
+function bancoFalso(opcoes: OpcoesBanco = {}) {
+  const chamadas: Array<{ sql: string; args: unknown[] }> = [];
+
+  const banco = {
+    prepare(sql: string) {
+      let args: unknown[] = [];
+      const stmt = {
+        bind(...valores: unknown[]) {
+          args = valores;
+          return stmt;
+        },
+        async run() {
+          chamadas.push({ sql, args });
+          return { success: true, meta: { changes: opcoes.changes ?? 1 }, results: [] };
+        },
+        async all() {
+          chamadas.push({ sql, args });
+          return { success: true, meta: {}, results: opcoes.resultados ?? [] };
+        },
+        async first() {
+          chamadas.push({ sql, args });
+          return opcoes.primeiro ?? null;
+        },
+      };
+      return stmt;
+    },
+  };
+
+  return { banco: banco as unknown as D1Database, chamadas };
+}
+
+function ambiente(banco: D1Database, extra: Partial<Env> = {}): Env {
+  return { DB: banco, JOBS: {} as DurableObjectNamespace, ...extra };
+}
+
+async function assinarGithub(segredo: string, corpo: string): Promise<string> {
+  const chave = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(segredo),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  );
+  const assinatura = await crypto.subtle.sign('HMAC', chave, new TextEncoder().encode(corpo));
+  return `sha256=${[...new Uint8Array(assinatura)].map((byte) => byte.toString(16).padStart(2, '0')).join('')}`;
+}
+
+async function chaveDiscord() {
+  const par = (await crypto.subtle.generateKey({ name: 'Ed25519' }, true, [
+    'sign',
+    'verify',
+  ])) as CryptoKeyPair;
+  const publica = new Uint8Array(
+    (await crypto.subtle.exportKey('raw', par.publicKey)) as ArrayBuffer,
+  );
+  const hex = (bytes: Uint8Array) =>
+    [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return { par, publica: hex(publica), hex };
+}
+
+function pedido(caminho: string, init?: RequestInit): Request {
+  return new Request(`https://fabrica.test${caminho}`, init);
+}
+
+describe('rotas básicas', () => {
+  it('responde /health', async () => {
+    const { banco } = bancoFalso();
+    const resposta = await worker.fetch(pedido('/health'), ambiente(banco));
+    expect(resposta.status).toBe(200);
+    expect(await resposta.json()).toMatchObject({ status: 'ok' });
+  });
+
+  it('devolve 404 para rota desconhecida', async () => {
+    const { banco } = bancoFalso();
+    const resposta = await worker.fetch(pedido('/nada'), ambiente(banco));
+    expect(resposta.status).toBe(404);
+  });
+});
+
+describe('webhook do GitHub', () => {
+  const segredo = 'segredo-de-teste';
+
+  it('rejeita assinatura ausente', async () => {
+    const { banco } = bancoFalso();
+    const resposta = await worker.fetch(
+      pedido('/github', { method: 'POST', body: '{}' }),
+      ambiente(banco, { GITHUB_WEBHOOK_SECRET: segredo }),
+    );
+    expect(resposta.status).toBe(401);
+  });
+
+  it('aceita ping assinado', async () => {
+    const { banco } = bancoFalso();
+    const corpo = '{"zen":"mantenha a calma"}';
+    const resposta = await worker.fetch(
+      pedido('/github', {
+        method: 'POST',
+        body: corpo,
+        headers: {
+          'x-github-event': 'ping',
+          'x-github-delivery': 'ping-1',
+          'x-hub-signature-256': await assinarGithub(segredo, corpo),
+        },
+      }),
+      ambiente(banco, { GITHUB_WEBHOOK_SECRET: segredo }),
+    );
+    expect(resposta.status).toBe(200);
+  });
+
+  it('enfileira job de pull_request aberto', async () => {
+    const { banco, chamadas } = bancoFalso();
+    const corpo = JSON.stringify({
+      action: 'opened',
+      repository: { full_name: 'Canal-Margem/canal-margem' },
+      pull_request: { number: 12, head: { sha: 'abc123' } },
+    });
+    const resposta = await worker.fetch(
+      pedido('/github', {
+        method: 'POST',
+        body: corpo,
+        headers: {
+          'x-github-event': 'pull_request',
+          'x-github-delivery': 'delivery-1',
+          'x-hub-signature-256': await assinarGithub(segredo, corpo),
+        },
+      }),
+      ambiente(banco, { GITHUB_WEBHOOK_SECRET: segredo }),
+    );
+    expect(resposta.status).toBe(202);
+    expect(chamadas.some((chamada) => chamada.sql.includes('INSERT INTO jobs'))).toBe(true);
+  });
+
+  it('ignora entrega repetida', async () => {
+    const { banco } = bancoFalso({ changes: 0 });
+    const corpo = JSON.stringify({ action: 'opened' });
+    const resposta = await worker.fetch(
+      pedido('/github', {
+        method: 'POST',
+        body: corpo,
+        headers: {
+          'x-github-event': 'pull_request',
+          'x-github-delivery': 'delivery-2',
+          'x-hub-signature-256': await assinarGithub(segredo, corpo),
+        },
+      }),
+      ambiente(banco, { GITHUB_WEBHOOK_SECRET: segredo }),
+    );
+    expect(resposta.status).toBe(200);
+    expect(await resposta.json()).toMatchObject({ duplicado: true });
+  });
+});
+
+describe('interações do Discord', () => {
+  it('responde ao PING com assinatura válida', async () => {
+    const { banco } = bancoFalso();
+    const { par, publica, hex } = await chaveDiscord();
+    const corpo = JSON.stringify({ type: 1 });
+    const timestamp = '1700000000';
+    const assinatura = await crypto.subtle.sign(
+      { name: 'Ed25519' },
+      par.privateKey,
+      new TextEncoder().encode(`${timestamp}${corpo}`),
+    );
+
+    const resposta = await worker.fetch(
+      pedido('/discord', {
+        method: 'POST',
+        body: corpo,
+        headers: {
+          'x-signature-timestamp': timestamp,
+          'x-signature-ed25519': hex(new Uint8Array(assinatura)),
+        },
+      }),
+      ambiente(banco, { DISCORD_PUBLIC_KEY: publica }),
+    );
+
+    expect(resposta.status).toBe(200);
+    expect(await resposta.json()).toEqual({ type: 1 });
+  });
+
+  it('rejeita assinatura inválida', async () => {
+    const { banco } = bancoFalso();
+    const { publica } = await chaveDiscord();
+    const resposta = await worker.fetch(
+      pedido('/discord', {
+        method: 'POST',
+        body: '{"type":1}',
+        headers: { 'x-signature-timestamp': '1', 'x-signature-ed25519': '00'.repeat(64) },
+      }),
+      ambiente(banco, { DISCORD_PUBLIC_KEY: publica }),
+    );
+    expect(resposta.status).toBe(401);
+  });
+});
+
+describe('status', () => {
+  it('exige token quando configurado', async () => {
+    const { banco } = bancoFalso({ resultados: [], primeiro: null });
+    const resposta = await worker.fetch(pedido('/status'), ambiente(banco, { STATUS_TOKEN: 'x' }));
+    expect(resposta.status).toBe(401);
+  });
+
+  it('devolve resumo com token correto', async () => {
+    const { banco } = bancoFalso({ resultados: [{ state: 'queued', total: 2 }], primeiro: null });
+    const resposta = await worker.fetch(
+      pedido('/status', { headers: { authorization: 'Bearer x' } }),
+      ambiente(banco, { STATUS_TOKEN: 'x' }),
+    );
+    expect(resposta.status).toBe(200);
+    expect(await resposta.json()).toMatchObject({ jobs: [{ state: 'queued', total: 2 }] });
+  });
+});

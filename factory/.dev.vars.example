@@ -1,0 +1,4 @@
+# Preencha para rodar `pnpm factory:dev`. Estes valores são locais.
+GITHUB_WEBHOOK_SECRET=troque-me
+DISCORD_PUBLIC_KEY=chave-publica-em-hex
+STATUS_TOKEN=troque-me
