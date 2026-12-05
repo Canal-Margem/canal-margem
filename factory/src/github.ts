@@ -1,0 +1,119 @@
+import type { Env } from './env';
+import { hexParaBytes, json } from './http';
+
+const ACOES_DE_REVISAO = new Set(['opened', 'reopened', 'synchronize', 'ready_for_review']);
+
+interface PayloadGithub {
+  action?: string;
+  repository?: { full_name?: string };
+  pull_request?: { number?: number; head?: { sha?: string } };
+}
+
+/**
+ * Valida `X-Hub-Signature-256`, que é o HMAC-SHA256 do corpo com o segredo do webhook.
+ */
+export async function verificarAssinaturaGithub(
+  segredo: string,
+  corpo: string,
+  cabecalho: string | null,
+): Promise<boolean> {
+  if (!cabecalho?.startsWith('sha256=')) return false;
+  const assinatura = hexParaBytes(cabecalho.slice('sha256='.length));
+  if (!assinatura) return false;
+
+  const chave = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(segredo),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['verify'],
+  );
+
+  return crypto.subtle.verify('HMAC', chave, assinatura, new TextEncoder().encode(corpo));
+}
+
+export async function tratarWebhookGithub(request: Request, env: Env): Promise<Response> {
+  const segredo = env.GITHUB_WEBHOOK_SECRET;
+  if (!segredo) return json({ error: 'webhook_nao_configurado' }, 500);
+
+  const corpo = await request.text();
+  const valido = await verificarAssinaturaGithub(
+    segredo,
+    corpo,
+    request.headers.get('x-hub-signature-256'),
+  );
+  if (!valido) return json({ error: 'assinatura_invalida' }, 401);
+
+  const tipo = request.headers.get('x-github-event') ?? 'desconhecido';
+  if (tipo === 'ping') return json({ ok: true, tipo });
+
+  const delivery = request.headers.get('x-github-delivery') ?? crypto.randomUUID();
+  let payload: PayloadGithub;
+  try {
+    payload = JSON.parse(corpo) as PayloadGithub;
+  } catch {
+    return json({ error: 'json_invalido' }, 400);
+  }
+
+  const novo = await registrarEvento(env, delivery, tipo, payload);
+  if (!novo) return json({ ok: true, duplicado: true });
+
+  if (tipo !== 'pull_request') return json({ ok: true, ignorado: tipo });
+
+  const numero = payload.pull_request?.number;
+  const sha = payload.pull_request?.head?.sha;
+  if (!numero || !sha) return json({ error: 'payload_invalido' }, 400);
+
+  const acao = payload.action ?? 'desconhecida';
+  if (!ACOES_DE_REVISAO.has(acao)) return json({ ok: true, ignorado: `pull_request.${acao}` });
+
+  const job = await enfileirarJob(env, {
+    repo: payload.repository?.full_name ?? 'desconhecido',
+    pullRequest: numero,
+    sha,
+  });
+
+  return json({ ok: true, job }, 202);
+}
+
+async function registrarEvento(
+  env: Env,
+  delivery: string,
+  tipo: string,
+  payload: PayloadGithub,
+): Promise<boolean> {
+  const resultado = await env.DB.prepare(
+    'INSERT OR IGNORE INTO events (delivery, kind, repo, number, received_at) VALUES (?, ?, ?, ?, ?)',
+  )
+    .bind(
+      delivery,
+      tipo,
+      payload.repository?.full_name ?? null,
+      payload.pull_request?.number ?? null,
+      new Date().toISOString(),
+    )
+    .run();
+  return (resultado.meta.changes ?? 0) > 0;
+}
+
+export async function enfileirarJob(
+  env: Env,
+  entrada: { repo: string; pullRequest: number; sha: string },
+) {
+  const agora = new Date().toISOString();
+  const id = `${entrada.repo}#${entrada.pullRequest}@${entrada.sha}`;
+
+  await env.DB.prepare(
+    `INSERT INTO jobs (id, repo, pull_request, sha, state, created_at, updated_at)
+     VALUES (?, ?, ?, ?, 'queued', ?, ?)
+     ON CONFLICT(repo, pull_request, sha)
+     DO UPDATE SET state = CASE
+       WHEN jobs.state IN ('done', 'merged', 'rejected') THEN jobs.state
+       ELSE 'queued'
+     END, updated_at = excluded.updated_at`,
+  )
+    .bind(id, entrada.repo, entrada.pullRequest, entrada.sha, agora, agora)
+    .run();
+
+  return { id, state: 'queued' };
+}

@@ -1,0 +1,119 @@
+import type { Env, UsageSnapshot } from './env';
+import { hexParaBytes, json } from './http';
+
+interface EstadoJob {
+  state: string;
+  total: number;
+}
+
+export interface Resumo {
+  jobs: EstadoJob[];
+  pausados: Array<{ id: string; paused_until: string | null }>;
+  uso: UsageSnapshot | null;
+  atualizado_em: string;
+}
+
+export async function resumir(env: Env): Promise<Resumo> {
+  const jobs = await env.DB.prepare(
+    'SELECT state, COUNT(*) AS total FROM jobs GROUP BY state ORDER BY state',
+  ).all<EstadoJob>();
+
+  const pausados = await env.DB.prepare(
+    "SELECT id, paused_until FROM jobs WHERE state = 'paused_quota' ORDER BY updated_at LIMIT 10",
+  ).all<{ id: string; paused_until: string | null }>();
+
+  const uso = await env.DB.prepare(
+    'SELECT status, rolling_percent, weekly_percent, monthly_percent, resets_at, captured_at FROM usage_snapshots ORDER BY id DESC LIMIT 1',
+  ).first<UsageSnapshot>();
+
+  return {
+    jobs: jobs.results,
+    pausados: pausados.results,
+    uso: uso ?? null,
+    atualizado_em: new Date().toISOString(),
+  };
+}
+
+export function resumoEmTexto(resumo: Resumo): string {
+  const estados = resumo.jobs.map((linha) => `${linha.state}: ${linha.total}`).join(' · ');
+  const uso = resumo.uso
+    ? `cota ${resumo.uso.status} — 5h ${pct(resumo.uso.rolling_percent)}, semana ${pct(resumo.uso.weekly_percent)}, mês ${pct(resumo.uso.monthly_percent)}`
+    : 'cota ainda não registrada';
+
+  const pausados =
+    resumo.pausados.length === 0
+      ? 'nenhum job pausado'
+      : `${resumo.pausados.length} pausado(s) até ${resumo.pausados[0]?.paused_until ?? 'horário indefinido'}`;
+
+  return `**Fila** ${estados || 'vazia'}\n**Cota** ${uso}\n**Pausas** ${pausados}`;
+}
+
+function pct(valor: number | null): string {
+  return typeof valor === 'number' ? `${Math.round(valor)}%` : '—';
+}
+
+export async function tratarInteracaoDiscord(request: Request, env: Env): Promise<Response> {
+  const chave = env.DISCORD_PUBLIC_KEY;
+  if (!chave) return json({ error: 'discord_nao_configurado' }, 500);
+
+  const timestamp = request.headers.get('x-signature-timestamp');
+  const assinatura = request.headers.get('x-signature-ed25519');
+  const corpo = await request.text();
+
+  if (!timestamp || !assinatura) return json({ error: 'assinatura_ausente' }, 401);
+
+  const valida = await verificarAssinaturaDiscord(chave, timestamp, corpo, assinatura);
+  if (!valida) return json({ error: 'assinatura_invalida' }, 401);
+
+  let interacao: {
+    type?: number;
+    data?: { name?: string };
+  };
+  try {
+    interacao = JSON.parse(corpo);
+  } catch {
+    return json({ error: 'json_invalido' }, 400);
+  }
+
+  if (interacao.type === 1) return json({ type: 1 });
+
+  if (interacao.type === 2) {
+    const comando = interacao.data?.name ?? '';
+    if (comando === 'status' || comando === 'fila') {
+      return efemero(resumoEmTexto(await resumir(env)));
+    }
+    return efemero('Comando ainda não disponível nesta fase da fábrica.');
+  }
+
+  if (interacao.type === 3) {
+    return efemero('Aprovação por botão entra com o revisor remoto. Nada foi alterado.');
+  }
+
+  return json({ error: 'interacao_desconhecida' }, 400);
+}
+
+function efemero(conteudo: string): Response {
+  return json({ type: 4, data: { content: conteudo, flags: 64 } });
+}
+
+export async function verificarAssinaturaDiscord(
+  chavePublicaHex: string,
+  timestamp: string,
+  corpo: string,
+  assinaturaHex: string,
+): Promise<boolean> {
+  const chave = hexParaBytes(chavePublicaHex);
+  const assinatura = hexParaBytes(assinaturaHex);
+  if (!chave || !assinatura) return false;
+
+  const chaveImportada = await crypto.subtle.importKey('raw', chave, { name: 'Ed25519' }, false, [
+    'verify',
+  ]);
+
+  return crypto.subtle.verify(
+    'Ed25519',
+    chaveImportada,
+    assinatura,
+    new TextEncoder().encode(`${timestamp}${corpo}`),
+  );
+}
