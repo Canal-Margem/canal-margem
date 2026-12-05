@@ -96,6 +96,24 @@ pnpm factory:check   # tipos do Worker
 
 O deploy usa `wrangler` com o `factory/wrangler.jsonc`. O `database_id` precisa ser preenchido com o ID real do D1 antes do primeiro deploy; o arquivo mantém um placeholder para não publicar por acidente.
 
+### Servidor do Discord
+
+A estrutura do servidor é criada por script, não à mão, para ficar reproduzível:
+
+```bash
+DISCORD_BOT_TOKEN=... DISCORD_GUILD_ID=... node factory/scripts/setup-discord.mjs
+```
+
+O script é idempotente: reaproveita cargos e canais existentes e só atualiza o que mudou.
+Cria os cargos `Admin`, `Mantenedor`, `Editor`, `Agente` e `Leitor`, as categorias
+`Informações`, `Fábrica` e `Trabalho`, os canais `#regras`, `#geral`, `#painel`, `#feed`,
+`#alertas`, `#custo`, `#aprovacoes`, `#backlog`, `#editorial` e `#pedidos`, e registra os
+comandos `/status` e `/fila`. Use `DRY_RUN=1` para ver o plano sem alterar o servidor.
+
+O bot precisa dos escopos `bot` e `applications.commands` e entra com permissão de
+administrador apenas durante a montagem; depois a permissão pode ser reduzida ao conjunto
+que o Worker realmente usa (enviar mensagens, embeds, webhooks e ler histórico).
+
 ### Segredos do Worker
 
 | Nome                    | Uso                          |

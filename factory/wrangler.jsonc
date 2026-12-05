@@ -15,7 +15,7 @@
     {
       "binding": "DB",
       "database_name": "canal-margem-fabrica",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "8b0baa7e-b4ed-4076-aec8-d9381be1552a",
       "migrations_dir": "migrations"
     }
   ]
