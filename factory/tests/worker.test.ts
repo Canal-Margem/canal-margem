@@ -39,8 +39,28 @@ function bancoFalso(opcoes: OpcoesBanco = {}) {
   return { banco: banco as unknown as D1Database, chamadas };
 }
 
+function jobsFalso() {
+  const chamadas: Array<{ name: string; init?: RequestInit }> = [];
+  const namespace = {
+    idFromName(name: string) {
+      return { name };
+    },
+    get(id: { name: string }) {
+      return {
+        async fetch(_url: string, init?: RequestInit) {
+          chamadas.push({ name: id.name, init });
+          return new Response(JSON.stringify({ ok: true }), {
+            headers: { 'content-type': 'application/json' },
+          });
+        },
+      };
+    },
+  } as unknown as DurableObjectNamespace;
+  return { namespace, chamadas };
+}
+
 function ambiente(banco: D1Database, extra: Partial<Env> = {}): Env {
-  return { DB: banco, JOBS: {} as DurableObjectNamespace, ...extra };
+  return { DB: banco, JOBS: jobsFalso().namespace, ...extra };
 }
 
 async function assinarGithub(segredo: string, corpo: string): Promise<string> {
@@ -119,6 +139,7 @@ describe('webhook do GitHub', () => {
 
   it('enfileira job de pull_request aberto', async () => {
     const { banco, chamadas } = bancoFalso();
+    const jobs = jobsFalso();
     const corpo = JSON.stringify({
       action: 'opened',
       repository: { full_name: 'Canal-Margem/canal-margem' },
@@ -134,10 +155,12 @@ describe('webhook do GitHub', () => {
           'x-hub-signature-256': await assinarGithub(segredo, corpo),
         },
       }),
-      ambiente(banco, { GITHUB_WEBHOOK_SECRET: segredo }),
+      ambiente(banco, { GITHUB_WEBHOOK_SECRET: segredo, JOBS: jobs.namespace }),
     );
     expect(resposta.status).toBe(202);
     expect(chamadas.some((chamada) => chamada.sql.includes('INSERT INTO jobs'))).toBe(true);
+    expect(jobs.chamadas).toHaveLength(1);
+    expect(jobs.chamadas[0]?.name).toContain('Canal-Margem/canal-margem#12@abc123');
   });
 
   it('ignora entrega repetida', async () => {

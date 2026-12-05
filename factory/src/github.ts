@@ -1,5 +1,6 @@
 import type { Env } from './env';
 import { hexParaBytes, json } from './http';
+import { notificarJobEnfileirado } from './notify';
 
 const ACOES_DE_REVISAO = new Set(['opened', 'reopened', 'synchronize', 'ready_for_review']);
 
@@ -73,6 +74,9 @@ export async function tratarWebhookGithub(request: Request, env: Env): Promise<R
     sha,
   });
 
+  await sincronizarAgente(env, job);
+  await notificarJobEnfileirado(env, job);
+
   return json({ ok: true, job }, 202);
 }
 
@@ -115,5 +119,24 @@ export async function enfileirarJob(
     .bind(id, entrada.repo, entrada.pullRequest, entrada.sha, agora, agora)
     .run();
 
-  return { id, state: 'queued' };
+  return {
+    id,
+    repo: entrada.repo,
+    pullRequest: entrada.pullRequest,
+    sha: entrada.sha,
+    state: 'queued',
+  };
+}
+
+async function sincronizarAgente(
+  env: Env,
+  job: { id: string; repo: string; pullRequest: number; sha: string; state: string },
+): Promise<void> {
+  const id = env.JOBS.idFromName(job.id);
+  const stub = env.JOBS.get(id);
+  await stub.fetch('https://job/state', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(job),
+  });
 }
