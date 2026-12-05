@@ -2,7 +2,8 @@ import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 
 const dist = path.resolve('dist');
-const siteOrigin = 'https://canalmargem.com';
+// Domínio provisório enquanto canalmargem.com não existe.
+const siteOrigin = 'https://canal-margem.contato-canalmargem.workers.dev';
 const failures = [];
 
 function decodeEntities(value) {
