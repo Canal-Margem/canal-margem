@@ -210,9 +210,10 @@ com `risk:high`. As actions estão pinadas por SHA com a versão em comentário;
 continua atualizando as referências, mas não gera alertas de vulnerabilidade para actions
 pinadas por SHA. O CodeQL e o OSV cobrem o restante do repositório.
 
-Pendente: anexar a configuração de segurança da organização para habilitar
-`secret_scanning_non_provider_patterns` e `secret_scanning_validity_checks`; a configuração
-existe na organização, mas o token usado no repositório não tem `admin:org`.
+O repositório tem configuração de segurança da organização anexada (`Canal-Margem-org-config-1`,
+id `307974`, não aplicada por enforcement), com `secret_scanning_non_provider_patterns` e
+`secret_scanning_validity_checks` habilitados. A configuração global “GitHub recommended”
+(id `17`) permanece na organização sem anexo direto.
 
 ### Gate local (agnóstico de agente)
 

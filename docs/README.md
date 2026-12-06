@@ -1,6 +1,19 @@
 # Documentação
 
-O [README principal](../README.md) reúne escopo, comandos de desenvolvimento e validação.
+Índice por tarefa para carregar só o contexto necessário. O [README principal](../README.md) cobre setup, comandos e publicação.
+
+## Por tarefa
+
+| Se você vai mexer em...                       | Leia                                                                                                                                                                                          | Evite carregar                     |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| Texto, pauta ou critério editorial            | [Visão editorial](01-project-vision.md) e [Manual de marca](brand/MARGEM_Manual_Marca_Conteudo_Site.md)                                                                                       | Fábrica e arquitetura              |
+| Página pública (UI, conteúdo, SEO, navegação) | [AGENTS.md](../AGENTS.md), [skill de revisão de páginas públicas](../.agents/skills/revisao-paginas-publicas/SKILL.md) e [Experiência do site](02-product-design.md)                          | Fábrica e manual de marca completo |
+| Código, componente, rota, busca ou build      | [Arquitetura técnica](03-technical-architecture.md); [Experiência do site](02-product-design.md) se afetar UX                                                                                 | Brand e fábrica                    |
+| PR, revisão, merge, risco ou autonomia        | [Fábrica de software](04-fabrica-de-software.md) e a skill do caso (`.opencode/skills/politica-de-merge/`, `revisao-pr/`, `editorial-margem/`, `decomposicao-backlog/`, `limpeza-pos-merge/`) | Brand e conteúdo                   |
+| CI, deploy, segurança, Cloudflare ou Discord  | [Fábrica de software](04-fabrica-de-software.md) + o workflow/arquivo específico                                                                                                              | Docs editoriais                    |
+| Setup local ou comandos                       | [README principal](../README.md)                                                                                                                                                              | Docs longos                        |
+
+## Documentos
 
 - [Visão editorial](01-project-vision.md): propósito e critérios de publicação.
 - [Experiência do site](02-product-design.md): páginas, navegação e comportamento esperado.
@@ -8,5 +21,8 @@ O [README principal](../README.md) reúne escopo, comandos de desenvolvimento e 
 - [Fábrica de software](04-fabrica-de-software.md): agentes, política de merge, Discord e operação.
 - [Manual de marca](brand/MARGEM_Manual_Marca_Conteudo_Site.md): identidade visual, linguagem e vídeos sociais.
 
-As instruções técnicas permanentes estão em [AGENTS.md](../AGENTS.md).
-O padrão editorial e visual das páginas públicas está na [skill de revisão](../.agents/skills/revisao-paginas-publicas/SKILL.md); a auditoria automatizada roda com `pnpm audit:public` após o build.
+## Referências operacionais
+
+- [AGENTS.md](../AGENTS.md): instruções permanentes, SEO, autonomia e autorização.
+- [CONTRIBUTING.md](../CONTRIBUTING.md): contribuição e Conventional Commits.
+- [Skill de revisão de páginas públicas](../.agents/skills/revisao-paginas-publicas/SKILL.md): checklist de páginas públicas.
