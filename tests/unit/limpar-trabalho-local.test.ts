@@ -1,7 +1,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 
@@ -60,6 +60,60 @@ function executar(raiz: string, ...args: string[]) {
   const resultado = spawnSync(process.execPath, [SCRIPT, ...args], {
     cwd: raiz,
     encoding: 'utf8',
+  });
+  return { status: resultado.status, saida: `${resultado.stdout}${resultado.stderr}` };
+}
+
+type PrMergeado = {
+  numero: number;
+  branch: string;
+  sha: string;
+  repo: string;
+};
+
+function criarGhFalso(prs: PrMergeado[]): string {
+  const dir = mkdtempSync(join(BASE, 'bin-'));
+  const caminho = join(dir, 'gh');
+  const repo = prs[0]?.repo ?? 'teste/repo';
+  const json = JSON.stringify(
+    prs.map((pr) => ({
+      number: pr.numero,
+      headRefName: pr.branch,
+      headRefOid: pr.sha,
+      headRepository: { nameWithOwner: pr.repo },
+      mergedAt: '2026-12-06T00:00:00Z',
+    })),
+  );
+
+  writeFileSync(
+    caminho,
+    `#!/bin/sh
+if [ "$1" = "--version" ]; then
+  echo "gh version 2.0.0"
+  exit 0
+fi
+if [ "$1" = "repo" ] && [ "$2" = "view" ]; then
+  echo "${repo}"
+  exit 0
+fi
+if [ "$1" = "pr" ] && [ "$2" = "list" ]; then
+  cat <<'EOF'
+${json}
+EOF
+  exit 0
+fi
+exit 1
+`,
+  );
+  chmodSync(caminho, 0o755);
+  return dir;
+}
+
+function executarComGh(raiz: string, bin: string, ...args: string[]) {
+  const resultado = spawnSync(process.execPath, [SCRIPT, ...args], {
+    cwd: raiz,
+    encoding: 'utf8',
+    env: { ...process.env, PATH: `${bin}${delimiter}${process.env.PATH ?? ''}` },
   });
   return { status: resultado.status, saida: `${resultado.stdout}${resultado.stderr}` };
 }
@@ -147,5 +201,38 @@ describe('limpeza do trabalho local', () => {
     expect(status).toBe(0);
     expect(saida).toContain('worktree atual');
     expect(git(raiz, 'branch', '--list', 'atual')).toContain('atual');
+  });
+
+  it('reconhece squash merge pelo PR mergeado na main', () => {
+    const raiz = criarRepo();
+    criarBranchNaoIncorporada(raiz, 'squash');
+    const sha = git(raiz, 'rev-parse', 'squash');
+    const bin = criarGhFalso([{ numero: 42, branch: 'squash', sha, repo: 'teste/repo' }]);
+
+    const { status, saida } = executarComGh(raiz, bin, '--apply');
+
+    expect(status).toBe(0);
+    expect(saida).toContain('apagada: branch squash — PR #42 mergeado (squash)');
+    expect(git(raiz, 'branch', '--list', 'squash')).toBe('');
+  });
+
+  it('mantém branch quando o PR mergeado tem SHA diferente do local', () => {
+    const raiz = criarRepo();
+    criarBranchNaoIncorporada(raiz, 'squash');
+    const shaAntigo = git(raiz, 'rev-parse', 'squash');
+    git(raiz, 'switch', 'squash');
+    writeFileSync(join(raiz, 'extra.txt'), 'extra\n');
+    git(raiz, 'add', '.');
+    git(raiz, 'commit', '-m', 'feat: extra');
+    git(raiz, 'switch', 'main');
+    const bin = criarGhFalso([
+      { numero: 43, branch: 'squash', sha: shaAntigo, repo: 'teste/repo' },
+    ]);
+
+    const { status, saida } = executarComGh(raiz, bin, '--apply');
+
+    expect(status).toBe(0);
+    expect(saida).toContain('PR #43 mergeado, mas a branch local está em');
+    expect(git(raiz, 'branch', '--list', 'squash')).toContain('squash');
   });
 });

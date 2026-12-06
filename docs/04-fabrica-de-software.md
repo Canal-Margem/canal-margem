@@ -192,8 +192,8 @@ fecha essa lacuna:
 2. Com `--apply`, atualiza a `main` com `--ff-only` quando ela está no worktree atual e
    limpa, ou sem checkout quando não está em uso; se estiver em outro worktree, não mexe.
 3. Lista branches e worktrees locais.
-4. Remove apenas o que já está em `origin/main` por ancestralidade ou por PR mergeado com
-   o mesmo SHA local. Isso cobre o squash merge, que é o padrão do repositório.
+4. Remove apenas o que já está em `origin/main` por ancestralidade ou por PR mergeado na
+   `main` com o mesmo SHA local. Isso cobre o squash merge, que é o padrão do repositório.
 5. Mantém a `main`, o worktree atual, branch não incorporada, alteração não commitada,
    arquivos ignorados que não sejam artefatos descartáveis (`.env`, `.dev.vars`,
    `.wrangler`, `.data` e configuração local) e worktree com HEAD destacado.

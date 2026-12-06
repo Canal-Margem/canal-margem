@@ -44,8 +44,8 @@ que ainda não está na `main`.
 - Com `--apply`, atualiza a `main` local com `--ff-only` quando ela está no worktree
   atual e limpa, ou sem checkout quando não está em uso.
 - Lista branches e worktrees locais.
-- Remove branch incorporada a `origin/main` por ancestralidade ou por PR mergeado com o
-  mesmo SHA local (cobre squash merge, que é o padrão do repositório).
+- Remove branch incorporada a `origin/main` por ancestralidade ou por PR mergeado na
+  `main` com o mesmo SHA local (cobre squash merge, que é o padrão do repositório).
 - Remove worktree limpo de branch incorporada e apaga a branch.
 - Mantém a `main`, o worktree atual, branch não incorporada, worktree com alteração não
   commitada, worktree com arquivos ignorados protegidos (`.env`, `.dev.vars`, `.wrangler`,

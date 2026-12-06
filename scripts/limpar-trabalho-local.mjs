@@ -2,8 +2,8 @@
 /**
  * Limpa branches e worktrees locais já incorporados à `origin/main`.
  *
- * O padrão é dry-run. Use `--apply` para remover. A rotina nunca mexe na `main`,
- * no worktree atual, em branch não incorporada ou em worktree com trabalho local.
+ * O padrão é dry-run. Use `--apply` para remover. A rotina nunca apaga a `main`,
+ * o worktree atual, branch não incorporada ou worktree com trabalho local.
  */
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
@@ -87,6 +87,8 @@ function carregarPrsMergeados() {
     'list',
     '--state',
     'merged',
+    '--base',
+    'main',
     '--limit',
     '500',
     '--json',
