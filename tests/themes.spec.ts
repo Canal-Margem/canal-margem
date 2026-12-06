@@ -16,7 +16,7 @@ test('índice apresenta os temas editoriais e links rastreáveis', async ({ page
   await expect(page.locator('h1')).toContainText('Política começa');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
-    'https://canalmargem.com/temas/',
+    'https://canal-margem.contato-canalmargem.workers.dev/temas/',
   );
   for (const slug of topics)
     await expect(page.locator(`a[href="/temas/${slug}"]`).first()).toBeVisible();
@@ -37,7 +37,7 @@ for (const slug of topics) {
     );
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
-      `https://canalmargem.com/temas/${slug}/`,
+      `https://canal-margem.contato-canalmargem.workers.dev/temas/${slug}/`,
     );
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.+/);
     await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);

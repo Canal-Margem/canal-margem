@@ -116,11 +116,15 @@ que o Worker realmente usa (enviar mensagens, embeds, webhooks e ler histórico)
 
 ### Segredos do Worker
 
-| Nome                    | Uso                          |
-| ----------------------- | ---------------------------- |
-| `GITHUB_WEBHOOK_SECRET` | valida `X-Hub-Signature-256` |
-| `DISCORD_PUBLIC_KEY`    | valida `X-Signature-Ed25519` |
-| `STATUS_TOKEN`          | protege `/status`            |
+| Nome                      | Uso                                                          |
+| ------------------------- | ------------------------------------------------------------ |
+| `GITHUB_WEBHOOK_SECRET`   | valida `X-Hub-Signature-256`                                 |
+| `DISCORD_PUBLIC_KEY`      | valida `X-Signature-Ed25519`                                 |
+| `STATUS_TOKEN`            | protege `/status`                                            |
+| `GITHUB_TOKEN`            | comenta no PR e, na fase 3, lê checks/logs e atualiza status |
+| `DISCORD_WEBHOOK_FEED`    | notifica fila e eventos no `#feed`                           |
+| `DISCORD_WEBHOOK_ALERTAS` | notifica falhas e pausas no `#alertas`                       |
+| `DISCORD_WEBHOOK_PAINEL`  | atualiza o resumo no `#painel`                               |
 
 ## Revisão remota
 
