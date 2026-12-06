@@ -64,7 +64,7 @@ jobs:
       - name: Preparar pnpm
         uses: pnpm/action-setup@v6
       - name: Preparar Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
       - name: Instalar dependências pelo lockfile
@@ -135,7 +135,7 @@ jobs:
       - name: Preparar pnpm
         uses: pnpm/action-setup@v6
       - name: Preparar Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
       - name: Instalar dependências pelo lockfile
