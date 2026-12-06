@@ -30,17 +30,17 @@ O cálculo executável está em `scripts/lib/pr-risk.mjs`: a label precisa ser i
 que o risco mínimo dos caminhos. A tabela abaixo é a referência; caminho não reconhecido é
 alto.
 
-| Condição                                                                                                                                                     | Risco |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- |
-| Apenas `docs/**`, `tests/**`, `*.md`                                                                                                                         | baixo |
-| `src/components/**`, `src/styles/**`, `src/lib/**`, sem SEO nem layout                                                                                       | médio |
-| `src/content/**` ou `src/pages/**`; mínimo alto enquanto `agent/editorial` não for publicado                                                                 | alto  |
-| `Seo.astro`, `BaseLayout.astro`, `src/layouts/**`, `src/components/layout/**`, `src/lib/seo*`, `astro.config.mjs`, `robots.txt`, `public/**`, redirect, slug | alto  |
-| `.github/**`, `wrangler.jsonc`, `scripts/**`                                                                                                                 | alto  |
-| `AGENTS.md`, `opencode.jsonc`, `.opencode/**`, `.agents/**`                                                                                                  | alto  |
-| `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`                                                                                                      | alto  |
-| Mais de 300 linhas ou 15 arquivos                                                                                                                            | alto  |
-| Caminho não reconhecido                                                                                                                                      | alto  |
+| Condição                                                                                                                                                                       | Risco |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- |
+| Apenas `docs/**`, `tests/**`, `*.md`                                                                                                                                           | baixo |
+| `src/components/**`, `src/styles/**`, `src/lib/**`, sem SEO nem layout                                                                                                         | médio |
+| `src/content/**` ou `src/pages/**`; mínimo alto enquanto `agent/editorial` não for publicado                                                                                   | alto  |
+| `Seo.astro`, `BaseLayout.astro`, `src/layouts/**`, `src/components/layout/**`, `src/lib/seo*`, `src/lib/seo/**`, `astro.config.mjs`, `robots.txt`, `public/**`, redirect, slug | alto  |
+| `.github/**`, `wrangler.jsonc`, `scripts/**`                                                                                                                                   | alto  |
+| `AGENTS.md`, `opencode.jsonc`, `.opencode/**`, `.agents/**`                                                                                                                    | alto  |
+| `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`                                                                                                                        | alto  |
+| Mais de 300 linhas ou 15 arquivos                                                                                                                                              | alto  |
+| Caminho não reconhecido                                                                                                                                                        | alto  |
 
 Quando o `agent/editorial` estiver publicado e verde, o risco mínimo de conteúdo editorial
 pode cair para `medium`; até lá, o padrão é `high`.

@@ -28,6 +28,7 @@ const REGRAS = [
       'src/components/layout/**',
       'src/layouts/**',
       'src/lib/seo*',
+      'src/lib/seo/**',
       'src/content/**',
       'src/pages/**',
     ],

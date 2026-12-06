@@ -147,18 +147,18 @@ O cálculo executável está em `scripts/lib/pr-risk.mjs` e roda no check `Polí
 a label precisa ser igual ou maior que o risco mínimo dos caminhos alterados. A tabela
 abaixo é a referência; caminho não reconhecido é `high`.
 
-| Categoria                         | Caminhos ou condição                                                                                                                                                     | Risco |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- |
-| Documentação, testes, comentários | `docs/**`, `tests/**`, `*.md`                                                                                                                                            | baixo |
-| Código isolado                    | `src/components/**`, `src/styles/**`, `src/lib/**`                                                                                                                       | médio |
-| Conteúdo editorial                | `src/content/**`, `src/pages/**`; mínimo alto enquanto `agent/editorial` não for publicado                                                                               | alto  |
-| Sinalização editorial             | afirmação factual sem fonte, número, citação, alegação jurídica, financeira ou de saúde                                                                                  | alto  |
-| SEO e estrutura                   | `Seo.astro`, `BaseLayout.astro`, `src/layouts/**`, `src/components/layout/**`, `src/lib/seo*`, `astro.config.mjs`, `robots.txt`, `public/**`, redirects, mudança de slug | alto  |
-| Infra e CI                        | `.github/**`, `wrangler.jsonc`, `scripts/**`                                                                                                                             | alto  |
-| Configuração de agentes           | `AGENTS.md`, `opencode.jsonc`, `.opencode/**`, `.agents/**`                                                                                                              | alto  |
-| Dependências                      | `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`                                                                                                                  | alto  |
-| Diff grande                       | mais de 300 linhas ou 15 arquivos                                                                                                                                        | alto  |
-| Não classificado                  | regra não reconheceu                                                                                                                                                     | alto  |
+| Categoria                         | Caminhos ou condição                                                                                                                                                                       | Risco |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- |
+| Documentação, testes, comentários | `docs/**`, `tests/**`, `*.md`                                                                                                                                                              | baixo |
+| Código isolado                    | `src/components/**`, `src/styles/**`, `src/lib/**`                                                                                                                                         | médio |
+| Conteúdo editorial                | `src/content/**`, `src/pages/**`; mínimo alto enquanto `agent/editorial` não for publicado                                                                                                 | alto  |
+| Sinalização editorial             | afirmação factual sem fonte, número, citação, alegação jurídica, financeira ou de saúde                                                                                                    | alto  |
+| SEO e estrutura                   | `Seo.astro`, `BaseLayout.astro`, `src/layouts/**`, `src/components/layout/**`, `src/lib/seo*`, `src/lib/seo/**`, `astro.config.mjs`, `robots.txt`, `public/**`, redirects, mudança de slug | alto  |
+| Infra e CI                        | `.github/**`, `wrangler.jsonc`, `scripts/**`                                                                                                                                               | alto  |
+| Configuração de agentes           | `AGENTS.md`, `opencode.jsonc`, `.opencode/**`, `.agents/**`                                                                                                                                | alto  |
+| Dependências                      | `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`                                                                                                                                    | alto  |
+| Diff grande                       | mais de 300 linhas ou 15 arquivos                                                                                                                                                          | alto  |
+| Não classificado                  | regra não reconheceu                                                                                                                                                                       | alto  |
 
 Quando o `agent/editorial` estiver publicado e verde, o risco mínimo de conteúdo editorial
 pode cair para `medium`; o cálculo automático só fará essa redução quando puder verificar o

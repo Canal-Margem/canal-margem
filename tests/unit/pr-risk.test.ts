@@ -35,6 +35,7 @@ describe('riscoDoCaminho', () => {
     ['src/components/layout/Seo.astro', 'high'],
     ['src/layouts/BaseLayout.astro', 'high'],
     ['src/lib/seo.ts', 'high'],
+    ['src/lib/seo/index.ts', 'high'],
     ['src/content/artigos/exemplo.md', 'high'],
     ['src/pages/index.astro', 'high'],
     ['desconhecido.xyz', 'high'],
