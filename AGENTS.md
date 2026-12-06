@@ -28,7 +28,7 @@ O gate automatizado é `pnpm audit:public`, executado depois do build e também 
 
 ## Fábrica de software
 
-A arquitetura, a política de merge e os fluxos de aprovação estão em [docs/04-fabrica-de-software.md](docs/04-fabrica-de-software.md). Antes de revisar um PR, carregue a skill [`revisao-pr`](.opencode/skills/revisao-pr/SKILL.md); antes de decidir merge, carregue [`politica-de-merge`](.opencode/skills/politica-de-merge/SKILL.md); ao propor backlog, use [`decomposicao-backlog`](.opencode/skills/decomposicao-backlog/SKILL.md); ao julgar texto editorial, use [`editorial-margem`](.opencode/skills/editorial-margem/SKILL.md).
+A arquitetura, a política de merge e os fluxos de aprovação estão em [docs/04-fabrica-de-software.md](docs/04-fabrica-de-software.md). Antes de revisar um PR, carregue a skill [`revisao-pr`](.opencode/skills/revisao-pr/SKILL.md); antes de decidir merge, carregue [`politica-de-merge`](.opencode/skills/politica-de-merge/SKILL.md); ao propor backlog, use [`decomposicao-backlog`](.opencode/skills/decomposicao-backlog/SKILL.md); ao julgar texto editorial, use [`editorial-margem`](.opencode/skills/editorial-margem/SKILL.md); ao limpar branches e worktrees locais, use [`limpeza-pos-merge`](.opencode/skills/limpeza-pos-merge/SKILL.md).
 
 Regras que valem para qualquer agente:
 
