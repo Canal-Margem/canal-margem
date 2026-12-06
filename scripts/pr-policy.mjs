@@ -27,8 +27,8 @@ const RISCOS = new Set(['risk:low', 'risk:medium', 'risk:high']);
 
 const LIMITE_ARQUIVOS = 60;
 const LIMITE_LINHAS = 2000;
-const AVISO_ARQUIVOS = 15;
-const AVISO_LINHAS = 300;
+const RISCO_ALTO_ARQUIVOS = 15;
+const RISCO_ALTO_LINHAS = 300;
 
 const problemas = [];
 
@@ -100,7 +100,7 @@ if (bot) {
   if (linhas > LIMITE_LINHAS) {
     erro(`${linhas} linhas alteradas; o limite é ${LIMITE_LINHAS}. Divida o PR.`);
   }
-  if (arquivos > AVISO_ARQUIVOS || linhas > AVISO_LINHAS) {
+  if (arquivos > RISCO_ALTO_ARQUIVOS || linhas > RISCO_ALTO_LINHAS) {
     if (!riscos.includes('risk:high')) {
       erro(
         `Diff grande (${arquivos} arquivos, ${linhas} linhas): exige a label risk:high e aprovação humana.`,
