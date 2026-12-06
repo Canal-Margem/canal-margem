@@ -1,19 +1,11 @@
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { decodeEntities } from './lib/decode-entities.mjs';
 
 const dist = path.resolve('dist');
 // Domínio provisório enquanto canalmargem.com não existe.
 const siteOrigin = 'https://canal-margem.contato-canalmargem.workers.dev';
 const failures = [];
-
-function decodeEntities(value) {
-  return value
-    .replaceAll('&amp;', '&')
-    .replaceAll('&quot;', '"')
-    .replaceAll('&#39;', "'")
-    .replaceAll('&lt;', '<')
-    .replaceAll('&gt;', '>');
-}
 
 function tags(html, name) {
   return [...html.matchAll(new RegExp(`<${name}\\b[^>]*>`, 'gi'))].map((match) => match[0]);
