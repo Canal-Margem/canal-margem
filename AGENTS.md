@@ -39,6 +39,40 @@ Regras que valem para qualquer agente:
 - Não adicione coautor nem linha de atribuição a ferramenta, agente ou modelo em commit ou PR.
 - Não publique em produção: o merge gera candidato; produção exige aprovação no ambiente `production`.
 
+## Autonomia e autorização
+
+O trabalho local e reversível dentro do escopo do card é autônomo. Para o ciclo completo,
+o responsável pode autorizar uma vez, no início do card:
+
+> Autorizo o ciclo completo deste card: editar, testar, criar commits, fazer push de branch,
+> abrir/atualizar PR, publicar revisão e mergear após todos os checks verdes, sem pedir nova
+> autorização para esses passos. Continue pedindo autorização para: deploy em produção, push
+> na `main`, force-push ou reescrita de histórico publicado, exclusão de trabalho não
+> mergeado, acesso a segredo, ação de admin na organização, mudança fora do escopo, check
+> vermelho ou conflito.
+
+Com essa autorização:
+
+1. O agente mostra uma vez o plano de commits, com arquivos e mensagens, e o escopo do PR.
+2. Executa o ciclo enquanto o plano não mudar materialmente.
+3. Pede de novo se o escopo, o risco ou o plano de commits mudar, ou se aparecer uma das
+   exceções acima.
+4. Reporta o resultado com SHA, checks e pendências.
+
+| Nível | Ações                                             | Autorização                                        |
+| ----- | ------------------------------------------------- | -------------------------------------------------- |
+| 0     | ler, buscar, rodar testes e inspecionar           | livre                                              |
+| 1     | editar, formatar, build, testes                   | escopo do card                                     |
+| 2     | commit, push de branch, PR, comentário de revisão | ciclo completo                                     |
+| 3     | merge `risk:low`/`risk:medium` após checks verdes | ciclo completo                                     |
+| 3H    | merge `risk:high`                                 | uma aprovação por PR, condicionada a checks verdes |
+| 4     | deploy em produção                                | ambiente `production`                              |
+
+O ciclo completo nunca autoriza push na `main`, merge com check vermelho, pendente ou
+conversa aberta, `--admin`, force-push em histórico publicado, exclusão de trabalho não
+mergeado, acesso a segredo, ação de admin na organização ou mudança fora do escopo. Use
+`question` para escolha real, não para confirmar o próximo passo óbvio.
+
 ## Continuidade das instruções
 
 Estas instruções complementam as instruções aplicáveis dos diretórios superiores. Consulte também o [README](README.md) e o [índice de documentação](docs/README.md). Preserve a regra de SEO e descoberta em toda evolução do site editorial da MARGEM.
