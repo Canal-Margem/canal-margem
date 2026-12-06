@@ -4,6 +4,10 @@ export interface Env {
   GITHUB_WEBHOOK_SECRET?: string;
   DISCORD_PUBLIC_KEY?: string;
   STATUS_TOKEN?: string;
+  GITHUB_TOKEN?: string;
+  DISCORD_WEBHOOK_PAINEL?: string;
+  DISCORD_WEBHOOK_FEED?: string;
+  DISCORD_WEBHOOK_ALERTAS?: string;
 }
 
 export interface JobRecord {

@@ -13,7 +13,7 @@ for (const slug of slugs) {
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.+/);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
-      `https://canalmargem.com/analises/${slug}/`,
+      `https://canal-margem.contato-canalmargem.workers.dev/analises/${slug}/`,
     );
     expect(
       await article.locator('.article__sources a[href^="https://"]').count(),

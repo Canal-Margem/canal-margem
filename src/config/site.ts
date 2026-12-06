@@ -3,9 +3,10 @@
  * Textos institucionais seguem o manual em docs/brand.
  */
 
+// Domínio provisório enquanto canalmargem.com não existe.
 export const site = {
   name: 'MARGEM',
-  url: 'https://canalmargem.com',
+  url: 'https://canal-margem.contato-canalmargem.workers.dev',
   locale: 'pt-BR',
   signature: ['Política', 'Economia', 'Pessoas'],
   tagline: 'Política e economia pelo lado de quem trabalha.',

@@ -1,5 +1,6 @@
 import type { Env } from './env';
 import { hexParaBytes, json } from './http';
+import { notificarJobEnfileirado } from './notify';
 
 const ACOES_DE_REVISAO = new Set(['opened', 'reopened', 'synchronize', 'ready_for_review']);
 
@@ -58,22 +59,31 @@ export async function tratarWebhookGithub(request: Request, env: Env): Promise<R
   const novo = await registrarEvento(env, delivery, tipo, payload);
   if (!novo) return json({ ok: true, duplicado: true });
 
-  if (tipo !== 'pull_request') return json({ ok: true, ignorado: tipo });
+  try {
+    if (tipo !== 'pull_request') return json({ ok: true, ignorado: tipo });
 
-  const numero = payload.pull_request?.number;
-  const sha = payload.pull_request?.head?.sha;
-  if (!numero || !sha) return json({ error: 'payload_invalido' }, 400);
+    const numero = payload.pull_request?.number;
+    const sha = payload.pull_request?.head?.sha;
+    if (!numero || !sha) return json({ error: 'payload_invalido' }, 400);
 
-  const acao = payload.action ?? 'desconhecida';
-  if (!ACOES_DE_REVISAO.has(acao)) return json({ ok: true, ignorado: `pull_request.${acao}` });
+    const acao = payload.action ?? 'desconhecida';
+    if (!ACOES_DE_REVISAO.has(acao)) return json({ ok: true, ignorado: `pull_request.${acao}` });
 
-  const job = await enfileirarJob(env, {
-    repo: payload.repository?.full_name ?? 'desconhecido',
-    pullRequest: numero,
-    sha,
-  });
+    const job = await enfileirarJob(env, {
+      repo: payload.repository?.full_name ?? 'desconhecido',
+      pullRequest: numero,
+      sha,
+    });
 
-  return json({ ok: true, job }, 202);
+    await sincronizarAgente(env, job);
+    await notificarJobEnfileirado(env, job);
+
+    return json({ ok: true, job }, 202);
+  } catch (erro) {
+    // Libera o delivery para retry do GitHub se o processamento falhar depois do lock.
+    await env.DB.prepare('DELETE FROM events WHERE delivery = ?').bind(delivery).run();
+    throw erro;
+  }
 }
 
 async function registrarEvento(
@@ -115,5 +125,24 @@ export async function enfileirarJob(
     .bind(id, entrada.repo, entrada.pullRequest, entrada.sha, agora, agora)
     .run();
 
-  return { id, state: 'queued' };
+  return {
+    id,
+    repo: entrada.repo,
+    pullRequest: entrada.pullRequest,
+    sha: entrada.sha,
+    state: 'queued',
+  };
+}
+
+async function sincronizarAgente(
+  env: Env,
+  job: { id: string; repo: string; pullRequest: number; sha: string; state: string },
+): Promise<void> {
+  const id = env.JOBS.idFromName(job.id);
+  const stub = env.JOBS.get(id);
+  await stub.fetch('https://job/state', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(job),
+  });
 }
