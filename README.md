@@ -35,7 +35,7 @@ O projeto usa agentes de IA para planejar, implementar e revisar mudanças. A im
 Requer Node.js 22.13+ e a versão de pnpm declarada em `packageManager`.
 
 ```bash
-pnpm install
+pnpm install   # instala dependências e ativa hooks locais (.githooks)
 pnpm dev       # http://localhost:4321
 pnpm check     # lint, formatação e checagem do Astro
 pnpm build     # check + build estático em dist/

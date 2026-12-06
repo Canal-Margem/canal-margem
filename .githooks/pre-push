@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main|refs/heads/master)
+      echo "Erro: push direto para '$remote_ref' não é permitido." >&2
+      echo "Crie uma branch de trabalho e abra PR (fluxo: branch -> PR -> checks -> merge)." >&2
+      echo "Referência: AGENTS.md e docs/04-fabrica-de-software.md." >&2
+      exit 1
+      ;;
+  esac
+done
+
+exit 0

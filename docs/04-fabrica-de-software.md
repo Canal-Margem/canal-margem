@@ -214,6 +214,16 @@ Pendente: anexar a configuração de segurança da organização para habilitar
 `secret_scanning_non_provider_patterns` e `secret_scanning_validity_checks`; a configuração
 existe na organização, mas o token usado no repositório não tem `admin:org`.
 
+### Gate local (agnóstico de agente)
+
+Hooks versionados em `.githooks/` bloqueiam commit na `main`/`master` (`pre-commit`) e push
+direto para `main`/`master` (`pre-push`). A ativação é automática no `pnpm install` via
+script `prepare` (`core.hooksPath=.githooks`, mecanismo nativo do Git); para configurar
+manualmente: `pnpm setup:hooks`. Isso evita erro local por qualquer agente/ferramenta; o
+bloqueio absoluto permanece no ruleset remoto da `main` (PR + checks obrigatórios, sem
+bypass). Hooks locais podem ser ignorados com `--no-verify` (ação explícita), mas o push
+ainda é barrado pelo ruleset.
+
 ### Limpeza do trabalho local
 
 O GitHub apaga a branch remota no merge, mas branches locais, worktrees e referências
