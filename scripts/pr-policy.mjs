@@ -23,6 +23,7 @@ const TIPOS = [
 const TITULO = new RegExp(`^(${TIPOS.join('|')})(\\([a-z0-9-]+\\))?!?: \\S.{2,}$`);
 const ATRIBUICAO = /(co-authored-by:|generated with \[?(claude|chatgpt|codex|opencode)|🤖)/i;
 const SECOES = ['## Resumo', '## Validação', '## Riscos'];
+const RISCOS = new Set(['risk:low', 'risk:medium', 'risk:high']);
 
 const LIMITE_ARQUIVOS = 60;
 const LIMITE_LINHAS = 2000;
@@ -77,6 +78,9 @@ if (ATRIBUICAO.test(`${titulo}\n${corpo}`)) {
   erro('Título ou corpo contém atribuição a ferramenta, agente ou modelo. Remova a linha.');
 }
 
+const labels = (pr.labels ?? []).map((label) => label?.name).filter(Boolean);
+const riscos = labels.filter((label) => RISCOS.has(label));
+
 if (bot) {
   console.log(`Autor ${autor} é bot; seções e tamanho não são exigidos.`);
 } else {
@@ -102,9 +106,15 @@ if (bot) {
   }
   if (arquivos > AVISO_ARQUIVOS || linhas > AVISO_LINHAS) {
     aviso(
-      `Diff grande (${arquivos} arquivos, ${linhas} linhas): o merge é classificado como risk:high e exige aprovação humana.`,
+      `Diff grande (${arquivos} arquivos, ${linhas} linhas): considere marcar como risk:high e pedir aprovação humana.`,
     );
   }
+}
+
+if (riscos.length !== 1) {
+  erro(
+    `PR precisa de exatamente uma label de risco (${[...RISCOS].join(', ')}); encontrado: ${riscos.join(', ') || 'nenhuma'}.`,
+  );
 }
 
 if (problemas.length > 0) {
