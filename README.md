@@ -43,7 +43,7 @@ Para economizar contexto, use o [índice de documentação por tarefa](docs/READ
 Requer Node.js **>= 22.23.4** (`.nvmrc` fixa 24 para desenvolvimento/CI) e pnpm **11.22.0** (`packageManager`).
 
 ```bash
-pnpm install
+pnpm install   # instala dependências e ativa hooks locais (.githooks)
 pnpm dev       # http://localhost:4321
 pnpm check     # lint, formatação e checagem do Astro
 pnpm build     # check + build estático em dist/

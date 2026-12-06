@@ -27,7 +27,9 @@
     "test:e2e:ui": "playwright test --ui",
     "factory:check": "tsc -p factory/tsconfig.json",
     "factory:test": "vitest run --config factory/vitest.config.ts",
-    "factory:dev": "wrangler dev --config factory/wrangler.jsonc"
+    "factory:dev": "wrangler dev --config factory/wrangler.jsonc",
+    "prepare": "git config core.hooksPath .githooks || true",
+    "setup:hooks": "git config core.hooksPath .githooks"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",

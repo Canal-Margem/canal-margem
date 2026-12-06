@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+
+branch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null || echo "")
+
+case "$branch" in
+  main|master)
+    echo "Erro: commit direto na branch '$branch' não é permitido." >&2
+    echo "Crie uma branch de trabalho e abra PR (fluxo: branch -> PR -> checks -> merge)." >&2
+    echo "Referência: AGENTS.md e docs/04-fabrica-de-software.md." >&2
+    exit 1
+    ;;
+esac
+
+exit 0
