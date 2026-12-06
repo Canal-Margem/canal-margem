@@ -182,6 +182,35 @@ Não existe janela de veto. Os freios humanos são o label `hold`, o comando
 `agent/review` e `agent/editorial` são publicados pelo Worker. Enquanto não existirem,
 o ruleset exige apenas os dois primeiros.
 
+### Limpeza do trabalho local
+
+O GitHub apaga a branch remota no merge, mas branches locais, worktrees e referências
+`origin/*` antigas continuam na máquina. A rotina `scripts/limpar-trabalho-local.mjs`
+fecha essa lacuna:
+
+1. `git fetch --prune origin`.
+2. Com `--apply`, atualiza a `main` com `--ff-only` quando ela está no worktree atual e
+   limpa, ou sem checkout quando não está em uso; se estiver em outro worktree, não mexe.
+3. Lista branches e worktrees locais.
+4. Remove apenas o que já está em `origin/main` por ancestralidade ou por PR mergeado na
+   `main` com o mesmo SHA local. Isso cobre o squash merge, que é o padrão do repositório.
+5. Mantém a `main`, o worktree atual, branch não incorporada, alteração não commitada,
+   arquivos ignorados que não sejam artefatos descartáveis (`.env`, `.dev.vars`,
+   `.wrangler`, `.data` e configuração local) e worktree com HEAD destacado.
+
+Artefatos de build e dependências (`node_modules`, `dist`, `.astro`, `coverage`,
+`test-results`, `playwright-report`, `*.log`, `.DS_Store`, `Thumbs.db`) são tratados como
+descartáveis e podem ser removidos junto com o worktree.
+
+O padrão é dry-run. Para aplicar:
+
+```sh
+node scripts/limpar-trabalho-local.mjs --apply
+```
+
+A skill [`limpeza-pos-merge`](../.opencode/skills/limpeza-pos-merge/SKILL.md) descreve o
+uso pelo agente. O script não apaga branch remota e não usa `--force`.
+
 ## Discord
 
 Servidor **Canal Margem**, com o bot separado dos humanos e sem gateway: o bot usa só o
@@ -244,6 +273,7 @@ por SHA, empacotada no Worker: um PR não pode alterar o próprio revisor.
 | `decomposicao-backlog`     | formato de issue, critérios de aceite e dependências                 |
 | `editorial-margem`         | tom, fontes, fact-check e limites de autonomia editorial             |
 | `revisao-paginas-publicas` | padrão de página pública, com links internos e design system         |
+| `limpeza-pos-merge`        | limpeza de branches e worktrees locais já incorporados à `main`      |
 
 ## Operação
 
