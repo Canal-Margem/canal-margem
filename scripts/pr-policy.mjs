@@ -1,10 +1,13 @@
 /**
  * Valida a política de pull request: título em Conventional Commits, corpo com as seções
- * do template, ausência de atribuição de agente e tamanho dentro do limite.
+ * do template, ausência de atribuição de agente, tamanho dentro do limite e risco mínimo
+ * por caminho.
  *
- * Roda na CI a partir do payload do evento, sem rede e sem permissão de escrita.
+ * Roda na CI a partir do payload do evento e da lista de arquivos alterados, sem rede e
+ * sem permissão de escrita.
  */
 import { readFile } from 'node:fs/promises';
+import { arquivosComRisco, labelAtende, riscoMinimo } from './lib/pr-risk.mjs';
 
 const TIPOS = [
   'feat',
@@ -47,6 +50,20 @@ async function carregarEvento() {
   }
 }
 
+async function carregarArquivos() {
+  const caminho = process.env.PR_FILES_PATH;
+  if (!caminho) return null;
+  try {
+    const conteudo = await readFile(caminho, 'utf8');
+    return conteudo
+      .split('\n')
+      .map((linha) => linha.trim())
+      .filter(Boolean);
+  } catch {
+    return null;
+  }
+}
+
 const evento = await carregarEvento();
 const pr = evento?.pull_request;
 
@@ -76,6 +93,12 @@ if (ATRIBUICAO.test(`${titulo}\n${corpo}`)) {
 
 const labels = (pr.labels ?? []).map((label) => label?.name).filter(Boolean);
 const riscos = labels.filter((label) => RISCOS.has(label));
+const arquivos = await carregarArquivos();
+const minimo = arquivos ? riscoMinimo(arquivos) : null;
+
+if (!arquivos) {
+  console.log('Sem lista de arquivos; risco por caminho não validado.');
+}
 
 if (bot) {
   console.log(`Autor ${autor} é bot; seções e tamanho não são exigidos.`);
@@ -107,6 +130,15 @@ if (bot) {
       );
     }
   }
+}
+
+if (minimo && riscos.length === 1 && !labelAtende(riscos[0], minimo)) {
+  const exigentes = arquivosComRisco(arquivos, minimo);
+  const amostra = exigentes.slice(0, 5).join(', ');
+  const restante = exigentes.length > 5 ? ` e mais ${exigentes.length - 5}` : '';
+  erro(
+    `Label ${riscos[0]} é menor que o risco mínimo risk:${minimo} exigido por: ${amostra}${restante}.`,
+  );
 }
 
 if (riscos.length !== 1) {
