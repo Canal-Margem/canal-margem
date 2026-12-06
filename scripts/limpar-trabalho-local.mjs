@@ -169,16 +169,30 @@ function estaLimpo(caminho) {
   return resultado.status === 0 && resultado.stdout === '';
 }
 
-const ARQUIVOS_LOCAIS = [
-  ':(glob)**/.env',
-  ':(glob)**/.env.*',
-  ':(glob)**/.dev.vars',
-  ':(glob)**/.dev.vars.*',
+// Arquivos ignorados que não são artefatos descartáveis contam como estado local.
+const IGNORADOS_DESCARTAVEIS = [
+  ':(exclude,glob)**/node_modules/**',
+  ':(exclude,glob)**/dist/**',
+  ':(exclude,glob)**/.astro/**',
+  ':(exclude,glob)**/coverage/**',
+  ':(exclude,glob)**/test-results/**',
+  ':(exclude,glob)**/playwright-report/**',
+  ':(exclude,glob)**/*.log',
+  ':(exclude,glob)**/.DS_Store',
+  ':(exclude,glob)**/Thumbs.db',
 ];
 
-function temArquivoLocal(caminho) {
+function temArquivoProtegido(caminho) {
   const resultado = git(
-    ['ls-files', '--others', '--ignored', '--exclude-standard', '--', ...ARQUIVOS_LOCAIS],
+    [
+      'ls-files',
+      '--others',
+      '--ignored',
+      '--exclude-standard',
+      '--',
+      '.',
+      ...IGNORADOS_DESCARTAVEIS,
+    ],
     caminho,
   );
   if (resultado.status !== 0) {
@@ -186,10 +200,7 @@ function temArquivoLocal(caminho) {
     return true;
   }
 
-  return resultado.stdout
-    .split('\n')
-    .filter(Boolean)
-    .some((arquivo) => !arquivo.endsWith('.env.example') && !arquivo.endsWith('.dev.vars.example'));
+  return resultado.stdout !== '';
 }
 
 function atualizarMain() {
@@ -283,12 +294,12 @@ try {
           caminho: worktree.caminho,
           motivo: 'worktree com alterações',
         });
-      } else if (temArquivoLocal(worktree.caminho)) {
+      } else if (temArquivoProtegido(worktree.caminho)) {
         planos.push({
           acao: 'manter',
           branch,
           caminho: worktree.caminho,
-          motivo: 'worktree com .env ou .dev.vars',
+          motivo: 'worktree com arquivos locais protegidos',
         });
       } else {
         planos.push({

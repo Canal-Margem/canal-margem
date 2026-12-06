@@ -26,7 +26,8 @@ que ainda não está na `main`.
 
 2. Leia o plano. Ele mostra o motivo de cada item: ancestral de `origin/main`, PR
    mergeado por squash, branch não incorporada, worktree atual, worktree com alterações
-   ou worktree com `.env`/`.dev.vars`.
+   ou worktree com arquivos locais protegidos (`.env`, `.dev.vars`, `.wrangler`, `.data`
+   e outros ignorados que não sejam artefatos descartáveis).
 
 3. Aplique somente quando os itens removíveis forem branches ou worktrees já
    incorporados e limpos:
@@ -47,7 +48,8 @@ que ainda não está na `main`.
   mesmo SHA local (cobre squash merge, que é o padrão do repositório).
 - Remove worktree limpo de branch incorporada e apaga a branch.
 - Mantém a `main`, o worktree atual, branch não incorporada, worktree com alteração não
-  commitada, worktree com `.env`/`.dev.vars` e worktree com HEAD destacado.
+  commitada, worktree com arquivos ignorados protegidos (`.env`, `.dev.vars`, `.wrangler`,
+  `.data` e outros que não sejam artefatos descartáveis) e worktree com HEAD destacado.
 
 ## Limites
 
@@ -58,4 +60,7 @@ que ainda não está na `main`.
   de confirmar que a branch está em `origin/main` ou que o PR foi mergeado no mesmo SHA.
 - Se `gh` não estiver disponível ou autenticado, branches com squash merge são mantidas.
   Use `--no-gh` para assumir esse comportamento de propósito.
+- Artefatos ignorados de build e dependências (`node_modules`, `dist`, `.astro`, `coverage`,
+  `test-results`, `playwright-report`, `*.log`, `.DS_Store`, `Thumbs.db`) são tratados como
+  descartáveis e podem ser removidos junto com o worktree.
 - Se o merge falhar, pare e relate; não tente apagar o worktree à força.

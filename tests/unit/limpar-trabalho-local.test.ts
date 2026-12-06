@@ -29,7 +29,7 @@ function criarRepo(): string {
 
   git(raiz, 'config', 'user.name', 'Teste');
   git(raiz, 'config', 'user.email', 'teste@example.com');
-  writeFileSync(join(raiz, '.gitignore'), '.env\n.dev.vars\nnode_modules/\n');
+  writeFileSync(join(raiz, '.gitignore'), '.env\n.dev.vars\n.wrangler/\n.data/\nnode_modules/\n');
   writeFileSync(join(raiz, 'README.md'), 'inicial\n');
   git(raiz, 'add', '.');
   git(raiz, 'commit', '-m', 'chore: inicial');
@@ -97,9 +97,9 @@ describe('limpeza do trabalho local', () => {
     expect(git(raiz, 'branch', '--list', 'unmerged')).toContain('unmerged');
   });
 
-  it('remove worktree limpo e mantém worktree sujo ou com .env', () => {
+  it('remove worktree limpo e mantém worktree sujo ou com estado local', () => {
     const raiz = criarRepo();
-    for (const nome of ['wt-limpo', 'wt-sujo', 'wt-env']) {
+    for (const nome of ['wt-limpo', 'wt-sujo', 'wt-env', 'wt-estado']) {
       criarBranchIncorporada(raiz, nome);
     }
     git(raiz, 'push', 'origin', 'HEAD');
@@ -107,25 +107,33 @@ describe('limpeza do trabalho local', () => {
     const limpo = caminhoWorktree('limpo');
     const sujo = caminhoWorktree('sujo');
     const comEnv = caminhoWorktree('env');
+    const comEstado = caminhoWorktree('estado');
     git(raiz, 'worktree', 'add', limpo, 'wt-limpo');
     git(raiz, 'worktree', 'add', sujo, 'wt-sujo');
     git(raiz, 'worktree', 'add', comEnv, 'wt-env');
+    git(raiz, 'worktree', 'add', comEstado, 'wt-estado');
     writeFileSync(join(sujo, 'sujo.txt'), 'sujo\n');
     mkdirSync(join(comEnv, 'factory'), { recursive: true });
     writeFileSync(join(comEnv, 'factory', '.dev.vars'), 'SEGREDO=1\n');
+    mkdirSync(join(comEstado, '.wrangler', 'state'), { recursive: true });
+    writeFileSync(join(comEstado, '.wrangler', 'state', 'x'), 'estado\n');
+    mkdirSync(join(comEstado, '.data'), { recursive: true });
+    writeFileSync(join(comEstado, '.data', 'relatorio.json'), '{}\n');
 
     const { status, saida } = executar(raiz, '--apply');
 
     expect(status).toBe(0);
     expect(saida).toContain('removido: worktree');
     expect(saida).toContain('worktree com alterações');
-    expect(saida).toContain('worktree com .env ou .dev.vars');
+    expect(saida).toContain('worktree com arquivos locais protegidos');
     expect(existsSync(limpo)).toBe(false);
     expect(existsSync(sujo)).toBe(true);
     expect(existsSync(comEnv)).toBe(true);
+    expect(existsSync(comEstado)).toBe(true);
     expect(git(raiz, 'branch', '--list', 'wt-limpo')).toBe('');
     expect(git(raiz, 'branch', '--list', 'wt-sujo')).toContain('wt-sujo');
     expect(git(raiz, 'branch', '--list', 'wt-env')).toContain('wt-env');
+    expect(git(raiz, 'branch', '--list', 'wt-estado')).toContain('wt-estado');
   });
 
   it('não remove o worktree atual', () => {

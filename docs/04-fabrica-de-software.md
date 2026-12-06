@@ -195,7 +195,12 @@ fecha essa lacuna:
 4. Remove apenas o que já está em `origin/main` por ancestralidade ou por PR mergeado com
    o mesmo SHA local. Isso cobre o squash merge, que é o padrão do repositório.
 5. Mantém a `main`, o worktree atual, branch não incorporada, alteração não commitada,
-   `.env` e `.dev.vars`.
+   arquivos ignorados que não sejam artefatos descartáveis (`.env`, `.dev.vars`,
+   `.wrangler`, `.data` e configuração local) e worktree com HEAD destacado.
+
+Artefatos de build e dependências (`node_modules`, `dist`, `.astro`, `coverage`,
+`test-results`, `playwright-report`, `*.log`, `.DS_Store`, `Thumbs.db`) são tratados como
+descartáveis e podem ser removidos junto com o worktree.
 
 O padrão é dry-run. Para aplicar:
 
