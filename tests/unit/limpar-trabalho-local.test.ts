@@ -97,6 +97,10 @@ if [ "$1" = "repo" ] && [ "$2" = "view" ]; then
   exit 0
 fi
 if [ "$1" = "pr" ] && [ "$2" = "list" ]; then
+  case " $* " in
+    *" --base main "*) ;;
+    *) exit 1 ;;
+  esac
   cat <<'EOF'
 ${json}
 EOF
