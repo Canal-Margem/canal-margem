@@ -37,10 +37,6 @@ function erro(mensagem) {
   console.log(`::error::${mensagem}`);
 }
 
-function aviso(mensagem) {
-  console.log(`::warning::${mensagem}`);
-}
-
 async function carregarEvento() {
   const caminho = process.env.GITHUB_EVENT_PATH;
   if (!caminho) return null;
@@ -105,9 +101,11 @@ if (bot) {
     erro(`${linhas} linhas alteradas; o limite é ${LIMITE_LINHAS}. Divida o PR.`);
   }
   if (arquivos > AVISO_ARQUIVOS || linhas > AVISO_LINHAS) {
-    aviso(
-      `Diff grande (${arquivos} arquivos, ${linhas} linhas): considere marcar como risk:high e pedir aprovação humana.`,
-    );
+    if (!riscos.includes('risk:high')) {
+      erro(
+        `Diff grande (${arquivos} arquivos, ${linhas} linhas): exige a label risk:high e aprovação humana.`,
+      );
+    }
   }
 }
 
