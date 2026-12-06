@@ -15,11 +15,10 @@ jobs:
     permissions:
       actions: read
       contents: read
-      # O workflow reutilizável declara esta permissão e o chamador precisa concedê-la,
-      # mesmo com o envio de SARIF desligado.
+      # O workflow reutilizável declara esta permissão e o chamador precisa concedê-la.
       security-events: write
     with:
       runs-on: "ubuntu-24.04"
-      # Code scanning exige GitHub Advanced Security, indisponível em repositório privado no Free.
-      upload-sarif: false
+      # Code scanning é gratuito em repositório público; o CodeQL default setup já está ativo.
+      upload-sarif: true
       fail-on-vuln: true
