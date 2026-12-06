@@ -14,12 +14,19 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Baixar o código
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Preparar Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .nvmrc
-      - name: Validar título, corpo e tamanho do PR
+      - name: Calcular arquivos alterados
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: git diff --name-only "$BASE_SHA"...HEAD > "$RUNNER_TEMP/arquivos.txt"
+      - name: Validar título, corpo, tamanho e risco do PR
+        env:
+          PR_FILES_PATH: ${{ runner.temp }}/arquivos.txt
         run: node scripts/pr-policy.mjs

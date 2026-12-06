@@ -143,19 +143,30 @@ O padrão é **auto-merge**. A exceção é `risk:high`. O risco é calculado po
 os caminhos e o tamanho do diff; o label do agente pode subir o risco, nunca derrubar. O
 que a regra não souber classificar vira `high`.
 
-| Categoria                         | Caminhos ou condição                                                                          | Risco |
-| --------------------------------- | --------------------------------------------------------------------------------------------- | ----- |
-| Documentação, testes, comentários | `docs/**`, `tests/**`, `*.md`                                                                 | baixo |
-| Código isolado                    | `src/components/**`, `src/styles/**`, `src/lib/**`                                            | médio |
-| Conteúdo editorial com revisão    | `src/content/**`, `src/pages/**` e check `agent/editorial` verde                              | médio |
-| Conteúdo editorial sem revisão    | diff de conteúdo sem `agent/editorial`                                                        | alto  |
-| Sinalização editorial             | afirmação factual sem fonte, número, citação, alegação jurídica, financeira ou de saúde       | alto  |
-| SEO e estrutura                   | `Seo.astro`, `BaseLayout.astro`, `astro.config.mjs`, `robots.txt`, redirects, mudança de slug | alto  |
-| Infra e CI                        | `.github/**`, `wrangler.jsonc`, `scripts/**`                                                  | alto  |
-| Configuração de agentes           | `AGENTS.md`, `opencode.jsonc`, `.opencode/**`, `.agents/**`                                   | alto  |
-| Dependências                      | `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`                                       | alto  |
-| Diff grande                       | mais de 300 linhas ou 15 arquivos                                                             | alto  |
-| Não classificado                  | regra não reconheceu                                                                          | alto  |
+O cálculo executável está em `scripts/lib/pr-risk.mjs` e roda no check `Política de PR`:
+a label precisa ser igual ou maior que o risco mínimo dos caminhos alterados. A tabela
+abaixo é a referência; caminho não reconhecido é `high`.
+
+| Categoria                         | Caminhos ou condição                                                                                                                                                                       | Risco |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- |
+| Documentação, testes, comentários | `docs/**`, `tests/**`, `*.md`                                                                                                                                                              | baixo |
+| Código isolado                    | `src/components/**`, `src/styles/**`, `src/lib/**`                                                                                                                                         | médio |
+| Conteúdo editorial                | `src/content/**`, `src/pages/**`; mínimo alto enquanto `agent/editorial` não for publicado                                                                                                 | alto  |
+| Sinalização editorial             | afirmação factual sem fonte, número, citação, alegação jurídica, financeira ou de saúde                                                                                                    | alto  |
+| SEO e estrutura                   | `Seo.astro`, `BaseLayout.astro`, `src/layouts/**`, `src/components/layout/**`, `src/lib/seo*`, `src/lib/seo/**`, `astro.config.mjs`, `robots.txt`, `public/**`, redirects, mudança de slug | alto  |
+| Infra e CI                        | `.github/**`, `wrangler.jsonc`, `scripts/**`                                                                                                                                               | alto  |
+| Configuração de agentes           | `AGENTS.md`, `opencode.jsonc`, `.opencode/**`, `.agents/**`                                                                                                                                | alto  |
+| Dependências                      | `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`                                                                                                                                    | alto  |
+| Diff grande                       | mais de 300 linhas ou 15 arquivos                                                                                                                                                          | alto  |
+| Não classificado                  | regra não reconheceu                                                                                                                                                                       | alto  |
+
+Quando o `agent/editorial` estiver publicado e verde, o risco mínimo de conteúdo editorial
+pode cair para `medium`; o cálculo automático só fará essa redução quando puder verificar o
+check. Até lá, o padrão é `high`.
+
+O limite de tamanho continua conservador: um diff grande exige `risk:high` mesmo que os
+caminhos sejam de baixo risco. Isso protege o revisor enquanto não existe uma label de
+tamanho separada.
 
 Fluxo:
 
@@ -179,8 +190,29 @@ Não existe janela de veto. Os freios humanos são o label `hold`, o comando
 | `agent/review`                              | revisão técnica com rubrica, vinculada ao SHA                                                                                                                    |
 | `agent/editorial`                           | revisão editorial especializada, exigida quando o diff toca conteúdo ou páginas editoriais                                                                       |
 
-`agent/review` e `agent/editorial` são publicados pelo Worker. Enquanto não existirem,
-o ruleset exige apenas os dois primeiros.
+`agent/review` e `agent/editorial` são publicados pelo Worker. Enquanto o Worker não os
+publicar, a revisão técnica é manual e registrada em comentário no SHA revisado; o
+`agent/editorial` é aplicado pela skill editorial quando o diff toca conteúdo ou páginas.
+O ruleset exige os dois checks de CI; os checks do agente passam a ser exigidos quando
+existirem.
+
+### Revisão e produção no modo solo
+
+Enquanto houver um único mantenedor, o ruleset da `main` não exige aprovação e o ambiente
+`production` permite autoaprovação. A compensação é o gate de CI, a revisão registrada no
+SHA e o deploy separado do merge. Quando entrar um segundo mantenedor, a configuração passa
+a exigir 1 aprovação, `require_last_push_approval` e `prevent_self_review` no `production`.
+
+### Segurança do repositório
+
+Ativos: CodeQL default setup, OSV com SARIF, private vulnerability reporting e Dependabot
+com `risk:high`. As actions estão pinadas por SHA com a versão em comentário; o Dependabot
+continua atualizando as referências, mas não gera alertas de vulnerabilidade para actions
+pinadas por SHA. O CodeQL e o OSV cobrem o restante do repositório.
+
+Pendente: anexar a configuração de segurança da organização para habilitar
+`secret_scanning_non_provider_patterns` e `secret_scanning_validity_checks`; a configuração
+existe na organização, mas o token usado no repositório não tem `admin:org`.
 
 ### Limpeza do trabalho local
 
@@ -274,6 +306,19 @@ por SHA, empacotada no Worker: um PR não pode alterar o próprio revisor.
 | `editorial-margem`         | tom, fontes, fact-check e limites de autonomia editorial             |
 | `revisao-paginas-publicas` | padrão de página pública, com links internos e design system         |
 | `limpeza-pos-merge`        | limpeza de branches e worktrees locais já incorporados à `main`      |
+
+### Autonomia e autorização
+
+O contrato operacional está no [`AGENTS.md`](../AGENTS.md). Em resumo: o responsável pode
+autorizar uma vez o ciclo completo do card (editar, testar, commitar, push de branch, PR,
+revisão e merge após checks verdes). O agente mostra o plano de commits uma vez e só pede
+nova autorização se o escopo, o risco ou o plano mudar. Permanecem fora do ciclo: push na
+`main`, deploy em produção, force-push em histórico publicado, exclusão de trabalho não
+mergeado, acesso a segredo, ação de admin na organização, check vermelho ou conflito.
+
+O objetivo é a fábrica autônoma. O contrato não substitui os gates: o risco por caminho, o
+ruleset, os checks e a aprovação de `risk:high` continuam valendo. Quando o Worker publicar
+`agent/review` e `agent/editorial`, eles entram no mesmo fluxo.
 
 ## Operação
 

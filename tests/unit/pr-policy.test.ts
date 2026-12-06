@@ -40,13 +40,16 @@ function evento(ajustes: Partial<Payload['pull_request']> = {}): Payload {
   };
 }
 
-function executar(payload: Payload) {
+function executar(payload: Payload, arquivos?: string[]) {
   const caminho = join(DIR, `evento-${sequencia++}.json`);
   writeFileSync(caminho, JSON.stringify(payload));
-  const resultado = spawnSync(process.execPath, [SCRIPT], {
-    encoding: 'utf8',
-    env: { ...process.env, GITHUB_EVENT_PATH: caminho },
-  });
+  const env: NodeJS.ProcessEnv = { ...process.env, GITHUB_EVENT_PATH: caminho };
+  if (arquivos) {
+    const lista = join(DIR, `arquivos-${sequencia++}.txt`);
+    writeFileSync(lista, `${arquivos.join('\n')}\n`);
+    env.PR_FILES_PATH = lista;
+  }
+  const resultado = spawnSync(process.execPath, [SCRIPT], { encoding: 'utf8', env });
   return { status: resultado.status, saida: `${resultado.stdout}${resultado.stderr}` };
 }
 
@@ -104,6 +107,57 @@ describe('política de PR', () => {
 
   it('aceita diff grande com risk:high', () => {
     const { status } = executar(evento({ changed_files: 16, labels: [{ name: 'risk:high' }] }));
+
+    expect(status).toBe(0);
+  });
+
+  it('recusa label menor que o risco mínimo dos caminhos', () => {
+    const { status, saida } = executar(evento(), ['.github/workflows/tests.yml']);
+
+    expect(status).toBe(1);
+    expect(saida).toContain('risco mínimo risk:high');
+  });
+
+  it('aceita label acima do risco mínimo', () => {
+    const { status } = executar(evento({ labels: [{ name: 'risk:high' }] }), ['docs/guia.md']);
+
+    expect(status).toBe(0);
+  });
+
+  it('aceita risk:low em documentação e testes', () => {
+    const { status } = executar(evento(), ['docs/guia.md', 'tests/unit/a.test.ts']);
+
+    expect(status).toBe(0);
+  });
+
+  it('recusa risk:medium em página pública', () => {
+    const { status, saida } = executar(evento({ labels: [{ name: 'risk:medium' }] }), [
+      'src/pages/index.astro',
+    ]);
+
+    expect(status).toBe(1);
+    expect(saida).toContain('risco mínimo risk:high');
+  });
+
+  it('recusa risk:low em dependência do Dependabot', () => {
+    const { status, saida } = executar(
+      evento({
+        user: { login: 'dependabot[bot]' },
+        body: 'Atualiza dependências.',
+        labels: [{ name: 'risk:low' }],
+        changed_files: 2,
+        additions: 10,
+        deletions: 10,
+      }),
+      ['package.json', 'pnpm-lock.yaml'],
+    );
+
+    expect(status).toBe(1);
+    expect(saida).toContain('risco mínimo risk:high');
+  });
+
+  it('ignora linhas vazias na lista de arquivos', () => {
+    const { status } = executar(evento(), ['', 'docs/guia.md', '']);
 
     expect(status).toBe(0);
   });

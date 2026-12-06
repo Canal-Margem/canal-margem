@@ -11,7 +11,7 @@ permissions:
 jobs:
   osv:
     name: OSV-Scanner
-    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@v2.7.1
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@6bc832ee85d316ab9aeccf71929026841bd0e1ee # v2.7.1
     permissions:
       actions: read
       contents: read
