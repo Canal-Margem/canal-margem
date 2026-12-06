@@ -55,6 +55,9 @@ mudança de URL publicada.
 Commit novo não entra na `main` por push direto. Publicação em produção exige aprovação no
 ambiente `production`, separada do merge.
 
+No ambiente local, a limpeza de branches e worktrees já incorporados à `main` segue a
+skill `limpeza-pos-merge`.
+
 ## Limites
 
 Não mergeie com check pendente, com revisão de SHA anterior, com `hold` ativo ou com
