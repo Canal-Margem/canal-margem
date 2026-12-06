@@ -23,21 +23,18 @@ const TIPOS = [
 const TITULO = new RegExp(`^(${TIPOS.join('|')})(\\([a-z0-9-]+\\))?!?: \\S.{2,}$`);
 const ATRIBUICAO = /(co-authored-by:|generated with \[?(claude|chatgpt|codex|opencode)|🤖)/i;
 const SECOES = ['## Resumo', '## Validação', '## Riscos'];
+const RISCOS = new Set(['risk:low', 'risk:medium', 'risk:high']);
 
 const LIMITE_ARQUIVOS = 60;
 const LIMITE_LINHAS = 2000;
-const AVISO_ARQUIVOS = 15;
-const AVISO_LINHAS = 300;
+const RISCO_ALTO_ARQUIVOS = 15;
+const RISCO_ALTO_LINHAS = 300;
 
 const problemas = [];
 
 function erro(mensagem) {
   problemas.push(mensagem);
   console.log(`::error::${mensagem}`);
-}
-
-function aviso(mensagem) {
-  console.log(`::warning::${mensagem}`);
 }
 
 async function carregarEvento() {
@@ -77,6 +74,9 @@ if (ATRIBUICAO.test(`${titulo}\n${corpo}`)) {
   erro('Título ou corpo contém atribuição a ferramenta, agente ou modelo. Remova a linha.');
 }
 
+const labels = (pr.labels ?? []).map((label) => label?.name).filter(Boolean);
+const riscos = labels.filter((label) => RISCOS.has(label));
+
 if (bot) {
   console.log(`Autor ${autor} é bot; seções e tamanho não são exigidos.`);
 } else {
@@ -100,11 +100,19 @@ if (bot) {
   if (linhas > LIMITE_LINHAS) {
     erro(`${linhas} linhas alteradas; o limite é ${LIMITE_LINHAS}. Divida o PR.`);
   }
-  if (arquivos > AVISO_ARQUIVOS || linhas > AVISO_LINHAS) {
-    aviso(
-      `Diff grande (${arquivos} arquivos, ${linhas} linhas): o merge é classificado como risk:high e exige aprovação humana.`,
-    );
+  if (arquivos > RISCO_ALTO_ARQUIVOS || linhas > RISCO_ALTO_LINHAS) {
+    if (!riscos.includes('risk:high')) {
+      erro(
+        `Diff grande (${arquivos} arquivos, ${linhas} linhas): exige a label risk:high e aprovação humana.`,
+      );
+    }
   }
+}
+
+if (riscos.length !== 1) {
+  erro(
+    `PR precisa de exatamente uma label de risco (${[...RISCOS].join(', ')}); encontrado: ${riscos.join(', ') || 'nenhuma'}.`,
+  );
 }
 
 if (problemas.length > 0) {

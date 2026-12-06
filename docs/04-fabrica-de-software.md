@@ -172,12 +172,12 @@ Não existe janela de veto. Os freios humanos são o label `hold`, o comando
 
 ### Checks obrigatórios
 
-| Check                                       | O que garante                                                                                        |
-| ------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `Lint, tipos, cobertura, build e navegador` | lint, tipos, testes unitários, build, auditoria de páginas públicas e Playwright                     |
-| `Política de PR`                            | título em Conventional Commits, corpo preenchido, sem atribuição de agente, tamanho dentro do limite |
-| `agent/review`                              | revisão técnica com rubrica, vinculada ao SHA                                                        |
-| `agent/editorial`                           | revisão editorial especializada, exigida quando o diff toca conteúdo ou páginas editoriais           |
+| Check                                       | O que garante                                                                                                                                                    |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Lint, tipos, cobertura, build e navegador` | lint, tipos, testes unitários, build, auditoria de páginas públicas e Playwright                                                                                 |
+| `Política de PR`                            | título em Conventional Commits, corpo preenchido, sem atribuição de agente, exatamente uma label `risk:*`, tamanho dentro do limite e `risk:high` em diff grande |
+| `agent/review`                              | revisão técnica com rubrica, vinculada ao SHA                                                                                                                    |
+| `agent/editorial`                           | revisão editorial especializada, exigida quando o diff toca conteúdo ou páginas editoriais                                                                       |
 
 `agent/review` e `agent/editorial` são publicados pelo Worker. Enquanto não existirem,
 o ruleset exige apenas os dois primeiros.
