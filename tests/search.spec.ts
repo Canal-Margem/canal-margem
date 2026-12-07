@@ -78,18 +78,16 @@ test.describe('catálogo sem JavaScript', () => {
     await expect(catalog.locator('a[href^="/videos/"]')).toHaveCount(0);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
-      'https://canal-margem.contato-canalmargem.workers.dev/busca/',
+      'https://canalmargem.com.br/busca/',
     );
     await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
     const sitemap = await readFile('dist/sitemap-0.xml', 'utf8');
-    expect(sitemap).toContain('https://canal-margem.contato-canalmargem.workers.dev/busca/');
-    expect(sitemap).toContain(
-      'https://canal-margem.contato-canalmargem.workers.dev/atualidades/trabuco-na-fazenda/',
-    );
+    expect(sitemap).toContain('https://canalmargem.com.br/busca/');
+    expect(sitemap).toContain('https://canalmargem.com.br/atualidades/trabuco-na-fazenda/');
     expect(sitemap).not.toContain('/dados');
     expect(sitemap).not.toContain('/videos/');
     expect(await readFile('dist/robots.txt', 'utf8')).toContain(
-      'Sitemap: https://canal-margem.contato-canalmargem.workers.dev/sitemap-index.xml',
+      'Sitemap: https://canalmargem.com.br/sitemap-index.xml',
     );
   });
 });

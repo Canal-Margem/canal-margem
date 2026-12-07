@@ -11,7 +11,7 @@ test('artigo de atualidades preserva contexto, fontes, SEO e ritmo editorial', a
   );
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
-    'https://canal-margem.contato-canalmargem.workers.dev/atualidades/trabuco-na-fazenda/',
+    'https://canalmargem.com.br/atualidades/trabuco-na-fazenda/',
   );
   const schema = await page
     .locator('script[type="application/ld+json"]')
