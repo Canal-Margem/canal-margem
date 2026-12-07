@@ -15,7 +15,7 @@
     <a href=".github/workflows/tests.yml"><img alt="CI: Testes e publicação" src="https://github.com/Canal-Margem/canal-margem/actions/workflows/tests.yml/badge.svg" /></a>
     <a href="LICENSE"><img alt="Licença do código: MIT" src="https://img.shields.io/badge/c%C3%B3digo-MIT-1f1f1f" /></a>
     <a href="LICENSE-CONTENT"><img alt="Licença do conteúdo: CC BY-NC-SA 4.0" src="https://img.shields.io/badge/conte%C3%BAdo-CC%20BY--NC--SA%204.0-1f1f1f" /></a>
-    <img alt="Node >=22.23.4" src="https://img.shields.io/badge/node-%3E%3D22.23.4-1f1f1f" />
+    <img alt="Node &gt;=22.23.4" src="https://img.shields.io/badge/node-%3E%3D22.23.4-1f1f1f" />
     <img alt="pnpm 11.22.0" src="https://img.shields.io/badge/pnpm-11.22.0-1f1f1f" />
   </p>
 </div>

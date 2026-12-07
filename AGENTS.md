@@ -74,6 +74,13 @@ conversa aberta, `--admin`, force-push em histórico publicado, exclusão de tra
 mergeado, acesso a segredo, ação de admin na organização ou mudança fora do escopo. Use
 `question` para escolha real, não para confirmar o próximo passo óbvio.
 
+## Correção de falhas e prevenção
+
+Qualquer falha ou bug encontrado, em qualquer escopo, deve ter: (1) correção com causa
+identificada; (2) guarda determinística que impeça recorrência (teste, check, gate, regra,
+validação ou automação), quando viável; (3) avaliação de efeito colateral e compatibilidade
+antes de aplicar. Se a guarda não for viável, registrar o motivo e o risco residual.
+
 ## Continuidade das instruções
 
 Estas instruções complementam as instruções aplicáveis dos diretórios superiores. Consulte também o [README](README.md) e o [índice de documentação](docs/README.md). Preserve a regra de SEO e descoberta em toda evolução do site editorial da MARGEM.
