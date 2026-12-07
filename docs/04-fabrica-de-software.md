@@ -199,9 +199,10 @@ existirem.
 ### Revisão e produção no modo solo
 
 Enquanto houver um único mantenedor, o ruleset da `main` não exige aprovação e o ambiente
-`production` permite autoaprovação. A compensação é o gate de CI, a revisão registrada no
-SHA e o deploy separado do merge. Quando entrar um segundo mantenedor, a configuração passa
-a exigir 1 aprovação, `require_last_push_approval` e `prevent_self_review` no `production`.
+`production` não tem revisor obrigatório: a release publicada é o gate humano do deploy.
+A compensação é o gate de CI, a revisão registrada no SHA e o deploy separado do merge.
+Quando entrar um segundo mantenedor, a configuração passa a exigir 1 aprovação,
+`require_last_push_approval` e `prevent_self_review` no `production`.
 
 ### Segurança do repositório
 
@@ -345,9 +346,24 @@ ruleset, os checks e a aprovação de `risk:high` continuam valendo. Quando o Wo
 
 ### Deploy
 
-Merge na `main` não publica em produção. O build da `main` vira candidato e a publicação
-passa pelo ambiente `production`, que exige aprovação humana. Assim um merge automático
-não chega ao ar sozinho.
+Merge na `main` não publica em produção: o push na `main` só valida e guarda o build
+candidato. A publicação é feita por release, que é o gate humano do deploy.
+
+- Tags: `site-AAAA.MM.DD` para o Worker do site e `fabrica-AAAA.MM.DD` para o Worker da
+  fábrica, com sufixo `.N` quando houver mais de uma no mesmo dia. A release é criada a
+  partir da `main` com `gh release create site-AAAA.MM.DD --generate-notes`.
+- O workflow `Testes e publicação` também roda em `release: published`; o job de publicação
+  só executa para tags `site-*`. O ambiente `production` não pede aprovação manual: a
+  release publicada autoriza o deploy, e a política de branches/tags do ambiente aceita
+  `main`, `site-*` e `fabrica-*`.
+- Republicar ou reverter: `gh workflow run tests.yml --ref site-AAAA.MM.DD` (o dispatch
+  precisa apontar para a tag, não para a `main`).
+- O ruleset "Proteção das tags de release" impede apagar ou mover tags `site-*`/`fabrica-*`
+  e restringe o nome ao padrão acima.
+- O Worker da fábrica ainda não é publicado pelo CI: uma release `fabrica-*` roda os testes,
+  mas não faz deploy.
+- Não usamos GitHub Packages: não há pacote consumido por outros projetos; a release já
+  cumpre o papel de versionar e reter o artefato publicável.
 
 ## Licenças
 
