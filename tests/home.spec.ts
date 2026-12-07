@@ -33,7 +33,7 @@ test('home apresenta o projeto editorial, navegação curta e metadados de desco
   for (const selector of ['link[rel="canonical"]', 'meta[property="og:url"]']) {
     await expect(page.locator(selector)).toHaveAttribute(
       selector.startsWith('link') ? 'href' : 'content',
-      'https://canal-margem.contato-canalmargem.workers.dev/',
+      'https://canalmargem.com.br/',
     );
   }
   await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
@@ -41,7 +41,7 @@ test('home apresenta o projeto editorial, navegação curta e metadados de desco
     (await page.locator('script[type="application/ld+json"]').textContent()) ?? '',
   );
   expect(schema['@type']).toBe('Organization');
-  expect(schema.url).toBe('https://canal-margem.contato-canalmargem.workers.dev');
+  expect(schema.url).toBe('https://canalmargem.com.br');
   await expect(page.locator('.hero__actions')).toHaveCSS('opacity', '1');
   expect(
     await page.evaluate(

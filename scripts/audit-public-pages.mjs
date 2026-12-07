@@ -3,8 +3,8 @@ import path from 'node:path';
 import { decodeEntities } from './lib/decode-entities.mjs';
 
 const dist = path.resolve('dist');
-// Domínio provisório enquanto canalmargem.com não existe.
-const siteOrigin = 'https://canal-margem.contato-canalmargem.workers.dev';
+// Domínio canônico do site.
+const siteOrigin = 'https://canalmargem.com.br';
 const failures = [];
 
 function tags(html, name) {

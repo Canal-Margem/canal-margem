@@ -118,7 +118,7 @@ jobs:
     timeout-minutes: 10
     environment:
       name: production
-      url: https://canal-margem.contato-canalmargem.workers.dev
+      url: https://canalmargem.com.br
     concurrency:
       group: deploy-production
       cancel-in-progress: false

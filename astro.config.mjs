@@ -21,9 +21,9 @@ const retiredPrefixes = [
   '/videos',
 ];
 
-// Domínio provisório enquanto canalmargem.com não existe. Atualize também `site.url` em src/config/site.ts.
+// Domínio canônico do site. Atualize também `site.url` em src/config/site.ts.
 export default defineConfig({
-  site: 'https://canal-margem.contato-canalmargem.workers.dev',
+  site: 'https://canalmargem.com.br',
   trailingSlash: 'ignore',
   redirects: {
     '/auditoria': '/sobre',
