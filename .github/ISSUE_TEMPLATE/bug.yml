@@ -1,0 +1,57 @@
+name: Bug
+description: Algo quebrado no site, no CI ou na fábrica de software
+title: "[Bug]: "
+labels: ["bug"]
+type: Bug
+body:
+  - type: textarea
+    id: aconteceu
+    attributes:
+      label: O que aconteceu
+      description: Comportamento observado, com mensagem de erro se houver.
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Comportamento esperado
+      description: O que deveria acontecer.
+    validations:
+      required: true
+  - type: textarea
+    id: reproducao
+    attributes:
+      label: Como reproduzir
+      description: Passos, URL, commit ou comando.
+      placeholder: |
+        1. Abra ...
+        2. Execute `pnpm ...`
+        3. Veja o erro ...
+    validations:
+      required: true
+  - type: textarea
+    id: evidencia
+    attributes:
+      label: Evidência
+      description: Log, trace, captura ou saída de comando.
+      render: shell
+    validations:
+      required: false
+  - type: dropdown
+    id: risco
+    attributes:
+      label: Risco esperado
+      description: O risco final é calculado pela regra de merge, não pelo label.
+      options:
+        - low
+        - medium
+        - high
+    validations:
+      required: true
+  - type: textarea
+    id: notas
+    attributes:
+      label: Notas
+      description: Suspeitas, links ou o que não deve ser feito.
+    validations:
+      required: false
