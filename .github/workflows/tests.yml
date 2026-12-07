@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -111,7 +113,7 @@ jobs:
   publicar:
     name: Publicar Worker na Cloudflare
     needs: testes
-    if: ${{ needs.testes.outputs.site == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+    if: ${{ needs.testes.outputs.site == 'true' && startsWith(github.ref_name, 'site-') && (github.event_name == 'release' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment:
