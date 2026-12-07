@@ -1,6 +1,7 @@
 name: Tarefa
 description: Pedido de mudança no site ou na fábrica de software
 labels: ["tarefa"]
+type: Task
 body:
   - type: textarea
     id: contexto
