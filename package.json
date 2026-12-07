@@ -13,7 +13,7 @@
     "build": "pnpm check && astro build",
     "preview": "astro preview",
     "deploy": "wrangler deploy",
-    "check": "biome check . && astro check && tsc -p factory/tsconfig.json",
+    "check": "biome check . && node scripts/check-markdown-html.mjs && astro check && tsc -p factory/tsconfig.json",
     "astro": "astro",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
@@ -29,7 +29,8 @@
     "factory:test": "vitest run --config factory/vitest.config.ts",
     "factory:dev": "wrangler dev --config factory/wrangler.jsonc",
     "prepare": "git config core.hooksPath .githooks || true",
-    "setup:hooks": "git config core.hooksPath .githooks"
+    "setup:hooks": "git config core.hooksPath .githooks",
+    "check:md": "node scripts/check-markdown-html.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",
