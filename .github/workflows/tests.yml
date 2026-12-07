@@ -156,4 +156,7 @@ jobs:
           packageManager: pnpm
           command: deploy
       - name: Registrar endereço publicado
-        run: echo "### Worker publicado em ${{ steps.publicar.outputs.deployment-url }}" >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          echo "### Worker publicado" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Domínio: https://canalmargem.com.br" >> "$GITHUB_STEP_SUMMARY"
+          echo "- URL técnica: ${{ steps.publicar.outputs.deployment-url }}" >> "$GITHUB_STEP_SUMMARY"
