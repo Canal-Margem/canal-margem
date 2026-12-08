@@ -28,7 +28,7 @@ O gate automatizado é `pnpm audit:public`, executado depois do build e também 
 
 ## Fábrica de software
 
-A arquitetura, a política de merge e os fluxos de aprovação estão em [docs/04-fabrica-de-software.md](docs/04-fabrica-de-software.md). Antes de revisar um PR, carregue a skill [`revisao-pr`](.opencode/skills/revisao-pr/SKILL.md); antes de decidir merge, carregue [`politica-de-merge`](.opencode/skills/politica-de-merge/SKILL.md); ao propor backlog, use [`decomposicao-backlog`](.opencode/skills/decomposicao-backlog/SKILL.md); ao julgar texto editorial, use [`editorial-margem`](.opencode/skills/editorial-margem/SKILL.md); ao limpar branches e worktrees locais, use [`limpeza-pos-merge`](.opencode/skills/limpeza-pos-merge/SKILL.md).
+A arquitetura, a política de merge e os fluxos de aprovação estão em [docs/04-fabrica-de-software.md](docs/04-fabrica-de-software.md); o plano da fábrica autônoma (agentes, orquestração e etapas) está em [docs/05-plano-fabrica-autonoma.md](docs/05-plano-fabrica-autonoma.md). Antes de revisar um PR, carregue a skill [`revisao-pr`](.opencode/skills/revisao-pr/SKILL.md); antes de decidir merge, carregue [`politica-de-merge`](.opencode/skills/politica-de-merge/SKILL.md); ao propor backlog, use [`decomposicao-backlog`](.opencode/skills/decomposicao-backlog/SKILL.md); ao julgar texto editorial, use [`editorial-margem`](.opencode/skills/editorial-margem/SKILL.md); ao limpar branches e worktrees locais, use [`limpeza-pos-merge`](.opencode/skills/limpeza-pos-merge/SKILL.md).
 
 Regras que valem para qualquer agente:
 
@@ -42,19 +42,17 @@ Regras que valem para qualquer agente:
 
 ## Autonomia e autorização
 
-O trabalho local e reversível dentro do escopo do card é autônomo. Para o ciclo completo,
-o responsável pode autorizar uma vez, no início do card:
+O trabalho dentro do escopo do card é autônomo, incluindo commits, push de branch,
+abertura/atualização de PR, publicação de revisão e merge conforme a política de risco.
+Não peça nova autorização para esses passos a cada etapa.
 
-> Autorizo o ciclo completo deste card: editar, testar, criar commits, fazer push de branch,
-> abrir/atualizar PR, publicar revisão e mergear após todos os checks verdes, sem pedir nova
-> autorização para esses passos. Continue pedindo autorização para: deploy em produção, push
-> na `main`, force-push ou reescrita de histórico publicado, exclusão de trabalho não
-> mergeado, acesso a segredo, ação de admin na organização, mudança fora do escopo, check
-> vermelho ou conflito.
+Continue pedindo autorização para: deploy em produção, push na `main`, force-push ou
+reescrita de histórico publicado, exclusão de trabalho não mergeado, acesso a segredo,
+ação de admin na organização, mudança fora do escopo, check vermelho ou conflito.
 
-Com essa autorização:
+No início do card:
 
-1. O agente mostra uma vez o plano de commits, com arquivos e mensagens, e o escopo do PR.
+1. O agente registra o plano de commits, com arquivos e mensagens, e o escopo do PR.
 2. Executa o ciclo enquanto o plano não mudar materialmente.
 3. Pede de novo se o escopo, o risco ou o plano de commits mudar, ou se aparecer uma das
    exceções acima.
@@ -64,12 +62,12 @@ Com essa autorização:
 | ----- | ------------------------------------------------- | -------------------------------------------------- |
 | 0     | ler, buscar, rodar testes e inspecionar           | livre                                              |
 | 1     | editar, formatar, build, testes                   | escopo do card                                     |
-| 2     | commit, push de branch, PR, comentário de revisão | ciclo completo                                     |
-| 3     | merge `risk:low`/`risk:medium` após checks verdes | ciclo completo                                     |
+| 2     | commit, push de branch, PR, comentário de revisão | escopo do card                                     |
+| 3     | merge `risk:low`/`risk:medium` após checks verdes | escopo do card                                     |
 | 3H    | merge `risk:high`                                 | uma aprovação por PR, condicionada a checks verdes |
 | 4     | deploy em produção                                | release publicada (`site-*`/`fabrica-*`)           |
 
-O ciclo completo nunca autoriza push na `main`, merge com check vermelho, pendente ou
+O escopo do card nunca autoriza push na `main`, merge com check vermelho, pendente ou
 conversa aberta, `--admin`, force-push em histórico publicado, exclusão de trabalho não
 mergeado, acesso a segredo, ação de admin na organização ou mudança fora do escopo. Use
 `question` para escolha real, não para confirmar o próximo passo óbvio.

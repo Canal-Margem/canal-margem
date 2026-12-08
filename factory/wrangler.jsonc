@@ -4,6 +4,9 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-11-18",
   "compatibility_flags": ["nodejs_compat"],
+  // Custom domain da fábrica. O workers.dev continua ativo como fallback até a
+  // migração ser verificada; a rota só passa a valer no próximo deploy.
+  "routes": [{ "pattern": "fabrica.canalmargem.com.br", "custom_domain": true }],
   "observability": {
     "enabled": true
   },

@@ -4,26 +4,28 @@ Como o Canal Margem usa agentes de IA para planejar, implementar, revisar e publ
 transformar o repositório em um experimento sem controle.
 
 O princípio é simples: **agente propõe, automação verifica, pessoa decide o que importa**.
-A implementação continua na máquina do mantenedor; a nuvem hospeda só o que precisa ficar
-de pé, como revisão de PR, aprovação, notificação e auditoria editorial.
+A direção aprovada é que os agentes na Cloudflare conduzam o ciclo, incluindo a
+implementação em sandbox; a revisão humana sai do fluxo normal e fica para direção de
+produto e exceções. O plano, as etapas e as pendências estão em
+[Plano da fábrica autônoma](05-plano-fabrica-autonoma.md).
 
 ## Decisões
 
-| Tema                | Decisão                                                         |
-| ------------------- | --------------------------------------------------------------- |
-| Repositório         | Público, no plano GitHub Free                                   |
-| Runtime dos agentes | OpenCode Go com DeepSeek V4.1 Flash em modo `high`              |
-| Implementação       | Local. Agente remoto não escreve código                         |
-| Infra remota        | Cloudflare Workers Paid: Worker, Durable Objects, D1, R2 e Cron |
-| Merge               | Automático por padrão; `risk:high` exige aprovação humana       |
-| Conteúdo editorial  | Automático quando a revisão editorial especializada passa       |
-| Licença             | Código MIT, conteúdo CC BY-NC-SA 4.0, marca reservada           |
+| Tema                | Decisão                                                                                |
+| ------------------- | -------------------------------------------------------------------------------------- |
+| Repositório         | Público, no plano GitHub Free                                                          |
+| Runtime dos agentes | OpenCode Go com DeepSeek V4.1 Flash em modo `high`                                     |
+| Implementação       | Agentes na Cloudflare; sandbox para shell, git, testes e build                         |
+| Infra remota        | Cloudflare Workers Paid: Worker, Durable Objects, D1, R2, Workflows, Containers e Cron |
+| Merge               | Automático por padrão; `risk:high` pelo agente autorizado pela política                |
+| Conteúdo editorial  | Automático quando a revisão editorial especializada passa                              |
+| Licença             | Código MIT, conteúdo CC BY-NC-SA 4.0, marca reservada                                  |
 
 ## Arquitetura
 
 ```mermaid
 flowchart LR
-  L[Máquina local: OpenCode + Go] -->|push, PR| G[GitHub]
+  L[Agentes na Cloudflare: OpenCode + Go] -->|push, PR| G[GitHub]
   G -->|webhook| W[Worker]
   W --> D[Durable Object por PR]
   D -->|sessão| O[OpenCode Go / DeepSeek]
@@ -33,10 +35,11 @@ flowchart LR
   C[Cron] --> W
 ```
 
-- **Local**: escreve o código, roda `pnpm check`, `test:coverage`, `build`, `audit:public` e
-  e2e, abre o PR. É o único com permissão de escrita em código.
-- **Cloudflare**: recebe eventos do GitHub, mantém o estado de cada job, executa os
-  revisores, aplica a política de merge e conversa com o Discord.
+- **Agentes**: planejam, escrevem o código em sandbox (rodando `pnpm check`,
+  `test:coverage`, `build`, `audit:public` e e2e), revisam de forma independente e abrem o
+  PR; só o Gestor de Entrega aplica a política de merge.
+- **Cloudflare**: recebe eventos do GitHub, orquestra as etapas duráveis, mantém o estado
+  de cada tarefa, executa os agentes e conversa com o Discord.
 - **GitHub**: fonte da verdade de issues, PRs, checks, revisões e histórico. O Projects é
   a visão humana do backlog.
 - **Discord**: feed, aprovações e comandos. Não é fonte da verdade.
@@ -126,16 +129,18 @@ que o Worker realmente usa (enviar mensagens, embeds, webhooks e ler histórico)
 | `DISCORD_WEBHOOK_ALERTAS` | notifica falhas e pausas no `#alertas`                       |
 | `DISCORD_WEBHOOK_PAINEL`  | atualiza o resumo no `#painel`                               |
 
-## Revisão remota
+## Agentes remotos
 
-O agente remoto roda dentro de um Durable Object e **não tem shell**. Ele lê o card, o
-diff, os arquivos, os checks e os logs do CI pela API do GitHub, aplica a rubrica das
-skills e publica o veredito.
+O Revisor de Código e o Revisor Editorial rodam dentro de um Durable Object e **não têm
+shell**. Eles leem o card, o diff, os arquivos, os checks e os logs do CI pela API do
+GitHub, aplicam a rubrica das skills e publicam o veredito.
+
+O Implementador e o Verificador de Qualidade rodam em sandbox/container, com shell, git,
+pnpm, Node e navegador, em branch isolada e com token escopado. A especificação de cada
+agente está em [Plano da fábrica autônoma](05-plano-fabrica-autonoma.md), seção B.
 
 O CI do GitHub é o verificador autoritativo. O revisor confere o **SHA revisado**, o
-resultado real dos checks e o conteúdo do diff; não aceita o relato do implementador. Se
-em algum momento for necessária uma verificação independente com shell, entra um
-Container da Cloudflare clonando o SHA — não é pré-requisito.
+resultado real dos checks e o conteúdo do diff; não aceita o relato do implementador.
 
 ## Política de merge
 
@@ -321,16 +326,17 @@ por SHA, empacotada no Worker: um PR não pode alterar o próprio revisor.
 
 ### Autonomia e autorização
 
-O contrato operacional está no [`AGENTS.md`](../AGENTS.md). Em resumo: o responsável pode
-autorizar uma vez o ciclo completo do card (editar, testar, commitar, push de branch, PR,
-revisão e merge após checks verdes). O agente mostra o plano de commits uma vez e só pede
-nova autorização se o escopo, o risco ou o plano mudar. Permanecem fora do ciclo: push na
-`main`, deploy em produção, force-push em histórico publicado, exclusão de trabalho não
-mergeado, acesso a segredo, ação de admin na organização, check vermelho ou conflito.
+O contrato operacional está no [`AGENTS.md`](../AGENTS.md). Em resumo: dentro do escopo do
+card, commits, push de branch, PR, revisão e merge são autônomos. O agente registra o plano
+de commits uma vez e só pede nova autorização se o escopo, o risco ou o plano mudar.
+Permanecem fora do escopo: push na `main`, deploy em produção, force-push em histórico
+publicado, exclusão de trabalho não mergeado, acesso a segredo, ação de admin na
+organização, check vermelho ou conflito.
 
 O objetivo é a fábrica autônoma. O contrato não substitui os gates: o risco por caminho, o
-ruleset, os checks e a aprovação de `risk:high` continuam valendo. Quando o Worker publicar
-`agent/review` e `agent/editorial`, eles entram no mesmo fluxo.
+ruleset e os checks continuam valendo. A aprovação humana de `risk:high` no ruleset será
+removida quando `agent/review` estiver publicado e verde; até lá, ela permanece. Quando o
+Worker publicar `agent/review` e `agent/editorial`, eles entram no mesmo fluxo.
 
 ## Operação
 
@@ -379,16 +385,21 @@ origem.
 
 ## Fases
 
-| Fase | Foco                                                                                        |
-| ---- | ------------------------------------------------------------------------------------------- |
-| 0    | Fundação: licença, repositório público, ruleset, CI, Discord e spike do Worker com OpenCode |
-| 1    | Guardrails: skills, hooks, permissions, policies, templates e suíte adversarial             |
-| 2    | Plano de controle: webhooks, App do GitHub, D1, Discord, `/health` e `/status`              |
-| 3    | Revisor remoto com pausa e retomada por cota                                                |
-| 4    | Merge gate determinístico                                                                   |
-| 5    | Revisor editorial e backlog aprovado no Discord                                             |
-| 6    | Observabilidade, runbooks, kill switch e limite de gasto                                    |
-| 7    | Evolução: Slack, Container de verificação, multi-repo e evals                               |
+O plano vigente substitui a tabela de fases anterior e está detalhado em
+[Plano da fábrica autônoma](05-plano-fabrica-autonoma.md), seção G:
+
+| Etapa | Foco                                                                               |
+| ----- | ---------------------------------------------------------------------------------- |
+| 0     | Inventário e alinhamento: estado externo comprovado, decisões e documentos         |
+| 1     | Fundação de orquestração: contratos, D1, R2, Workflow, DO por tarefa e kill switch |
+| 2     | Ingestão e backlog: Discord, transcrição, Triador, Curador, Batedor e Projects     |
+| 3     | Planejamento e revisão remota: Planejador, Revisor de Código e Revisor Editorial   |
+| 4     | Implementação em sandbox: imagem, Implementador, token escopado e orçamento        |
+| 5     | QA e loop de correção: Verificador de Qualidade, rodadas limitadas e escalonamento |
+| 6     | Integração e entrega: Gestor de Entrega, merge, release e verificação pós-deploy   |
+| M1    | Primeiro card feito pela própria fábrica, sem revisão humana do diff               |
+| 7     | Descoberta contínua: Cron, triagem de segurança, digest e métricas                 |
+| 8     | Expansão e evals: multi-repo, autonomia editorial ampliada e runbooks              |
 
 ## Custos
 
