@@ -83,7 +83,7 @@ SEO é requisito permanente nas páginas públicas: HTML semântico, conteúdo a
 
 ## Fábrica de software
 
-Agentes propõem, automação verifica, pessoa decide o que importa. Implementação local; revisão/aprovação/notificação na Cloudflare; Discord como painel. Merge automático por padrão; `risk:high` exige aprovação humana. Detalhes: [docs/04-fabrica-de-software.md](docs/04-fabrica-de-software.md).
+Agentes na Cloudflare conduzem o ciclo: triagem, backlog, planejamento, implementação em sandbox, revisão independente, QA e entrega. A revisão humana sai do fluxo normal e fica para direção de produto e exceções; o deploy em produção continua no gate da release e o merge segue a política de risco. Detalhes: [docs/04-fabrica-de-software.md](docs/04-fabrica-de-software.md) e [plano da fábrica autônoma](docs/05-plano-fabrica-autonoma.md).
 
 ## Dependências e segurança
 
@@ -94,7 +94,7 @@ Agentes propõem, automação verifica, pessoa decide o que importa. Implementa�
 
 ## Contribuir
 
-Veja [CONTRIBUTING.md](CONTRIBUTING.md). Mensagens de commit seguem Conventional Commits em português; commits exigem revisão/autorização explícita antes de criar.
+Veja [CONTRIBUTING.md](CONTRIBUTING.md). Mensagens de commit seguem Conventional Commits em português; commits, push de branch e PR são autônomos dentro do escopo do card, e o merge segue a política de risco.
 
 ## Licença
 
