@@ -223,38 +223,42 @@ export class JobAgent implements DurableObject {
         throw new Error(`falha simulada na tentativa ${tarefa.attempt + 1}`);
       }
 
-      const artefato = await gravarArtefato(this.env, {
-        runId,
-        kind: `etapa-${tarefa.stage}`,
-        conteudo: JSON.stringify({
-          task: tarefa.id,
-          stage: tarefa.stage,
-          sha: tarefa.sha,
-          attempt: tarefa.attempt,
-        }),
-      });
+      const artefato = this.env.ARTIFACTS
+        ? await gravarArtefato(this.env, {
+            runId,
+            kind: `etapa-${tarefa.stage}`,
+            conteudo: JSON.stringify({
+              task: tarefa.id,
+              stage: tarefa.stage,
+              sha: tarefa.sha,
+              attempt: tarefa.attempt,
+            }),
+          })
+        : null;
 
       const agoraEtapa = new Date().toISOString();
       await this.env.DB.prepare(
         `INSERT OR IGNORE INTO stage_events (task_id, stage, status, attempt, detail, created_at)
          VALUES (?, ?, 'done', ?, ?, ?)`,
       )
-        .bind(tarefa.id, tarefa.stage, tarefa.attempt, artefato.key, agoraEtapa)
+        .bind(tarefa.id, tarefa.stage, tarefa.attempt, artefato?.key ?? null, agoraEtapa)
         .run();
-      await this.env.DB.prepare(
-        `INSERT OR IGNORE INTO artifacts (id, run_id, kind, r2_key, sha256, bytes, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      )
-        .bind(
-          `${runId}:${artefato.sha256}`,
-          runId,
-          `etapa-${tarefa.stage}`,
-          artefato.key,
-          artefato.sha256,
-          artefato.bytes,
-          agoraEtapa,
+      if (artefato) {
+        await this.env.DB.prepare(
+          `INSERT OR IGNORE INTO artifacts (id, run_id, kind, r2_key, sha256, bytes, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?)`,
         )
-        .run();
+          .bind(
+            `${runId}:${artefato.sha256}`,
+            runId,
+            `etapa-${tarefa.stage}`,
+            artefato.key,
+            artefato.sha256,
+            artefato.bytes,
+            agoraEtapa,
+          )
+          .run();
+      }
       await this.env.DB.prepare("UPDATE runs SET state = 'done', finished_at = ? WHERE id = ?")
         .bind(agoraEtapa, runId)
         .run();
@@ -262,15 +266,15 @@ export class JobAgent implements DurableObject {
         actor: 'agente',
         action: `stage.${tarefa.stage}`,
         target: tarefa.id,
-        detail: artefato.key,
+        detail: artefato?.key ?? 'sem_r2',
       });
-      await this.avisarDiscord(tarefa, artefato.key);
+      await this.avisarDiscord(tarefa, artefato?.key ?? 'sem_r2');
 
       await this.state.storage.put<Etapa>(chaveEtapa, {
         status: 'done',
         attempt: tarefa.attempt,
         finishedAt: new Date().toISOString(),
-        artifactKey: artefato.key,
+        artifactKey: artefato?.key ?? null,
       });
       await this.state.storage.delete(CHAVE_LOCK);
       await this.state.storage.deleteAlarm();
@@ -286,13 +290,13 @@ export class JobAgent implements DurableObject {
         event: 'stage.concluida',
         task: tarefa.id,
         stage: tarefa.stage,
-        artifact: artefato.key,
+        artifact: artefato?.key ?? null,
       });
       return {
         ok: true,
         state: 'concluida',
-        artifactKey: artefato.key,
-        ...(artefato.deduplicado ? { idempotente: true } : {}),
+        ...(artefato?.key ? { artifactKey: artefato.key } : {}),
+        ...(artefato?.deduplicado ? { idempotente: true } : {}),
       };
     } catch (erro) {
       const mensagem = erro instanceof Error ? erro.message : String(erro);

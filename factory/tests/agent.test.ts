@@ -124,4 +124,17 @@ describe('Durable Object da tarefa', () => {
     const resposta = await agente.fetch(pedidoTarefa(tarefa));
     expect(resposta.status).toBe(409);
   });
+
+  it('conclui sem R2 quando o binding não existe', async () => {
+    const estado = estadoDoFalso();
+    const banco = bancoFalso();
+    const env = { DB: banco.banco } as unknown as Env;
+    const agente = new JobAgent(estado.state, env);
+
+    const resposta = await agente.fetch(pedidoTarefa(tarefa));
+    const dados = (await resposta.json()) as { state?: string; artifactKey?: string };
+
+    expect(dados.state).toBe('concluida');
+    expect(dados.artifactKey).toBeUndefined();
+  });
 });
