@@ -3,6 +3,8 @@ title: "Quem financia o Estado: [consumo, renda ou patrimônio?]"
 dek: "Tributos embutidos nos preços pesam proporcionalmente mais para quem gasta quase toda a renda. A reforma precisa ser avaliada também por quem paga e quem recebe serviços."
 author: "Redação MARGEM"
 tema: tributacao
+aprofundamento:
+  - /entenda/deficit
 publishedAt: 2026-09-19
 updatedAt: 2026-11-28
 cover: mercado-paulista

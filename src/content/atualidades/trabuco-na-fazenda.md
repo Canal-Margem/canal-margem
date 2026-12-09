@@ -11,16 +11,10 @@ sources:
   - { label: "AP — Lula names banker as Brazil finance minister", url: "https://apnews.com/article/brazil-markets-finance-minister-economy-5836b2ca098190540ff6669ebef01669" }
   - { label: "Agência Brasil — primeira fala pública de Trabuco", url: "https://agenciabrasil.ebc.com.br/radioagencia-nacional/economia/audio/2026-12/em-primeira-fala-trabuco-promete-cumprir-metas-fiscais-e-conter-gasto" }
   - { label: "Febraban — discurso de Trabuco sobre metas fiscais e política econômica", url: "https://febrabantech.febraban.org.br/temas/regulacao/trabuco-defende-responsabilidade-fiscal-e-harmonia-entre-politicas-fiscal-e-monetaria" }
-related:
-  - title: "Quem decide a política econômica?"
-    description: "Entenda o papel da Fazenda, do Congresso e do Banco Central nas decisões econômicas."
-    href: "/analises/quem-decide-a-politica-economica"
-  - title: "Como o orçamento vira política?"
-    description: "Veja como prioridades passam pelo orçamento e chegam aos serviços e direitos."
-    href: "/analises/como-o-orcamento-vira-politica"
-  - title: "Selic"
-    description: "O que a taxa básica mede e por que ela influencia crédito, preços e dívida pública."
-    href: "/entenda/selic"
+relacionados:
+  - /analises/quem-decide-a-politica-economica
+  - /analises/como-o-orcamento-vira-politica
+  - /entenda/selic
 ---
 
 Em 26 de novembro, o Palácio do Planalto confirmou que Luiz Carlos Trabuco Cappi aceitou o convite de Lula para comandar o Ministério da Fazenda a partir de janeiro de 2027. Presidente do conselho de administração do Bradesco, Trabuco assumirá a pasta no próximo mandato. [A confirmação foi divulgada pela Agência Brasil](https://agenciabrasil.ebc.com.br/economia/noticia/2026-11/trabuco-aceita-convite-de-lula-para-comandar-fazenda-diz-planalto). A escolha abriu um debate que atravessa a esquerda: o que significa entregar a área econômica a um executivo com longa trajetória no sistema financeiro?

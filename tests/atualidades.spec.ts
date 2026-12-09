@@ -67,10 +67,10 @@ test('texto, referências e aprofundamentos continuam no HTML sem JavaScript', a
   await expect(page.locator('.article__body')).toContainText('A escolha abriu um debate');
   await expect(page.locator('.article__sources a')).toHaveCount(5);
   await expect(
-    page.locator('.related__card[href="/analises/quem-decide-a-politica-economica"]'),
+    page.locator('.conexoes__card[href="/analises/quem-decide-a-politica-economica"]'),
   ).toBeVisible();
   await expect(
-    page.locator('.related__card[href="/analises/como-o-orcamento-vira-politica"]'),
+    page.locator('.conexoes__card[href="/analises/como-o-orcamento-vira-politica"]'),
   ).toBeVisible();
   await context.close();
 });

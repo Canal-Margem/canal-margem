@@ -3,6 +3,9 @@ title: "Quem ganha quando a [economia cresce?]"
 dek: "Crescimento mede a expansão da produção. Para saber se a vida melhorou, é preciso acompanhar salários, empregos, patrimônio e quem fica com os resultados."
 author: "Redação MARGEM"
 tema: vida-cotidiana
+aprofundamento:
+  - /entenda/pib
+  - /entenda/pib-per-capita
 publishedAt: 2026-10-03
 updatedAt: 2026-11-28
 cover: obra

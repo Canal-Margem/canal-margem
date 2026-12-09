@@ -3,6 +3,8 @@ title: "Quem paga pelo [tempo do trajeto?]"
 dek: "O deslocamento até o trabalho consome horas e dinheiro. A distância entre moradia, emprego e transporte é produzida pelas escolhas sobre a cidade."
 author: "Redação MARGEM"
 tema: cidade
+relacionados:
+  - /analises/o-preco-do-aluguel
 publishedAt: 2026-09-12
 updatedAt: 2026-11-28
 cover: metro-interior

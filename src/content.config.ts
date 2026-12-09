@@ -10,11 +10,13 @@ const source = z.object({
   url: z.url(),
 });
 
-const relatedPage = z.object({
-  title: z.string(),
-  description: z.string(),
-  href: z.string().regex(/^\/(?!\/)/),
-});
+const rotaInterna = z.string().regex(/^\/(?!\/)/);
+
+/** Arestas do grafo editorial: ver docs/06-arquitetura-editorial.md. */
+const grafoEditorial = {
+  aprofundamento: z.array(rotaInterna).default([]),
+  relacionados: z.array(rotaInterna).default([]),
+};
 
 /**
  * Títulos aceitam um trecho entre colchetes para receber o destaque em vermelho:
@@ -58,6 +60,7 @@ const analises = defineCollection({
     cover: photo,
     featured: z.boolean().default(false),
     sources: z.array(source).min(2),
+    ...grafoEditorial,
     draft: z.boolean().default(false),
   }),
 });
@@ -73,7 +76,7 @@ const atualidades = defineCollection({
     updatedAt: z.coerce.date().optional(),
     cover: photo,
     sources: z.array(source).min(2),
-    related: z.array(relatedPage).default([]),
+    ...grafoEditorial,
     draft: z.boolean().default(false),
   }),
 });

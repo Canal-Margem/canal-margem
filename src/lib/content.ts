@@ -1,4 +1,6 @@
 import { type CollectionEntry, getCollection, getEntry } from 'astro:content';
+import { concepts } from '@/data/concepts';
+import { type ResultadoGrafo, validarGrafo } from './editorial-graph';
 
 export type LegacyVideo = CollectionEntry<'videos'>;
 export type Article = CollectionEntry<'analises'>;
@@ -82,3 +84,30 @@ export const routes = {
   atualidade: (entry: Atualidade) => `/atualidades/${entry.id}`,
   tema: (id: string) => `/temas/${id}`,
 } as const;
+
+/* ---------- grafo editorial ---------- */
+
+let grafoDoBuild: Promise<ResultadoGrafo> | null = null;
+
+/**
+ * Monta e valida o grafo de aprofundamento/relacionados no build.
+ * Erro de integridade derruba o build; órfão vira aviso.
+ * Em dev, cada chamada revalida para refletir edição de conteúdo.
+ */
+export async function getGrafoEditorial(): Promise<ResultadoGrafo> {
+  if (import.meta.env.DEV) return montarGrafo();
+  grafoDoBuild ??= montarGrafo();
+  return grafoDoBuild;
+}
+
+async function montarGrafo(): Promise<ResultadoGrafo> {
+  const [analises, atualidades] = await Promise.all([getArticles(), getAtualidades()]);
+  const resultado = validarGrafo({ analises, atualidades, conceitos: concepts });
+
+  for (const aviso of resultado.avisos) console.warn(`[editorial] ${aviso}`);
+  if (resultado.erros.length > 0) {
+    throw new Error(`Grafo editorial inválido:\n- ${resultado.erros.join('\n- ')}`);
+  }
+
+  return resultado;
+}
