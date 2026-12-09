@@ -70,13 +70,13 @@ Estes itens podem estar corretos, mas dependem de consoles externos e precisam d
 
 Antes de implementar, confirmar e registrar:
 
-- [ ] Worker `canal-margem-fabrica` está publicado? Em qual domínio?
-- [ ] O D1 `8b0baa7e-b4ed-4076-aec8-d9381be1552a` existe e tem as migrações aplicadas?
-- [ ] Quais segredos já estão configurados no Worker?
-- [ ] A conta aceita Containers? Qual o limite de instâncias e a cota disponível?
-- [ ] Qual chave do Go será usada pela fábrica? O plano está ativo, mas o tipo de chave ainda não foi decidido.
-- [ ] Quais automações de segurança estão ativas de fato?
-- [x] GitHub App existe? **Sim**, criado e instalado no repositório; chave privada pendente de cadastro no Worker (A.5).
+- [x] Worker `canal-margem-fabrica` publicado: **sim**, em `canal-margem-fabrica.contato-canalmargem.workers.dev`; `fabrica.canalmargem.com.br` aguarda deploy (A.6).
+- [x] D1 existe e tem as migrações aplicadas? **Sim**: banco `canal-margem-fabrica`, ID `ca4d4e21-943b-4f35-b278-6546ae34a85a`, migrações 0001 e 0002. O ID anterior não existia (A.6).
+- [x] Segredos do Worker: `GITHUB_APP_PRIVATE_KEY`, `GITHUB_INSTALLATION_ID`, `GITHUB_TOKEN`, `GITHUB_WEBHOOK_SECRET`, `OPENCODE_API_KEY` e `STATUS_TOKEN` presentes; faltam `GITHUB_APP_ID`, `DISCORD_PUBLIC_KEY` e webhooks do Discord (A.6).
+- [ ] Containers: **indisponíveis** na conta atual; a API exige o plano Workers Paid (A.6).
+- [ ] Qual chave do Go será usada pela fábrica? A `OPENCODE_API_KEY` já está no Worker, mas o tipo da chave segue uma decisão.
+- [x] Automações de segurança: CodeQL, secret scanning, push protection, Dependabot alerts e private vulnerability reporting ativos; duas opções de secret scanning aparecem desligadas (A.6).
+- [x] GitHub App existe? **Sim**, criado e instalado no repositório, com a chave privada já cadastrada no Worker (A.6).
 - [x] Projects está configurado? **Sim** (A.5).
 - [x] Bot do Discord está instalado? **Sim**, em 1 servidor (A.5).
 
@@ -93,6 +93,20 @@ Feito somente em leitura; nada foi alterado.
 | Ruleset           | **Proteção da main** (ID `28819958`), ativo, alvo na branch padrão. Exige PR, status checks, histórico linear, bloqueia force push e deleção. A contagem de aprovações exigidas está nas opções avançadas e precisa ser confirmada antes de alterar.                                                                                                                  |
 | Discord           | App **Fábrica Margem** (ID `1578813522610102272`), instalado em 1 servidor. O portal atual não expõe a mesma tela de comandos usada pelo script `setup-discord.mjs`; comandos são geridos pela API/script.                                                                                                                                                            |
 | Worker da fábrica | Publicado em `https://canal-margem-fabrica.contato-canalmargem.workers.dev`. `/health` responde 200; `/status` responde 401 sem token e 200 com token; o D1 respondeu com 36 jobs enfileirados. Webhook do App ativo no evento `pull_request`; o `ping` reentregue respondeu 200. Último deploy manual em 2026-12-05; o CD para `fabrica-*` ainda não existe.         |
+
+### A.6 Verificação via CLI (2026-12-08)
+
+Feita em leitura, exceto a criação do D1 e do bucket R2, autorizada nesta data.
+
+| Item              | Achado                                                                                                                                                                                                                                                                      |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1                | O ID antigo (`8b0baa7e-…`) não existia na conta. Criado `canal-margem-fabrica` (`ca4d4e21-943b-4f35-b278-6546ae34a85a`) e aplicadas as migrações 0001 e 0002.                                                                                                               |
+| R2                | Criado o bucket `canal-margem-fabrica`; binding `ARTIFACTS` adicionado ao `factory/wrangler.jsonc`.                                                                                                                                                                         |
+| Segredos          | Presentes: `GITHUB_APP_PRIVATE_KEY`, `GITHUB_INSTALLATION_ID`, `GITHUB_TOKEN`, `GITHUB_WEBHOOK_SECRET`, `OPENCODE_API_KEY`, `STATUS_TOKEN`. Faltam: `GITHUB_APP_ID`, `DISCORD_PUBLIC_KEY`, `DISCORD_WEBHOOK_*`.                                                             |
+| Containers        | **Indisponível**: a API responde que é preciso o plano Workers Paid.                                                                                                                                                                                                        |
+| Workflows         | Nenhum Workflow publicado; a criação depende do plano.                                                                                                                                                                                                                      |
+| Segurança do repo | CodeQL default setup, secret scanning, push protection, Dependabot alerts e private vulnerability reporting ativos. `secret_scanning_non_provider_patterns` e `secret_scanning_validity_checks` aparecem desligados no repositório, ao contrário do que `docs/04` registra. |
+| Worker            | Deploy de código de 2026-12-05; segredos alterados em 2026-12-08; `/health` responde 200.                                                                                                                                                                                   |
 
 ---
 
@@ -493,34 +507,34 @@ Regras:
 
 ### D.5 Decisões registradas e pendências
 
-| Tema                | Decisão de 2026-12-07                                                                       | Efeito no plano                                                                                                                     |
-| ------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Revisão humana      | **Sai do fluxo normal.** O humano não revisa código nem conteúdo no dia a dia.              | B.4 passa a depender de revisores independentes por sessão e skill; H.3 muda.                                                       |
-| Autonomia           | **Alvo é o máximo possível**, construído por etapas.                                        | O MVP deve ser um fluxo estreito que a própria fábrica executa, não uma demo isolada.                                               |
-| Cota esgotada       | **Cair para modelo gratuito; se o gratuito acabar, pausar.**                                | C.5 e D.6 ganham política explícita; etapas de escrita/merge não podem rodar em modelo de qualidade não avaliada.                   |
-| YouTube             | **Fica para depois**, até validar fonte e termos.                                           | Etapa 2 começa sem transcrição; entra como etapa posterior.                                                                         |
-| Privacidade         | **Quase nada será crítico depois do setup**; tarefa de configuração humana pode ser manual. | Quando um humano bloquear uma épica, notificar no Discord e manter o ciclo de manutenção (issues, PRs, Dependabot, segurança).      |
-| Qualidade           | **Guardrails, feedback e skills**, não revisão humana.                                      | E ganha o ciclo de feedback das skills.                                                                                             |
-| Segurança           | **Rever regras, guardrails e hooks** do projeto.                                            | Etapa 1 inclui auditoria de `opencode.jsonc`, hooks e `CODEOWNERS`.                                                                 |
-| Observabilidade     | **Cloudflare + Discord**, com sugestão open source se ajudar.                               | D.4 registra a stack mínima.                                                                                                        |
-| Backup e retenção   | **Avaliar.**                                                                                | D.7.                                                                                                                                |
-| Limites de API      | **Pesquisar.**                                                                              | D.7.                                                                                                                                |
-| Saída e rollback    | **Planejar.**                                                                               | H.4 ampliado.                                                                                                                       |
-| Ruleset `risk:high` | **Remover a exigência de aprovação humana.**                                                | O agente revisor decide pela política; checks continuam obrigatórios.                                                               |
-| Release de deploy   | **Manter o gate do ambiente `production`.**                                                 | O humano continua autorizando o que sobe; reavaliar depois.                                                                         |
-| Orçamento           | **Cota do plano Go; Extra Usage desligado.**                                                | D.6.                                                                                                                                |
-| Escopo inicial      | **Um repositório, fluxos editorial e técnico em paralelo.**                                 | Exige prioridade e limite de concorrência para não estourar a cota.                                                                 |
-| URL da fábrica      | **Migrar para `fabrica.canalmargem.com.br`.**                                               | Rota `custom_domain` adicionada ao `factory/wrangler.jsonc`; falta o deploy via CD e, depois, trocar webhook e endpoint do Discord. |
+| Tema                    | Decisão de 2026-12-07                                                                       | Efeito no plano                                                                                                                     |
+| ----------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Revisão humana          | **Sai do fluxo normal.** O humano não revisa código nem conteúdo no dia a dia.              | B.4 passa a depender de revisores independentes por sessão e skill; H.3 muda.                                                       |
+| Autonomia               | **Alvo é o máximo possível**, construído por etapas.                                        | O MVP deve ser um fluxo estreito que a própria fábrica executa, não uma demo isolada.                                               |
+| Cota esgotada           | **Cair para modelo gratuito; se o gratuito acabar, pausar.**                                | C.5 e D.6 ganham política explícita; etapas de escrita/merge não podem rodar em modelo de qualidade não avaliada.                   |
+| YouTube                 | **Fica para depois**, até validar fonte e termos.                                           | Etapa 2 começa sem transcrição; entra como etapa posterior.                                                                         |
+| Privacidade             | **Quase nada será crítico depois do setup**; tarefa de configuração humana pode ser manual. | Quando um humano bloquear uma épica, notificar no Discord e manter o ciclo de manutenção (issues, PRs, Dependabot, segurança).      |
+| Qualidade               | **Guardrails, feedback e skills**, não revisão humana.                                      | E ganha o ciclo de feedback das skills.                                                                                             |
+| Segurança               | **Rever regras, guardrails e hooks** do projeto.                                            | Etapa 1 inclui auditoria de `opencode.jsonc`, hooks e `CODEOWNERS`.                                                                 |
+| Observabilidade         | **Cloudflare + Discord**, com sugestão open source se ajudar.                               | D.4 registra a stack mínima.                                                                                                        |
+| Backup e retenção       | **Avaliar.**                                                                                | D.7.                                                                                                                                |
+| Limites de API          | **Pesquisar.**                                                                              | D.7.                                                                                                                                |
+| Saída e rollback        | **Planejar.**                                                                               | H.4 ampliado.                                                                                                                       |
+| Ruleset `risk:high`     | **Remover a exigência de aprovação humana.**                                                | O agente revisor decide pela política; checks continuam obrigatórios.                                                               |
+| Release de deploy       | **Manter o gate do ambiente `production`.**                                                 | O humano continua autorizando o que sobe; reavaliar depois.                                                                         |
+| Orçamento               | **Cota do plano Go; Extra Usage desligado.**                                                | D.6.                                                                                                                                |
+| Escopo inicial          | **Um repositório, fluxos editorial e técnico em paralelo.**                                 | Exige prioridade e limite de concorrência para não estourar a cota.                                                                 |
+| URL da fábrica          | **Migrar para `fabrica.canalmargem.com.br`.**                                               | Rota `custom_domain` adicionada ao `factory/wrangler.jsonc`; falta o deploy via CD e, depois, trocar webhook e endpoint do Discord. |
+| Containers              | **Indisponível** na conta atual; exige Workers Paid.                                        | Etapa 4 fica bloqueada até o upgrade.                                                                                               |
+| Orquestração da Etapa 1 | **DO puro** na primeira entrega; o Workflow entra quando o plano permitir.                  | A conta não oferece Containers/Workflows; a máquina de estados já vive no DO.                                                       |
 
 Decisões ainda abertas:
 
 1. **Discord:** comando `/ideia` com modal (menor infraestrutura) ou gateway lendo mensagens.
 2. **GitHub App e Projects:** permissão necessária para Projects V2; pode ser preciso token separado.
 3. **OpenCode Go:** tipo de chave (pessoal, workspace ou service account).
-4. **Workflows vs. DO puro** na primeira entrega.
-5. **Revisor no workerd vs. sandbox.**
-6. **Escopo inicial:** um repositório e um fluxo editorial, ou os dois em paralelo.
-7. **Backup, retenção e plano de saída.**
+4. **Revisor no workerd vs. sandbox** (proposta: workerd para revisão, sandbox para implementação e QA).
+5. **Backup, retenção e plano de saída.**
 
 ### D.6 Custos e cota do modelo
 
@@ -813,6 +827,8 @@ Cada etapa termina com evidência. Nenhuma etapa começa antes da anterior estar
 - **Fora do escopo:** escrever código.
 
 ### Etapa 1 — Fundação de orquestração
+
+> **Status (2026-12-08):** contratos, migração 0002, binding R2, DO com lock/alarme, kill switch e testes implementados. O Workflow de eco virou execução durável no DO enquanto a conta não tiver Workers Paid.
 
 - **Objetivo:** ter um fluxo durável de ponta a ponta sem chamar modelo.
 - **Entregáveis:** contratos versionados; migração D1; binding R2; Workflow de eco; DO por tarefa com lock e alarme; observabilidade; kill switch; testes do orquestrador.
