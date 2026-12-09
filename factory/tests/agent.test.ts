@@ -1,0 +1,127 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { JobAgent } from '../src/agent';
+import type { Env } from '../src/env';
+import { bancoFalso, estadoDoFalso, r2Falso } from './helpers/fakes';
+
+const tarefa = {
+  id: 'Canal-Margem/canal-margem#1@abc123',
+  repo: 'Canal-Margem/canal-margem',
+  pullRequest: 1,
+  sha: 'abc123',
+};
+
+function criarAgente(opcoes: { controles?: Map<string, string>; webhook?: string } = {}) {
+  const estado = estadoDoFalso();
+  const banco = bancoFalso({ controles: opcoes.controles });
+  const r2 = r2Falso();
+  const env = {
+    DB: banco.banco,
+    ARTIFACTS: r2.bucket,
+    DISCORD_WEBHOOK_FEED: opcoes.webhook,
+  } as unknown as Env;
+
+  return { agente: new JobAgent(estado.state, env), estado, banco, r2 };
+}
+
+function pedidoTarefa(corpo: unknown): Request {
+  return new Request('https://job/task', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(corpo),
+  });
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe('Durable Object da tarefa', () => {
+  it('executa a etapa de eco e registra R2, D1 e Discord', async () => {
+    const fetchFalso = vi.fn(async () => new Response(null, { status: 204 }));
+    vi.stubGlobal('fetch', fetchFalso);
+    const { agente, r2, banco } = criarAgente({ webhook: 'https://discord.test/hook' });
+
+    const resposta = await agente.fetch(pedidoTarefa(tarefa));
+    const dados = (await resposta.json()) as { state?: string; artifactKey?: string };
+
+    expect(resposta.status).toBe(200);
+    expect(dados.state).toBe('concluida');
+    expect(dados.artifactKey).toMatch(/^runs\//);
+    expect(r2.objetos.size).toBe(1);
+    expect(banco.chamadas.some((chamada) => chamada.sql.includes('stage_events'))).toBe(true);
+    expect(fetchFalso).toHaveBeenCalledTimes(1);
+  });
+
+  it('não repete efeitos na segunda entrega', async () => {
+    const fetchFalso = vi.fn(async () => new Response(null, { status: 204 }));
+    vi.stubGlobal('fetch', fetchFalso);
+    const { agente, r2, banco } = criarAgente({ webhook: 'https://discord.test/hook' });
+
+    await agente.fetch(pedidoTarefa(tarefa));
+    const segunda = await agente.fetch(pedidoTarefa(tarefa));
+    const dados = (await segunda.json()) as { idempotente?: boolean };
+
+    expect(dados.idempotente).toBe(true);
+    expect(r2.objetos.size).toBe(1);
+    expect(fetchFalso).toHaveBeenCalledTimes(1);
+    expect(banco.chamadas.filter((chamada) => chamada.sql.includes('stage_events'))).toHaveLength(
+      1,
+    );
+  });
+
+  it('respeita o kill switch', async () => {
+    const { agente, r2 } = criarAgente({ controles: new Map([['kill_switch', 'on']]) });
+
+    const resposta = await agente.fetch(pedidoTarefa(tarefa));
+    const estadoAtual = (await (await agente.fetch(new Request('https://job/state'))).json()) as {
+      state?: string;
+    };
+
+    expect(resposta.status).toBe(423);
+    expect(r2.objetos.size).toBe(0);
+    expect(estadoAtual.state).toBe('pausada');
+  });
+
+  it('retoma por alarme depois de falha simulada', async () => {
+    const { agente, estado, r2 } = criarAgente();
+
+    const primeira = await agente.fetch(pedidoTarefa({ ...tarefa, failUntilAttempt: 2 }));
+    const dados = (await primeira.json()) as { state?: string; attempt?: number };
+
+    expect(dados.state).toBe('aguardando_retry');
+    expect(dados.attempt).toBe(1);
+    expect(estado.alarme()).not.toBeNull();
+
+    await agente.alarm();
+    expect(estado.alarme()).not.toBeNull();
+
+    await agente.alarm();
+    const final = (await estado.storage.get('task')) as { state: string };
+
+    expect(final.state).toBe('concluida');
+    expect(estado.alarme()).toBeNull();
+    expect(r2.objetos.size).toBe(1);
+  });
+
+  it('bloqueia depois do limite de tentativas', async () => {
+    const { agente, estado } = criarAgente();
+
+    await agente.fetch(pedidoTarefa({ ...tarefa, failUntilAttempt: 99 }));
+    await agente.alarm();
+    await agente.alarm();
+
+    const final = (await estado.storage.get('task')) as { state: string };
+    expect(final.state).toBe('bloqueada');
+    expect(estado.alarme()).toBeNull();
+  });
+
+  it('recusa quando outro dono tem o lock ativo', async () => {
+    const { agente, estado } = criarAgente();
+    await estado.storage.put('lock', {
+      owner: 'outro',
+      stageKey: 'outra:etapa',
+      expiresAt: new Date(Date.now() + 60_000).toISOString(),
+    });
+
+    const resposta = await agente.fetch(pedidoTarefa(tarefa));
+    expect(resposta.status).toBe(409);
+  });
+});

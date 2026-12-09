@@ -85,8 +85,13 @@ Estrutura:
 - `factory/src/index.ts`: rotas.
 - `factory/src/github.ts`: assinatura HMAC e enfileiramento.
 - `factory/src/discord.ts`: assinatura Ed25519, comandos e resumo.
-- `factory/src/agent.ts`: Durable Object `JobAgent`, com estado em SQLite e alarme de retomada.
-- `factory/migrations/`: schema D1 (`jobs`, `events`, `approvals`, `usage_snapshots`, `audit`).
+- `factory/src/agent.ts`: Durable Object `JobAgent`, com estado em SQLite, lock por tarefa e alarme de retomada.
+- `factory/src/orchestrator.ts`: despacho determinístico da tarefa ao Durable Object.
+- `factory/src/contracts.ts`: contratos versionados de entrada e saída dos agentes.
+- `factory/src/artifacts.ts`: artefatos no R2 endereçados por conteúdo.
+- `factory/src/controls.ts`: kill switch e controles operacionais.
+- `factory/src/observability.ts`: log estruturado e trilha de auditoria.
+- `factory/migrations/`: schema D1 (`jobs`, `events`, `approvals`, `usage_snapshots`, `audit`, `controls`, `stage_events`, `runs`, `artifacts`).
 
 ### Rodar localmente
 
@@ -125,6 +130,11 @@ que o Worker realmente usa (enviar mensagens, embeds, webhooks e ler histórico)
 | `DISCORD_PUBLIC_KEY`      | valida `X-Signature-Ed25519`                                 |
 | `STATUS_TOKEN`            | protege `/status`                                            |
 | `GITHUB_TOKEN`            | comenta no PR e, na fase 3, lê checks/logs e atualiza status |
+| `GITHUB_APP_ID`           | identifica o GitHub App                                      |
+| `GITHUB_APP_PRIVATE_KEY`  | autentica o GitHub App                                       |
+| `GITHUB_INSTALLATION_ID`  | instalação do App no repositório                             |
+| `OPENCODE_API_KEY`        | chama o OpenCode Go                                          |
+| `DISCORD_ADMIN_ROLE_IDS`  | cargos autorizados a pausar/retomar, separados por vírgula   |
 | `DISCORD_WEBHOOK_FEED`    | notifica fila e eventos no `#feed`                           |
 | `DISCORD_WEBHOOK_ALERTAS` | notifica falhas e pausas no `#alertas`                       |
 | `DISCORD_WEBHOOK_PAINEL`  | atualiza o resumo no `#painel`                               |
