@@ -40,6 +40,12 @@ Regras que valem para qualquer agente:
 - Não adicione coautor nem linha de atribuição a ferramenta, agente ou modelo em commit ou PR.
 - Não publique em produção: o merge gera candidato; a publicação exige uma release `site-*`/`fabrica-*` autorizada.
 
+## Contas e ambientes
+
+- **Cloudflare:** use sempre a conta do projeto `Contato.canalmargem@gmail.com` (ID `fdfcd65b991f3261c2fa57ec44523c72`) via `wrangler` no diretório do projeto. Confirme com `wrangler whoami` antes de qualquer operação.
+- **GitHub:** use sempre a conta `Acauhi99`. Confirme com `gh auth status` antes de qualquer operação.
+- Se a CLI estiver em outra conta, troque antes de agir; nunca execute operação de escrita na conta errada.
+
 ## Autonomia e autorização
 
 O trabalho dentro do escopo do card é autônomo, incluindo commits, push de branch,
