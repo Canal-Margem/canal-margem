@@ -3,6 +3,8 @@ title: "Quem decide quando você [descansa?]"
 dek: "A redução gradual da jornada e as duas folgas semanais começam em dezembro de 2026. O efeito real dependerá de renda preservada, escala previsível e fiscalização."
 author: "Redação MARGEM"
 tema: trabalho
+aprofundamento:
+  - /entenda/informalidade
 publishedAt: 2026-11-17
 updatedAt: 2026-11-28
 cover: trabalhador-retrato

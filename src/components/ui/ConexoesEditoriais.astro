@@ -1,0 +1,99 @@
+---
+import type { NoEditorial } from '@/lib/editorial-graph';
+
+interface Props {
+  aprofundamento?: NoEditorial[];
+  relacionados?: NoEditorial[];
+  backlinks?: NoEditorial[];
+}
+
+const { aprofundamento = [], relacionados = [], backlinks = [] } = Astro.props;
+
+const rotuloTipo: Record<NoEditorial['tipo'], string> = {
+  analise: 'Análise',
+  atualidade: 'Atualidade',
+  conceito: 'Entenda',
+};
+
+const grupos = [
+  { id: 'aprofundar', titulo: 'Para aprofundar', itens: aprofundamento },
+  { id: 'relacionados', titulo: 'Leia também', itens: relacionados },
+  { id: 'citado', titulo: 'Citado em', itens: backlinks },
+].filter((grupo) => grupo.itens.length > 0);
+---
+
+{
+  grupos.length > 0 && (
+    <section class="section conexoes" aria-labelledby="conexoes">
+      <div class="container">
+        <h2 id="conexoes" class="visually-hidden">
+          Conexões editoriais
+        </h2>
+        {grupos.map((grupo) => (
+          <div class="conexoes__grupo" aria-labelledby={`conexoes-${grupo.id}`}>
+            <h3 id={`conexoes-${grupo.id}`} class="label">
+              {grupo.titulo}
+            </h3>
+            <ul role="list" class="conexoes__grid">
+              {grupo.itens.map((item) => (
+                <li>
+                  <a class="conexoes__card" href={item.rota}>
+                    <span class="label">{rotuloTipo[item.tipo]}</span>
+                    <strong>{item.titulo}</strong>
+                    <span>{item.descricao}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .conexoes__grupo + .conexoes__grupo {
+    margin-top: var(--space-lg);
+  }
+  .conexoes__grid {
+    display: grid;
+    gap: var(--space-md);
+    list-style: none;
+    margin: var(--space-md) 0 0;
+    padding: 0;
+  }
+  .conexoes__card {
+    display: grid;
+    align-content: start;
+    gap: var(--space-sm);
+    height: 100%;
+    padding: var(--space-md);
+    border: var(--rule);
+    border-top: 3px solid var(--red);
+    background: var(--paper-light);
+    text-decoration: none;
+  }
+  .conexoes__card strong {
+    font-family: var(--font-display);
+    font-size: var(--display-sm);
+    line-height: var(--leading-display);
+    text-transform: uppercase;
+  }
+  .conexoes__card span:last-child {
+    color: var(--fg-muted);
+  }
+  .conexoes__card:hover strong {
+    color: var(--red);
+  }
+  @media (min-width: 720px) {
+    .conexoes__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1080px) {
+    .conexoes__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

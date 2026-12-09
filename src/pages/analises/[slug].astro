@@ -9,7 +9,9 @@ import Prose from '@/components/ui/Prose.astro';
 import ShareBar from '@/components/ui/ShareBar.astro';
 import SectionHeader from '@/components/ui/SectionHeader.astro';
 import ArticleCard from '@/components/cards/ArticleCard.astro';
-import { getArticles, getTema, routes, type Article } from '@/lib/content';
+import ConexoesEditoriais from '@/components/ui/ConexoesEditoriais.astro';
+import { getArticles, getGrafoEditorial, getTema, routes, type Article } from '@/lib/content';
+import { backlinks, resolver } from '@/lib/editorial-graph';
 import { formatDateLong, readingTime, toISODate } from '@/lib/format';
 import { plainHeadline } from '@/lib/headline';
 import { site } from '@/config/site';
@@ -32,6 +34,13 @@ const minutes = readingTime(article.body);
 const title = plainHeadline(data.title);
 
 const more = (await getArticles()).filter((a) => a.id !== article.id).slice(0, 3);
+
+const grafo = await getGrafoEditorial();
+const rota = routes.article(article);
+const noGrafo = grafo.porRota.get(rota);
+const aprofundamento = noGrafo ? resolver(grafo, noGrafo.aprofundamento) : [];
+const relacionados = noGrafo ? resolver(grafo, noGrafo.relacionados) : [];
+const citadoEm = backlinks(grafo, rota);
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -130,6 +139,12 @@ const jsonLd = {
       </div>
     </div>
   </article>
+
+  <ConexoesEditoriais
+    aprofundamento={aprofundamento}
+    relacionados={relacionados}
+    backlinks={citadoEm}
+  />
 
   {
     more.length > 0 && (

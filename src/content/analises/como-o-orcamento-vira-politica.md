@@ -3,6 +3,10 @@ title: "Como o orçamento [vira política?]"
 dek: "O orçamento conecta arrecadação, prioridades e serviços públicos. Entenda as etapas e o que observar para saber quem recebe os recursos."
 author: "Redação MARGEM"
 tema: tributacao
+aprofundamento:
+  - /entenda/deficit
+  - /entenda/divida-publica
+  - /entenda/juros
 publishedAt: 2026-12-03
 cover: mercado-paulista
 sources:

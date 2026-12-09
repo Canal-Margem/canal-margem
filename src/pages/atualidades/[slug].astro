@@ -9,7 +9,9 @@ import Prose from '@/components/ui/Prose.astro';
 import ShareBar from '@/components/ui/ShareBar.astro';
 import SectionHeader from '@/components/ui/SectionHeader.astro';
 import AtualidadeCard from '@/components/cards/AtualidadeCard.astro';
-import { getAtualidades, getTema, routes, type Atualidade } from '@/lib/content';
+import ConexoesEditoriais from '@/components/ui/ConexoesEditoriais.astro';
+import { getAtualidades, getGrafoEditorial, getTema, routes, type Atualidade } from '@/lib/content';
+import { backlinks, resolver } from '@/lib/editorial-graph';
 import { formatDateLong, readingTime, toISODate } from '@/lib/format';
 import { plainHeadline } from '@/lib/headline';
 import { site } from '@/config/site';
@@ -34,6 +36,13 @@ const tema = await getTema(data.tema.id);
 const minutes = readingTime(atualidade.body);
 const title = plainHeadline(data.title);
 const more = (await getAtualidades()).filter((item) => item.id !== atualidade.id).slice(0, 3);
+
+const grafo = await getGrafoEditorial();
+const rota = routes.atualidade(atualidade);
+const noGrafo = grafo.porRota.get(rota);
+const aprofundamento = noGrafo ? resolver(grafo, noGrafo.aprofundamento) : [];
+const relacionados = noGrafo ? resolver(grafo, noGrafo.relacionados) : [];
+const citadoEm = backlinks(grafo, rota);
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -109,19 +118,11 @@ const jsonLd = {
     </div>
   </article>
 
-  {data.related.length > 0 && (
-    <section class="section related" aria-labelledby="aprofundar">
-      <div class="container">
-        <SectionHeader label="Para aprofundar" />
-        <h2 id="aprofundar" class="visually-hidden">Textos relacionados para aprofundar</h2>
-        <ul role="list" class="related__grid">
-          {data.related.map((item) => (
-            <li><a class="related__card" href={item.href}><span class="label">Continue lendo</span><strong>{item.title}</strong><span>{item.description}</span></a></li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  )}
+  <ConexoesEditoriais
+    aprofundamento={aprofundamento}
+    relacionados={relacionados}
+    backlinks={citadoEm}
+  />
 
   {more.length > 0 && (
     <section class="section" aria-labelledby="mais-atualidades">
@@ -163,12 +164,5 @@ const jsonLd = {
 </script>
 
 <style>
-  .related__grid { display: grid; gap: var(--space-md); margin-top: var(--space-lg); }
-  .related__card { display: grid; align-content: start; gap: var(--space-sm); height: 100%; padding: var(--space-md); border: var(--rule); border-top: 3px solid var(--red); background: var(--paper-light); text-decoration: none; }
-  .related__card strong { font-family: var(--font-display); font-size: var(--display-sm); line-height: var(--leading-display); text-transform: uppercase; }
-  .related__card span:last-child { color: var(--fg-muted); }
-  .related__card:hover strong { color: var(--red); }
   .more-list { display: grid; margin-top: var(--space-lg); }
-  @media (min-width: 720px) { .related__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 1080px) { .related__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 </style>

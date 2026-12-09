@@ -3,6 +3,8 @@ title: "Quem controla [a fila do app?]"
 dek: "Aplicativos organizam tarefas, pagamentos e avaliações. Os dados do IBGE mostram jornadas mais longas e menor remuneração por hora para trabalhadores plataformizados."
 author: "Redação MARGEM"
 tema: tecnologia-e-trabalho
+aprofundamento:
+  - /entenda/informalidade
 publishedAt: 2026-11-17
 updatedAt: 2026-11-28
 cover: vendedor-rua
