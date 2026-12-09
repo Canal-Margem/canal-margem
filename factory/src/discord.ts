@@ -1,5 +1,7 @@
+import { CONTROLE_KILL_SWITCH, definirControle } from './controls';
 import type { Env, UsageSnapshot } from './env';
 import { hexParaBytes, json } from './http';
+import { auditar } from './observability';
 
 interface EstadoJob {
   state: string;
@@ -68,6 +70,8 @@ export async function tratarInteracaoDiscord(request: Request, env: Env): Promis
   let interacao: {
     type?: number;
     data?: { name?: string };
+    member?: { user?: { id?: string }; roles?: string[] };
+    user?: { id?: string };
   };
   try {
     interacao = JSON.parse(corpo);
@@ -82,6 +86,24 @@ export async function tratarInteracaoDiscord(request: Request, env: Env): Promis
     if (comando === 'status' || comando === 'fila') {
       return efemero(resumoEmTexto(await resumir(env)));
     }
+    if (comando === 'pausar' || comando === 'retomar') {
+      const autorizacao = autorizarControle(env, interacao, comando);
+      if (autorizacao !== true) return efemero(autorizacao);
+
+      const ator = atorDaInteracao(interacao);
+      const pausar = comando === 'pausar';
+      await definirControle(env, CONTROLE_KILL_SWITCH, pausar ? 'on' : 'off', ator);
+      await auditar(env, {
+        actor: ator,
+        action: pausar ? 'kill_switch.pausar' : 'kill_switch.retomar',
+        target: 'fabrica',
+      });
+      return efemero(
+        pausar
+          ? 'Fábrica pausada. Novas execuções não começam; o estado é mantido. Use /retomar para reabrir.'
+          : 'Fábrica retomada.',
+      );
+    }
     return efemero('Comando ainda não disponível nesta fase da fábrica.');
   }
 
@@ -94,6 +116,33 @@ export async function tratarInteracaoDiscord(request: Request, env: Env): Promis
 
 function efemero(conteudo: string): Response {
   return json({ type: 4, data: { content: conteudo, flags: 64 } });
+}
+
+function atorDaInteracao(interacao: {
+  member?: { user?: { id?: string } };
+  user?: { id?: string };
+}): string {
+  return interacao.member?.user?.id ?? interacao.user?.id ?? 'desconhecido';
+}
+
+function autorizarControle(
+  env: Env,
+  interacao: { member?: { roles?: string[] } },
+  acao: 'pausar' | 'retomar',
+): true | string {
+  const exigidos = (env.DISCORD_ADMIN_ROLE_IDS ?? '')
+    .split(',')
+    .map((id) => id.trim())
+    .filter(Boolean);
+
+  if (exigidos.length === 0) {
+    return acao === 'pausar' ? true : 'Configure DISCORD_ADMIN_ROLE_IDS para permitir /retomar.';
+  }
+
+  const cargos = interacao.member?.roles ?? [];
+  return exigidos.some((id) => cargos.includes(id))
+    ? true
+    : `Sem permissão para ${acao} a fábrica.`;
 }
 
 export async function verificarAssinaturaDiscord(

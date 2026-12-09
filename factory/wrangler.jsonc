@@ -18,8 +18,14 @@
     {
       "binding": "DB",
       "database_name": "canal-margem-fabrica",
-      "database_id": "8b0baa7e-b4ed-4076-aec8-d9381be1552a",
+      "database_id": "ca4d4e21-943b-4f35-b278-6546ae34a85a",
       "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "ARTIFACTS",
+      "bucket_name": "canal-margem-fabrica"
     }
   ]
 }

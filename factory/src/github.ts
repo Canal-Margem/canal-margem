@@ -1,6 +1,7 @@
 import type { Env } from './env';
 import { hexParaBytes, json } from './http';
 import { notificarJobEnfileirado } from './notify';
+import { despacharTarefa } from './orchestrator';
 
 const ACOES_DE_REVISAO = new Set(['opened', 'reopened', 'synchronize', 'ready_for_review']);
 
@@ -75,10 +76,14 @@ export async function tratarWebhookGithub(request: Request, env: Env): Promise<R
       sha,
     });
 
-    await sincronizarAgente(env, job);
+    const despacho = await despacharTarefa(env, {
+      repo: job.repo,
+      pullRequest: job.pullRequest,
+      sha: job.sha,
+    });
     await notificarJobEnfileirado(env, job);
 
-    return json({ ok: true, job }, 202);
+    return json({ ok: true, job, despacho }, 202);
   } catch (erro) {
     // Libera o delivery para retry do GitHub se o processamento falhar depois do lock.
     await env.DB.prepare('DELETE FROM events WHERE delivery = ?').bind(delivery).run();
@@ -132,17 +137,4 @@ export async function enfileirarJob(
     sha: entrada.sha,
     state: 'queued',
   };
-}
-
-async function sincronizarAgente(
-  env: Env,
-  job: { id: string; repo: string; pullRequest: number; sha: string; state: string },
-): Promise<void> {
-  const id = env.JOBS.idFromName(job.id);
-  const stub = env.JOBS.get(id);
-  await stub.fetch('https://job/state', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(job),
-  });
 }

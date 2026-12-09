@@ -224,6 +224,69 @@ describe('interações do Discord', () => {
     );
     expect(resposta.status).toBe(401);
   });
+
+  it('pausa a fábrica pelo comando /pausar', async () => {
+    const { banco, chamadas } = bancoFalso();
+    const { par, publica, hex } = await chaveDiscord();
+    const corpo = JSON.stringify({
+      type: 2,
+      data: { name: 'pausar' },
+      member: { user: { id: 'u1' }, roles: [] },
+    });
+    const timestamp = '1700000000';
+    const assinatura = await crypto.subtle.sign(
+      { name: 'Ed25519' },
+      par.privateKey,
+      new TextEncoder().encode(`${timestamp}${corpo}`),
+    );
+
+    const resposta = await worker.fetch(
+      pedido('/discord', {
+        method: 'POST',
+        body: corpo,
+        headers: {
+          'x-signature-timestamp': timestamp,
+          'x-signature-ed25519': hex(new Uint8Array(assinatura)),
+        },
+      }),
+      ambiente(banco, { DISCORD_PUBLIC_KEY: publica }),
+    );
+
+    expect(resposta.status).toBe(200);
+    expect(chamadas.some((chamada) => chamada.args.includes('kill_switch.pausar'))).toBe(true);
+    expect(chamadas.some((chamada) => chamada.args.includes('on'))).toBe(true);
+  });
+
+  it('nega /retomar sem allowlist de cargos', async () => {
+    const { banco, chamadas } = bancoFalso();
+    const { par, publica, hex } = await chaveDiscord();
+    const corpo = JSON.stringify({
+      type: 2,
+      data: { name: 'retomar' },
+      member: { user: { id: 'u1' }, roles: [] },
+    });
+    const timestamp = '1700000000';
+    const assinatura = await crypto.subtle.sign(
+      { name: 'Ed25519' },
+      par.privateKey,
+      new TextEncoder().encode(`${timestamp}${corpo}`),
+    );
+
+    const resposta = await worker.fetch(
+      pedido('/discord', {
+        method: 'POST',
+        body: corpo,
+        headers: {
+          'x-signature-timestamp': timestamp,
+          'x-signature-ed25519': hex(new Uint8Array(assinatura)),
+        },
+      }),
+      ambiente(banco, { DISCORD_PUBLIC_KEY: publica }),
+    );
+
+    expect(resposta.status).toBe(200);
+    expect(chamadas.some((chamada) => chamada.args.includes('kill_switch.retomar'))).toBe(false);
+  });
 });
 
 describe('status', () => {

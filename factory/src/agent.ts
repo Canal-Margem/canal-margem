@@ -1,60 +1,404 @@
-interface EstadoJob {
-  state: string;
+import { gravarArtefato } from './artifacts';
+import { fabricaPausada } from './controls';
+import type { Env } from './env';
+import { auditar, log } from './observability';
+
+export type EstadoTarefa =
+  | 'recebida'
+  | 'em_execucao'
+  | 'aguardando_retry'
+  | 'pausada'
+  | 'concluida'
+  | 'bloqueada';
+
+export interface Tarefa {
+  id: string;
   repo: string;
   pullRequest: number;
   sha: string;
+  stage: string;
+  state: EstadoTarefa;
+  attempt: number;
+  createdAt: string;
   updatedAt: string;
-  lastAlarm: string | null;
+  nextAlarmAt: string | null;
+  lastError: string | null;
+  failUntilAttempt: number;
+}
+
+export interface RespostaTarefa {
+  ok: boolean;
+  state?: EstadoTarefa;
+  idempotente?: boolean;
+  pausado?: boolean;
+  bloqueado?: boolean;
+  motivo?: string;
+  retryAfter?: string;
+  attempt?: number;
+  erro?: string;
+  artifactKey?: string;
+  nextAlarmAt?: string | null;
+}
+
+interface Lock {
+  owner: string;
+  stageKey: string;
+  expiresAt: string;
+}
+
+interface Etapa {
+  status: 'done';
+  attempt: number;
+  finishedAt: string;
+  artifactKey: string | null;
+}
+
+interface EntradaTarefa {
+  id: string;
+  repo: string;
+  pullRequest: number;
+  sha: string;
+  stage: string;
+  failUntilAttempt: number;
+}
+
+const CHAVE_TAREFA = 'task';
+const CHAVE_LOCK = 'lock';
+const MAX_TENTATIVAS = 3;
+const DURACAO_LOCK_MS = 60_000;
+const BACKOFF_MS = [5_000, 30_000, 120_000];
+
+function ehObjeto(valor: unknown): valor is Record<string, unknown> {
+  return typeof valor === 'object' && valor !== null && !Array.isArray(valor);
+}
+
+function lerEntradaTarefa(valor: unknown): EntradaTarefa {
+  if (!ehObjeto(valor)) throw new Error('tarefa inválida: esperado objeto');
+  const { id, repo, sha } = valor;
+  const pullRequest = valor.pullRequest;
+  if (typeof id !== 'string' || !id) throw new Error('tarefa inválida: id');
+  if (typeof repo !== 'string' || !repo) throw new Error('tarefa inválida: repo');
+  if (typeof sha !== 'string' || !sha) throw new Error('tarefa inválida: sha');
+  if (typeof pullRequest !== 'number' || !Number.isInteger(pullRequest)) {
+    throw new Error('tarefa inválida: pullRequest');
+  }
+  return {
+    id,
+    repo,
+    pullRequest,
+    sha,
+    stage: typeof valor.stage === 'string' && valor.stage ? valor.stage : 'echo',
+    failUntilAttempt:
+      typeof valor.failUntilAttempt === 'number' && valor.failUntilAttempt > 0
+        ? Math.floor(valor.failUntilAttempt)
+        : 0,
+  };
 }
 
 /**
- * Estado durável de um job de PR.
+ * Estado durável de uma tarefa da fábrica.
  *
- * Guarda o ciclo de vida do job e serve como ponto de retomada por alarme.
- * A fase 3 conecta a sessão do OpenCode e a pausa por cota.
+ * Serializa a execução por tarefa (lock), persiste cada etapa no SQLite do
+ * objeto e retoma por alarme depois de falha transitória ou pausa de cota.
+ * O orquestrador determinístico fica no Worker; este objeto não decide
+ * política.
  */
 export class JobAgent implements DurableObject {
-  private readonly state: DurableObjectState;
-
-  constructor(state: DurableObjectState) {
-    this.state = state;
-  }
+  constructor(
+    private readonly state: DurableObjectState,
+    private readonly env: Env,
+  ) {}
 
   async fetch(request: Request): Promise<Response> {
-    if (request.method === 'POST') {
-      const entrada = (await request.json()) as Partial<EstadoJob> & { state: string };
-      const atual = await this.ler();
-      const proximo: EstadoJob = {
-        state: entrada.state,
-        repo: entrada.repo ?? atual.repo,
-        pullRequest: entrada.pullRequest ?? atual.pullRequest,
-        sha: entrada.sha ?? atual.sha,
-        updatedAt: new Date().toISOString(),
-        lastAlarm: atual.lastAlarm,
-      };
-      await this.state.storage.put('job', proximo);
-      return Response.json(proximo);
+    const url = new URL(request.url);
+    try {
+      if (request.method === 'POST' && url.pathname === '/task') {
+        const resultado = await this.receber(await request.json());
+        return Response.json(resultado, { status: statusDaResposta(resultado) });
+      }
+      if (request.method === 'POST' && url.pathname === '/pause') {
+        await this.pausar();
+        return Response.json(await this.lerTarefa());
+      }
+      if (request.method === 'POST' && url.pathname === '/resume') {
+        const resultado = await this.retomar();
+        return Response.json(resultado, { status: statusDaResposta(resultado) });
+      }
+      if (request.method === 'GET' && url.pathname === '/state') {
+        return Response.json(await this.lerTarefa());
+      }
+      return Response.json({ error: 'rota_desconhecida' }, { status: 404 });
+    } catch (erro) {
+      const mensagem = erro instanceof Error ? erro.message : String(erro);
+      log({ event: 'do.erro', level: 'error', erro: mensagem });
+      return Response.json({ error: 'falha_interna', detalhe: mensagem }, { status: 500 });
     }
-
-    return Response.json(await this.ler());
   }
 
   async alarm(): Promise<void> {
-    const atual = await this.ler();
-    atual.lastAlarm = new Date().toISOString();
-    await this.state.storage.put('job', atual);
+    const tarefa = await this.lerTarefa();
+    if (tarefa?.state !== 'aguardando_retry') return;
+    await this.executar(tarefa);
   }
 
-  private async ler(): Promise<EstadoJob> {
-    return (
-      (await this.state.storage.get<EstadoJob>('job')) ?? {
-        state: 'idle',
-        repo: '',
-        pullRequest: 0,
-        sha: '',
-        updatedAt: new Date(0).toISOString(),
-        lastAlarm: null,
-      }
-    );
+  private async receber(valor: unknown): Promise<RespostaTarefa> {
+    const entrada = lerEntradaTarefa(valor);
+    const agora = new Date().toISOString();
+    const existente = await this.lerTarefa();
+    const tarefa: Tarefa = existente ?? {
+      id: entrada.id,
+      repo: entrada.repo,
+      pullRequest: entrada.pullRequest,
+      sha: entrada.sha,
+      stage: entrada.stage,
+      state: 'recebida',
+      attempt: 0,
+      createdAt: agora,
+      updatedAt: agora,
+      nextAlarmAt: null,
+      lastError: null,
+      failUntilAttempt: entrada.failUntilAttempt,
+    };
+
+    tarefa.stage = entrada.stage;
+    if (entrada.failUntilAttempt > 0) tarefa.failUntilAttempt = entrada.failUntilAttempt;
+    tarefa.updatedAt = agora;
+    await this.salvar(tarefa);
+
+    return this.executar(tarefa);
   }
+
+  private async executar(tarefa: Tarefa): Promise<RespostaTarefa> {
+    const stageKey = `${tarefa.stage}:${tarefa.sha}`;
+    const chaveEtapa = `stage:${stageKey}`;
+    const etapa = await this.state.storage.get<Etapa>(chaveEtapa);
+    if (etapa?.status === 'done') {
+      return {
+        ok: true,
+        idempotente: true,
+        state: 'concluida',
+        artifactKey: etapa.artifactKey ?? undefined,
+      };
+    }
+
+    if (await fabricaPausada(this.env)) {
+      tarefa.state = 'pausada';
+      tarefa.updatedAt = new Date().toISOString();
+      await this.salvar(tarefa);
+      return { ok: false, pausado: true, state: tarefa.state };
+    }
+
+    const lock = await this.state.storage.get<Lock>(CHAVE_LOCK);
+    const agora = Date.now();
+    if (lock && Date.parse(lock.expiresAt) > agora && lock.stageKey !== stageKey) {
+      return {
+        ok: false,
+        bloqueado: true,
+        motivo: 'lock_ativo',
+        retryAfter: lock.expiresAt,
+      };
+    }
+
+    await this.state.storage.put<Lock>(CHAVE_LOCK, {
+      owner: crypto.randomUUID(),
+      stageKey,
+      expiresAt: new Date(agora + DURACAO_LOCK_MS).toISOString(),
+    });
+
+    tarefa.state = 'em_execucao';
+    tarefa.updatedAt = new Date().toISOString();
+    await this.salvar(tarefa);
+
+    const runId = `${tarefa.id}#${tarefa.attempt}`;
+    const agoraIso = new Date().toISOString();
+    await this.env.DB.prepare(
+      `INSERT OR IGNORE INTO runs (id, task_id, stage, agent, state, started_at)
+       VALUES (?, ?, ?, 'echo', 'running', ?)`,
+    )
+      .bind(runId, tarefa.id, tarefa.stage, agoraIso)
+      .run();
+
+    try {
+      if (tarefa.attempt < tarefa.failUntilAttempt) {
+        throw new Error(`falha simulada na tentativa ${tarefa.attempt + 1}`);
+      }
+
+      const artefato = await gravarArtefato(this.env, {
+        runId,
+        kind: `etapa-${tarefa.stage}`,
+        conteudo: JSON.stringify({
+          task: tarefa.id,
+          stage: tarefa.stage,
+          sha: tarefa.sha,
+          attempt: tarefa.attempt,
+        }),
+      });
+
+      const agoraEtapa = new Date().toISOString();
+      await this.env.DB.prepare(
+        `INSERT OR IGNORE INTO stage_events (task_id, stage, status, attempt, detail, created_at)
+         VALUES (?, ?, 'done', ?, ?, ?)`,
+      )
+        .bind(tarefa.id, tarefa.stage, tarefa.attempt, artefato.key, agoraEtapa)
+        .run();
+      await this.env.DB.prepare(
+        `INSERT OR IGNORE INTO artifacts (id, run_id, kind, r2_key, sha256, bytes, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      )
+        .bind(
+          `${runId}:${artefato.sha256}`,
+          runId,
+          `etapa-${tarefa.stage}`,
+          artefato.key,
+          artefato.sha256,
+          artefato.bytes,
+          agoraEtapa,
+        )
+        .run();
+      await this.env.DB.prepare("UPDATE runs SET state = 'done', finished_at = ? WHERE id = ?")
+        .bind(agoraEtapa, runId)
+        .run();
+      await auditar(this.env, {
+        actor: 'agente',
+        action: `stage.${tarefa.stage}`,
+        target: tarefa.id,
+        detail: artefato.key,
+      });
+      await this.avisarDiscord(tarefa, artefato.key);
+
+      await this.state.storage.put<Etapa>(chaveEtapa, {
+        status: 'done',
+        attempt: tarefa.attempt,
+        finishedAt: new Date().toISOString(),
+        artifactKey: artefato.key,
+      });
+      await this.state.storage.delete(CHAVE_LOCK);
+      await this.state.storage.deleteAlarm();
+
+      tarefa.state = 'concluida';
+      tarefa.attempt = 0;
+      tarefa.nextAlarmAt = null;
+      tarefa.lastError = null;
+      tarefa.updatedAt = new Date().toISOString();
+      await this.salvar(tarefa);
+
+      log({
+        event: 'stage.concluida',
+        task: tarefa.id,
+        stage: tarefa.stage,
+        artifact: artefato.key,
+      });
+      return {
+        ok: true,
+        state: 'concluida',
+        artifactKey: artefato.key,
+        ...(artefato.deduplicado ? { idempotente: true } : {}),
+      };
+    } catch (erro) {
+      const mensagem = erro instanceof Error ? erro.message : String(erro);
+      tarefa.attempt += 1;
+      tarefa.lastError = mensagem;
+      tarefa.updatedAt = new Date().toISOString();
+      await this.state.storage.delete(CHAVE_LOCK);
+
+      if (tarefa.attempt >= MAX_TENTATIVAS) {
+        tarefa.state = 'bloqueada';
+        tarefa.nextAlarmAt = null;
+        await this.state.storage.deleteAlarm();
+      } else {
+        tarefa.state = 'aguardando_retry';
+        const espera = BACKOFF_MS[Math.min(tarefa.attempt - 1, BACKOFF_MS.length - 1)] ?? 5_000;
+        tarefa.nextAlarmAt = new Date(Date.now() + espera).toISOString();
+        await this.state.storage.setAlarm(Date.now() + espera);
+      }
+
+      await this.salvar(tarefa);
+      await this.env.DB.prepare(
+        "UPDATE runs SET state = 'failed', finished_at = ?, error = ? WHERE id = ?",
+      )
+        .bind(new Date().toISOString(), mensagem, runId)
+        .run();
+      await auditar(this.env, {
+        actor: 'agente',
+        action: 'stage.falhou',
+        target: tarefa.id,
+        detail: mensagem,
+      });
+      log({
+        event: 'stage.falhou',
+        level: 'warn',
+        task: tarefa.id,
+        stage: tarefa.stage,
+        attempt: tarefa.attempt,
+        erro: mensagem,
+      });
+
+      return {
+        ok: false,
+        state: tarefa.state,
+        attempt: tarefa.attempt,
+        erro: mensagem,
+        nextAlarmAt: tarefa.nextAlarmAt,
+      };
+    }
+  }
+
+  private async avisarDiscord(tarefa: Tarefa, artifactKey: string): Promise<void> {
+    const url = this.env.DISCORD_WEBHOOK_FEED;
+    if (!url) return;
+
+    const chaveAviso = `notify:${tarefa.stage}:${tarefa.sha}`;
+    if (await this.state.storage.get(chaveAviso)) return;
+
+    // Marca antes de enviar: uma falha depois perde o aviso, mas nunca duplica.
+    await this.state.storage.put(chaveAviso, new Date().toISOString());
+
+    const prUrl = `https://github.com/${tarefa.repo}/pull/${tarefa.pullRequest}`;
+    const resposta = await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        content: `✅ Etapa \`${tarefa.stage}\` concluída: [${tarefa.repo}#${tarefa.pullRequest}](${prUrl}) (\`${tarefa.sha.slice(0, 12)}\`) — artefato \`${artifactKey}\``,
+        allowed_mentions: { parse: [] },
+      }),
+    });
+
+    if (!resposta.ok) {
+      await this.state.storage.delete(chaveAviso);
+      throw new Error(`discord respondeu ${resposta.status}`);
+    }
+  }
+
+  private async lerTarefa(): Promise<Tarefa | null> {
+    return (await this.state.storage.get<Tarefa>(CHAVE_TAREFA)) ?? null;
+  }
+
+  private async salvar(tarefa: Tarefa): Promise<void> {
+    await this.state.storage.put(CHAVE_TAREFA, tarefa);
+  }
+
+  private async pausar(): Promise<void> {
+    const tarefa = await this.lerTarefa();
+    if (!tarefa) return;
+    tarefa.state = 'pausada';
+    tarefa.updatedAt = new Date().toISOString();
+    await this.salvar(tarefa);
+    await this.state.storage.deleteAlarm();
+  }
+
+  private async retomar(): Promise<RespostaTarefa> {
+    const tarefa = await this.lerTarefa();
+    if (!tarefa) return { ok: false, motivo: 'tarefa_inexistente' };
+    tarefa.state = 'aguardando_retry';
+    tarefa.updatedAt = new Date().toISOString();
+    await this.salvar(tarefa);
+    return this.executar(tarefa);
+  }
+}
+
+function statusDaResposta(resultado: RespostaTarefa): number {
+  if (resultado.ok) return 200;
+  if (resultado.pausado) return 423;
+  if (resultado.bloqueado) return 409;
+  return 500;
 }

@@ -1,10 +1,16 @@
 export interface Env {
   DB: D1Database;
   JOBS: DurableObjectNamespace;
+  ARTIFACTS?: R2Bucket;
+  GITHUB_APP_ID?: string;
+  GITHUB_APP_PRIVATE_KEY?: string;
+  GITHUB_INSTALLATION_ID?: string;
   GITHUB_WEBHOOK_SECRET?: string;
   DISCORD_PUBLIC_KEY?: string;
+  DISCORD_ADMIN_ROLE_IDS?: string;
   STATUS_TOKEN?: string;
   GITHUB_TOKEN?: string;
+  OPENCODE_API_KEY?: string;
   DISCORD_WEBHOOK_PAINEL?: string;
   DISCORD_WEBHOOK_FEED?: string;
   DISCORD_WEBHOOK_ALERTAS?: string;
