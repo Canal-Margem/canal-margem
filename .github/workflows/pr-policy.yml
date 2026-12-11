@@ -22,11 +22,14 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .nvmrc
-      - name: Calcular arquivos alterados
+      - name: Calcular arquivos e linhas alteradas
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: git diff --name-only "$BASE_SHA"...HEAD > "$RUNNER_TEMP/arquivos.txt"
+        run: |
+          git diff --name-only "$BASE_SHA"...HEAD > "$RUNNER_TEMP/arquivos.txt"
+          git diff --numstat "$BASE_SHA"...HEAD > "$RUNNER_TEMP/linhas.txt"
       - name: Validar título, corpo, tamanho e risco do PR
         env:
           PR_FILES_PATH: ${{ runner.temp }}/arquivos.txt
+          PR_STATS_PATH: ${{ runner.temp }}/linhas.txt
         run: node scripts/pr-policy.mjs
