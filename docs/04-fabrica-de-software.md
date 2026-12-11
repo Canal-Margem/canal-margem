@@ -376,8 +376,9 @@ candidato. A publicação é feita por release, que é o gate humano do deploy.
   precisa apontar para a tag, não para a `main`).
 - O ruleset "Proteção das tags de release" impede apagar ou mover tags `site-*`/`fabrica-*`
   e restringe o nome ao padrão acima.
-- O Worker da fábrica ainda não é publicado pelo CI: uma release `fabrica-*` roda os testes,
-  mas não faz deploy.
+- O Worker da fábrica é publicado pelo workflow na release `fabrica-*` (job
+  `publicar-fabrica`). Deploy local é bloqueado pela policy do OpenCode; a release é o único
+  caminho.
 - Não usamos GitHub Packages: não há pacote consumido por outros projetos; a release já
   cumpre o papel de versionar e reter o artefato publicável.
 
