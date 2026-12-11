@@ -56,7 +56,7 @@ Conteúdo público: temas em `src/content/temas.json`, atualidades em `src/conte
 
 O site é publicado como Worker com assets estáticos na Cloudflare (`wrangler.jsonc`; build em `dist/`, Worker `canal-margem`).
 
-O workflow [Testes e publicação](.github/workflows/tests.yml) roda lint, tipos, cobertura, build, auditoria de páginas públicas e testes de navegador. Um push na `main` que altere o site gera candidato a publicação, mas **não vai ao ar sozinho**: a publicação usa o ambiente `production` e exige aprovação humana. Mudanças só em testes, documentação ou CI não publicam.
+O workflow [Testes e publicação](.github/workflows/tests.yml) roda lint, tipos, cobertura, build, auditoria de páginas públicas e testes de navegador. Um push na `main` que altere o site gera candidato a publicação, mas **não vai ao ar sozinho**: a publicação usa o ambiente `production` e só ocorre por release autorizada (`site-*`). Mudanças só em testes, documentação ou CI não publicam.
 
 Secrets necessários no repositório: `CLOUDFLARE_API_TOKEN` (edição de Workers, limitado à conta) e `CLOUDFLARE_ACCOUNT_ID`.
 
