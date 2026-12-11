@@ -1,7 +1,9 @@
 import { gravarArtefato } from './artifacts';
 import { fabricaPausada } from './controls';
 import type { Env } from './env';
+import type { ExecutorModelo } from './model';
 import { auditar, log } from './observability';
+import { revisarPullRequest } from './reviewer';
 
 export type EstadoTarefa =
   | 'recebida'
@@ -104,10 +106,20 @@ function lerEntradaTarefa(valor: unknown): EntradaTarefa {
  * política.
  */
 export class JobAgent implements DurableObject {
+  private readonly executor: ExecutorModelo;
+
   constructor(
     private readonly state: DurableObjectState,
     private readonly env: Env,
-  ) {}
+    deps: { executor?: ExecutorModelo } = {},
+  ) {
+    this.executor = deps.executor ?? {
+      async executar(prompt) {
+        const { criarExecutorOpenCode } = await import('./model');
+        return criarExecutorOpenCode(env, state.storage).executar(prompt);
+      },
+    };
+  }
 
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
@@ -126,6 +138,10 @@ export class JobAgent implements DurableObject {
       }
       if (request.method === 'GET' && url.pathname === '/state') {
         return Response.json(await this.lerTarefa());
+      }
+      if (request.method === 'POST' && url.pathname === '/spike') {
+        const resultado = await this.executor.executar('Responda apenas com a palavra: ok');
+        return Response.json({ ok: true, ...resultado });
       }
       return Response.json({ error: 'rota_desconhecida' }, { status: 404 });
     } catch (erro) {
@@ -223,16 +239,34 @@ export class JobAgent implements DurableObject {
         throw new Error(`falha simulada na tentativa ${tarefa.attempt + 1}`);
       }
 
+      let conteudo: string;
+      let rotulo: string;
+      if (tarefa.stage === 'review') {
+        const revisao = await revisarPullRequest(
+          this.env,
+          { repo: tarefa.repo, pullRequest: tarefa.pullRequest, sha: tarefa.sha },
+          this.executor,
+        );
+        conteudo = JSON.stringify(revisao.veredito);
+        rotulo = `agent/review:${revisao.veredito.status}`;
+        await this.env.DB.prepare('UPDATE jobs SET verdict = ?, updated_at = ? WHERE id = ?')
+          .bind(revisao.veredito.status, new Date().toISOString(), tarefa.id)
+          .run();
+      } else {
+        conteudo = JSON.stringify({
+          task: tarefa.id,
+          stage: tarefa.stage,
+          sha: tarefa.sha,
+          attempt: tarefa.attempt,
+        });
+        rotulo = tarefa.stage;
+      }
+
       const artefato = this.env.ARTIFACTS
         ? await gravarArtefato(this.env, {
             runId,
             kind: `etapa-${tarefa.stage}`,
-            conteudo: JSON.stringify({
-              task: tarefa.id,
-              stage: tarefa.stage,
-              sha: tarefa.sha,
-              attempt: tarefa.attempt,
-            }),
+            conteudo,
           })
         : null;
 
@@ -241,7 +275,7 @@ export class JobAgent implements DurableObject {
         `INSERT OR IGNORE INTO stage_events (task_id, stage, status, attempt, detail, created_at)
          VALUES (?, ?, 'done', ?, ?, ?)`,
       )
-        .bind(tarefa.id, tarefa.stage, tarefa.attempt, artefato?.key ?? null, agoraEtapa)
+        .bind(tarefa.id, tarefa.stage, tarefa.attempt, artefato?.key ?? rotulo, agoraEtapa)
         .run();
       if (artefato) {
         await this.env.DB.prepare(
@@ -266,9 +300,9 @@ export class JobAgent implements DurableObject {
         actor: 'agente',
         action: `stage.${tarefa.stage}`,
         target: tarefa.id,
-        detail: artefato?.key ?? 'sem_r2',
+        detail: artefato?.key ?? rotulo,
       });
-      await this.avisarDiscord(tarefa, artefato?.key ?? 'sem_r2');
+      await this.avisarDiscord(tarefa, artefato?.key ?? rotulo);
 
       await this.state.storage.put<Etapa>(chaveEtapa, {
         status: 'done',

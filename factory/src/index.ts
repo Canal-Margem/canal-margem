@@ -23,8 +23,18 @@ export default {
       return json(await resumir(env));
     }
 
+    if (request.method === 'POST' && url.pathname === '/spike') {
+      const autorizado = compararSegredo(
+        env.STATUS_TOKEN,
+        request.headers.get('authorization')?.replace(/^Bearer\s+/i, '') ?? null,
+      );
+      if (env.STATUS_TOKEN && !autorizado) return json({ error: 'nao_autorizado' }, 401);
+      const stub = env.JOBS.get(env.JOBS.idFromName('spike-modelo'));
+      return stub.fetch('https://job/spike', { method: 'POST' });
+    }
+
     if (request.method === 'POST' && url.pathname === '/github') {
-      return tratarWebhookGithub(request, env);
+      return tratarWebhookGithub(request, env, ctx);
     }
 
     if (request.method === 'POST' && url.pathname === '/discord') {
