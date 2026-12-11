@@ -529,7 +529,7 @@ Regras:
 | Orquestração da Etapa 1 | **DO puro** na primeira entrega; o Workflow entra quando o plano permitir.                  | A conta não oferece Containers/Workflows; a máquina de estados já vive no DO.                                                                      |
 | Chave do OpenCode Go    | **Service account** (2026-12-11).                                                           | Confirmar a cobertura do plano; criar a chave no console e cadastrar `OPENCODE_API_KEY`.                                                           |
 | Entrada no Discord      | **`/ideia` + modal** (2026-12-11).                                                          | Sem gateway; implementar comando/modal e registrar no `setup-discord.mjs`.                                                                         |
-| Projects V2             | **Token de instalação do GitHub App** (2026-12-11).                                         | O App já tem permissão de Organization projects; requer a auth por App no Worker.                                                                  |
+| Projects V2             | **Token de instalação do GitHub App** (2026-12-11).                                         | Implementado em `factory/src/projects.ts`: o card do PR vai para `In review` e muda para `Done`/`Backlog` ao fechar.                               |
 
 Decisões ainda abertas:
 
