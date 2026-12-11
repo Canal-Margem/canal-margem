@@ -1,8 +1,14 @@
 import { CONTROLE_KILL_SWITCH, definirControle } from './controls';
 import type { Env, UsageSnapshot } from './env';
 import { hexParaBytes, json } from './http';
-import { ID_MODAL_IDEIA, lerModalIdeia, MODAL_IDEIA, registrarIdeia } from './ideas';
-import { auditar } from './observability';
+import {
+  ID_MODAL_IDEIA,
+  type IdeiaRecebida,
+  lerModalIdeia,
+  MODAL_IDEIA,
+  registrarIdeia,
+} from './ideas';
+import { auditar, log } from './observability';
 
 interface EstadoJob {
   state: string;
@@ -55,7 +61,11 @@ function pct(valor: number | null): string {
   return typeof valor === 'number' ? `${Math.round(valor)}%` : '—';
 }
 
-export async function tratarInteracaoDiscord(request: Request, env: Env): Promise<Response> {
+export async function tratarInteracaoDiscord(
+  request: Request,
+  env: Env,
+  ctx?: ExecutionContext,
+): Promise<Response> {
   const chave = env.DISCORD_PUBLIC_KEY;
   if (!chave) return json({ error: 'discord_nao_configurado' }, 500);
 
@@ -73,6 +83,8 @@ export async function tratarInteracaoDiscord(request: Request, env: Env): Promis
     data?: { name?: string; custom_id?: string; components?: unknown };
     member?: { user?: { id?: string }; roles?: string[] };
     user?: { id?: string };
+    application_id?: string;
+    token?: string;
   };
   try {
     interacao = JSON.parse(corpo);
@@ -120,12 +132,19 @@ export async function tratarInteracaoDiscord(request: Request, env: Env): Promis
     if (!ideia) return efemero('Ideia inválida: o resumo precisa ter ao menos 10 caracteres.');
 
     ideia.discordUser = atorDaInteracao(interacao);
-    const id = await registrarIdeia(env, ideia);
-    return efemero(
-      id === null
-        ? 'Ideia registrada para triagem.'
-        : `Ideia #${id} registrada para triagem. Acompanhe propostas no #backlog.`,
+
+    if (!ctx) {
+      return efemero(mensagemIdeia(await registrarIdeia(env, ideia)));
+    }
+
+    // Discord exige resposta em até 3 s: confirma o recebimento e conclui em segundo plano.
+    ctx.waitUntil(
+      registrarEPublicar(env, ideia, {
+        applicationId: interacao.application_id ?? '',
+        token: interacao.token ?? '',
+      }),
     );
+    return json({ type: 5, data: { flags: 64 } });
   }
 
   if (interacao.type === 3) {
@@ -137,6 +156,57 @@ export async function tratarInteracaoDiscord(request: Request, env: Env): Promis
 
 function efemero(conteudo: string): Response {
   return json({ type: 4, data: { content: conteudo, flags: 64 } });
+}
+
+function mensagemIdeia(id: number | null): string {
+  return id === null
+    ? 'Ideia registrada para triagem.'
+    : `Ideia #${id} registrada para triagem. Acompanhe propostas no #backlog.`;
+}
+
+async function registrarEPublicar(
+  env: Env,
+  ideia: IdeiaRecebida,
+  alvo: { applicationId: string; token: string },
+): Promise<void> {
+  let mensagem: string;
+  try {
+    mensagem = mensagemIdeia(await registrarIdeia(env, ideia));
+  } catch (erro) {
+    log({
+      event: 'idea.falhou',
+      level: 'error',
+      erro: erro instanceof Error ? erro.message : String(erro),
+    });
+    mensagem = 'Não foi possível registrar a ideia; tente novamente.';
+  }
+
+  try {
+    await editarRespostaOriginal(alvo, mensagem);
+  } catch (erro) {
+    log({
+      event: 'discord.edit.falhou',
+      level: 'warn',
+      erro: erro instanceof Error ? erro.message : String(erro),
+    });
+  }
+}
+
+async function editarRespostaOriginal(
+  alvo: { applicationId: string; token: string },
+  conteudo: string,
+): Promise<void> {
+  if (!alvo.applicationId || !alvo.token) return;
+
+  const resposta = await fetch(
+    `https://discord.com/api/v10/webhooks/${alvo.applicationId}/${alvo.token}/messages/@original`,
+    {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ content: conteudo }),
+    },
+  );
+  if (!resposta.ok) throw new Error(`discord edit respondeu ${resposta.status}`);
 }
 
 function atorDaInteracao(interacao: {
