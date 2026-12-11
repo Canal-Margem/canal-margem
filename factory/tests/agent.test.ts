@@ -137,4 +137,22 @@ describe('Durable Object da tarefa', () => {
     expect(dados.state).toBe('concluida');
     expect(dados.artifactKey).toBeUndefined();
   });
+
+  it('executa o spike do modelo com o executor injetado', async () => {
+    const estado = estadoDoFalso();
+    const banco = bancoFalso();
+    const agente = new JobAgent(estado.state, { DB: banco.banco } as unknown as Env, {
+      executor: {
+        async executar(prompt) {
+          return { texto: `eco:${prompt.length}`, tokens: 3, minutos: 0.1 };
+        },
+      },
+    });
+
+    const resposta = await agente.fetch(new Request('https://job/spike', { method: 'POST' }));
+    const dados = (await resposta.json()) as { ok?: boolean; tokens?: number; texto?: string };
+
+    expect(dados).toMatchObject({ ok: true, tokens: 3 });
+    expect(dados.texto).toMatch(/^eco:/);
+  });
 });

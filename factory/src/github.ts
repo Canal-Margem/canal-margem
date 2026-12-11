@@ -1,3 +1,4 @@
+import { CONTROLE_REVISAO, lerControle } from './controls';
 import type { Env } from './env';
 import { hexParaBytes, json } from './http';
 import { notificarJobEnfileirado } from './notify';
@@ -35,7 +36,11 @@ export async function verificarAssinaturaGithub(
   return crypto.subtle.verify('HMAC', chave, assinatura, new TextEncoder().encode(corpo));
 }
 
-export async function tratarWebhookGithub(request: Request, env: Env): Promise<Response> {
+export async function tratarWebhookGithub(
+  request: Request,
+  env: Env,
+  ctx?: ExecutionContext,
+): Promise<Response> {
   const segredo = env.GITHUB_WEBHOOK_SECRET;
   if (!segredo) return json({ error: 'webhook_nao_configurado' }, 500);
 
@@ -95,24 +100,39 @@ export async function tratarWebhookGithub(request: Request, env: Env): Promise<R
       sha,
     });
 
-    const despacho = await despacharTarefa(env, {
-      repo: job.repo,
-      pullRequest: job.pullRequest,
-      sha: job.sha,
-    });
-    await sincronizarCardSeguro(
-      env,
-      {
-        repo: job.repo,
-        numero: job.pullRequest,
-        tipo: 'pull_request',
-        status: STATUS_PROJETO.emRevisao,
-      },
-      'pull_request',
-    );
-    await notificarJobEnfileirado(env, job);
+    const stage = (await lerControle(env, CONTROLE_REVISAO)) === 'on' ? 'review' : 'echo';
 
-    return json({ ok: true, job, despacho }, 202);
+    const trabalho = (async () => {
+      const despacho = await despacharTarefa(env, {
+        repo: job.repo,
+        pullRequest: job.pullRequest,
+        sha: job.sha,
+        stage,
+      });
+      await Promise.allSettled([
+        sincronizarCardSeguro(
+          env,
+          {
+            repo: job.repo,
+            numero: job.pullRequest,
+            tipo: 'pull_request',
+            status: STATUS_PROJETO.emRevisao,
+          },
+          'pull_request',
+        ),
+        notificarJobEnfileirado(env, job),
+      ]);
+      return despacho;
+    })();
+
+    if (ctx) {
+      // GitHub exige resposta rápida; o DO segue o trabalho depois da resposta.
+      ctx.waitUntil(trabalho);
+      return json({ ok: true, job, stage, aceito: true }, 202);
+    }
+
+    const despacho = await trabalho;
+    return json({ ok: true, job, stage, despacho }, 202);
   } catch (erro) {
     // Libera o delivery para retry do GitHub se o processamento falhar depois do lock.
     await env.DB.prepare('DELETE FROM events WHERE delivery = ?').bind(delivery).run();
