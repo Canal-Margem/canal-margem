@@ -21,7 +21,11 @@ function bancoFalso(opcoes: OpcoesBanco = {}) {
         },
         async run() {
           chamadas.push({ sql, args });
-          return { success: true, meta: { changes: opcoes.changes ?? 1 }, results: [] };
+          return {
+            success: true,
+            meta: { changes: opcoes.changes ?? 1, last_row_id: 7 },
+            results: [],
+          };
         },
         async all() {
           chamadas.push({ sql, args });
@@ -90,6 +94,32 @@ async function chaveDiscord() {
 
 function pedido(caminho: string, init?: RequestInit): Request {
   return new Request(`https://fabrica.test${caminho}`, init);
+}
+
+async function interacaoDiscord(
+  corpo: unknown,
+  opcoes: { banco: D1Database; env?: Partial<Env> } = { banco: bancoFalso().banco },
+): Promise<Response> {
+  const { par, publica, hex } = await chaveDiscord();
+  const texto = JSON.stringify(corpo);
+  const timestamp = '1700000000';
+  const assinatura = await crypto.subtle.sign(
+    { name: 'Ed25519' },
+    par.privateKey,
+    new TextEncoder().encode(`${timestamp}${texto}`),
+  );
+
+  return worker.fetch(
+    pedido('/discord', {
+      method: 'POST',
+      body: texto,
+      headers: {
+        'x-signature-timestamp': timestamp,
+        'x-signature-ed25519': hex(new Uint8Array(assinatura)),
+      },
+    }),
+    ambiente(opcoes.banco, { DISCORD_PUBLIC_KEY: publica, ...opcoes.env }),
+  );
 }
 
 describe('rotas básicas', () => {
@@ -286,6 +316,68 @@ describe('interações do Discord', () => {
 
     expect(resposta.status).toBe(200);
     expect(chamadas.some((chamada) => chamada.args.includes('kill_switch.retomar'))).toBe(false);
+  });
+
+  it('abre o modal do /ideia', async () => {
+    const { banco } = bancoFalso();
+    const resposta = await interacaoDiscord(
+      { type: 2, data: { name: 'ideia' }, member: { user: { id: 'u1' }, roles: [] } },
+      { banco },
+    );
+    const dados = (await resposta.json()) as { type?: number; data?: { custom_id?: string } };
+
+    expect(dados.type).toBe(9);
+    expect(dados.data?.custom_id).toBe('ideia:novo');
+  });
+
+  it('registra a ideia enviada pelo modal', async () => {
+    const { banco, chamadas } = bancoFalso();
+    const resposta = await interacaoDiscord(
+      {
+        type: 5,
+        data: {
+          custom_id: 'ideia:novo',
+          components: [
+            {
+              type: 1,
+              components: [
+                { type: 4, custom_id: 'ideia:resumo', value: 'Detector de lacunas editoriais' },
+              ],
+            },
+            {
+              type: 1,
+              components: [{ type: 4, custom_id: 'ideia:links', value: 'https://exemplo.org' }],
+            },
+          ],
+        },
+        member: { user: { id: 'u1' }, roles: [] },
+      },
+      { banco },
+    );
+    const dados = (await resposta.json()) as { type?: number; data?: { content?: string } };
+
+    expect(dados.type).toBe(4);
+    expect(dados.data?.content).toContain('#7');
+
+    const inserir = chamadas.find((chamada) => chamada.sql.includes('INSERT INTO ideas'));
+    expect(inserir?.args).toContain('Detector de lacunas editoriais');
+    expect(inserir?.args).toContain('u1');
+  });
+
+  it('recusa modal sem resumo', async () => {
+    const { banco, chamadas } = bancoFalso();
+    const resposta = await interacaoDiscord(
+      {
+        type: 5,
+        data: { custom_id: 'ideia:novo', components: [] },
+        member: { user: { id: 'u1' }, roles: [] },
+      },
+      { banco },
+    );
+    const dados = (await resposta.json()) as { data?: { content?: string } };
+
+    expect(dados.data?.content).toContain('inválida');
+    expect(chamadas.some((chamada) => chamada.sql.includes('INSERT INTO ideas'))).toBe(false);
   });
 });
 
