@@ -1,4 +1,5 @@
 import type { Env } from './env';
+import { tokenGithub } from './github-auth';
 
 const API_GITHUB = 'https://api.github.com';
 const MARCADOR = '<!-- fabrica-margem:status -->';
@@ -16,7 +17,7 @@ export async function notificarJobEnfileirado(env: Env, job: JobInfo): Promise<v
 }
 
 async function comentarNoPr(env: Env, job: JobInfo): Promise<void> {
-  const token = env.GITHUB_TOKEN;
+  const token = await tokenGithub(env).catch(() => null);
   if (!token) return;
 
   const [owner, repo] = job.repo.split('/');
