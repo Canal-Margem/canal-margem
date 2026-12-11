@@ -40,7 +40,7 @@ function evento(ajustes: Partial<Payload['pull_request']> = {}): Payload {
   };
 }
 
-function executar(payload: Payload, arquivos?: string[]) {
+function executar(payload: Payload, arquivos?: string[], linhas?: string[]) {
   const caminho = join(DIR, `evento-${sequencia++}.json`);
   writeFileSync(caminho, JSON.stringify(payload));
   const env: NodeJS.ProcessEnv = { ...process.env, GITHUB_EVENT_PATH: caminho };
@@ -48,6 +48,11 @@ function executar(payload: Payload, arquivos?: string[]) {
     const lista = join(DIR, `arquivos-${sequencia++}.txt`);
     writeFileSync(lista, `${arquivos.join('\n')}\n`);
     env.PR_FILES_PATH = lista;
+  }
+  if (linhas) {
+    const estatisticas = join(DIR, `linhas-${sequencia++}.txt`);
+    writeFileSync(estatisticas, `${linhas.join('\n')}\n`);
+    env.PR_STATS_PATH = estatisticas;
   }
   const resultado = spawnSync(process.execPath, [SCRIPT], { encoding: 'utf8', env });
   return { status: resultado.status, saida: `${resultado.stdout}${resultado.stderr}` };
@@ -109,6 +114,34 @@ describe('política de PR', () => {
     const { status } = executar(evento({ changed_files: 16, labels: [{ name: 'risk:high' }] }));
 
     expect(status).toBe(0);
+  });
+
+  it('ignora linhas de lockfile no limite de tamanho', () => {
+    const { status } = executar(
+      evento({ additions: 5000, deletions: 100, labels: [{ name: 'risk:high' }] }),
+      ['package.json', 'pnpm-lock.yaml'],
+      ['1\t1\tpackage.json', '4800\t200\tpnpm-lock.yaml'],
+    );
+
+    expect(status).toBe(0);
+  });
+
+  it('mantém o limite para arquivo não gerado', () => {
+    const { status, saida } = executar(
+      evento({ additions: 5000, labels: [{ name: 'risk:high' }] }),
+      ['src/a.ts'],
+      ['5000\t0\tsrc/a.ts'],
+    );
+
+    expect(status).toBe(1);
+    expect(saida).toContain('limite é 2000');
+  });
+
+  it('sem numstat usa o total do payload', () => {
+    const { status, saida } = executar(evento({ additions: 5000 }));
+
+    expect(status).toBe(1);
+    expect(saida).toContain('limite é 2000');
   });
 
   it('recusa label menor que o risco mínimo dos caminhos', () => {
