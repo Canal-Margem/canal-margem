@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Env } from '../src/env';
 import worker from '../src/index';
 
@@ -98,7 +98,11 @@ function pedido(caminho: string, init?: RequestInit): Request {
 
 async function interacaoDiscord(
   corpo: unknown,
-  opcoes: { banco: D1Database; env?: Partial<Env> } = { banco: bancoFalso().banco },
+  opcoes: {
+    banco: D1Database;
+    env?: Partial<Env>;
+    contexto?: ExecutionContext;
+  } = { banco: bancoFalso().banco },
 ): Promise<Response> {
   const { par, publica, hex } = await chaveDiscord();
   const texto = JSON.stringify(corpo);
@@ -119,6 +123,7 @@ async function interacaoDiscord(
       },
     }),
     ambiente(opcoes.banco, { DISCORD_PUBLIC_KEY: publica, ...opcoes.env }),
+    opcoes.contexto,
   );
 }
 
@@ -362,6 +367,54 @@ describe('interações do Discord', () => {
     const inserir = chamadas.find((chamada) => chamada.sql.includes('INSERT INTO ideas'));
     expect(inserir?.args).toContain('Detector de lacunas editoriais');
     expect(inserir?.args).toContain('u1');
+  });
+
+  it('responde o modal na hora e conclui em segundo plano', async () => {
+    const { banco, chamadas } = bancoFalso();
+    const pendentes: Promise<unknown>[] = [];
+    const contexto = {
+      waitUntil: (promessa: Promise<unknown>) => pendentes.push(promessa),
+    } as unknown as ExecutionContext;
+    const fetchFalso = vi.fn(
+      async (_url: string, _init?: RequestInit) => new Response(null, { status: 204 }),
+    );
+    vi.stubGlobal('fetch', fetchFalso);
+
+    try {
+      const resposta = await interacaoDiscord(
+        {
+          type: 5,
+          application_id: 'app-1',
+          token: 'tok-1',
+          data: {
+            custom_id: 'ideia:novo',
+            components: [
+              {
+                type: 1,
+                components: [
+                  { type: 4, custom_id: 'ideia:resumo', value: 'Detector de lacunas editoriais' },
+                ],
+              },
+            ],
+          },
+          member: { user: { id: 'u1' }, roles: [] },
+        },
+        { banco, contexto },
+      );
+      const dados = (await resposta.json()) as { type?: number };
+
+      expect(dados.type).toBe(5);
+
+      await Promise.all(pendentes);
+
+      expect(chamadas.some((chamada) => chamada.sql.includes('INSERT INTO ideas'))).toBe(true);
+      expect(fetchFalso).toHaveBeenCalledTimes(1);
+      const [url, init] = fetchFalso.mock.calls[0] ?? [];
+      expect(String(url)).toContain('/webhooks/app-1/tok-1/messages/@original');
+      expect(String(init?.body)).toContain('Ideia #7');
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('recusa modal sem resumo', async () => {

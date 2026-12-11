@@ -7,7 +7,7 @@ import { compararSegredo, json } from './http';
 export { JobAgent };
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
 
     if (request.method === 'GET' && url.pathname === '/health') {
@@ -28,7 +28,7 @@ export default {
     }
 
     if (request.method === 'POST' && url.pathname === '/discord') {
-      return tratarInteracaoDiscord(request, env);
+      return tratarInteracaoDiscord(request, env, ctx);
     }
 
     return json({ error: 'rota_desconhecida' }, 404);
