@@ -64,6 +64,34 @@ async function carregarArquivos() {
   }
 }
 
+/** Arquivos gerados: suas linhas não medem complexidade de revisão. */
+const ARQUIVOS_GERADOS = [
+  /(^|\/)(pnpm-lock\.yaml|package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|bun\.lockb?)$/,
+  /(^|\/)(Cargo\.lock|poetry\.lock|uv\.lock|composer\.lock|Gemfile\.lock)$/,
+];
+
+async function carregarLinhas() {
+  const caminho = process.env.PR_STATS_PATH;
+  if (!caminho) return null;
+  try {
+    const conteudo = await readFile(caminho, 'utf8');
+    if (!conteudo.trim()) return null;
+
+    let linhas = 0;
+    let ignoradas = 0;
+    for (const linha of conteudo.split('\n')) {
+      const [adicoes, remocoes, arquivo] = linha.split('\t');
+      if (!arquivo) continue;
+      const total = (Number.parseInt(adicoes ?? '') || 0) + (Number.parseInt(remocoes ?? '') || 0);
+      if (ARQUIVOS_GERADOS.some((padrao) => padrao.test(arquivo))) ignoradas += total;
+      else linhas += total;
+    }
+    return { linhas, ignoradas };
+  } catch {
+    return null;
+  }
+}
+
 const evento = await carregarEvento();
 const pr = evento?.pull_request;
 
@@ -95,6 +123,7 @@ const labels = (pr.labels ?? []).map((label) => label?.name).filter(Boolean);
 const riscos = labels.filter((label) => RISCOS.has(label));
 const arquivos = await carregarArquivos();
 const minimo = arquivos ? riscoMinimo(arquivos) : null;
+const estatisticas = await carregarLinhas();
 
 if (!arquivos) {
   console.log('Sem lista de arquivos; risco por caminho não validado.');
@@ -115,7 +144,12 @@ if (bot) {
   }
 
   const arquivos = pr.changed_files ?? 0;
-  const linhas = (pr.additions ?? 0) + (pr.deletions ?? 0);
+  const linhas = estatisticas?.linhas ?? (pr.additions ?? 0) + (pr.deletions ?? 0);
+  if (estatisticas && estatisticas.ignoradas > 0) {
+    console.log(
+      `${estatisticas.ignoradas} linha(s) de arquivo gerado (lockfile) não contam no limite de tamanho.`,
+    );
+  }
 
   if (arquivos > LIMITE_ARQUIVOS) {
     erro(`${arquivos} arquivos alterados; o limite é ${LIMITE_ARQUIVOS}. Divida o PR.`);
