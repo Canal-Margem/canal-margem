@@ -848,6 +848,8 @@ Cada etapa termina com evidência. Nenhuma etapa começa antes da anterior estar
 
 ### Etapa 3 — Planejamento e revisão remota
 
+> **Status (2026-12-11):** runtime do modelo no DO e Revisor de Código implementados; o check `agent/review` é publicado, mas a revisão automática depende do controle D1 `revisao_automatica`.
+
 - **Objetivo:** planejar sem shell e revisar PR de forma independente.
 - **Entregáveis:** Planejador; Revisor de Código em `@opencode/sdk/workerd`; Revisor Editorial; checks `agent/review` e `agent/editorial`; cópia pinada das skills.
 - **Dependências:** Etapa 2.
