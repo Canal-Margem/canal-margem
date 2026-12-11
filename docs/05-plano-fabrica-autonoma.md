@@ -527,14 +527,14 @@ Regras:
 | URL da fábrica          | **Migrar para `fabrica.canalmargem.com.br`.**                                               | Rota `custom_domain` publicada em 2026-12-09; webhook do GitHub e endpoint do Discord já apontam para o domínio novo. Falta o CD para `fabrica-*`. |
 | Containers              | **Disponível**; a conta está no Workers Paid.                                               | Etapa 4 desbloqueada.                                                                                                                              |
 | Orquestração da Etapa 1 | **DO puro** na primeira entrega; o Workflow entra quando o plano permitir.                  | A conta não oferece Containers/Workflows; a máquina de estados já vive no DO.                                                                      |
+| Chave do OpenCode Go    | **Service account** (2026-12-11).                                                           | Confirmar a cobertura do plano; criar a chave no console e cadastrar `OPENCODE_API_KEY`.                                                           |
+| Entrada no Discord      | **`/ideia` + modal** (2026-12-11).                                                          | Sem gateway; implementar comando/modal e registrar no `setup-discord.mjs`.                                                                         |
+| Projects V2             | **Token de instalação do GitHub App** (2026-12-11).                                         | O App já tem permissão de Organization projects; requer a auth por App no Worker.                                                                  |
 
 Decisões ainda abertas:
 
-1. **Discord:** comando `/ideia` com modal (menor infraestrutura) ou gateway lendo mensagens.
-2. **GitHub App e Projects:** permissão necessária para Projects V2; pode ser preciso token separado.
-3. **OpenCode Go:** tipo de chave (pessoal, workspace ou service account).
-4. **Revisor no workerd vs. sandbox** (proposta: workerd para revisão, sandbox para implementação e QA).
-5. **Backup, retenção e plano de saída.**
+1. **Revisor no workerd vs. sandbox** (proposta: workerd para revisão, sandbox para implementação e QA).
+2. **Backup, retenção e plano de saída.**
 
 ### D.6 Custos e cota do modelo
 
