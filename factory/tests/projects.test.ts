@@ -1,0 +1,200 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Env } from '../src/env';
+import {
+  limparCacheProjetos,
+  obterProjeto,
+  sincronizarCard,
+  sincronizarCardSeguro,
+} from '../src/projects';
+
+const envBase = {
+  GITHUB_TOKEN: 'ghp_x',
+  GITHUB_PROJECT_OWNER: 'Canal-Margem',
+  GITHUB_PROJECT_NUMBER: '1',
+} as unknown as Env;
+
+interface Chamada {
+  consulta: string;
+  variaveis: Record<string, unknown>;
+}
+
+function resposta(dados: unknown, erros?: Array<{ message: string }>): Response {
+  return new Response(JSON.stringify(erros ? { errors: erros } : { data: dados }), {
+    status: 200,
+    headers: { 'content-type': 'application/json' },
+  });
+}
+
+function mockGraphql(handler: (chamada: Chamada) => Response) {
+  const chamadas: Chamada[] = [];
+  const fetchFalso = vi.fn(async (_url: string, init?: RequestInit) => {
+    const corpo = JSON.parse(String(init?.body)) as {
+      query?: string;
+      variables?: Record<string, unknown>;
+    };
+    const chamada = {
+      consulta: String(corpo.query ?? ''),
+      variaveis: corpo.variables ?? {},
+    };
+    chamadas.push(chamada);
+    return handler(chamada);
+  });
+  vi.stubGlobal('fetch', fetchFalso);
+  return { chamadas, fetchFalso };
+}
+
+const projetoPadrao = {
+  organization: {
+    projectV2: {
+      id: 'proj_1',
+      title: 'Canal Margem',
+      fields: {
+        nodes: [
+          {
+            id: 'campo_1',
+            name: 'Status',
+            options: [
+              { id: 'opt-backlog', name: 'Backlog' },
+              { id: 'opt-review', name: 'In review' },
+              { id: 'opt-done', name: 'Done' },
+            ],
+          },
+        ],
+      },
+    },
+  },
+};
+
+function responderPadrao(chamada: Chamada): Response {
+  if (chamada.consulta.includes('query Projeto(')) return resposta(projetoPadrao);
+  if (chamada.consulta.includes('query Itens(')) {
+    return resposta({
+      node: { items: { nodes: [], pageInfo: { hasNextPage: false, endCursor: null } } },
+    });
+  }
+  if (chamada.consulta.includes('mutation Adicionar(')) {
+    return resposta({ addProjectV2ItemById: { item: { id: 'item_1' } } });
+  }
+  if (chamada.consulta.includes('mutation Status(')) {
+    return resposta({ updateProjectV2ItemFieldValue: { projectV2Item: { id: 'item_1' } } });
+  }
+  if (chamada.consulta.includes('query PR(')) {
+    return resposta({ repository: { pullRequest: { id: 'pr_1' } } });
+  }
+  if (chamada.consulta.includes('query Issue(')) {
+    return resposta({ repository: { issue: { id: 'issue_1' } } });
+  }
+  return resposta({});
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  limparCacheProjetos();
+});
+
+describe('projeto do GitHub', () => {
+  it('lê os metadados e cacheia', async () => {
+    const { chamadas } = mockGraphql(responderPadrao);
+
+    const projeto = await obterProjeto(envBase);
+    expect(projeto.id).toBe('proj_1');
+    expect(projeto.campoStatus.opcoes.map((item) => item.name)).toEqual([
+      'Backlog',
+      'In review',
+      'Done',
+    ]);
+
+    await obterProjeto(envBase);
+    expect(chamadas).toHaveLength(1);
+  });
+
+  it('adiciona o card e define o status pelo nome', async () => {
+    const { chamadas } = mockGraphql(responderPadrao);
+
+    const resultado = await sincronizarCard(envBase, {
+      repo: 'Canal-Margem/canal-margem',
+      numero: 7,
+      tipo: 'pull_request',
+      status: 'In review',
+    });
+
+    expect(resultado).toEqual({ itemId: 'item_1', status: 'In review' });
+    const status = chamadas.find((chamada) => chamada.consulta.includes('mutation Status('));
+    expect(status?.variaveis).toMatchObject({
+      item: 'item_1',
+      campo: 'campo_1',
+      opcao: 'opt-review',
+    });
+  });
+
+  it('reaproveita o card existente', async () => {
+    const { chamadas } = mockGraphql((chamada) =>
+      chamada.consulta.includes('query Itens(')
+        ? resposta({
+            node: {
+              items: {
+                nodes: [{ id: 'item_existente', content: { id: 'pr_1' } }],
+                pageInfo: { hasNextPage: false, endCursor: null },
+              },
+            },
+          })
+        : responderPadrao(chamada),
+    );
+
+    const resultado = await sincronizarCard(envBase, {
+      repo: 'Canal-Margem/canal-margem',
+      numero: 7,
+      tipo: 'pull_request',
+      status: 'In review',
+    });
+
+    expect(resultado?.itemId).toBe('item_existente');
+    expect(chamadas.some((chamada) => chamada.consulta.includes('mutation Adicionar('))).toBe(
+      false,
+    );
+  });
+
+  it('explica as opções quando o status não existe', async () => {
+    mockGraphql(responderPadrao);
+
+    await expect(
+      sincronizarCard(envBase, {
+        repo: 'Canal-Margem/canal-margem',
+        numero: 7,
+        tipo: 'pull_request',
+        status: 'Blocked',
+      }),
+    ).rejects.toThrow('não existe no projeto');
+  });
+
+  it('não chama a API sem configuração do projeto', async () => {
+    const { fetchFalso } = mockGraphql(responderPadrao);
+
+    const resultado = await sincronizarCard({ GITHUB_TOKEN: 'x' } as Env, {
+      repo: 'Canal-Margem/canal-margem',
+      numero: 7,
+      tipo: 'pull_request',
+      status: 'In review',
+    });
+
+    expect(resultado).toBeNull();
+    expect(fetchFalso).not.toHaveBeenCalled();
+  });
+
+  it('não derruba o webhook quando o Projects falha', async () => {
+    mockGraphql(() => resposta({}, [{ message: 'boom' }]));
+
+    await expect(
+      sincronizarCardSeguro(
+        envBase,
+        {
+          repo: 'Canal-Margem/canal-margem',
+          numero: 7,
+          tipo: 'pull_request',
+          status: 'In review',
+        },
+        'teste',
+      ),
+    ).resolves.toBeUndefined();
+  });
+});

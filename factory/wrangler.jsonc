@@ -4,6 +4,10 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-11-18",
   "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "GITHUB_PROJECT_OWNER": "Canal-Margem",
+    "GITHUB_PROJECT_NUMBER": "1"
+  },
   // Custom domain da fábrica. O workers.dev está desativado desde a migração;
   // a rota vale a partir do deploy.
   "routes": [{ "pattern": "fabrica.canalmargem.com.br", "custom_domain": true }],

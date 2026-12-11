@@ -5,6 +5,8 @@ export interface Env {
   GITHUB_APP_ID?: string;
   GITHUB_APP_PRIVATE_KEY?: string;
   GITHUB_INSTALLATION_ID?: string;
+  GITHUB_PROJECT_OWNER?: string;
+  GITHUB_PROJECT_NUMBER?: string;
   GITHUB_WEBHOOK_SECRET?: string;
   DISCORD_PUBLIC_KEY?: string;
   DISCORD_ADMIN_ROLE_IDS?: string;

@@ -2,13 +2,14 @@ import type { Env } from './env';
 import { hexParaBytes, json } from './http';
 import { notificarJobEnfileirado } from './notify';
 import { despacharTarefa } from './orchestrator';
+import { STATUS_PROJETO, sincronizarCardSeguro } from './projects';
 
 const ACOES_DE_REVISAO = new Set(['opened', 'reopened', 'synchronize', 'ready_for_review']);
 
 interface PayloadGithub {
   action?: string;
   repository?: { full_name?: string };
-  pull_request?: { number?: number; head?: { sha?: string } };
+  pull_request?: { number?: number; merged?: boolean; head?: { sha?: string } };
 }
 
 /**
@@ -68,6 +69,24 @@ export async function tratarWebhookGithub(request: Request, env: Env): Promise<R
     if (!numero || !sha) return json({ error: 'payload_invalido' }, 400);
 
     const acao = payload.action ?? 'desconhecida';
+
+    if (acao === 'closed') {
+      const status = payload.pull_request?.merged
+        ? STATUS_PROJETO.concluido
+        : STATUS_PROJETO.backlog;
+      await sincronizarCardSeguro(
+        env,
+        {
+          repo: payload.repository?.full_name ?? 'desconhecido',
+          numero,
+          tipo: 'pull_request',
+          status,
+        },
+        'pull_request.closed',
+      );
+      return json({ ok: true, projeto: status });
+    }
+
     if (!ACOES_DE_REVISAO.has(acao)) return json({ ok: true, ignorado: `pull_request.${acao}` });
 
     const job = await enfileirarJob(env, {
@@ -81,6 +100,16 @@ export async function tratarWebhookGithub(request: Request, env: Env): Promise<R
       pullRequest: job.pullRequest,
       sha: job.sha,
     });
+    await sincronizarCardSeguro(
+      env,
+      {
+        repo: job.repo,
+        numero: job.pullRequest,
+        tipo: 'pull_request',
+        status: STATUS_PROJETO.emRevisao,
+      },
+      'pull_request',
+    );
     await notificarJobEnfileirado(env, job);
 
     return json({ ok: true, job, despacho }, 202);
