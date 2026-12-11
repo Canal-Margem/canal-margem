@@ -274,6 +274,11 @@ const COMANDOS = [
     description: 'Lista o estado atual dos jobs da fábrica.',
     type: 1,
   },
+  {
+    name: 'ideia',
+    description: 'Registra uma ideia para a fábrica.',
+    type: 1,
+  },
 ];
 
 async function esperar(ms) {

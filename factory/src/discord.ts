@@ -1,6 +1,7 @@
 import { CONTROLE_KILL_SWITCH, definirControle } from './controls';
 import type { Env, UsageSnapshot } from './env';
 import { hexParaBytes, json } from './http';
+import { ID_MODAL_IDEIA, lerModalIdeia, MODAL_IDEIA, registrarIdeia } from './ideas';
 import { auditar } from './observability';
 
 interface EstadoJob {
@@ -69,7 +70,7 @@ export async function tratarInteracaoDiscord(request: Request, env: Env): Promis
 
   let interacao: {
     type?: number;
-    data?: { name?: string };
+    data?: { name?: string; custom_id?: string; components?: unknown };
     member?: { user?: { id?: string }; roles?: string[] };
     user?: { id?: string };
   };
@@ -85,6 +86,9 @@ export async function tratarInteracaoDiscord(request: Request, env: Env): Promis
     const comando = interacao.data?.name ?? '';
     if (comando === 'status' || comando === 'fila') {
       return efemero(resumoEmTexto(await resumir(env)));
+    }
+    if (comando === 'ideia') {
+      return json({ type: 9, data: MODAL_IDEIA });
     }
     if (comando === 'pausar' || comando === 'retomar') {
       const autorizacao = autorizarControle(env, interacao, comando);
@@ -105,6 +109,23 @@ export async function tratarInteracaoDiscord(request: Request, env: Env): Promis
       );
     }
     return efemero('Comando ainda não disponível nesta fase da fábrica.');
+  }
+
+  if (interacao.type === 5) {
+    if (interacao.data?.custom_id !== ID_MODAL_IDEIA) {
+      return efemero('Formulário desconhecido; nada foi registrado.');
+    }
+
+    const ideia = lerModalIdeia(interacao.data);
+    if (!ideia) return efemero('Ideia inválida: o resumo precisa ter ao menos 10 caracteres.');
+
+    ideia.discordUser = atorDaInteracao(interacao);
+    const id = await registrarIdeia(env, ideia);
+    return efemero(
+      id === null
+        ? 'Ideia registrada para triagem.'
+        : `Ideia #${id} registrada para triagem. Acompanhe propostas no #backlog.`,
+    );
   }
 
   if (interacao.type === 3) {
