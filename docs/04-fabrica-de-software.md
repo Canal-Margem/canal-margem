@@ -91,6 +91,7 @@ Estrutura:
 - `factory/src/artifacts.ts`: artefatos no R2 endereçados por conteúdo.
 - `factory/src/controls.ts`: kill switch e controles operacionais.
 - `factory/src/observability.ts`: log estruturado e trilha de auditoria.
+- `factory/src/github-auth.ts`: JWT RS256 do GitHub App e token de instalação com cache.
 - `factory/migrations/`: schema D1 (`jobs`, `events`, `approvals`, `usage_snapshots`, `audit`, `controls`, `stage_events`, `runs`, `artifacts`).
 
 ### Rodar localmente
@@ -124,20 +125,20 @@ que o Worker realmente usa (enviar mensagens, embeds, webhooks e ler histórico)
 
 ### Segredos do Worker
 
-| Nome                      | Uso                                                          |
-| ------------------------- | ------------------------------------------------------------ |
-| `GITHUB_WEBHOOK_SECRET`   | valida `X-Hub-Signature-256`                                 |
-| `DISCORD_PUBLIC_KEY`      | valida `X-Signature-Ed25519`                                 |
-| `STATUS_TOKEN`            | protege `/status`                                            |
-| `GITHUB_TOKEN`            | comenta no PR e, na fase 3, lê checks/logs e atualiza status |
-| `GITHUB_APP_ID`           | identifica o GitHub App                                      |
-| `GITHUB_APP_PRIVATE_KEY`  | autentica o GitHub App                                       |
-| `GITHUB_INSTALLATION_ID`  | instalação do App no repositório                             |
-| `OPENCODE_API_KEY`        | chama o OpenCode Go                                          |
-| `DISCORD_ADMIN_ROLE_IDS`  | cargos autorizados a pausar/retomar, separados por vírgula   |
-| `DISCORD_WEBHOOK_FEED`    | notifica fila e eventos no `#feed`                           |
-| `DISCORD_WEBHOOK_ALERTAS` | notifica falhas e pausas no `#alertas`                       |
-| `DISCORD_WEBHOOK_PAINEL`  | atualiza o resumo no `#painel`                               |
+| Nome                      | Uso                                                                            |
+| ------------------------- | ------------------------------------------------------------------------------ |
+| `GITHUB_WEBHOOK_SECRET`   | valida `X-Hub-Signature-256`                                                   |
+| `DISCORD_PUBLIC_KEY`      | valida `X-Signature-Ed25519`                                                   |
+| `STATUS_TOKEN`            | protege `/status`                                                              |
+| `GITHUB_TOKEN`            | alternativa de compatibilidade enquanto a auth por App não estiver configurada |
+| `GITHUB_APP_ID`           | identifica o GitHub App                                                        |
+| `GITHUB_APP_PRIVATE_KEY`  | autentica o GitHub App                                                         |
+| `GITHUB_INSTALLATION_ID`  | instalação do App no repositório                                               |
+| `OPENCODE_API_KEY`        | chama o OpenCode Go                                                            |
+| `DISCORD_ADMIN_ROLE_IDS`  | cargos autorizados a pausar/retomar, separados por vírgula                     |
+| `DISCORD_WEBHOOK_FEED`    | notifica fila e eventos no `#feed`                                             |
+| `DISCORD_WEBHOOK_ALERTAS` | notifica falhas e pausas no `#alertas`                                         |
+| `DISCORD_WEBHOOK_PAINEL`  | atualiza o resumo no `#painel`                                                 |
 
 ## Agentes remotos
 
