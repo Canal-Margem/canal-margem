@@ -92,7 +92,7 @@ Estrutura:
 - `factory/src/controls.ts`: kill switch e controles operacionais.
 - `factory/src/observability.ts`: log estruturado e trilha de auditoria.
 - `factory/src/github-auth.ts`: JWT RS256 do GitHub App e token de instalação com cache.
-- `factory/sandbox-worker/`: Worker separado do sandbox, com `Sandbox` em `src/index.ts`, `exports` próprio e imagem em `Dockerfile` (Node 24, pnpm, git, ripgrep e OpenCode). A fábrica o chama por service binding.
+- `factory/sandbox-worker/`: Worker separado do sandbox, com `Sandbox` em `src/index.ts`, `exports` próprio e imagem em `Dockerfile` (Node 24, pnpm, git, ripgrep e OpenCode). A fábrica o chama por service binding. O token do GitHub chega por requisição e é injetado na saída HTTPS pelo entrypoint `GitGateway`; o container nunca recebe a credencial.
 - `factory/migrations/`: schema D1 (`jobs`, `events`, `approvals`, `usage_snapshots`, `audit`, `controls`, `stage_events`, `runs`, `artifacts`).
 
 ### Rodar localmente

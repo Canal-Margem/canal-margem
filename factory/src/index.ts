@@ -2,6 +2,7 @@ import { JobAgent } from './agent';
 import { resumir, tratarInteracaoDiscord } from './discord';
 import type { Env } from './env';
 import { tratarWebhookGithub } from './github';
+import { tokenGithub } from './github-auth';
 import { compararSegredo, json } from './http';
 
 export { JobAgent };
@@ -36,6 +37,36 @@ export default {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: corpo,
+      });
+    }
+
+    if (request.method === 'POST' && url.pathname === '/sandbox/clone') {
+      if (!env.STATUS_TOKEN) return json({ error: 'nao_configurado' }, 503);
+
+      const autorizado = compararSegredo(
+        env.STATUS_TOKEN,
+        request.headers.get('authorization')?.replace(/^Bearer\s+/i, '') ?? null,
+      );
+      if (!autorizado) return json({ error: 'nao_autorizado' }, 401);
+
+      let pedido: { tarefa?: string; repo?: string; branch?: string; dir?: string; depth?: number };
+      try {
+        pedido = (await request.json()) as typeof pedido;
+      } catch {
+        return json({ error: 'json_invalido' }, 400);
+      }
+
+      const tarefa = pedido.tarefa?.trim();
+      if (!tarefa) return json({ error: 'tarefa_obrigatoria' }, 400);
+      if (!pedido.repo) return json({ error: 'repo_obrigatorio' }, 400);
+
+      const token = await tokenGithub(env);
+      if (!token) return json({ error: 'github_nao_configurado' }, 503);
+
+      return env.SANDBOX_WORKER.fetch('https://sandbox/clone', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ ...pedido, tarefa, token }),
       });
     }
 
