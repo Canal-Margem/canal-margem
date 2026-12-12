@@ -212,12 +212,18 @@ export function montarPrompt(contexto: ContextoPr): string {
     contexto.truncado ? '\n[DIFF TRUNCADO PELO LIMITE DE CONTEXTO]' : '',
     '',
     '## Saída',
-    'Responda APENAS com JSON válido, sem texto fora dele:',
-    '{"status":"aprovado|mudancas|encaminhar","resumo":"...","bloqueios":[{"arquivo":"...","linha":1,"motivo":"...","evidencia":"..."}],"perguntas":["..."]}',
+    'Responda em texto simples, exatamente neste formato, sem JSON e sem cercas de código:',
+    'STATUS: aprovado|mudancas|encaminhar',
+    'RESUMO: <uma frase>',
+    'BLOQUEIOS:',
+    '- <arquivo>:<linha> | <motivo> | <evidência>',
+    'PERGUNTAS:',
+    '- <pergunta>',
+    'Deixe BLOQUEIOS e PERGUNTAS sem nenhuma linha quando não houver itens.',
   ].join('\n');
 }
 
-export function interpretarVeredito(texto: string): VereditoRevisao | null {
+function vereditoDeJson(texto: string): VereditoRevisao | null {
   const cerca = texto.match(/```(?:json)?\s*([\s\S]*?)```/i);
   const trecho = cerca?.[1] ?? texto;
   const inicio = trecho.indexOf('{');
@@ -260,6 +266,50 @@ export function interpretarVeredito(texto: string): VereditoRevisao | null {
     : [];
 
   return { status, resumo, bloqueios, perguntas };
+}
+
+export function interpretarVeredito(texto: string): VereditoRevisao | null {
+  return vereditoDeJson(texto) ?? vereditoDeTexto(texto);
+}
+
+function vereditoDeTexto(texto: string): VereditoRevisao | null {
+  const status = texto.match(/^\s*STATUS:\s*(aprovado|mudancas|encaminhar)\s*$/im)?.[1] as
+    | StatusRevisao
+    | undefined;
+  const resumo = texto.match(/^\s*RESUMO:\s*(.+)$/im)?.[1]?.trim();
+  if (!status || !resumo) return null;
+
+  const bloqueios = linhasDaSecao(texto, 'BLOQUEIOS').flatMap((linha): BloqueioRevisao[] => {
+    const [onde, motivo, evidencia] = linha.split('|').map((parte) => parte.trim());
+    if (!onde || !motivo) return [];
+    const [arquivo, numero] = onde.split(':');
+    if (!arquivo) return [];
+    const linhaNumero = Number.parseInt(numero ?? '', 10);
+    return [
+      {
+        arquivo,
+        motivo,
+        ...(Number.isInteger(linhaNumero) ? { linha: linhaNumero } : {}),
+        ...(evidencia ? { evidencia } : {}),
+      },
+    ];
+  });
+
+  return { status, resumo, bloqueios, perguntas: linhasDaSecao(texto, 'PERGUNTAS') };
+}
+
+function linhasDaSecao(texto: string, secao: string): string[] {
+  const linhas = texto.split('\n');
+  const inicio = linhas.findIndex((linha) => new RegExp(`^\\s*${secao}:`, 'i').test(linha));
+  if (inicio < 0) return [];
+
+  const itens: string[] = [];
+  for (const linha of linhas.slice(inicio + 1)) {
+    if (/^\s*[A-ZÇÃÕÉÍÓÚÂÊÔ]+[A-ZÇÃÕÉÍÓÚÂÊÔ ]*:/.test(linha)) break;
+    const item = linha.replace(/^\s*-\s*/, '').trim();
+    if (item) itens.push(item);
+  }
+  return itens;
 }
 
 const CONCLUSAO: Record<StatusRevisao, 'success' | 'failure' | 'neutral'> = {

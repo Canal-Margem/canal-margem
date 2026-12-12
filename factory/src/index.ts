@@ -30,7 +30,12 @@ export default {
       );
       if (env.STATUS_TOKEN && !autorizado) return json({ error: 'nao_autorizado' }, 401);
       const stub = env.JOBS.get(env.JOBS.idFromName('spike-modelo'));
-      return stub.fetch('https://job/spike', { method: 'POST' });
+      const corpo = await request.text();
+      return stub.fetch('https://job/spike', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: corpo,
+      });
     }
 
     if (request.method === 'POST' && url.pathname === '/github') {

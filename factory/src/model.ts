@@ -71,6 +71,33 @@ export function criarExecutorOpenCode(env: Env, storage: DurableObjectStorage): 
           minutos: (Date.now() - inicio) / 60_000,
         };
         if (ultimo.texto) return ultimo;
+
+        try {
+          const mensagens = await opencode.sessions.context({ sessionID: sessao.id });
+          const assistente = [...mensagens].reverse().find((item) => item.type === 'assistant');
+          console.log(
+            JSON.stringify({
+              event: 'modelo.vazio',
+              tentativa,
+              tokens: ultimo.tokens,
+              mensagens: mensagens.map((item) => item.type),
+              finish: assistente?.type === 'assistant' ? (assistente.finish ?? null) : null,
+              partes:
+                assistente?.type === 'assistant'
+                  ? assistente.content.map((parte) => parte.type)
+                  : [],
+            }),
+          );
+        } catch (erro) {
+          console.log(
+            JSON.stringify({
+              event: 'modelo.vazio',
+              tentativa,
+              tokens: ultimo.tokens,
+              erro: erro instanceof Error ? erro.message : String(erro),
+            }),
+          );
+        }
       }
 
       throw new Error(`modelo respondeu vazio após 2 tentativas (tokens: ${ultimo.tokens})`);
