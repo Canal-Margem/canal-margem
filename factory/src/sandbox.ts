@@ -8,6 +8,12 @@ import type { Env } from './env';
  */
 
 const TEMPO_INATIVIDADE_MS = 10 * 60 * 1000;
+const TEMPO_COMANDO_MS = 2 * 60 * 1000;
+const LIMITE_SAIDA = 200_000;
+
+function cortarSaida(texto: string): string {
+  return texto.length > LIMITE_SAIDA ? `${texto.slice(0, LIMITE_SAIDA)}\n[saída truncada]` : texto;
+}
 
 export interface ResultadoComando {
   exitCode: number;
@@ -66,14 +72,26 @@ export class Sandbox implements DurableObject {
     if (!container) throw new Error('container não configurado');
 
     const processo = await container.exec(argv, { cwd, env });
-    const saida = await processo.output();
-    const decodificador = new TextDecoder();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const limite = new Promise<never>((_, rejeitar) => {
+      timer = setTimeout(() => {
+        (processo as { kill?: () => void }).kill?.();
+        rejeitar(new Error('comando excedeu o tempo limite'));
+      }, TEMPO_COMANDO_MS);
+    });
 
-    return {
-      exitCode: saida.exitCode,
-      stdout: decodificador.decode(saida.stdout),
-      stderr: decodificador.decode(saida.stderr),
-    };
+    try {
+      const saida = await Promise.race([processo.output(), limite]);
+      const decodificador = new TextDecoder();
+
+      return {
+        exitCode: saida.exitCode,
+        stdout: cortarSaida(decodificador.decode(saida.stdout)),
+        stderr: cortarSaida(decodificador.decode(saida.stderr)),
+      };
+    } finally {
+      if (timer !== undefined) clearTimeout(timer);
+    }
   }
 
   private async iniciar(): Promise<void> {

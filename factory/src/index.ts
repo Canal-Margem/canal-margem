@@ -25,11 +25,12 @@ export default {
     }
 
     if (request.method === 'POST' && url.pathname === '/spike') {
+      if (!env.STATUS_TOKEN) return json({ error: 'nao_configurado' }, 503);
       const autorizado = compararSegredo(
         env.STATUS_TOKEN,
         request.headers.get('authorization')?.replace(/^Bearer\s+/i, '') ?? null,
       );
-      if (env.STATUS_TOKEN && !autorizado) return json({ error: 'nao_autorizado' }, 401);
+      if (!autorizado) return json({ error: 'nao_autorizado' }, 401);
       const stub = env.JOBS.get(env.JOBS.idFromName('spike-modelo'));
       const corpo = await request.text();
       return stub.fetch('https://job/spike', {
@@ -40,17 +41,30 @@ export default {
     }
 
     if (request.method === 'POST' && url.pathname === '/sandbox') {
+      if (!env.STATUS_TOKEN) return json({ error: 'nao_configurado' }, 503);
+
       const autorizado = compararSegredo(
         env.STATUS_TOKEN,
         request.headers.get('authorization')?.replace(/^Bearer\s+/i, '') ?? null,
       );
-      if (env.STATUS_TOKEN && !autorizado) return json({ error: 'nao_autorizado' }, 401);
+      if (!autorizado) return json({ error: 'nao_autorizado' }, 401);
 
-      const stub = env.SANDBOX.get(env.SANDBOX.idFromName('default'));
+      const corpo = await request.text();
+      let pedido: { tarefa?: string };
+      try {
+        pedido = JSON.parse(corpo) as { tarefa?: string };
+      } catch {
+        return json({ error: 'json_invalido' }, 400);
+      }
+
+      const tarefa = pedido.tarefa?.trim();
+      if (!tarefa) return json({ error: 'tarefa_obrigatoria' }, 400);
+
+      const stub = env.SANDBOX.get(env.SANDBOX.idFromName(tarefa));
       return stub.fetch('https://sandbox/exec', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: await request.text(),
+        body: corpo,
       });
     }
 
