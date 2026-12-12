@@ -214,6 +214,75 @@ describe('rota do sandbox', () => {
   });
 });
 
+describe('rota de clone do sandbox', () => {
+  function clonar(
+    banco: D1Database,
+    extra: Partial<Env>,
+    corpo: unknown,
+    headers: Record<string, string> = {},
+  ): Promise<Response> {
+    return worker.fetch(
+      pedido('/sandbox/clone', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', ...headers },
+        body: JSON.stringify(corpo),
+      }),
+      ambiente(banco, extra),
+    );
+  }
+
+  it('exige STATUS_TOKEN configurado', async () => {
+    const { banco } = bancoFalso();
+    expect((await clonar(banco, {}, { tarefa: 'job-1', repo: 'a/b' })).status).toBe(503);
+  });
+
+  it('rejeita sem token', async () => {
+    const { banco } = bancoFalso();
+    expect(
+      (await clonar(banco, { STATUS_TOKEN: 'x' }, { tarefa: 'job-1', repo: 'a/b' })).status,
+    ).toBe(401);
+  });
+
+  it('exige o repositório', async () => {
+    const { banco } = bancoFalso();
+    const resposta = await clonar(
+      banco,
+      { STATUS_TOKEN: 'x' },
+      { tarefa: 'job-1' },
+      { authorization: 'Bearer x' },
+    );
+    expect(resposta.status).toBe(400);
+  });
+
+  it('encaminha com o token do GitHub da fábrica, ignorando o token do chamador', async () => {
+    const { banco } = bancoFalso();
+    const sandbox = fetcherFalso();
+    const resposta = await clonar(
+      banco,
+      { STATUS_TOKEN: 'x', GITHUB_TOKEN: 'ghs_interno', SANDBOX_WORKER: sandbox.fetcher },
+      { tarefa: 'job-1', repo: 'Canal-Margem/canal-margem', token: 'token_do_chamador' },
+      { authorization: 'Bearer x' },
+    );
+
+    expect(resposta.status).toBe(200);
+    expect(sandbox.chamadas[0]?.url).toContain('/clone');
+    const corpo = String(sandbox.chamadas[0]?.init?.body);
+    expect(corpo).toContain('ghs_interno');
+    expect(corpo).not.toContain('token_do_chamador');
+  });
+
+  it('devolve 503 quando não há token do GitHub', async () => {
+    const { banco } = bancoFalso();
+    const resposta = await clonar(
+      banco,
+      { STATUS_TOKEN: 'x' },
+      { tarefa: 'job-1', repo: 'a/b' },
+      { authorization: 'Bearer x' },
+    );
+    expect(resposta.status).toBe(503);
+  });
+});
+
 describe('webhook do GitHub', () => {
   const segredo = 'segredo-de-teste';
 

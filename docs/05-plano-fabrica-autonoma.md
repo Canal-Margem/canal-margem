@@ -859,7 +859,7 @@ Cada etapa termina com evidência. Nenhuma etapa começa antes da anterior estar
 
 ### Etapa 4 — Implementação em sandbox
 
-> **Status (2026-12-12):** primeiro slice implementado: imagem Node 24 + pnpm + git + ripgrep + OpenCode 1.19.6, Durable Object `Sandbox` com `exec()` e rota `/sandbox` protegida. Validado localmente com `uname`, `node`, `pnpm`, `git`, `rg` e `opencode --version`. O sandbox virou um Worker separado (`factory/sandbox-worker`), chamado por service binding.
+> **Status (2026-12-12):** primeiro slice implementado: imagem Node 24 + pnpm + git + ripgrep + OpenCode 1.19.6, Durable Object `Sandbox` com `exec()` e rota `/sandbox` protegida. O sandbox virou um Worker separado (`factory/sandbox-worker`), chamado por service binding. Segundo slice: o `GitGateway` intercepta `github.com`, injeta o token de instalação apenas nas requisições de clone do repositório configurado e o `Sandbox.clone()` cria a branch isolada; push e outros repositórios recebem 403. Validado localmente com Docker: clone autenticado, token ausente do container, push bloqueado.
 
 - **Objetivo:** um agente escrever código na Cloudflare, em branch isolada.
 - **Entregáveis:** imagem com Node 24, pnpm, git, rg, Chromium; Sandbox DO; Implementador; token GitHub escopado; pausa por cota; orçamento por run.
