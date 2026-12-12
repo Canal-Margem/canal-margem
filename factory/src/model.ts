@@ -28,6 +28,15 @@ export function criarExecutorOpenCode(env: Env, storage: DurableObjectStorage): 
       storage,
       config: {
         model: MODELO_PADRAO,
+        default_agent: 'revisor',
+        agents: {
+          revisor: {
+            description: 'Revisor da fábrica: responde em texto, sem executar ferramentas',
+            mode: 'primary',
+            steps: 1,
+            permissions: [{ action: 'tool.use', resource: '*', effect: 'deny' }],
+          },
+        },
         ...(env.OPENCODE_API_KEY
           ? {
               providers: {
@@ -43,20 +52,28 @@ export function criarExecutorOpenCode(env: Env, storage: DurableObjectStorage): 
   return {
     async executar(prompt) {
       const opencode = await abrir();
-      const sessao = await opencode.sessions.create({
-        location: { directory: '/workspace' },
-      });
-      const inicio = Date.now();
-      const resultado = await opencode.sessions.generate({
-        sessionID: sessao.id,
-        prompt,
-      });
+      let ultimo: ResultadoModelo = { texto: '', tokens: 0, minutos: 0 };
 
-      return {
-        texto: resultado.text,
-        tokens: resultado.tokens.input + resultado.tokens.output + resultado.tokens.reasoning,
-        minutos: (Date.now() - inicio) / 60_000,
-      };
+      // Resposta vazia acontece de forma intermitente; tenta de novo antes de falhar.
+      for (let tentativa = 0; tentativa < 2; tentativa += 1) {
+        const sessao = await opencode.sessions.create({
+          location: { directory: '/workspace' },
+        });
+        const inicio = Date.now();
+        const resultado = await opencode.sessions.generate({
+          sessionID: sessao.id,
+          prompt,
+        });
+
+        ultimo = {
+          texto: resultado.text.trim(),
+          tokens: resultado.tokens.input + resultado.tokens.output + resultado.tokens.reasoning,
+          minutos: (Date.now() - inicio) / 60_000,
+        };
+        if (ultimo.texto) return ultimo;
+      }
+
+      throw new Error(`modelo respondeu vazio após 2 tentativas (tokens: ${ultimo.tokens})`);
     },
   };
 }
