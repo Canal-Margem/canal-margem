@@ -13,7 +13,7 @@
     "build": "pnpm check && astro build",
     "preview": "astro preview",
     "deploy": "wrangler deploy",
-    "check": "biome check . && node scripts/check-markdown-html.mjs && astro check && tsc -p factory/tsconfig.json",
+    "check": "biome check . && node scripts/check-markdown-html.mjs && astro check && tsc -p factory/tsconfig.json && tsc -p factory/sandbox-worker/tsconfig.json",
     "astro": "astro",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",

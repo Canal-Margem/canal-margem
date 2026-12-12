@@ -64,7 +64,25 @@ function jobsFalso() {
 }
 
 function ambiente(banco: D1Database, extra: Partial<Env> = {}): Env {
-  return { DB: banco, JOBS: jobsFalso().namespace, SANDBOX: jobsFalso().namespace, ...extra };
+  return {
+    DB: banco,
+    JOBS: jobsFalso().namespace,
+    SANDBOX: fetcherFalso().fetcher,
+    ...extra,
+  };
+}
+
+function fetcherFalso() {
+  const chamadas: Array<{ url: string; init?: RequestInit }> = [];
+  const fetcher = {
+    async fetch(url: string, init?: RequestInit) {
+      chamadas.push({ url, init });
+      return new Response(JSON.stringify({ exitCode: 0, stdout: '', stderr: '' }), {
+        headers: { 'content-type': 'application/json' },
+      });
+    },
+  } as unknown as Fetcher;
+  return { fetcher, chamadas };
 }
 
 async function assinarGithub(segredo: string, corpo: string): Promise<string> {
@@ -182,16 +200,17 @@ describe('rota do sandbox', () => {
 
   it('encaminha para o container da tarefa', async () => {
     const { banco } = bancoFalso();
-    const sandbox = jobsFalso();
+    const sandbox = fetcherFalso();
     const resposta = await executar(
       banco,
-      { STATUS_TOKEN: 'x', SANDBOX: sandbox.namespace },
+      { STATUS_TOKEN: 'x', SANDBOX: sandbox.fetcher },
       { tarefa: 'job-1', argv: ['uname'] },
       { authorization: 'Bearer x' },
     );
 
     expect(resposta.status).toBe(200);
-    expect(sandbox.chamadas[0]?.name).toBe('job-1');
+    expect(sandbox.chamadas[0]?.url).toContain('/exec');
+    expect(String(sandbox.chamadas[0]?.init?.body)).toContain('job-1');
   });
 });
 
