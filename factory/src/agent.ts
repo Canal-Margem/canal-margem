@@ -140,7 +140,10 @@ export class JobAgent implements DurableObject {
         return Response.json(await this.lerTarefa());
       }
       if (request.method === 'POST' && url.pathname === '/spike') {
-        const resultado = await this.executor.executar('Responda apenas com a palavra: ok');
+        const corpo = (await request.json().catch(() => ({}))) as { prompt?: string };
+        const resultado = await this.executor.executar(
+          corpo.prompt ?? 'Responda apenas com a palavra: ok',
+        );
         return Response.json({ ok: true, ...resultado });
       }
       return Response.json({ error: 'rota_desconhecida' }, { status: 404 });
