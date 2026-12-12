@@ -92,6 +92,8 @@ Estrutura:
 - `factory/src/controls.ts`: kill switch e controles operacionais.
 - `factory/src/observability.ts`: log estruturado e trilha de auditoria.
 - `factory/src/github-auth.ts`: JWT RS256 do GitHub App e token de instalação com cache.
+- `factory/src/sandbox.ts`: Durable Object `Sandbox`, que roda comandos no Container Linux.
+- `factory/sandbox/Dockerfile`: imagem do sandbox (Node 24, pnpm, git e ripgrep).
 - `factory/migrations/`: schema D1 (`jobs`, `events`, `approvals`, `usage_snapshots`, `audit`, `controls`, `stage_events`, `runs`, `artifacts`).
 
 ### Rodar localmente

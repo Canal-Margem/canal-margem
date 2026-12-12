@@ -64,7 +64,7 @@ function jobsFalso() {
 }
 
 function ambiente(banco: D1Database, extra: Partial<Env> = {}): Env {
-  return { DB: banco, JOBS: jobsFalso().namespace, ...extra };
+  return { DB: banco, JOBS: jobsFalso().namespace, SANDBOX: jobsFalso().namespace, ...extra };
 }
 
 async function assinarGithub(segredo: string, corpo: string): Promise<string> {
@@ -139,6 +139,59 @@ describe('rotas básicas', () => {
     const { banco } = bancoFalso();
     const resposta = await worker.fetch(pedido('/nada'), ambiente(banco));
     expect(resposta.status).toBe(404);
+  });
+});
+
+describe('rota do sandbox', () => {
+  function executar(
+    banco: D1Database,
+    extra: Partial<Env>,
+    corpo: unknown,
+    headers: Record<string, string> = {},
+  ): Promise<Response> {
+    return worker.fetch(
+      pedido('/sandbox', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', ...headers },
+        body: JSON.stringify(corpo),
+      }),
+      ambiente(banco, extra),
+    );
+  }
+
+  it('exige STATUS_TOKEN configurado', async () => {
+    const { banco } = bancoFalso();
+    expect((await executar(banco, {}, { argv: ['uname'] })).status).toBe(503);
+  });
+
+  it('rejeita sem token', async () => {
+    const { banco } = bancoFalso();
+    expect((await executar(banco, { STATUS_TOKEN: 'x' }, { argv: ['uname'] })).status).toBe(401);
+  });
+
+  it('exige o nome da tarefa', async () => {
+    const { banco } = bancoFalso();
+    const resposta = await executar(
+      banco,
+      { STATUS_TOKEN: 'x' },
+      { argv: ['uname'] },
+      { authorization: 'Bearer x' },
+    );
+    expect(resposta.status).toBe(400);
+  });
+
+  it('encaminha para o container da tarefa', async () => {
+    const { banco } = bancoFalso();
+    const sandbox = jobsFalso();
+    const resposta = await executar(
+      banco,
+      { STATUS_TOKEN: 'x', SANDBOX: sandbox.namespace },
+      { tarefa: 'job-1', argv: ['uname'] },
+      { authorization: 'Bearer x' },
+    );
+
+    expect(resposta.status).toBe(200);
+    expect(sandbox.chamadas[0]?.name).toBe('job-1');
   });
 });
 

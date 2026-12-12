@@ -169,7 +169,7 @@ jobs:
     needs: testes
     if: ${{ startsWith(github.ref_name, 'fabrica-') && (github.event_name == 'release' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     environment:
       name: production
       url: https://fabrica.canalmargem.com.br
