@@ -153,6 +153,31 @@ describe('interpretação do veredito', () => {
     );
     expect(resultado?.bloqueios).toHaveLength(1);
   });
+
+  it('aceita o protocolo de texto', () => {
+    const texto = [
+      'STATUS: mudancas',
+      'RESUMO: Falta tratar erro.',
+      'BLOQUEIOS:',
+      '- src/a.ts:2 | erro não tratado | linha 2 sem try',
+      'PERGUNTAS:',
+      '- O retry é necessário?',
+    ].join('\n');
+
+    expect(interpretarVeredito(texto)).toEqual({
+      status: 'mudancas',
+      resumo: 'Falta tratar erro.',
+      bloqueios: [
+        { arquivo: 'src/a.ts', linha: 2, motivo: 'erro não tratado', evidencia: 'linha 2 sem try' },
+      ],
+      perguntas: ['O retry é necessário?'],
+    });
+  });
+
+  it('rejeita texto sem STATUS ou RESUMO', () => {
+    expect(interpretarVeredito('Apenas uma opinião solta.')).toBeNull();
+    expect(interpretarVeredito('STATUS: aprovado')).toBeNull();
+  });
 });
 
 describe('revisarPullRequest', () => {
