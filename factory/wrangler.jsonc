@@ -14,25 +14,15 @@
   "observability": {
     "enabled": true
   },
-  "containers": [
-    {
-      "class_name": "Sandbox",
-      "scheduling_policy": "durable_object",
-      "images": {
-        "base": { "dockerfile": "./sandbox/Dockerfile" }
-      }
-    }
-  ],
   "durable_objects": {
-    "bindings": [
-      { "name": "JOBS", "class_name": "JobAgent" },
-      { "name": "SANDBOX", "class_name": "Sandbox" }
-    ]
+    "bindings": [{ "name": "JOBS", "class_name": "JobAgent" }]
   },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["JobAgent"] },
-    { "tag": "v2", "new_sqlite_classes": ["Sandbox"] }
+    { "tag": "v2", "new_sqlite_classes": ["Sandbox"] },
+    { "tag": "v3", "deleted_classes": ["Sandbox"] }
   ],
+  "services": [{ "binding": "SANDBOX", "service": "canal-margem-fabrica-sandbox" }],
   "d1_databases": [
     {
       "binding": "DB",

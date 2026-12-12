@@ -196,6 +196,11 @@ jobs:
           node-version-file: .nvmrc
       - name: Instalar dependências pelo lockfile
         run: pnpm install --frozen-lockfile
+      - name: Publicar Worker do sandbox
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm exec wrangler deploy --config factory/sandbox-worker/wrangler.jsonc
       - name: Publicar Worker da fábrica
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

@@ -3,9 +3,8 @@ import { resumir, tratarInteracaoDiscord } from './discord';
 import type { Env } from './env';
 import { tratarWebhookGithub } from './github';
 import { compararSegredo, json } from './http';
-import { Sandbox } from './sandbox';
 
-export { JobAgent, Sandbox };
+export { JobAgent };
 
 export default {
   async fetch(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
@@ -60,8 +59,7 @@ export default {
       const tarefa = pedido.tarefa?.trim();
       if (!tarefa) return json({ error: 'tarefa_obrigatoria' }, 400);
 
-      const stub = env.SANDBOX.get(env.SANDBOX.idFromName(tarefa));
-      return stub.fetch('https://sandbox/exec', {
+      return env.SANDBOX.fetch('https://sandbox/exec', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: corpo,
