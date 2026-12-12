@@ -1,18 +1,21 @@
-import { DurableObject } from 'cloudflare:workers';
+import { DurableObject, WorkerEntrypoint } from 'cloudflare:workers';
 
 /**
  * Worker do sandbox: um Container Linux por tarefa, sem rota pública.
  *
  * O Worker da fábrica chama este Worker por service binding. Nenhum segredo é
- * guardado aqui; a credencial de modelo e de repositório é injetada na saída
- * HTTP pelo Worker chamador quando o Implementador entrar.
+ * guardado aqui: o token do GitHub chega por requisição, fica apenas na memória
+ * do Durable Object e é injetado nas requisições HTTPS de saída pelo entrypoint
+ * `GitGateway`. O container nunca vê o token.
  */
 
 type Env = Record<string, unknown>;
 
 const TEMPO_INATIVIDADE_MS = 10 * 60 * 1000;
 const TEMPO_COMANDO_MS = 2 * 60 * 1000;
+const TEMPO_CLONE_MS = 5 * 60 * 1000;
 const LIMITE_SAIDA = 200_000;
+const CA_DOS_CONTAINERS = '/etc/cloudflare/certs/cloudflare-containers-ca.crt';
 
 export interface ResultadoComando {
   exitCode: number;
@@ -27,12 +30,60 @@ interface PedidoExec {
   env?: Record<string, string>;
 }
 
+interface PropsGitGateway {
+  repo: string;
+  token: string;
+}
+
+interface PedidoClone {
+  tarefa: string;
+  repo: string;
+  token: string;
+  dir?: string;
+  branch?: string;
+  depth?: number;
+}
+
+export interface ResultadoClone {
+  clone: ResultadoComando;
+  checkout: ResultadoComando | null;
+}
+
+interface StubSandbox {
+  exec(
+    argv: string[],
+    cwd?: string,
+    env?: Record<string, string>,
+    timeoutMs?: number,
+  ): Promise<ResultadoComando>;
+  clone(pedido: PedidoClone): Promise<ResultadoClone>;
+}
+
 interface Exportacoes {
-  Sandbox: {
-    getByName(nome: string): {
-      exec(argv: string[], cwd?: string, env?: Record<string, string>): Promise<ResultadoComando>;
-    };
-  };
+  Sandbox: { getByName(nome: string): StubSandbox };
+  GitGateway: (opcoes?: { props?: PropsGitGateway }) => Fetcher;
+}
+
+const REPO_VALIDO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+const DIR_VALIDO = /^\/workspace(\/[\w.-]+)+$/;
+const BRANCH_VALIDA = /^[A-Za-z0-9._/-]+$/;
+
+function erroNoClone(pedido: Partial<PedidoClone>): string | null {
+  if (!pedido.tarefa?.trim()) return 'tarefa_obrigatoria';
+  if (!pedido.repo || !REPO_VALIDO.test(pedido.repo)) return 'repo_invalido';
+  if (!pedido.token) return 'token_obrigatorio';
+  if (pedido.dir !== undefined && !DIR_VALIDO.test(pedido.dir)) return 'dir_invalido';
+  if (
+    pedido.branch !== undefined &&
+    (!BRANCH_VALIDA.test(pedido.branch) || pedido.branch.startsWith('-'))
+  )
+    return 'branch_invalida';
+  if (
+    pedido.depth !== undefined &&
+    (!Number.isInteger(pedido.depth) || pedido.depth < 1 || pedido.depth > 100)
+  )
+    return 'depth_invalido';
+  return null;
 }
 
 function cortarSaida(texto: string): string {
@@ -54,6 +105,7 @@ export class Sandbox extends DurableObject<Env> {
     argv: string[],
     cwd = '/workspace',
     env: Record<string, string> = {},
+    timeoutMs = TEMPO_COMANDO_MS,
   ): Promise<ResultadoComando> {
     await this.iniciar();
     const container = this.ctx.container;
@@ -65,7 +117,7 @@ export class Sandbox extends DurableObject<Env> {
       timer = setTimeout(() => {
         (processo as { kill?: () => void }).kill?.();
         rejeitar(new Error('comando excedeu o tempo limite'));
-      }, TEMPO_COMANDO_MS);
+      }, timeoutMs);
     });
 
     try {
@@ -80,6 +132,43 @@ export class Sandbox extends DurableObject<Env> {
     } finally {
       if (timer !== undefined) clearTimeout(timer);
     }
+  }
+
+  /**
+   * Clona o repositório em `dir` sem entregar o token ao container.
+   *
+   * O Git fala com `github.com`, que é interceptado pelo `GitGateway`; o
+   * gateway valida o caminho e injeta a credencial na requisição de saída.
+   */
+  async clone(pedido: PedidoClone): Promise<ResultadoClone> {
+    const dir = pedido.dir ?? '/workspace/repo';
+    const depth = pedido.depth ?? 1;
+
+    await this.iniciar();
+    const container = this.ctx.container;
+    if (!container) throw new Error('container não configurado');
+
+    const gateway = (this.ctx.exports as unknown as Exportacoes).GitGateway({
+      props: { repo: pedido.repo, token: pedido.token },
+    });
+    await container.interceptOutboundHttps('github.com', gateway);
+
+    await this.exec(['rm', '-rf', dir]);
+
+    const env = { GIT_SSL_CAINFO: CA_DOS_CONTAINERS, GIT_TERMINAL_PROMPT: '0' };
+    const clone = await this.exec(
+      ['git', 'clone', '--depth', String(depth), `https://github.com/${pedido.repo}.git`, dir],
+      '/workspace',
+      env,
+      TEMPO_CLONE_MS,
+    );
+
+    let checkout: ResultadoComando | null = null;
+    if (clone.exitCode === 0 && pedido.branch) {
+      checkout = await this.exec(['git', '-C', dir, 'switch', '-c', pedido.branch], dir, env);
+    }
+
+    return { clone, checkout };
   }
 
   private async iniciar(): Promise<void> {
@@ -104,10 +193,66 @@ export class Sandbox extends DurableObject<Env> {
   }
 }
 
+/**
+ * Entrypoint que recebe as requisições HTTPS do container para `github.com`.
+ *
+ * Aceita apenas as requisições que baixam o repositório configurado e injeta a
+ * credencial. Push (`git-receive-pack`) e qualquer outro repositório ou rota
+ * recebem 403, mesmo que o token tenha permissão maior.
+ */
+export class GitGateway extends WorkerEntrypoint<Env, PropsGitGateway> {
+  async fetch(request: Request): Promise<Response> {
+    const { repo, token } = this.ctx.props ?? {};
+    if (!repo || !token) return new Response('Forbidden', { status: 403 });
+
+    const url = new URL(request.url);
+    const caminho = `/${repo}.git`;
+    const buscaRepositorio =
+      (request.method === 'GET' &&
+        url.pathname === `${caminho}/info/refs` &&
+        url.search === '?service=git-upload-pack') ||
+      (request.method === 'POST' && url.pathname === `${caminho}/git-upload-pack`);
+
+    if (url.hostname !== 'github.com' || !buscaRepositorio) {
+      return new Response('Forbidden', { status: 403 });
+    }
+
+    const headers = new Headers(request.headers);
+    headers.set('Authorization', `Basic ${btoa(`x-access-token:${token}`)}`);
+
+    return fetch(new Request(request, { headers }));
+  }
+}
+
 export default {
   async fetch(request: Request, _env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
-    if (request.method !== 'POST' || url.pathname !== '/exec') {
+    if (request.method !== 'POST') {
+      return Response.json({ error: 'rota_desconhecida' }, { status: 404 });
+    }
+
+    const exportacoes = ctx.exports as unknown as Exportacoes;
+
+    if (url.pathname === '/clone') {
+      const pedido = (await request.json()) as Partial<PedidoClone>;
+      const problema = erroNoClone(pedido);
+      if (problema) return Response.json({ error: problema }, { status: 400 });
+
+      const sandbox = exportacoes.Sandbox.getByName((pedido.tarefa as string).trim());
+      try {
+        return Response.json(await sandbox.clone(pedido as PedidoClone));
+      } catch (falha) {
+        return Response.json(
+          {
+            error: 'falha_no_clone',
+            detalhe: falha instanceof Error ? falha.message : String(falha),
+          },
+          { status: 500 },
+        );
+      }
+    }
+
+    if (url.pathname !== '/exec') {
       return Response.json({ error: 'rota_desconhecida' }, { status: 404 });
     }
 
@@ -119,7 +264,7 @@ export default {
       return Response.json({ error: 'argv_obrigatorio' }, { status: 400 });
     }
 
-    const sandbox = (ctx.exports as unknown as Exportacoes).Sandbox.getByName(pedido.tarefa.trim());
+    const sandbox = exportacoes.Sandbox.getByName(pedido.tarefa.trim());
 
     try {
       return Response.json(await sandbox.exec(pedido.argv, pedido.cwd, pedido.env));
