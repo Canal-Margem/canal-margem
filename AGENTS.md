@@ -46,6 +46,12 @@ Regras que valem para qualquer agente:
 - **GitHub:** use sempre a conta `Acauhi99`. Confirme com `gh auth status` antes de qualquer operação.
 - Se a CLI estiver em outra conta, troque antes de agir; nunca execute operação de escrita na conta errada.
 
+## Higiene de recursos
+
+Pare o que você iniciou assim que deixar de ser necessário: `wrangler dev` (com a árvore de `workerd`), containers Docker de teste e shells em background. Matar só o processo que escuta a porta deixa a árvore viva e ela recria os filhos.
+
+Não interrompa recurso que ainda sustenta uma etapa em andamento: durante uma rodada do Implementador, o container do sandbox guarda `/workspace` entre clone, agente, diff, push e PR, e o Durable Object guarda o estado do job. O `setInactivityTimeout` recolhe containers ociosos sozinho; antes de apagar um container de aplicação, confirme que nenhum deployment o usa.
+
 ## Autonomia e autorização
 
 O trabalho dentro do escopo do card é autônomo, incluindo commits, push de branch,
