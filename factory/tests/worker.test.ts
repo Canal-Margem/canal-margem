@@ -283,6 +283,75 @@ describe('rota de clone do sandbox', () => {
   });
 });
 
+describe('rota de agente do sandbox', () => {
+  function rodar(
+    banco: D1Database,
+    extra: Partial<Env>,
+    corpo: unknown,
+    headers: Record<string, string> = {},
+  ): Promise<Response> {
+    return worker.fetch(
+      pedido('/sandbox/agent', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', ...headers },
+        body: JSON.stringify(corpo),
+      }),
+      ambiente(banco, extra),
+    );
+  }
+
+  it('exige STATUS_TOKEN configurado', async () => {
+    const { banco } = bancoFalso();
+    expect((await rodar(banco, {}, { tarefa: 'job-1', prompt: 'x' })).status).toBe(503);
+  });
+
+  it('rejeita sem token', async () => {
+    const { banco } = bancoFalso();
+    expect(
+      (await rodar(banco, { STATUS_TOKEN: 'x' }, { tarefa: 'job-1', prompt: 'x' })).status,
+    ).toBe(401);
+  });
+
+  it('exige o prompt', async () => {
+    const { banco } = bancoFalso();
+    const resposta = await rodar(
+      banco,
+      { STATUS_TOKEN: 'x' },
+      { tarefa: 'job-1' },
+      { authorization: 'Bearer x' },
+    );
+    expect(resposta.status).toBe(400);
+  });
+
+  it('devolve 503 quando a chave do modelo não está configurada', async () => {
+    const { banco } = bancoFalso();
+    const resposta = await rodar(
+      banco,
+      { STATUS_TOKEN: 'x' },
+      { tarefa: 'job-1', prompt: 'x' },
+      { authorization: 'Bearer x' },
+    );
+    expect(resposta.status).toBe(503);
+  });
+
+  it('encaminha com a chave do modelo da fábrica, ignorando o token do chamador', async () => {
+    const { banco } = bancoFalso();
+    const sandbox = fetcherFalso();
+    const resposta = await rodar(
+      banco,
+      { STATUS_TOKEN: 'x', OPENCODE_API_KEY: 'chave_interna', SANDBOX_WORKER: sandbox.fetcher },
+      { tarefa: 'job-1', prompt: 'implemente', token: 'token_do_chamador' },
+      { authorization: 'Bearer x' },
+    );
+
+    expect(resposta.status).toBe(200);
+    expect(sandbox.chamadas[0]?.url).toContain('/agent');
+    const corpo = String(sandbox.chamadas[0]?.init?.body);
+    expect(corpo).toContain('chave_interna');
+    expect(corpo).not.toContain('token_do_chamador');
+  });
+});
+
 describe('webhook do GitHub', () => {
   const segredo = 'segredo-de-teste';
 
