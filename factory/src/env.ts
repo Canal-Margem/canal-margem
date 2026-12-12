@@ -1,7 +1,7 @@
 export interface Env {
   DB: D1Database;
   JOBS: DurableObjectNamespace;
-  SANDBOX: Fetcher;
+  SANDBOX_WORKER: Fetcher;
   ARTIFACTS?: R2Bucket;
   GITHUB_APP_ID?: string;
   GITHUB_APP_PRIVATE_KEY?: string;

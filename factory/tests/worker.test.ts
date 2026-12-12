@@ -67,7 +67,7 @@ function ambiente(banco: D1Database, extra: Partial<Env> = {}): Env {
   return {
     DB: banco,
     JOBS: jobsFalso().namespace,
-    SANDBOX: fetcherFalso().fetcher,
+    SANDBOX_WORKER: fetcherFalso().fetcher,
     ...extra,
   };
 }
@@ -203,7 +203,7 @@ describe('rota do sandbox', () => {
     const sandbox = fetcherFalso();
     const resposta = await executar(
       banco,
-      { STATUS_TOKEN: 'x', SANDBOX: sandbox.fetcher },
+      { STATUS_TOKEN: 'x', SANDBOX_WORKER: sandbox.fetcher },
       { tarefa: 'job-1', argv: ['uname'] },
       { authorization: 'Bearer x' },
     );
