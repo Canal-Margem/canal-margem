@@ -848,7 +848,7 @@ Cada etapa termina com evidência. Nenhuma etapa começa antes da anterior estar
 
 ### Etapa 3 — Planejamento e revisão remota
 
-> **Status (2026-12-11):** runtime do modelo no Durable Object e Revisor de Código implementados no PR #50, publicados pela release `fabrica-2026.12.11.5` (deploy do Worker via CD). O check `agent/review` é criado pelo Worker quando roda; a revisão automática está atrás do controle D1 `revisao_automatica` (ausente = desligada). Ainda pendentes: Planejador, Revisor Editorial e o check `agent/editorial`.
+> **Status (2026-12-11):** runtime do modelo no Durable Object e Revisor de Código implementados no [PR #50](https://github.com/Canal-Margem/canal-margem/pull/50), publicados pela [release `fabrica-2026.12.11.5`](https://github.com/Canal-Margem/canal-margem/releases/tag/fabrica-2026.12.11.5) (deploy do Worker via CD). O check `agent/review` é criado pelo Worker quando roda; a revisão automática está atrás do controle D1 `revisao_automatica` (lido em `factory/src/github.ts`, definido em `factory/src/controls.ts`; ausente = desligada). Ainda pendentes: Planejador, Revisor Editorial, check `agent/editorial` e a cópia pinada das skills.
 
 - **Objetivo:** planejar sem shell e revisar PR de forma independente.
 - **Entregáveis:** Planejador; Revisor de Código em `@opencode/sdk/workerd`; Revisor Editorial; checks `agent/review` e `agent/editorial`; cópia pinada das skills.
