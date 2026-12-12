@@ -64,7 +64,7 @@ function jobsFalso() {
 }
 
 function ambiente(banco: D1Database, extra: Partial<Env> = {}): Env {
-  return { DB: banco, JOBS: jobsFalso().namespace, ...extra };
+  return { DB: banco, JOBS: jobsFalso().namespace, SANDBOX: jobsFalso().namespace, ...extra };
 }
 
 async function assinarGithub(segredo: string, corpo: string): Promise<string> {

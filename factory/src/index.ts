@@ -3,8 +3,9 @@ import { resumir, tratarInteracaoDiscord } from './discord';
 import type { Env } from './env';
 import { tratarWebhookGithub } from './github';
 import { compararSegredo, json } from './http';
+import { Sandbox } from './sandbox';
 
-export { JobAgent };
+export { JobAgent, Sandbox };
 
 export default {
   async fetch(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
@@ -35,6 +36,21 @@ export default {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: corpo,
+      });
+    }
+
+    if (request.method === 'POST' && url.pathname === '/sandbox') {
+      const autorizado = compararSegredo(
+        env.STATUS_TOKEN,
+        request.headers.get('authorization')?.replace(/^Bearer\s+/i, '') ?? null,
+      );
+      if (env.STATUS_TOKEN && !autorizado) return json({ error: 'nao_autorizado' }, 401);
+
+      const stub = env.SANDBOX.get(env.SANDBOX.idFromName('default'));
+      return stub.fetch('https://sandbox/exec', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: await request.text(),
       });
     }
 
