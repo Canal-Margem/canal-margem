@@ -22,7 +22,7 @@
     { "tag": "v2", "new_sqlite_classes": ["Sandbox"] },
     { "tag": "v3", "deleted_classes": ["Sandbox"] }
   ],
-  "services": [{ "binding": "SANDBOX", "service": "canal-margem-fabrica-sandbox" }],
+  "services": [{ "binding": "SANDBOX_WORKER", "service": "canal-margem-fabrica-sandbox" }],
   "d1_databases": [
     {
       "binding": "DB",

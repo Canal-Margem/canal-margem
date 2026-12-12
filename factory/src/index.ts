@@ -59,7 +59,7 @@ export default {
       const tarefa = pedido.tarefa?.trim();
       if (!tarefa) return json({ error: 'tarefa_obrigatoria' }, 400);
 
-      return env.SANDBOX.fetch('https://sandbox/exec', {
+      return env.SANDBOX_WORKER.fetch('https://sandbox/exec', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: corpo,
