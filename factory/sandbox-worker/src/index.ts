@@ -14,8 +14,10 @@ type Env = Record<string, unknown>;
 const TEMPO_INATIVIDADE_MS = 10 * 60 * 1000;
 const TEMPO_COMANDO_MS = 2 * 60 * 1000;
 const TEMPO_CLONE_MS = 5 * 60 * 1000;
+const TEMPO_AGENTE_MS = 20 * 60 * 1000;
 const LIMITE_SAIDA = 200_000;
 const CA_DOS_CONTAINERS = '/etc/cloudflare/certs/cloudflare-containers-ca.crt';
+const MODELO_PADRAO = 'opencode-go/deepseek-v4.1-flash';
 
 export interface ResultadoComando {
   exitCode: number;
@@ -33,6 +35,18 @@ interface PedidoExec {
 interface PropsGitGateway {
   repo: string;
   token: string;
+}
+
+interface PropsModelGateway {
+  token: string;
+}
+
+interface PedidoAgente {
+  tarefa: string;
+  token: string;
+  prompt: string;
+  modelo?: string;
+  passos?: number;
 }
 
 interface PedidoClone {
@@ -57,16 +71,32 @@ interface StubSandbox {
     timeoutMs?: number,
   ): Promise<ResultadoComando>;
   clone(pedido: PedidoClone): Promise<ResultadoClone>;
+  agente(pedido: PedidoAgente): Promise<ResultadoComando>;
 }
 
 interface Exportacoes {
   Sandbox: { getByName(nome: string): StubSandbox };
   GitGateway: (opcoes?: { props?: PropsGitGateway }) => Fetcher;
+  ModelGateway: (opcoes?: { props?: PropsModelGateway }) => Fetcher;
 }
 
 const REPO_VALIDO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 const DIR_VALIDO = /^\/workspace(\/[\w.-]+)+$/;
 const BRANCH_VALIDA = /^[A-Za-z0-9._/-]+$/;
+const MODELO_VALIDO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+
+function erroNoAgente(pedido: Partial<PedidoAgente>): string | null {
+  if (!pedido.tarefa?.trim()) return 'tarefa_obrigatoria';
+  if (!pedido.token) return 'token_obrigatorio';
+  if (!pedido.prompt?.trim()) return 'prompt_obrigatorio';
+  if (pedido.modelo !== undefined && !MODELO_VALIDO.test(pedido.modelo)) return 'modelo_invalido';
+  if (
+    pedido.passos !== undefined &&
+    (!Number.isInteger(pedido.passos) || pedido.passos < 1 || pedido.passos > 200)
+  )
+    return 'passos_invalidos';
+  return null;
+}
 
 function erroNoClone(pedido: Partial<PedidoClone>): string | null {
   if (!pedido.tarefa?.trim()) return 'tarefa_obrigatoria';
@@ -171,6 +201,64 @@ export class Sandbox extends DurableObject<Env> {
     return { clone, checkout };
   }
 
+  /**
+   * Roda o OpenCode no repositório com a chave do Go injetada na saída.
+   *
+   * A configuração fica fora do repositório (`/workspace/opencode.json`) para
+   * não poluir o diff. A chave real nunca entra no container: o `ModelGateway`
+   * substitui a credencial nas requisições para `opencode.ai`.
+   */
+  async agente(pedido: PedidoAgente): Promise<ResultadoComando> {
+    await this.iniciar();
+    const container = this.ctx.container;
+    if (!container) throw new Error('container não configurado');
+
+    const gateway = (this.ctx.exports as unknown as Exportacoes).ModelGateway({
+      props: { token: pedido.token },
+    });
+    await container.interceptOutboundHttps('opencode.ai', gateway);
+
+    const modelo = pedido.modelo ?? MODELO_PADRAO;
+    const config = {
+      $schema: 'https://opencode.ai/config.json',
+      model: modelo,
+      provider: { 'opencode-go': { options: { apiKey: 'injetado-pelo-worker' } } },
+      agent: { implementador: { mode: 'primary', steps: pedido.passos ?? 40 } },
+    };
+
+    const escrita = await this.exec(
+      ['bash', '-lc', 'printf %s "$OPENCODE_CONFIG_JSON" > /workspace/opencode.json'],
+      '/workspace',
+      { OPENCODE_CONFIG_JSON: JSON.stringify(config) },
+    );
+    if (escrita.exitCode !== 0) return escrita;
+
+    return this.exec(
+      [
+        'opencode',
+        'run',
+        '--model',
+        modelo,
+        '--agent',
+        'implementador',
+        '--auto',
+        '--pure',
+        pedido.prompt,
+      ],
+      '/workspace/repo',
+      {
+        OPENCODE_CONFIG: '/workspace/opencode.json',
+        OPENCODE_API_KEY: 'injetado-pelo-worker',
+        OPENCODE_DISABLE_PROJECT_CONFIG: '1',
+        OPENCODE_DISABLE_AUTOUPDATE: '1',
+        OPENCODE_DISABLE_LSP_DOWNLOAD: '1',
+        NODE_EXTRA_CA_CERTS: CA_DOS_CONTAINERS,
+        HOME: '/workspace',
+      },
+      TEMPO_AGENTE_MS,
+    );
+  }
+
   private async iniciar(): Promise<void> {
     const container = this.ctx.container;
     if (!container) throw new Error('container não configurado');
@@ -224,6 +312,29 @@ export class GitGateway extends WorkerEntrypoint<Env, PropsGitGateway> {
   }
 }
 
+/**
+ * Entrypoint que injeta a chave do OpenCode Go nas requisições do modelo.
+ *
+ * Só aceita o host `opencode.ai` e caminhos de inferência do Go. Qualquer outra
+ * rota recebe 403, então a chave não serve como credencial geral.
+ */
+export class ModelGateway extends WorkerEntrypoint<Env, PropsModelGateway> {
+  async fetch(request: Request): Promise<Response> {
+    const { token } = this.ctx.props ?? {};
+    if (!token) return new Response('Forbidden', { status: 403 });
+
+    const url = new URL(request.url);
+    if (url.hostname !== 'opencode.ai' || !url.pathname.startsWith('/inference/go/')) {
+      return new Response('Forbidden', { status: 403 });
+    }
+
+    const headers = new Headers(request.headers);
+    headers.set('Authorization', `Bearer ${token}`);
+
+    return fetch(new Request(request, { headers }));
+  }
+}
+
 export default {
   async fetch(request: Request, _env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
@@ -245,6 +356,25 @@ export default {
         return Response.json(
           {
             error: 'falha_no_clone',
+            detalhe: falha instanceof Error ? falha.message : String(falha),
+          },
+          { status: 500 },
+        );
+      }
+    }
+
+    if (url.pathname === '/agent') {
+      const pedido = (await request.json()) as Partial<PedidoAgente>;
+      const problema = erroNoAgente(pedido);
+      if (problema) return Response.json({ error: problema }, { status: 400 });
+
+      const sandbox = exportacoes.Sandbox.getByName((pedido.tarefa as string).trim());
+      try {
+        return Response.json(await sandbox.agente(pedido as PedidoAgente));
+      } catch (falha) {
+        return Response.json(
+          {
+            error: 'falha_no_agente',
             detalhe: falha instanceof Error ? falha.message : String(falha),
           },
           { status: 500 },
