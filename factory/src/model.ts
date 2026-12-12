@@ -33,7 +33,7 @@ export function criarExecutorOpenCode(env: Env, storage: DurableObjectStorage): 
           revisor: {
             description: 'Revisor da fábrica: responde em texto, sem executar ferramentas',
             mode: 'primary',
-            steps: 1,
+            steps: 4,
             permissions: [{ action: 'tool.use', resource: '*', effect: 'deny' }],
           },
         },
