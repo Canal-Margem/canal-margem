@@ -19,6 +19,7 @@ export interface Tarefa {
   id: string;
   repo: string;
   pullRequest: number;
+  issue: number | null;
   sha: string;
   stage: string;
   state: EstadoTarefa;
@@ -65,6 +66,7 @@ interface EntradaTarefa {
   id: string;
   repo: string;
   pullRequest: number;
+  issue?: number;
   sha: string;
   stage: string;
   failUntilAttempt: number;
@@ -100,6 +102,7 @@ function lerEntradaTarefa(valor: unknown): EntradaTarefa {
     id,
     repo,
     pullRequest,
+    issue: typeof valor.issue === 'number' && valor.issue > 0 ? Math.floor(valor.issue) : undefined,
     sha,
     stage: typeof valor.stage === 'string' && valor.stage ? valor.stage : 'echo',
     failUntilAttempt:
@@ -191,6 +194,7 @@ export class JobAgent implements DurableObject {
       id: entrada.id,
       repo: entrada.repo,
       pullRequest: entrada.pullRequest,
+      issue: entrada.issue ?? null,
       sha: entrada.sha,
       stage: entrada.stage,
       state: 'recebida',
@@ -207,6 +211,7 @@ export class JobAgent implements DurableObject {
     };
 
     tarefa.stage = entrada.stage;
+    if (entrada.issue) tarefa.issue = entrada.issue;
     if (entrada.failUntilAttempt > 0) tarefa.failUntilAttempt = entrada.failUntilAttempt;
     if (entrada.prompt) tarefa.prompt = entrada.prompt;
     if (entrada.budgetMinutes) tarefa.budgetMinutes = entrada.budgetMinutes;
@@ -452,12 +457,15 @@ export class JobAgent implements DurableObject {
     // Marca antes de enviar: uma falha depois perde o aviso, mas nunca duplica.
     await this.state.storage.put(chaveAviso, new Date().toISOString());
 
-    const prUrl = `https://github.com/${tarefa.repo}/pull/${tarefa.pullRequest}`;
+    const alvo = tarefa.issue
+      ? `https://github.com/${tarefa.repo}/issues/${tarefa.issue}`
+      : `https://github.com/${tarefa.repo}/pull/${tarefa.pullRequest}`;
+    const rotulo = tarefa.issue ? `#${tarefa.issue}` : `#${tarefa.pullRequest}`;
     const resposta = await fetch(url, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
-        content: `✅ Etapa \`${tarefa.stage}\` concluída: [${tarefa.repo}#${tarefa.pullRequest}](${prUrl}) (\`${tarefa.sha.slice(0, 12)}\`) — artefato \`${artifactKey}\``,
+        content: `✅ Etapa \`${tarefa.stage}\` concluída: [${tarefa.repo}${rotulo}](${alvo}) (\`${tarefa.sha.slice(0, 12)}\`) — artefato \`${artifactKey}\``,
         allowed_mentions: { parse: [] },
       }),
     });

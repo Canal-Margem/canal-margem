@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { JobAgent } from '../src/agent';
 import type { Env } from '../src/env';
-import { despacharTarefa } from '../src/orchestrator';
+import { despacharTarefa, idDaTarefa } from '../src/orchestrator';
 import { bancoFalso, estadoDoFalso, namespaceFalso, r2Falso } from './helpers/fakes';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -19,6 +19,11 @@ function montar(controles?: Map<string, string>) {
 }
 
 describe('orquestrador', () => {
+  it('usa a issue no id quando a tarefa vem de uma issue', () => {
+    expect(idDaTarefa({ repo: 'a/b', pullRequest: 0, issue: 5, sha: 'x' })).toBe('a/b#issue-5@x');
+    expect(idDaTarefa({ repo: 'a/b', pullRequest: 7, sha: 'x' })).toBe('a/b#7@x');
+  });
+
   it('leva o evento sintético até o DO, R2 e D1', async () => {
     const { env, banco, r2, jobs } = montar();
 

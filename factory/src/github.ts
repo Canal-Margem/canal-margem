@@ -1,4 +1,4 @@
-import { CONTROLE_REVISAO, lerControle } from './controls';
+import { CONTROLE_IMPLEMENTACAO, CONTROLE_REVISAO, lerControle } from './controls';
 import type { Env } from './env';
 import { hexParaBytes, json } from './http';
 import { notificarJobEnfileirado } from './notify';
@@ -6,11 +6,20 @@ import { despacharTarefa } from './orchestrator';
 import { STATUS_PROJETO, sincronizarCardSeguro } from './projects';
 
 const ACOES_DE_REVISAO = new Set(['opened', 'reopened', 'synchronize', 'ready_for_review']);
+const LABEL_IMPLEMENTAR = 'pronto-para-implementar';
 
 interface PayloadGithub {
   action?: string;
   repository?: { full_name?: string };
   pull_request?: { number?: number; merged?: boolean; head?: { sha?: string } };
+  issue?: {
+    number?: number;
+    title?: string;
+    body?: string | null;
+    updated_at?: string;
+    pull_request?: unknown;
+  };
+  label?: { name?: string };
 }
 
 /**
@@ -67,6 +76,7 @@ export async function tratarWebhookGithub(
   if (!novo) return json({ ok: true, duplicado: true });
 
   try {
+    if (tipo === 'issues') return await tratarIssue(env, payload, ctx);
     if (tipo !== 'pull_request') return json({ ok: true, ignorado: tipo });
 
     const numero = payload.pull_request?.number;
@@ -138,6 +148,56 @@ export async function tratarWebhookGithub(
     await env.DB.prepare('DELETE FROM events WHERE delivery = ?').bind(delivery).run();
     throw erro;
   }
+}
+
+/**
+ * Dispara o Implementador quando o Planejador marca a issue como
+ * `pronto-para-implementar`. O controle permite desligar sem deploy.
+ */
+async function tratarIssue(
+  env: Env,
+  payload: PayloadGithub,
+  ctx?: ExecutionContext,
+): Promise<Response> {
+  const acao = payload.action ?? 'desconhecida';
+  const issue = payload.issue;
+
+  if (acao !== 'labeled' || payload.label?.name !== LABEL_IMPLEMENTAR) {
+    return json({ ok: true, ignorado: `issues.${acao}` });
+  }
+  if (!issue?.number || !issue.title || issue.pull_request) {
+    return json({ ok: true, ignorado: 'issue_invalida' });
+  }
+  if ((await lerControle(env, CONTROLE_IMPLEMENTACAO)) !== 'on') {
+    return json({ ok: true, ignorado: 'implementacao_desligada' });
+  }
+
+  const repo = payload.repository?.full_name ?? 'desconhecido';
+  const sha = issue.updated_at ?? `issue-${issue.number}`;
+  const prompt = [
+    `Implemente a issue ${repo}#${issue.number}: ${issue.title}`,
+    '',
+    issue.body ?? '(sem descrição)',
+    '',
+    'Leia AGENTS.md e as skills aplicáveis antes de editar. Entregue a menor mudança que satisfaz a issue, com testes, e abra o PR.',
+  ].join('\n');
+
+  const trabalho = despacharTarefa(env, {
+    repo,
+    pullRequest: 0,
+    issue: issue.number,
+    sha,
+    stage: 'implement',
+    prompt,
+    budgetMinutes: 20,
+  });
+
+  if (ctx) {
+    ctx.waitUntil(trabalho);
+    return json({ ok: true, issue: issue.number, stage: 'implement', aceito: true }, 202);
+  }
+
+  return json({ ok: true, issue: issue.number, stage: 'implement', despacho: await trabalho }, 202);
 }
 
 async function registrarEvento(

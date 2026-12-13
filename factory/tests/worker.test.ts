@@ -6,6 +6,7 @@ interface OpcoesBanco {
   changes?: number;
   resultados?: unknown[];
   primeiro?: unknown;
+  controles?: Map<string, string>;
 }
 
 function bancoFalso(opcoes: OpcoesBanco = {}) {
@@ -33,6 +34,10 @@ function bancoFalso(opcoes: OpcoesBanco = {}) {
         },
         async first() {
           chamadas.push({ sql, args });
+          if (sql.includes('FROM controls')) {
+            const valor = opcoes.controles?.get(String(args[0]));
+            return valor === undefined ? null : { value: valor };
+          }
           return opcoes.primeiro ?? null;
         },
       };
@@ -660,6 +665,70 @@ describe('webhook do GitHub', () => {
     expect(chamadas.some((chamada) => chamada.sql.includes('INSERT INTO jobs'))).toBe(true);
     expect(jobs.chamadas).toHaveLength(1);
     expect(jobs.chamadas[0]?.name).toContain('Canal-Margem/canal-margem#12@abc123');
+  });
+
+  it('dispara a implementação quando a issue recebe a label', async () => {
+    const { banco } = bancoFalso({
+      controles: new Map([['implementacao_automatica', 'on']]),
+    });
+    const jobs = jobsFalso();
+    const corpo = JSON.stringify({
+      action: 'labeled',
+      label: { name: 'pronto-para-implementar' },
+      issue: {
+        number: 5,
+        title: 'Ajustar a página',
+        body: 'Detalhes da issue',
+        updated_at: '2026-12-13T00:00:00Z',
+      },
+      repository: { full_name: 'Canal-Margem/canal-margem' },
+    });
+
+    const resposta = await worker.fetch(
+      pedido('/github', {
+        method: 'POST',
+        body: corpo,
+        headers: {
+          'x-github-event': 'issues',
+          'x-github-delivery': 'delivery-issue-1',
+          'x-hub-signature-256': await assinarGithub(segredo, corpo),
+        },
+      }),
+      ambiente(banco, { GITHUB_WEBHOOK_SECRET: segredo, JOBS: jobs.namespace }),
+    );
+
+    expect(resposta.status).toBe(202);
+    expect(jobs.chamadas).toHaveLength(1);
+    expect(jobs.chamadas[0]?.name).toContain(
+      'Canal-Margem/canal-margem#issue-5@2026-12-13T00:00:00Z',
+    );
+  });
+
+  it('não dispara a implementação com o controle desligado', async () => {
+    const { banco } = bancoFalso();
+    const jobs = jobsFalso();
+    const corpo = JSON.stringify({
+      action: 'labeled',
+      label: { name: 'pronto-para-implementar' },
+      issue: { number: 5, title: 'Ajustar', updated_at: '2026-12-13T00:00:00Z' },
+      repository: { full_name: 'Canal-Margem/canal-margem' },
+    });
+
+    const resposta = await worker.fetch(
+      pedido('/github', {
+        method: 'POST',
+        body: corpo,
+        headers: {
+          'x-github-event': 'issues',
+          'x-github-delivery': 'delivery-issue-2',
+          'x-hub-signature-256': await assinarGithub(segredo, corpo),
+        },
+      }),
+      ambiente(banco, { GITHUB_WEBHOOK_SECRET: segredo, JOBS: jobs.namespace }),
+    );
+
+    expect(await resposta.json()).toMatchObject({ ignorado: 'implementacao_desligada' });
+    expect(jobs.chamadas).toHaveLength(0);
   });
 
   it('ignora entrega repetida', async () => {
