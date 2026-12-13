@@ -209,7 +209,8 @@ jobs:
       - name: Verificar a fábrica e o site publicados
         run: |
           curl -fsS --retry 5 --retry-delay 10 --retry-all-errors \
-            https://fabrica.canalmargem.com.br/verificacao | tee verificacao.json
+            'https://fabrica.canalmargem.com.br/verificacao?fresco=1' -o verificacao.json
+          cat verificacao.json
           echo "### Verificação pós-deploy" >> "$GITHUB_STEP_SUMMARY"
           echo '```json' >> "$GITHUB_STEP_SUMMARY"
           cat verificacao.json >> "$GITHUB_STEP_SUMMARY"

@@ -23,7 +23,11 @@ export default {
     }
 
     if (request.method === 'GET' && url.pathname === '/verificacao') {
-      const resultado = await verificarAlvos(env);
+      const resultado = await verificarAlvos(
+        env,
+        undefined,
+        url.searchParams.get('fresco') === '1',
+      );
       return json(resultado, resultado.ok ? 200 : 502);
     }
 

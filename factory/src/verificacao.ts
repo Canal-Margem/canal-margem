@@ -46,9 +46,12 @@ export const ALVOS: ReadonlyArray<{ nome: string; url: string; contem: string }>
 export async function verificarAlvos(
   env: Env,
   alvos: ReadonlyArray<{ nome: string; url: string; contem: string }> = ALVOS,
+  fresco = false,
 ): Promise<ResultadoVerificacao> {
-  // Rota pública: um cache curto evita que o endpoint vire amplificador de fetch.
-  if (cache && Date.now() - cache.em < VALIDADE_CACHE_MS) return cache.resultado;
+  // Rota pública: um cache curto (só de resultados bons) evita que o endpoint
+  // vire amplificador de fetch. O gate de release usa `fresco` para não herdar
+  // um resultado anterior ao deploy.
+  if (!fresco && cache && Date.now() - cache.em < VALIDADE_CACHE_MS) return cache.resultado;
 
   const resultados: AlvoVerificado[] = [];
 
@@ -84,6 +87,6 @@ export async function verificarAlvos(
     versao: env.CF_VERSION_METADATA?.id ?? null,
     alvos: resultados,
   };
-  cache = { em: Date.now(), resultado };
+  if (resultado.ok) cache = { em: Date.now(), resultado };
   return resultado;
 }

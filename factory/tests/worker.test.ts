@@ -750,6 +750,22 @@ describe('verificação pós-deploy', () => {
     // Dois alvos na primeira chamada; a segunda vem do cache.
     expect(fetchFalso).toHaveBeenCalledTimes(2);
   });
+
+  it('não cacheia falha e ignora o cache com fresco=1', async () => {
+    const fetchFalso = vi.fn(
+      async (url: string | URL | Request) =>
+        new Response(String(url).includes('fabrica.') ? '{"status":"ok"}' : '<html>', {
+          headers: { 'content-type': 'text/plain' },
+        }),
+    );
+    vi.stubGlobal('fetch', fetchFalso);
+
+    const { banco } = bancoFalso();
+    await worker.fetch(pedido('/verificacao'), ambiente(banco));
+    await worker.fetch(pedido('/verificacao?fresco=1'), ambiente(banco));
+
+    expect(fetchFalso).toHaveBeenCalledTimes(4);
+  });
 });
 
 describe('webhook do GitHub', () => {
