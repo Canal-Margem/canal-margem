@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Env } from '../src/env';
 import {
+  configuracaoProjeto,
   limparCacheProjetos,
   obterProjeto,
   sincronizarCard,
@@ -93,6 +94,30 @@ afterEach(() => {
 });
 
 describe('projeto do GitHub', () => {
+  it('usa o mapa por repositório e cai no global', () => {
+    const env = {
+      ...envBase,
+      GITHUB_PROJECTS: JSON.stringify({
+        'Canal-Margem/canal-margem': { owner: 'Canal-Margem', number: 2 },
+      }),
+    } as unknown as Env;
+
+    expect(configuracaoProjeto(env, 'Canal-Margem/canal-margem')).toEqual({
+      owner: 'Canal-Margem',
+      numero: 2,
+    });
+    expect(configuracaoProjeto(env, 'Canal-Margem/outro')).toEqual({
+      owner: 'Canal-Margem',
+      numero: 1,
+    });
+  });
+
+  it('ignora JSON inválido e entra sem configuração', () => {
+    const env = { ...envBase, GITHUB_PROJECTS: 'não é json' } as unknown as Env;
+    expect(configuracaoProjeto(env, 'a/b')).toEqual({ owner: 'Canal-Margem', numero: 1 });
+    expect(configuracaoProjeto({} as Env, 'a/b')).toBeNull();
+  });
+
   it('lê os metadados e cacheia', async () => {
     const { chamadas } = mockGraphql(responderPadrao);
 

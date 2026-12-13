@@ -49,7 +49,32 @@ export function limparCacheProjetos(): void {
   cache = null;
 }
 
-export function configuracaoProjeto(env: Env): { owner: string; numero: number } | null {
+/**
+ * Projeto do GitHub Projects para um repositório.
+ *
+ * `GITHUB_PROJECTS` (JSON `{"owner/repo": {"owner": "...", "number": 1}}`)
+ * permite um board por repositório; sem entrada, vale o par global
+ * `GITHUB_PROJECT_OWNER`/`GITHUB_PROJECT_NUMBER`.
+ */
+export function configuracaoProjeto(
+  env: Env,
+  repo?: string,
+): { owner: string; numero: number } | null {
+  if (repo && env.GITHUB_PROJECTS) {
+    try {
+      const mapa = JSON.parse(env.GITHUB_PROJECTS) as Record<
+        string,
+        { owner?: string; number?: number }
+      >;
+      const config = mapa[repo];
+      if (config?.owner && Number.isInteger(config.number) && (config.number ?? 0) > 0) {
+        return { owner: config.owner, numero: config.number as number };
+      }
+    } catch {
+      // JSON inválido: cai na configuração global.
+    }
+  }
+
   const owner = env.GITHUB_PROJECT_OWNER;
   const numero = Number(env.GITHUB_PROJECT_NUMBER ?? '');
   if (!owner || !Number.isInteger(numero) || numero <= 0) return null;
@@ -112,8 +137,8 @@ interface RespostaProjeto {
   };
 }
 
-export async function obterProjeto(env: Env): Promise<Projeto> {
-  const config = configuracaoProjeto(env);
+export async function obterProjeto(env: Env, repo?: string): Promise<Projeto> {
+  const config = configuracaoProjeto(env, repo);
   if (!config) {
     throw new Error(
       'Projects não configurado: defina GITHUB_PROJECT_OWNER e GITHUB_PROJECT_NUMBER',
@@ -262,12 +287,12 @@ export async function sincronizarCard(
   env: Env,
   entrada: SincronizacaoCard,
 ): Promise<{ itemId: string; status: NomeStatus } | null> {
-  if (!configuracaoProjeto(env)) return null;
+  if (!configuracaoProjeto(env, entrada.repo)) return null;
 
   const [owner, repo] = entrada.repo.split('/');
   if (!owner || !repo) throw new Error(`repositório inválido: ${entrada.repo}`);
 
-  const projeto = await obterProjeto(env);
+  const projeto = await obterProjeto(env, entrada.repo);
   const conteudo = await graphql<RespostaConteudo>(
     env,
     entrada.tipo === 'pull_request' ? CONSULTA_PR : CONSULTA_ISSUE,
