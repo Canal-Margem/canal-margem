@@ -12,6 +12,8 @@ import { tokenGithub } from './github-auth';
 
 const API_GITHUB = 'https://api.github.com';
 const LIMITE_RESUMO = 600;
+const LIMITE_ARTEFATO = 20 * 1024 * 1024;
+const LIMITE_COBERTURA = 2 * 1024 * 1024;
 const CHECKS_IGNORADOS = new Set(['agent/review', 'agent/qa']);
 const CONCLUSAO_FALHA = new Set([
   'failure',
@@ -96,10 +98,42 @@ export function interpretarCobertura(json: string): Cobertura | null {
   return { linhas, statements, branches, functions };
 }
 
+/** Lê um fluxo com teto de bytes, cancelando ao passar do limite. */
+async function lerComLimite(
+  fluxo: ReadableStream<Uint8Array>,
+  limite: number,
+): Promise<Uint8Array | null> {
+  const leitor = fluxo.getReader();
+  const partes: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await leitor.read();
+      if (done) break;
+      total += value.length;
+      if (total > limite) {
+        await leitor.cancel();
+        return null;
+      }
+      partes.push(value);
+    }
+  } catch {
+    return null;
+  }
+
+  const saida = new Uint8Array(total);
+  let deslocamento = 0;
+  for (const parte of partes) {
+    saida.set(parte, deslocamento);
+    deslocamento += parte.length;
+  }
+  return saida;
+}
+
 async function inflar(dados: Uint8Array): Promise<Uint8Array | null> {
   try {
     const fluxo = new Blob([dados]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-    return new Uint8Array(await new Response(fluxo).arrayBuffer());
+    return await lerComLimite(fluxo, LIMITE_COBERTURA);
   } catch {
     return null;
   }
@@ -153,9 +187,11 @@ async function extrairDoZipInterno(
     if (nome === nomeProcurado) {
       const nomeLocal = visao.getUint16(local + 26, true);
       const extraLocal = visao.getUint16(local + 28, true);
+      const declarado = visao.getUint32(deslocamento + 24, true);
+      if (declarado > LIMITE_COBERTURA || comprimido > LIMITE_ARTEFATO) return null;
       const inicio = local + 30 + nomeLocal + extraLocal;
       const dados = zip.subarray(inicio, inicio + comprimido);
-      if (metodo === 0) return dados;
+      if (metodo === 0) return dados.length > LIMITE_COBERTURA ? null : dados;
       if (metodo === 8) return inflar(dados);
       return null;
     }
@@ -177,12 +213,8 @@ async function baixarArtefato(
       'user-agent': 'canal-margem-fabrica',
     },
   }).catch(() => null);
-  if (!resposta?.ok) return null;
-  try {
-    return new Uint8Array(await resposta.arrayBuffer());
-  } catch {
-    return null;
-  }
+  if (!resposta?.ok || !resposta.body) return null;
+  return lerComLimite(resposta.body, LIMITE_ARTEFATO);
 }
 
 /** Baixa o `coverage-summary.json` do artefato `test-results` do SHA. */
@@ -258,12 +290,13 @@ export async function verificarQualidade(env: Env, entrada: EntradaQa): Promise<
     };
   }
 
+  // Fora do poll de pendente, lê uma vez: alimenta a correção e o relatório final.
+  const cobertura = await lerCobertura(token, entrada.repo, sha);
+
   const falhas = brutos.filter(
     (check) => check.conclusion && CONCLUSAO_FALHA.has(check.conclusion),
   );
   if (falhas.length > 0) {
-    // Só vale pagar o download do artefato quando há correção a instruir.
-    const cobertura = await lerCobertura(token, entrada.repo, sha);
     const bloqueios = falhas.map((check) => {
       const resumo = (check.output?.summary ?? '').replace(/\s+/g, ' ').trim();
       return `check ${check.name ?? '?'}: ${check.conclusion}${resumo ? ` — ${resumo.slice(0, LIMITE_RESUMO)}` : ''}`;
@@ -289,6 +322,6 @@ export async function verificarQualidade(env: Env, entrada: EntradaQa): Promise<
     resumo: 'todos os checks passaram',
     bloqueios: [],
     checks,
-    cobertura: null,
+    cobertura,
   };
 }

@@ -89,7 +89,34 @@ describe('cobertura na QA', () => {
     expect(await extrairDoZip(lixo, 'x')).toBeNull();
   });
 
-  it('não baixa o artefato quando a QA está aprovada', async () => {
+  it('não baixa o artefato enquanto os checks estão pendentes', async () => {
+    const chamadas: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request) => {
+        const texto = String(url);
+        chamadas.push(texto);
+        if (texto.includes('/pulls/')) return jsonResponse({ head: { sha: 'sha1' } });
+        if (texto.includes('/check-runs')) {
+          return jsonResponse({
+            check_runs: [{ name: 'lint', status: 'in_progress', conclusion: null }],
+          });
+        }
+        return jsonResponse({});
+      }),
+    );
+
+    const resultado = await verificarQualidade({ GITHUB_TOKEN: 'ghs_teste' } as unknown as Env, {
+      repo: 'a/b',
+      pullRequest: 1,
+    });
+
+    expect(resultado.status).toBe('pendente');
+    expect(resultado.cobertura).toBeNull();
+    expect(chamadas.some((url) => url.includes('/actions/'))).toBe(false);
+  });
+
+  it('consulta o artefato quando a QA aprova', async () => {
     const chamadas: string[] = [];
     vi.stubGlobal(
       'fetch',
@@ -112,8 +139,7 @@ describe('cobertura na QA', () => {
     });
 
     expect(resultado.status).toBe('aprovado');
-    expect(resultado.cobertura).toBeNull();
-    expect(chamadas.some((url) => url.includes('/actions/'))).toBe(false);
+    expect(chamadas.some((url) => url.includes('/actions/runs?'))).toBe(true);
   });
 
   it('interpreta o total do coverage-summary', () => {
