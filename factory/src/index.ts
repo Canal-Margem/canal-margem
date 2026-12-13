@@ -225,8 +225,8 @@ export default {
       .filter(Boolean)
       .slice(0, 10);
 
-    if (!env.BATEDOR_REPO || fontes.length === 0) {
-      log({ event: 'batedor.cron.ignorado', motivo: 'sem fontes configuradas' });
+    if (!env.BATEDOR_REPO) {
+      log({ event: 'batedor.cron.ignorado', motivo: 'BATEDOR_REPO não configurado' });
       return;
     }
 

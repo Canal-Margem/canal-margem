@@ -812,7 +812,7 @@ describe('cron do batedor', () => {
     });
   });
 
-  it('não despacha sem fontes configuradas', async () => {
+  it('despacha sem fontes configuradas para triar alertas', async () => {
     const { banco } = bancoFalso();
     const jobs = jobsFalso();
     const { ctx, promessas } = contextoFalso();
@@ -824,7 +824,7 @@ describe('cron do batedor', () => {
     );
     await Promise.all(promessas);
 
-    expect(jobs.chamadas).toHaveLength(0);
+    expect(jobs.chamadas).toHaveLength(1);
   });
 
   it('não despacha com o kill switch ligado', async () => {

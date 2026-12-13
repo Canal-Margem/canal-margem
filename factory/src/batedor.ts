@@ -44,6 +44,12 @@ export interface ResultadoBatedor {
   minutos: number;
 }
 
+class ErroGithub extends Error {
+  constructor(readonly status: number) {
+    super(`github: ${status}`);
+  }
+}
+
 async function api<T>(token: string, caminho: string, init?: RequestInit): Promise<T> {
   const resposta = await fetch(`${API_GITHUB}${caminho}`, {
     ...init,
@@ -54,8 +60,24 @@ async function api<T>(token: string, caminho: string, init?: RequestInit): Promi
       ...(init?.body ? { 'content-type': 'application/json' } : {}),
     },
   });
-  if (!resposta.ok) throw new Error(`github ${caminho}: ${resposta.status}`);
+  if (!resposta.ok) throw new ErroGithub(resposta.status);
   return (await resposta.json()) as T;
+}
+
+/** Só ausência de permissão degrada; erro de rede ou 5xx derruba a rodada. */
+function semPermissao(erro: unknown): boolean {
+  return erro instanceof ErroGithub && (erro.status === 403 || erro.status === 404);
+}
+
+/** Lista alertas paginando até acabar (teto de 5 páginas). */
+async function listarAlertas<T>(token: string, caminho: string): Promise<T[]> {
+  const itens: T[] = [];
+  for (let pagina = 1; pagina <= 5; pagina += 1) {
+    const lote = await api<T[]>(token, `${caminho}?state=open&per_page=100&page=${pagina}`);
+    itens.push(...lote);
+    if (lote.length < 100) break;
+  }
+  return itens;
 }
 
 /** Acha o fim de um bloco `<nome>...</nome>`, tolerante a `</nome >` e atributos. */
@@ -248,6 +270,83 @@ export async function proporIssues(
   return criadas;
 }
 
+interface AlertaDependabot {
+  number?: number;
+  html_url?: string;
+  dependency?: { package?: { name?: string }; manifest_path?: string };
+  security_advisory?: { ghsa_id?: string; severity?: string; summary?: string };
+  security_vulnerability?: {
+    severity?: string;
+    vulnerable_version_range?: string;
+    first_patched_version?: { identifier?: string } | null;
+  };
+}
+
+interface AlertaCodeScanning {
+  number?: number;
+  html_url?: string;
+  rule?: { id?: string; description?: string; severity?: string };
+  most_recent_instance?: { location?: { path?: string; start_line?: number } };
+}
+
+/**
+ * Lê os alertas abertos de Dependabot e de code scanning como fontes.
+ *
+ * Só a ausência de permissão (403/404) degrada para lista vazia; erro de rede
+ * ou 5xx derruba a rodada para o retry não passar em silêncio.
+ */
+export async function coletarAlertasSeguranca(env: Env, repo: string): Promise<FonteColetada[]> {
+  const token = await tokenGithub(env);
+  if (!token) return [];
+
+  const fontes: FonteColetada[] = [];
+
+  const dependabot = await listarAlertas<AlertaDependabot>(
+    token,
+    `/repos/${repo}/dependabot/alerts`,
+  ).catch((erro) => {
+    if (semPermissao(erro)) return null;
+    throw erro;
+  });
+
+  for (const alerta of dependabot ?? []) {
+    fontes.push({
+      fonte:
+        `dependabot:${alerta.security_advisory?.ghsa_id ?? alerta.number ?? '?'} ${alerta.html_url ?? ''}`.trim(),
+      texto: [
+        `pacote: ${alerta.dependency?.package?.name ?? '?'} (${alerta.dependency?.manifest_path ?? '?'})`,
+        `severidade: ${alerta.security_advisory?.severity ?? alerta.security_vulnerability?.severity ?? '?'}`,
+        `resumo: ${alerta.security_advisory?.summary ?? ''}`,
+        `faixa vulnerável: ${alerta.security_vulnerability?.vulnerable_version_range ?? '?'}`,
+        `correção: ${alerta.security_vulnerability?.first_patched_version?.identifier ?? 'sem versão corrigida'}`,
+      ].join('\n'),
+    });
+  }
+
+  const codeScanning = await listarAlertas<AlertaCodeScanning>(
+    token,
+    `/repos/${repo}/code-scanning/alerts`,
+  ).catch((erro) => {
+    if (semPermissao(erro)) return null;
+    throw erro;
+  });
+
+  for (const alerta of Array.isArray(codeScanning) ? codeScanning : []) {
+    const local = alerta.most_recent_instance?.location;
+    fontes.push({
+      fonte:
+        `code-scanning:${alerta.rule?.id ?? alerta.number ?? '?'} ${alerta.html_url ?? ''}`.trim(),
+      texto: [
+        `regra: ${alerta.rule?.id ?? '?'} (${alerta.rule?.severity ?? '?'})`,
+        `descrição: ${alerta.rule?.description ?? ''}`,
+        `local: ${local?.path ?? '?'}${local?.start_line ? `:${local.start_line}` : ''}`,
+      ].join('\n'),
+    });
+  }
+
+  return fontes;
+}
+
 export async function bater(
   env: Env,
   entrada: EntradaBatedor,
@@ -257,7 +356,13 @@ export async function bater(
     throw new Error(`repositório inválido: ${entrada.repo}`);
   }
 
-  const fontes = await coletarFontes(entrada.fontes);
+  const alertas = await coletarAlertasSeguranca(env, entrada.repo);
+  const fontes = [...(await coletarFontes(entrada.fontes)), ...alertas];
+  if (fontes.length === 0) {
+    log({ event: 'batedor.sem_fontes', repo: entrada.repo });
+    return { propostas: [], criadas: [], tokens: 0, minutos: 0 };
+  }
+
   const modelo = await executor.executar(montarPromptBatedor(fontes));
   const propostas = interpretarPropostas(modelo.texto);
   const criadas = propostas.length > 0 ? await proporIssues(env, entrada.repo, propostas) : [];
