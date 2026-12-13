@@ -168,15 +168,31 @@ export class Sandbox extends DurableObject<Env> {
     await this.exec(['rm', '-rf', dir]);
 
     const env = { GIT_SSL_CAINFO: CA_DOS_CONTAINERS, GIT_TERMINAL_PROMPT: '0' };
-    const clone = await this.exec(
-      ['git', 'clone', '--depth', String(depth), `https://github.com/${pedido.repo}.git`, dir],
-      '/workspace',
-      env,
-      TEMPO_CLONE_MS,
-    );
+    const clone = pedido.existente
+      ? await this.exec(
+          [
+            'git',
+            'clone',
+            '--depth',
+            String(depth),
+            '--branch',
+            pedido.branch ?? 'main',
+            `https://github.com/${pedido.repo}.git`,
+            dir,
+          ],
+          '/workspace',
+          env,
+          TEMPO_CLONE_MS,
+        )
+      : await this.exec(
+          ['git', 'clone', '--depth', String(depth), `https://github.com/${pedido.repo}.git`, dir],
+          '/workspace',
+          env,
+          TEMPO_CLONE_MS,
+        );
 
     let checkout: ResultadoComando | null = null;
-    if (clone.exitCode === 0 && pedido.branch) {
+    if (!pedido.existente && clone.exitCode === 0 && pedido.branch) {
       checkout = await this.exec(['git', '-C', dir, 'switch', '-c', pedido.branch], dir, env);
     }
 

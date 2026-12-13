@@ -872,6 +872,8 @@ Cada etapa termina com evidência. Nenhuma etapa começa antes da anterior estar
 
 ### Etapa 5 — QA e loop de correção
 
+> **Status (2026-12-13):** primeiro slice implementado: o Verificador de Qualidade (`factory/src/qa.ts`) lê os checks do SHA atual do PR; o `JobAgent` encadeia `implement` → `qa`, espera o CI (`aguardando_ci`, até 12 esperas), agenda até 3 rodadas de correção na mesma branch/PR (`rodada`) e escala para `aguardando_humano` quando a falha persiste. Testado no DO com checks falsos: aprovado, reprovado, pendente e escalonamento.
+
 - **Objetivo:** validar de verdade e corrigir sem loop infinito.
 - **Entregáveis:** Verificador de Qualidade; leitura de cobertura; rodadas limitadas; escalonamento; relatório de falha.
 - **Dependências:** Etapa 4.

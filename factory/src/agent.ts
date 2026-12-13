@@ -4,12 +4,14 @@ import type { Env } from './env';
 import { implementar } from './implementador';
 import type { ExecutorModelo } from './model';
 import { auditar, log } from './observability';
+import { verificarQualidade } from './qa';
 import { revisarPullRequest } from './reviewer';
 
 export type EstadoTarefa =
   | 'recebida'
   | 'em_execucao'
   | 'aguardando_retry'
+  | 'aguardando_ci'
   | 'aguardando_humano'
   | 'pausada'
   | 'concluida'
@@ -33,6 +35,8 @@ export interface Tarefa {
   budgetMinutes: number | null;
   budgetTokens: number | null;
   budgetCost: number | null;
+  rodada: number;
+  esperasCi: number;
 }
 
 export interface RespostaTarefa {
@@ -74,15 +78,29 @@ interface EntradaTarefa {
   budgetMinutes?: number;
   budgetTokens?: number;
   budgetCost?: number;
+  rodada?: number;
 }
 
 class OrcamentoExcedido extends Error {}
+class AguardandoCi extends Error {}
+
+interface ProximaEtapa {
+  tipo: 'executar' | 'escalar';
+  stage?: string;
+  rodada?: number;
+  prompt?: string;
+  esperaMs?: number;
+}
 
 const CHAVE_TAREFA = 'task';
 const CHAVE_LOCK = 'lock';
 const MAX_TENTATIVAS = 3;
 const DURACAO_LOCK_MS = 60_000;
 const BACKOFF_MS = [5_000, 30_000, 120_000];
+const MAX_RODADAS_CORRECAO = 3;
+const MAX_ESPERAS_CI = 12;
+const CI_ESPERA_MS = 5 * 60_000;
+const CORRECAO_ESPERA_MS = 2_000;
 
 function ehObjeto(valor: unknown): valor is Record<string, unknown> {
   return typeof valor === 'object' && valor !== null && !Array.isArray(valor);
@@ -120,6 +138,8 @@ function lerEntradaTarefa(valor: unknown): EntradaTarefa {
         : undefined,
     budgetCost:
       typeof valor.budgetCost === 'number' && valor.budgetCost > 0 ? valor.budgetCost : undefined,
+    rodada:
+      typeof valor.rodada === 'number' && valor.rodada >= 0 ? Math.floor(valor.rodada) : undefined,
   };
 }
 
@@ -182,7 +202,7 @@ export class JobAgent implements DurableObject {
 
   async alarm(): Promise<void> {
     const tarefa = await this.lerTarefa();
-    if (tarefa?.state !== 'aguardando_retry') return;
+    if (tarefa?.state !== 'aguardando_retry' && tarefa?.state !== 'aguardando_ci') return;
     await this.executar(tarefa);
   }
 
@@ -208,6 +228,8 @@ export class JobAgent implements DurableObject {
       budgetMinutes: entrada.budgetMinutes ?? null,
       budgetTokens: entrada.budgetTokens ?? null,
       budgetCost: entrada.budgetCost ?? null,
+      rodada: 0,
+      esperasCi: 0,
     };
 
     tarefa.stage = entrada.stage;
@@ -217,6 +239,7 @@ export class JobAgent implements DurableObject {
     if (entrada.budgetMinutes) tarefa.budgetMinutes = entrada.budgetMinutes;
     if (entrada.budgetTokens) tarefa.budgetTokens = entrada.budgetTokens;
     if (entrada.budgetCost) tarefa.budgetCost = entrada.budgetCost;
+    if (entrada.rodada !== undefined) tarefa.rodada = entrada.rodada;
     tarefa.updatedAt = agora;
     await this.salvar(tarefa);
 
@@ -224,7 +247,7 @@ export class JobAgent implements DurableObject {
   }
 
   private async executar(tarefa: Tarefa): Promise<RespostaTarefa> {
-    const stageKey = `${tarefa.stage}:${tarefa.sha}`;
+    const stageKey = `${tarefa.stage}:${tarefa.sha}:${tarefa.rodada}`;
     const chaveEtapa = `stage:${stageKey}`;
     const etapa = await this.state.storage.get<Etapa>(chaveEtapa);
     if (etapa?.status === 'done') {
@@ -280,13 +303,16 @@ export class JobAgent implements DurableObject {
 
       let conteudo: string;
       let rotulo: string;
+      let proximaEtapa: ProximaEtapa | null = null;
       if (tarefa.stage === 'implement') {
         if (!tarefa.prompt) throw new Error('tarefa de implementação sem prompt');
+        const corrigindo = tarefa.rodada > 0;
 
         const resultado = await implementar(this.env, {
           tarefa: tarefa.id,
           repo: tarefa.repo,
           prompt: tarefa.prompt,
+          corrigir: corrigindo,
           ...(tarefa.budgetMinutes ? { minutos: tarefa.budgetMinutes } : {}),
           ...(tarefa.budgetTokens ? { maxTokens: tarefa.budgetTokens } : {}),
           ...(tarefa.budgetCost ? { maxCusto: tarefa.budgetCost } : {}),
@@ -298,10 +324,38 @@ export class JobAgent implements DurableObject {
         if (estado === 'pr_aberto') {
           const pr = resultado.corpo.pr as { numero?: number } | undefined;
           if (typeof pr?.numero === 'number') tarefa.pullRequest = pr.numero;
+          proximaEtapa = { tipo: 'executar', stage: 'qa', esperaMs: CI_ESPERA_MS };
+        } else if (estado === 'corrigido') {
+          proximaEtapa = { tipo: 'executar', stage: 'qa', esperaMs: CI_ESPERA_MS };
         } else if (estado === 'orcamento_excedido') {
           throw new OrcamentoExcedido('orçamento de execução esgotado');
         } else if (estado !== 'sem_alteracoes') {
           throw new Error(`implementação falhou: ${estado} ${conteudo.slice(0, 1000)}`);
+        }
+      } else if (tarefa.stage === 'qa') {
+        if (!tarefa.pullRequest) throw new Error('etapa qa sem PR');
+
+        const qa = await verificarQualidade(this.env, {
+          repo: tarefa.repo,
+          pullRequest: tarefa.pullRequest,
+        });
+        conteudo = JSON.stringify(qa);
+        rotulo = `qa:${qa.status}`;
+
+        if (qa.status === 'pendente') {
+          throw new AguardandoCi(qa.resumo);
+        }
+        if (qa.status === 'corrigir') {
+          proximaEtapa =
+            tarefa.rodada >= MAX_RODADAS_CORRECAO
+              ? { tipo: 'escalar' }
+              : {
+                  tipo: 'executar',
+                  stage: 'implement',
+                  rodada: tarefa.rodada + 1,
+                  prompt: montarPromptCorrecao(tarefa.prompt, qa.bloqueios),
+                  esperaMs: CORRECAO_ESPERA_MS,
+                };
         }
       } else if (tarefa.stage === 'review') {
         const revisao = await revisarPullRequest(
@@ -388,6 +442,34 @@ export class JobAgent implements DurableObject {
         stage: tarefa.stage,
         artifact: artefato?.key ?? null,
       });
+
+      if (proximaEtapa?.tipo === 'escalar') {
+        tarefa.state = 'aguardando_humano';
+        tarefa.nextAlarmAt = null;
+        tarefa.updatedAt = new Date().toISOString();
+        await this.salvar(tarefa);
+        log({ event: 'stage.escalado', task: tarefa.id, stage: tarefa.stage });
+        return { ok: false, state: tarefa.state, erro: 'correções esgotadas' };
+      }
+
+      if (proximaEtapa?.tipo === 'executar' && proximaEtapa.stage) {
+        const espera = proximaEtapa.esperaMs ?? CORRECAO_ESPERA_MS;
+        tarefa.stage = proximaEtapa.stage;
+        if (proximaEtapa.rodada !== undefined) tarefa.rodada = proximaEtapa.rodada;
+        if (proximaEtapa.prompt) tarefa.prompt = proximaEtapa.prompt;
+        tarefa.state = 'aguardando_retry';
+        tarefa.nextAlarmAt = new Date(Date.now() + espera).toISOString();
+        tarefa.updatedAt = new Date().toISOString();
+        await this.salvar(tarefa);
+        await this.state.storage.setAlarm(Date.now() + espera);
+        return {
+          ok: false,
+          state: tarefa.state,
+          nextAlarmAt: tarefa.nextAlarmAt,
+          erro: 'próxima etapa agendada',
+        };
+      }
+
       return {
         ok: true,
         state: 'concluida',
@@ -395,6 +477,30 @@ export class JobAgent implements DurableObject {
         ...(artefato?.deduplicado ? { idempotente: true } : {}),
       };
     } catch (erro) {
+      if (erro instanceof AguardandoCi) {
+        tarefa.esperasCi += 1;
+        tarefa.lastError = erro.message;
+        tarefa.updatedAt = new Date().toISOString();
+        await this.state.storage.delete(CHAVE_LOCK);
+        if (tarefa.esperasCi >= MAX_ESPERAS_CI) {
+          tarefa.state = 'aguardando_humano';
+          tarefa.nextAlarmAt = null;
+          await this.state.storage.deleteAlarm();
+        } else {
+          tarefa.state = 'aguardando_ci';
+          tarefa.nextAlarmAt = new Date(Date.now() + CI_ESPERA_MS).toISOString();
+          await this.state.storage.setAlarm(Date.now() + CI_ESPERA_MS);
+        }
+        await this.salvar(tarefa);
+        await this.env.DB.prepare('DELETE FROM runs WHERE id = ?').bind(runId).run();
+        return {
+          ok: false,
+          state: tarefa.state,
+          erro: erro.message,
+          nextAlarmAt: tarefa.nextAlarmAt,
+        };
+      }
+
       const mensagem = erro instanceof Error ? erro.message : String(erro);
       tarefa.attempt += 1;
       tarefa.lastError = mensagem;
@@ -477,7 +583,12 @@ export class JobAgent implements DurableObject {
   }
 
   private async lerTarefa(): Promise<Tarefa | null> {
-    return (await this.state.storage.get<Tarefa>(CHAVE_TAREFA)) ?? null;
+    const tarefa = (await this.state.storage.get<Tarefa>(CHAVE_TAREFA)) ?? null;
+    if (!tarefa) return null;
+    tarefa.issue ??= null;
+    tarefa.rodada ??= 0;
+    tarefa.esperasCi ??= 0;
+    return tarefa;
   }
 
   private async salvar(tarefa: Tarefa): Promise<void> {
@@ -513,5 +624,20 @@ function statusDaResposta(resultado: RespostaTarefa): number {
 function agenteDaEtapa(stage: string): string {
   if (stage === 'review') return 'revisor';
   if (stage === 'implement') return 'implementador';
+  if (stage === 'qa') return 'verificador';
   return 'echo';
+}
+
+function montarPromptCorrecao(prompt: string | null, bloqueios: string[]): string {
+  return [
+    'A entrega anterior foi reprovada pelo Verificador de Qualidade. Corrija os pontos abaixo na mesma branch; o PR existente recebe o novo commit.',
+    '',
+    '## Bloqueios',
+    ...(bloqueios.length > 0
+      ? bloqueios.map((bloqueio) => `- ${bloqueio}`)
+      : ['- (ver resumo da QA)']),
+    '',
+    '## Contexto original da tarefa',
+    prompt ?? '(sem contexto)',
+  ].join('\n');
 }
