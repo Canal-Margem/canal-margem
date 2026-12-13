@@ -26,70 +26,7 @@ const TEMPO_AGENTE_MS = 20 * 60 * 1000;
 const LIMITE_SAIDA = 200_000;
 const CA_DOS_CONTAINERS = '/etc/cloudflare/certs/cloudflare-containers-ca.crt';
 const MODELO_PADRAO = 'opencode-go/deepseek-v4.1-flash';
-
-/**
- * Vigia de orçamento: lê os eventos JSON do agente e mata a rodada quando
- * tokens ou custo passam do limite. Roda dentro do container, ao lado do CLI.
- */
-const VIGIA_JS = `
-const fs = require('fs');
-const [pid, maxTokens, maxCusto] = process.argv.slice(2).map(Number);
-function resumo() {
-  let tokens = 0;
-  let custo = 0;
-  try {
-    for (const linha of fs.readFileSync('/workspace/agente.jsonl', 'utf8').split('\\n')) {
-      if (!linha) continue;
-      let evento;
-      try { evento = JSON.parse(linha); } catch { continue; }
-      const parte = evento.part ?? evento;
-      const t = parte.tokens;
-      if (t) tokens += (t.input ?? 0) + (t.output ?? 0) + (t.reasoning ?? 0);
-      if (typeof parte.cost === 'number') custo += parte.cost;
-    }
-  } catch {}
-  return { tokens, custo };
-}
-const intervalo = setInterval(() => {
-  const { tokens, custo } = resumo();
-  const estourou = (maxTokens > 0 && tokens >= maxTokens) || (maxCusto > 0 && custo >= maxCusto);
-  if (!estourou) return;
-  fs.writeFileSync('/workspace/agente.motivo', 'tokens=' + tokens + ' custo=' + custo);
-  try { process.kill(pid, 'SIGTERM'); } catch {}
-  setTimeout(() => { try { process.kill(pid, 'SIGKILL'); } catch {} }, 5000);
-  clearInterval(intervalo);
-}, 250);
-`;
-
-/** Lê os arquivos da rodada e imprime um único JSON com o resultado. */
-const RESUMO_JS = `
-const fs = require('fs');
-const ler = (caminho) => (fs.existsSync(caminho) ? fs.readFileSync(caminho, 'utf8') : '');
-let tokens = 0;
-let custo = 0;
-let texto = '';
-for (const linha of ler('/workspace/agente.jsonl').split('\\n')) {
-  if (!linha) continue;
-  let evento;
-  try { evento = JSON.parse(linha); } catch { continue; }
-  const parte = evento.part ?? evento;
-  const t = parte.tokens;
-  if (t) tokens += (t.input ?? 0) + (t.output ?? 0) + (t.reasoning ?? 0);
-  if (typeof parte.cost === 'number') custo += parte.cost;
-  if (evento.type === 'text' && typeof parte.text === 'string') texto = parte.text;
-}
-const codigo = Number(ler('/workspace/agente.exit').trim());
-const motivo = ler('/workspace/agente.motivo').trim();
-process.stdout.write(JSON.stringify({
-  exitCode: Number.isFinite(codigo) ? codigo : 1,
-  tokens,
-  custo,
-  texto,
-  excedido: motivo.length > 0,
-  motivo,
-  stderr: ler('/workspace/agente.err').slice(-4000),
-}));
-`;
+const SCRIPTS_FABRICA = '/opt/fabrica/scripts';
 
 export interface ResultadoComando {
   exitCode: number;
@@ -271,17 +208,9 @@ export class Sandbox extends DurableObject<Env> {
     };
 
     const preparo = await this.exec(
-      [
-        'bash',
-        '-lc',
-        'printf %s "$OPENCODE_CONFIG_JSON" > /workspace/opencode.json; printf %s "$VIGIA" > /workspace/vigia.js; printf %s "$RESUMO" > /workspace/resumo.js',
-      ],
+      ['bash', '-lc', 'printf %s "$OPENCODE_CONFIG_JSON" > /workspace/opencode.json'],
       '/workspace',
-      {
-        OPENCODE_CONFIG_JSON: JSON.stringify(config),
-        VIGIA: VIGIA_JS,
-        RESUMO: RESUMO_JS,
-      },
+      { OPENCODE_CONFIG_JSON: JSON.stringify(config) },
     );
     if (preparo.exitCode !== 0)
       return { ...preparo, tokens: 0, custo: 0, excedido: false, motivo: '' };
@@ -290,7 +219,7 @@ export class Sandbox extends DurableObject<Env> {
       'cd /workspace/repo',
       'stdbuf -oL -eL opencode run --format json --model "$MODELO" --agent implementador --auto --pure "$1" > /workspace/agente.jsonl 2> /workspace/agente.err &',
       'pid=$!',
-      'node /workspace/vigia.js "$pid" "$MAX_TOKENS" "$MAX_CUSTO" &',
+      `node ${SCRIPTS_FABRICA}/vigia.mjs "$pid" "$MAX_TOKENS" "$MAX_CUSTO" &`,
       'vigia=$!',
       'wait "$pid"',
       'echo $? > /workspace/agente.exit',
@@ -319,7 +248,7 @@ export class Sandbox extends DurableObject<Env> {
       return { ...rodada, tokens: 0, custo: 0, excedido: true, motivo: 'tempo limite' };
     }
 
-    const resumo = await this.exec(['node', '/workspace/resumo.js'], '/workspace');
+    const resumo = await this.exec(['node', `${SCRIPTS_FABRICA}/resumo.mjs`], '/workspace');
     if (resumo.exitCode !== 0) {
       return {
         exitCode: 1,

@@ -10,5 +10,8 @@ RUN apt-get update \
 
 WORKDIR /workspace
 
+# Scripts do orçamento (vigia e resumo), compartilhados via eventos.mjs.
+COPY scripts /opt/fabrica/scripts
+
 # Mantém o container vivo entre execuções.
 CMD ["sleep", "infinity"]
