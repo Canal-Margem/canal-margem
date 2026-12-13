@@ -209,7 +209,30 @@ export class Sandbox extends DurableObject<Env> {
       const aquecimento = await this.exec(['true'], '/workspace', {}, TEMPO_INICIO_MS);
       this.registrar({ event: 'clone.aquecimento', exitCode: aquecimento.exitCode });
 
-      await this.exec(['rm', '-rf', dir]);
+      // Restos de uma tentativa anterior (o timeout mata o shell, não os filhos)
+      // impedem o clone no mesmo diretório; limpa e confirma que sumiu.
+      const limpeza = await this.exec(
+        [
+          'bash',
+          '-lc',
+          [
+            "pkill -9 -f 'open[c]ode' 2>/dev/null || true",
+            "pkill -9 -f 'pnp[m]' 2>/dev/null || true",
+            "pkill -9 -f 'gi[t] clone' 2>/dev/null || true",
+            'sleep 1',
+            'rm -rf "$1"',
+            'test ! -e "$1"',
+          ].join('\n'),
+          'limpeza',
+          dir,
+        ],
+        '/workspace',
+        {},
+        TEMPO_COMANDO_MS,
+      );
+      if (limpeza.exitCode !== 0) {
+        throw new Error(`workspace não pôde ser limpo: ${limpeza.stderr.trim()}`);
+      }
 
       const env = { GIT_SSL_CAINFO: CA_DOS_CONTAINERS, GIT_TERMINAL_PROMPT: '0' };
       const clone = pedido.existente
