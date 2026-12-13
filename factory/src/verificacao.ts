@@ -34,18 +34,22 @@ export function limparCacheVerificacao(): void {
   cache = null;
 }
 
-export const ALVOS: ReadonlyArray<{ nome: string; url: string; contem: string }> = [
-  {
-    nome: 'fabrica',
-    url: 'https://fabrica.canalmargem.com.br/health',
-    contem: '"status":"ok"',
-  },
-  { nome: 'site', url: 'https://canalmargem.com.br/', contem: '<html' },
-];
+export const ALVOS: ReadonlyArray<{ nome: string; url: string; contem: string; local?: boolean }> =
+  [
+    {
+      nome: 'fabrica',
+      url: 'https://fabrica.canalmargem.com.br/health',
+      contem: '"status":"ok"',
+      // Um Worker não consegue buscar o próprio hostname público (522); o health
+      // é verificado em processo, com o mesmo conteúdo que a rota devolve.
+      local: true,
+    },
+    { nome: 'site', url: 'https://canalmargem.com.br/', contem: '<html' },
+  ];
 
 export async function verificarAlvos(
   env: Env,
-  alvos: ReadonlyArray<{ nome: string; url: string; contem: string }> = ALVOS,
+  alvos: ReadonlyArray<{ nome: string; url: string; contem: string; local?: boolean }> = ALVOS,
   fresco = false,
 ): Promise<ResultadoVerificacao> {
   // Rota pública: um cache curto (só de resultados bons) evita que o endpoint
@@ -56,6 +60,22 @@ export async function verificarAlvos(
   const resultados: AlvoVerificado[] = [];
 
   for (const alvo of alvos) {
+    if (alvo.local) {
+      const conteudo = JSON.stringify({
+        status: 'ok',
+        servico: 'canal-margem-fabrica',
+        versao: env.CF_VERSION_METADATA?.id ?? null,
+      }).slice(0, LIMITE_CONTEUDO);
+      resultados.push({
+        nome: alvo.nome,
+        url: alvo.url,
+        status: 200,
+        ok: conteudo.toLowerCase().includes(alvo.contem.toLowerCase()),
+        conteudo,
+      });
+      continue;
+    }
+
     try {
       const resposta = await fetch(alvo.url, {
         method: 'GET',

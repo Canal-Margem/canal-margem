@@ -747,8 +747,8 @@ describe('verificação pós-deploy', () => {
     await worker.fetch(pedido('/verificacao'), ambiente(banco));
     await worker.fetch(pedido('/verificacao'), ambiente(banco));
 
-    // Dois alvos na primeira chamada; a segunda vem do cache.
-    expect(fetchFalso).toHaveBeenCalledTimes(2);
+    // Só o site é buscado (a fábrica é verificada em processo); a segunda chamada vem do cache.
+    expect(fetchFalso).toHaveBeenCalledTimes(1);
   });
 
   it('não cacheia falha e ignora o cache com fresco=1', async () => {
@@ -764,7 +764,7 @@ describe('verificação pós-deploy', () => {
     await worker.fetch(pedido('/verificacao'), ambiente(banco));
     await worker.fetch(pedido('/verificacao?fresco=1'), ambiente(banco));
 
-    expect(fetchFalso).toHaveBeenCalledTimes(4);
+    expect(fetchFalso).toHaveBeenCalledTimes(2);
   });
 });
 
