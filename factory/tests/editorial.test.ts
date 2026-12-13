@@ -26,9 +26,12 @@ function mockFetch(handler: (chamada: Chamada) => Response | undefined): Chamada
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      const texto = String(url);
+      // O runtime do Worker só aceita URL absoluta; o mock também.
+      if (!texto.startsWith('https://')) throw new Error(`URL relativa: ${texto}`);
       const chamada: Chamada = {
         metodo: init?.method ?? 'GET',
-        url: String(url),
+        url: texto,
         corpo: init?.body ? JSON.parse(String(init.body)) : undefined,
       };
       chamadas.push(chamada);

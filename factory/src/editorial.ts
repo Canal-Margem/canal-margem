@@ -178,9 +178,10 @@ export async function publicarEditorial(
   if (!check.ok) throw new Error(`check agent/editorial: ${check.status}`);
 
   const corpo = montarComentarioEditorial(veredito, entrada.sha);
-  const existentes = await fetch(`${base}/issues/${entrada.pullRequest}/comments?per_page=100`, {
-    headers: cabecalhos,
-  });
+  const existentes = await fetch(
+    `https://api.github.com${base}/issues/${entrada.pullRequest}/comments?per_page=100`,
+    { headers: cabecalhos },
+  );
   const comentarios = existentes.ok
     ? ((await existentes.json()) as Array<{ id?: number; body?: string }>)
     : [];
