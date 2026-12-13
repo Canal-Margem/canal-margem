@@ -21,6 +21,7 @@ export interface PedidoImplementar {
   passos?: number;
   risco?: string;
   validar?: boolean;
+  minutos?: number;
 }
 
 const REPO_VALIDO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
@@ -42,6 +43,11 @@ export function erroNoPedido(pedido: Partial<PedidoImplementar>): string | null 
   )
     return 'base_invalida';
   if (pedido.risco !== undefined && !RISCOS.includes(pedido.risco)) return 'risco_invalido';
+  if (
+    pedido.minutos !== undefined &&
+    (!Number.isInteger(pedido.minutos) || pedido.minutos < 1 || pedido.minutos > 30)
+  )
+    return 'minutos_invalidos';
   return null;
 }
 
@@ -154,7 +160,18 @@ function corpoDoPr(
   ].join('\n');
 }
 
-export async function implementar(env: Env, pedido: PedidoImplementar): Promise<Response> {
+export async function implementar(
+  env: Env,
+  pedido: PedidoImplementar,
+): Promise<{ status: number; corpo: Record<string, unknown> }> {
+  const resposta = await executarCiclo(env, pedido);
+  return {
+    status: resposta.status,
+    corpo: (await resposta.json().catch(() => ({}))) as Record<string, unknown>,
+  };
+}
+
+async function executarCiclo(env: Env, pedido: PedidoImplementar): Promise<Response> {
   const token = await tokenGithub(env);
   if (!token) return json({ error: 'github_nao_configurado' }, 503);
   if (!env.OPENCODE_API_KEY) return json({ error: 'modelo_nao_configurado' }, 503);
@@ -175,7 +192,11 @@ export async function implementar(env: Env, pedido: PedidoImplementar): Promise<
     prompt: pedido.prompt,
     modelo: pedido.modelo,
     passos: pedido.passos,
+    timeoutMs: pedido.minutos ? pedido.minutos * 60_000 : undefined,
   });
+  if (exitCode(agente) === 124) {
+    return json({ estado: 'orcamento_excedido', etapa: 'agente', detalhe: agente.dados }, 504);
+  }
   if (!comandoOk(agente)) {
     return json({ estado: 'falha', etapa: 'agente', detalhe: agente.dados }, 502);
   }
@@ -195,6 +216,12 @@ export async function implementar(env: Env, pedido: PedidoImplementar): Promise<
       timeoutMs: 900_000,
     });
     validacao = execucao.dados;
+    if (exitCode(execucao) === 124) {
+      return json(
+        { estado: 'orcamento_excedido', etapa: 'validacao', validacao: execucao.dados },
+        504,
+      );
+    }
     if (!comandoOk(execucao)) {
       return json(
         { estado: 'validacao_falhou', branch, diff: diff.dados, validacao: execucao.dados },
