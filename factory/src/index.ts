@@ -4,6 +4,7 @@ import type { Env } from './env';
 import { tratarWebhookGithub } from './github';
 import { tokenGithub } from './github-auth';
 import { compararSegredo, json } from './http';
+import { erroNoPedido, implementar, type PedidoImplementar } from './implementador';
 
 export { JobAgent };
 
@@ -96,6 +97,28 @@ export default {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ ...pedido, tarefa, token: env.OPENCODE_API_KEY }),
       });
+    }
+
+    if (request.method === 'POST' && url.pathname === '/sandbox/implementar') {
+      if (!env.STATUS_TOKEN) return json({ error: 'nao_configurado' }, 503);
+
+      const autorizado = compararSegredo(
+        env.STATUS_TOKEN,
+        request.headers.get('authorization')?.replace(/^Bearer\s+/i, '') ?? null,
+      );
+      if (!autorizado) return json({ error: 'nao_autorizado' }, 401);
+
+      let pedido: Partial<PedidoImplementar>;
+      try {
+        pedido = (await request.json()) as Partial<PedidoImplementar>;
+      } catch {
+        return json({ error: 'json_invalido' }, 400);
+      }
+
+      const problema = erroNoPedido(pedido);
+      if (problema) return json({ error: problema }, 400);
+
+      return implementar(env, pedido as PedidoImplementar);
     }
 
     if (request.method === 'POST' && url.pathname === '/sandbox') {
