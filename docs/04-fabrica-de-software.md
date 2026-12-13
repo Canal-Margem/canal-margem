@@ -148,7 +148,7 @@ shell**. Eles leem o card, o diff, os arquivos, os checks e os logs do CI pela A
 GitHub, aplicam a rubrica das skills e publicam o veredito.
 
 O Implementador e o Verificador de Qualidade rodam em sandbox/container, com shell, git,
-pnpm, Node e navegador, em branch isolada e com token escopado. A especificação de cada
+pnpm, Node e navegador instalado por run quando o e2e exigir, em branch isolada e com token escopado. A especificação de cada
 agente está em [Plano da fábrica autônoma](05-plano-fabrica-autonoma.md), seção B.
 
 ### Rotas internas do sandbox

@@ -1,4 +1,5 @@
 import { DurableObject, WorkerEntrypoint } from 'cloudflare:workers';
+import { montarConfigAgente } from './config';
 import {
   erroNoAgente,
   erroNoClone,
@@ -200,15 +201,7 @@ export class Sandbox extends DurableObject<Env> {
     await container.interceptOutboundHttps('opencode.ai', gateway);
 
     const modelo = pedido.modelo ?? MODELO_PADRAO;
-    const config = {
-      $schema: 'https://opencode.ai/config.json',
-      model: modelo,
-      provider: { 'opencode-go': { options: { apiKey: 'injetado-pelo-worker' } } },
-      // O config do projeto é desligado (formato V2), então as skills do
-      // repositório precisam ser apontadas explicitamente.
-      skills: { paths: ['/workspace/repo/.opencode/skills', '/workspace/repo/.agents/skills'] },
-      agent: { implementador: { mode: 'primary', steps: pedido.passos ?? 40 } },
-    };
+    const config = montarConfigAgente(modelo, pedido.passos);
 
     const preparo = await this.exec(
       ['bash', '-lc', 'printf %s "$OPENCODE_CONFIG_JSON" > /workspace/opencode.json'],
