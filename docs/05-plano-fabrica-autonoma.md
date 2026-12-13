@@ -841,6 +841,8 @@ Cada etapa termina com evidência. Nenhuma etapa começa antes da anterior estar
 
 ### Etapa 2 — Ingestão e backlog
 
+> **Status (2026-12-13):** Triador implementado (`factory/src/triador.ts`): classifica tipo, intenção e confiança, publica a triagem como comentário e encaminha por label (`para-curadoria` ou `aguardando-humano`), sob o controle `triagem_automatica`. Curador, Batedor, aprovação no Discord e transcrição de YouTube seguem pendentes.
+
 - **Objetivo:** transformar entrada humana e achados técnicos em issues aprovadas.
 - **Entregáveis:** comando `/ideia` ou decisão de gateway; transcrição de YouTube; Triador; Curador; Batedor em modo leitura; integração Projects; aprovação no Discord.
 - **Dependências:** Etapa 1.

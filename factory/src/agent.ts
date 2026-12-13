@@ -7,6 +7,7 @@ import { auditar, log } from './observability';
 import { planejarIssue } from './planner';
 import { verificarQualidade } from './qa';
 import { revisarPullRequest } from './reviewer';
+import { triarIssue } from './triador';
 
 export type EstadoTarefa =
   | 'recebida'
@@ -333,6 +334,16 @@ export class JobAgent implements DurableObject {
         } else if (estado !== 'sem_alteracoes') {
           throw new Error(`implementação falhou: ${estado} ${conteudo.slice(0, 1000)}`);
         }
+      } else if (tarefa.stage === 'triage') {
+        if (!tarefa.issue) throw new Error('etapa triage sem issue');
+
+        const triagem = await triarIssue(
+          this.env,
+          { repo: tarefa.repo, issue: tarefa.issue },
+          this.executor,
+        );
+        conteudo = JSON.stringify(triagem.triagem);
+        rotulo = `triagem:${triagem.triagem.status}`;
       } else if (tarefa.stage === 'plan') {
         if (!tarefa.issue) throw new Error('etapa plan sem issue');
 
@@ -637,6 +648,7 @@ function agenteDaEtapa(stage: string): string {
   if (stage === 'implement') return 'implementador';
   if (stage === 'qa') return 'verificador';
   if (stage === 'plan') return 'planejador';
+  if (stage === 'triage') return 'triador';
   return 'echo';
 }
 

@@ -2,6 +2,7 @@ import {
   CONTROLE_IMPLEMENTACAO,
   CONTROLE_PLANEJAMENTO,
   CONTROLE_REVISAO,
+  CONTROLE_TRIAGEM,
   lerControle,
 } from './controls';
 import type { Env } from './env';
@@ -12,6 +13,13 @@ import { STATUS_PROJETO, sincronizarCardSeguro } from './projects';
 
 const ACOES_DE_REVISAO = new Set(['opened', 'reopened', 'synchronize', 'ready_for_review']);
 const LABEL_IMPLEMENTAR = 'pronto-para-implementar';
+const LABEL_PLANEJAMENTO = 'para-planejamento';
+const LABELS_DE_PIPELINE = new Set([
+  LABEL_IMPLEMENTAR,
+  LABEL_PLANEJAMENTO,
+  'para-curadoria',
+  'aguardando-humano',
+]);
 
 interface PayloadGithub {
   action?: string;
@@ -200,15 +208,22 @@ async function tratarIssue(
     });
   }
 
-  if (acao === 'opened' || acao === 'reopened') {
-    const labels = (issue.labels ?? []).flatMap((label) => (label.name ? [label.name] : []));
-    if (labels.includes(LABEL_IMPLEMENTAR)) {
-      return json({ ok: true, ignorado: 'ja_pronta_para_implementar' });
-    }
+  if (acao === 'labeled' && payload.label?.name === LABEL_PLANEJAMENTO) {
     if ((await lerControle(env, CONTROLE_PLANEJAMENTO)) !== 'on') {
       return json({ ok: true, ignorado: 'planejamento_desligado' });
     }
     return despacharIssue(env, payload, ctx, { stage: 'plan', budgetMinutes: 10 });
+  }
+
+  if (acao === 'opened' || acao === 'reopened') {
+    const labels = (issue.labels ?? []).flatMap((label) => (label.name ? [label.name] : []));
+    if (labels.some((label) => LABELS_DE_PIPELINE.has(label))) {
+      return json({ ok: true, ignorado: 'ja_no_pipeline' });
+    }
+    if ((await lerControle(env, CONTROLE_TRIAGEM)) !== 'on') {
+      return json({ ok: true, ignorado: 'triagem_desligada' });
+    }
+    return despacharIssue(env, payload, ctx, { stage: 'triage', budgetMinutes: 10 });
   }
 
   return json({ ok: true, ignorado: `issues.${acao}` });
