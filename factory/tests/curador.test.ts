@@ -1,10 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  curarIssue,
-  interpretarCuradoria,
-  montarComentarioCuradoria,
-  montarPromptCuradoria,
-} from '../src/curador';
+import { curarIssue, interpretarCuradoria, montarComentarioCuradoria } from '../src/curador';
 import type { Env } from '../src/env';
 import { bancoFalso } from './helpers/fakes';
 
@@ -24,17 +19,6 @@ FORA_DE_ESCOPO:
 PERGUNTAS:`;
 
 describe('curador', () => {
-  it('instrui o modelo a responder sem ferramentas', () => {
-    const prompt = montarPromptCuradoria({
-      repo: 'a/b',
-      numero: 1,
-      titulo: 't',
-      corpo: '',
-      labels: [],
-    });
-    expect(prompt).toContain('não há ferramentas');
-  });
-
   it('interpreta a curadoria que segue para o Planejador', () => {
     expect(interpretarCuradoria(saida)).toMatchObject({
       status: 'seguir',

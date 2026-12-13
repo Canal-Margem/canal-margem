@@ -3,6 +3,7 @@ import type { Env } from './env';
 import { tokenGithub } from './github-auth';
 import type { ExecutorModelo } from './model';
 import { auditar, log } from './observability';
+import { REGRA_SEM_FERRAMENTAS } from './prompts';
 
 /**
  * Planejador da fábrica.
@@ -69,8 +70,6 @@ async function api<T>(token: string, caminho: string, init?: RequestInit): Promi
 function semAcento(texto: string): string {
   return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
-
-import { REGRA_SEM_FERRAMENTAS } from './prompts';
 
 export async function coletarContextoPlano(
   env: Env,
