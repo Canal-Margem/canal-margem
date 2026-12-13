@@ -238,6 +238,14 @@ describe('Durable Object da tarefa', () => {
     } as unknown as Env;
     const agente = new JobAgent(estado.state, env);
 
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response('[]', { status: 200, headers: { 'content-type': 'application/json' } }),
+      ),
+    );
+
     await agente.fetch(
       pedidoTarefa({ ...tarefa, stage: 'implement', prompt: 'faça a tarefa', budgetMinutes: 5 }),
     );

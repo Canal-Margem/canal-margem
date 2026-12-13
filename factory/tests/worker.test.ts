@@ -551,6 +551,7 @@ describe('rota do implementador', () => {
       '/clone': { clone: { exitCode: 0 }, checkout: { exitCode: 0 } },
       '/diff': { status: '', stat: '', diff: '' },
     });
+    githubFalso();
 
     const resposta = await rodar(
       banco,
@@ -571,6 +572,7 @@ describe('rota do implementador', () => {
       '/diff': { status: ' M a.txt', stat: '1 file changed', diff: 'diff' },
       '/exec': { exitCode: 1, stdout: '', stderr: 'erro' },
     });
+    githubFalso();
 
     const resposta = await rodar(
       banco,
