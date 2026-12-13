@@ -248,6 +248,71 @@ export async function proporIssues(
   return criadas;
 }
 
+/**
+ * Lê os alertas abertos de Dependabot e de code scanning como fontes.
+ *
+ * O App pode não ter permissão para esses alertas: a falha degrada para lista
+ * vazia, sem derrubar o Batedor.
+ */
+export async function coletarAlertasSeguranca(env: Env, repo: string): Promise<FonteColetada[]> {
+  const token = await tokenGithub(env);
+  if (!token) return [];
+
+  const fontes: FonteColetada[] = [];
+
+  const dependabot = await api<
+    Array<{
+      number?: number;
+      html_url?: string;
+      dependency?: { package?: { name?: string }; manifest_path?: string };
+      security_advisory?: { ghsa_id?: string; severity?: string; summary?: string };
+      security_vulnerability?: {
+        severity?: string;
+        vulnerable_version_range?: string;
+        first_patched_version?: { identifier?: string } | null;
+      };
+    }>
+  >(token, `/repos/${repo}/dependabot/alerts?state=open&per_page=100`).catch(() => null);
+
+  for (const alerta of Array.isArray(dependabot) ? dependabot : []) {
+    fontes.push({
+      fonte:
+        `dependabot:${alerta.security_advisory?.ghsa_id ?? alerta.number ?? '?'} ${alerta.html_url ?? ''}`.trim(),
+      texto: [
+        `pacote: ${alerta.dependency?.package?.name ?? '?'} (${alerta.dependency?.manifest_path ?? '?'})`,
+        `severidade: ${alerta.security_advisory?.severity ?? alerta.security_vulnerability?.severity ?? '?'}`,
+        `resumo: ${alerta.security_advisory?.summary ?? ''}`,
+        `faixa vulnerável: ${alerta.security_vulnerability?.vulnerable_version_range ?? '?'}`,
+        `correção: ${alerta.security_vulnerability?.first_patched_version?.identifier ?? 'sem versão corrigida'}`,
+      ].join('\n'),
+    });
+  }
+
+  const codeScanning = await api<
+    Array<{
+      number?: number;
+      html_url?: string;
+      rule?: { id?: string; description?: string; severity?: string };
+      most_recent_instance?: { location?: { path?: string; start_line?: number } };
+    }>
+  >(token, `/repos/${repo}/code-scanning/alerts?state=open&per_page=100`).catch(() => null);
+
+  for (const alerta of Array.isArray(codeScanning) ? codeScanning : []) {
+    const local = alerta.most_recent_instance?.location;
+    fontes.push({
+      fonte:
+        `code-scanning:${alerta.rule?.id ?? alerta.number ?? '?'} ${alerta.html_url ?? ''}`.trim(),
+      texto: [
+        `regra: ${alerta.rule?.id ?? '?'} (${alerta.rule?.severity ?? '?'})`,
+        `descrição: ${alerta.rule?.description ?? ''}`,
+        `local: ${local?.path ?? '?'}${local?.start_line ? `:${local.start_line}` : ''}`,
+      ].join('\n'),
+    });
+  }
+
+  return fontes;
+}
+
 export async function bater(
   env: Env,
   entrada: EntradaBatedor,
@@ -257,7 +322,13 @@ export async function bater(
     throw new Error(`repositório inválido: ${entrada.repo}`);
   }
 
-  const fontes = await coletarFontes(entrada.fontes);
+  const alertas = await coletarAlertasSeguranca(env, entrada.repo);
+  const fontes = [...(await coletarFontes(entrada.fontes)), ...alertas];
+  if (fontes.length === 0) {
+    log({ event: 'batedor.sem_fontes', repo: entrada.repo });
+    return { propostas: [], criadas: [], tokens: 0, minutos: 0 };
+  }
+
   const modelo = await executor.executar(montarPromptBatedor(fontes));
   const propostas = interpretarPropostas(modelo.texto);
   const criadas = propostas.length > 0 ? await proporIssues(env, entrada.repo, propostas) : [];

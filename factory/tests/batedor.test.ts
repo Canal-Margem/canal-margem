@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   bater,
+  coletarAlertasSeguranca,
   coletarFontes,
   interpretarPropostas,
   normalizarTitulo,
@@ -111,6 +112,69 @@ describe('batedor técnico', () => {
     expect(chamadas.filter((chamada) => chamada.init?.method === 'POST')).toHaveLength(1);
   });
 
+  it('converte alertas de segurança em fontes', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request) => {
+        const texto = String(url);
+        if (texto.includes('/dependabot/alerts')) {
+          return jsonResponse([
+            {
+              number: 1,
+              html_url: 'https://github.com/x/y/security/dependabot/1',
+              dependency: { package: { name: 'pacote-x' }, manifest_path: 'pnpm-lock.yaml' },
+              security_advisory: { ghsa_id: 'GHSA-1', severity: 'high', summary: 'falha x' },
+              security_vulnerability: {
+                vulnerable_version_range: '< 2.0',
+                first_patched_version: { identifier: '2.0' },
+              },
+            },
+          ]);
+        }
+        if (texto.includes('/code-scanning/alerts')) {
+          return jsonResponse([
+            {
+              number: 2,
+              html_url: 'https://github.com/x/y/security/code-scanning/2',
+              rule: { id: 'js/x', severity: 'warning', description: 'possível x' },
+              most_recent_instance: { location: { path: 'src/a.ts', start_line: 3 } },
+            },
+          ]);
+        }
+        return jsonResponse({});
+      }),
+    );
+
+    const fontes = await coletarAlertasSeguranca(
+      { GITHUB_TOKEN: 'ghs_teste' } as unknown as Env,
+      'Canal-Margem/canal-margem',
+    );
+
+    expect(fontes).toHaveLength(2);
+    expect(fontes[0]?.fonte).toContain('dependabot:GHSA-1');
+    expect(fontes[0]?.texto).toContain('pacote-x');
+    expect(fontes[0]?.texto).toContain('< 2.0');
+    expect(fontes[1]?.fonte).toContain('code-scanning:js/x');
+    expect(fontes[1]?.texto).toContain('src/a.ts:3');
+  });
+
+  it('degrada para vazio quando não há permissão para os alertas', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response('{}', {
+            status: 403,
+            headers: { 'content-type': 'application/json' },
+          }),
+      ),
+    );
+
+    expect(
+      await coletarAlertasSeguranca({ GITHUB_TOKEN: 'ghs_teste' } as unknown as Env, 'a/b'),
+    ).toEqual([]);
+  });
+
   it('bate ponta a ponta com executor falso', async () => {
     vi.stubGlobal(
       'fetch',
@@ -119,6 +183,8 @@ describe('batedor técnico', () => {
         if (texto.includes('fonte.test')) {
           return new Response('achado z', { headers: { 'content-type': 'text/plain' } });
         }
+        if (texto.includes('/dependabot/alerts')) return jsonResponse([]);
+        if (texto.includes('/code-scanning/alerts')) return jsonResponse([]);
         if (texto.includes('/issues?state=open')) return jsonResponse([]);
         if (texto.endsWith('/issues')) return jsonResponse({ number: 7 }, 201);
         return jsonResponse({});
