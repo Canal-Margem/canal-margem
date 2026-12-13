@@ -203,8 +203,9 @@ describe('Durable Object da tarefa', () => {
   });
 
   it('para em aguardando_humano quando o orçamento estoura', async () => {
+    const corposDoAgente: Array<Record<string, unknown>> = [];
     const sandbox = {
-      async fetch(url: string) {
+      async fetch(url: string, init?: RequestInit) {
         const caminho = new URL(url).pathname;
         if (caminho === '/clone') {
           return new Response(
@@ -215,6 +216,7 @@ describe('Durable Object da tarefa', () => {
           );
         }
         if (caminho === '/agent') {
+          corposDoAgente.push(JSON.parse(String(init?.body ?? '{}')));
           return new Response(
             JSON.stringify({ exitCode: 124, stdout: '', stderr: 'comando excedeu o tempo limite' }),
             { headers: { 'content-type': 'application/json' } },
@@ -236,6 +238,14 @@ describe('Durable Object da tarefa', () => {
     } as unknown as Env;
     const agente = new JobAgent(estado.state, env);
 
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response('[]', { status: 200, headers: { 'content-type': 'application/json' } }),
+      ),
+    );
+
     await agente.fetch(
       pedidoTarefa({ ...tarefa, stage: 'implement', prompt: 'faça a tarefa', budgetMinutes: 5 }),
     );
@@ -243,5 +253,6 @@ describe('Durable Object da tarefa', () => {
 
     expect(final.state).toBe('aguardando_humano');
     expect(estado.alarme()).toBeNull();
+    expect(corposDoAgente[0]).toMatchObject({ timeoutMs: 300_000 });
   });
 });

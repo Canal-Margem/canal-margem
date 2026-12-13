@@ -1,4 +1,12 @@
 import { DurableObject, WorkerEntrypoint } from 'cloudflare:workers';
+import {
+  erroNoAgente,
+  erroNoClone,
+  erroNoPush,
+  type PedidoAgente,
+  type PedidoClone,
+  type PedidoPush,
+} from './validacao';
 
 /**
  * Worker do sandbox: um Container Linux por tarefa, sem rota pública.
@@ -43,24 +51,6 @@ interface PropsModelGateway {
   token: string;
 }
 
-interface PedidoAgente {
-  tarefa: string;
-  token: string;
-  prompt: string;
-  modelo?: string;
-  passos?: number;
-  timeoutMs?: number;
-}
-
-interface PedidoClone {
-  tarefa: string;
-  repo: string;
-  token: string;
-  dir?: string;
-  branch?: string;
-  depth?: number;
-}
-
 export interface ResultadoClone {
   clone: ResultadoComando;
   checkout: ResultadoComando | null;
@@ -70,13 +60,6 @@ export interface ResultadoDiff {
   status: string;
   stat: string;
   diff: string;
-}
-
-interface PedidoPush {
-  tarefa: string;
-  repo: string;
-  token: string;
-  branch: string;
 }
 
 interface StubSandbox {
@@ -97,58 +80,6 @@ interface Exportacoes {
   Sandbox: { getByName(nome: string): StubSandbox };
   GitGateway: (opcoes?: { props?: PropsGitGateway }) => Fetcher;
   ModelGateway: (opcoes?: { props?: PropsModelGateway }) => Fetcher;
-}
-
-const REPO_VALIDO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
-const DIR_VALIDO = /^\/workspace(\/[\w.-]+)+$/;
-const BRANCH_VALIDA = /^[A-Za-z0-9._/-]+$/;
-const MODELO_VALIDO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
-
-function erroNoAgente(pedido: Partial<PedidoAgente>): string | null {
-  if (!pedido.tarefa?.trim()) return 'tarefa_obrigatoria';
-  if (!pedido.token) return 'token_obrigatorio';
-  if (!pedido.prompt?.trim()) return 'prompt_obrigatorio';
-  if (pedido.modelo !== undefined && !MODELO_VALIDO.test(pedido.modelo)) return 'modelo_invalido';
-  if (
-    pedido.passos !== undefined &&
-    (!Number.isInteger(pedido.passos) || pedido.passos < 1 || pedido.passos > 200)
-  )
-    return 'passos_invalidos';
-  if (
-    pedido.timeoutMs !== undefined &&
-    (!Number.isInteger(pedido.timeoutMs) ||
-      pedido.timeoutMs < 1_000 ||
-      pedido.timeoutMs > 1_200_000)
-  )
-    return 'timeout_invalido';
-  return null;
-}
-
-function erroNoClone(pedido: Partial<PedidoClone>): string | null {
-  if (!pedido.tarefa?.trim()) return 'tarefa_obrigatoria';
-  if (!pedido.repo || !REPO_VALIDO.test(pedido.repo)) return 'repo_invalido';
-  if (!pedido.token) return 'token_obrigatorio';
-  if (pedido.dir !== undefined && !DIR_VALIDO.test(pedido.dir)) return 'dir_invalido';
-  if (
-    pedido.branch !== undefined &&
-    (!BRANCH_VALIDA.test(pedido.branch) || pedido.branch.startsWith('-'))
-  )
-    return 'branch_invalida';
-  if (
-    pedido.depth !== undefined &&
-    (!Number.isInteger(pedido.depth) || pedido.depth < 1 || pedido.depth > 100)
-  )
-    return 'depth_invalido';
-  return null;
-}
-
-function erroNoPush(pedido: Partial<PedidoPush>): string | null {
-  if (!pedido.tarefa?.trim()) return 'tarefa_obrigatoria';
-  if (!pedido.repo || !REPO_VALIDO.test(pedido.repo)) return 'repo_invalido';
-  if (!pedido.token) return 'token_obrigatorio';
-  if (!pedido.branch || !BRANCH_VALIDA.test(pedido.branch) || pedido.branch.startsWith('-'))
-    return 'branch_invalida';
-  return null;
 }
 
 function cortarSaida(texto: string): string {

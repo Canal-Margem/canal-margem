@@ -368,11 +368,16 @@ describe('rota do implementador', () => {
     return { fetcher, chamadas };
   }
 
-  function githubFalso() {
+  function githubFalso(listaDePrs: unknown[] = []) {
     const chamadas: Array<{ url: string; init?: RequestInit }> = [];
     vi.stubGlobal('fetch', async (url: string | URL | Request, init?: RequestInit) => {
       const texto = String(url);
       chamadas.push({ url: texto, init });
+      if (texto.includes('/pulls?') && init?.method !== 'POST') {
+        return new Response(JSON.stringify(listaDePrs), {
+          headers: { 'content-type': 'application/json' },
+        });
+      }
       if (texto.endsWith('/pulls')) {
         return new Response(
           JSON.stringify({ number: 99, html_url: 'https://github.com/x/y/pull/99' }),
@@ -454,9 +459,90 @@ describe('rota do implementador', () => {
       '/commit',
       '/push',
     ]);
-    expect(github.chamadas[0]?.url).toContain('/repos/Canal-Margem/canal-margem/pulls');
-    const corpoPr = JSON.parse(String(github.chamadas[0]?.init?.body)) as { head: string };
+    const criacao = github.chamadas.find(
+      (chamada) => chamada.init?.method === 'POST' && chamada.url.endsWith('/pulls'),
+    );
+    expect(criacao?.url).toContain('/repos/Canal-Margem/canal-margem/pulls');
+    const corpoPr = JSON.parse(String(criacao?.init?.body)) as { head: string };
     expect(corpoPr.head).toBe('fabrica/job-1');
+  });
+
+  it('reaproveita o PR aberto no retry, sem refazer o trabalho', async () => {
+    const { banco } = bancoFalso();
+    const sandbox = sandboxRoteado({});
+    githubFalso([{ number: 42, html_url: 'https://github.com/Canal-Margem/canal-margem/pull/42' }]);
+
+    const resposta = await rodar(
+      banco,
+      { ...base, SANDBOX_WORKER: sandbox.fetcher },
+      { tarefa: 'job-1', repo: 'Canal-Margem/canal-margem', prompt: 'faça' },
+      { authorization: 'Bearer x' },
+    );
+
+    const corpo = (await resposta.json()) as {
+      estado: string;
+      idempotente?: boolean;
+      pr: { numero: number };
+    };
+    expect(corpo.estado).toBe('pr_aberto');
+    expect(corpo.idempotente).toBe(true);
+    expect(corpo.pr.numero).toBe(42);
+    expect(sandbox.chamadas).toHaveLength(0);
+  });
+
+  it('falha quando a consulta de PR existente dá erro', async () => {
+    const { banco } = bancoFalso();
+    const sandbox = sandboxRoteado({});
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response('{}', {
+            status: 401,
+            headers: { 'content-type': 'application/json' },
+          }),
+      ),
+    );
+
+    const resposta = await rodar(
+      banco,
+      { ...base, SANDBOX_WORKER: sandbox.fetcher },
+      { tarefa: 'job-1', repo: 'Canal-Margem/canal-margem', prompt: 'faça' },
+      { authorization: 'Bearer x' },
+    );
+
+    expect(resposta.status).toBe(502);
+    expect(sandbox.chamadas).toHaveLength(0);
+  });
+
+  it('repassa o orçamento de minutos ao sandbox', async () => {
+    const { banco } = bancoFalso();
+    const sandbox = sandboxRoteado({
+      '/clone': { clone: { exitCode: 0 }, checkout: { exitCode: 0 } },
+      '/diff': { status: '', stat: '', diff: '' },
+    });
+    githubFalso();
+
+    await rodar(
+      banco,
+      { ...base, SANDBOX_WORKER: sandbox.fetcher },
+      { tarefa: 'job-1', repo: 'a/b', prompt: 'faça', minutos: 30 },
+      { authorization: 'Bearer x' },
+    );
+
+    const chamadaAgente = sandbox.chamadas.find((chamada) => chamada.caminho === '/agent');
+    expect(chamadaAgente?.corpo).toMatchObject({ timeoutMs: 1_800_000 });
+  });
+
+  it('rejeita orçamento acima do teto', async () => {
+    const { banco } = bancoFalso();
+    const resposta = await rodar(
+      banco,
+      base,
+      { tarefa: 'job-1', repo: 'a/b', prompt: 'faça', minutos: 31 },
+      { authorization: 'Bearer x' },
+    );
+    expect(resposta.status).toBe(400);
   });
 
   it('para sem commit quando o agente não altera nada', async () => {
@@ -465,6 +551,7 @@ describe('rota do implementador', () => {
       '/clone': { clone: { exitCode: 0 }, checkout: { exitCode: 0 } },
       '/diff': { status: '', stat: '', diff: '' },
     });
+    githubFalso();
 
     const resposta = await rodar(
       banco,
@@ -485,6 +572,7 @@ describe('rota do implementador', () => {
       '/diff': { status: ' M a.txt', stat: '1 file changed', diff: 'diff' },
       '/exec': { exitCode: 1, stdout: '', stderr: 'erro' },
     });
+    githubFalso();
 
     const resposta = await rodar(
       banco,

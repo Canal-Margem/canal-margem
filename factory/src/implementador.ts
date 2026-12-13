@@ -84,6 +84,44 @@ function comandoOk(resposta: RespostaSandbox): boolean {
   return respostaOk(resposta) && exitCode(resposta) === 0;
 }
 
+type ConsultaPr =
+  | { ok: true; pr: { numero: number; url: string } | null }
+  | { ok: false; status: number };
+
+async function buscarPullRequestAberto(
+  token: string,
+  repo: string,
+  branch: string,
+  base: string,
+): Promise<ConsultaPr> {
+  const dono = repo.split('/')[0];
+  const consulta = `state=open&head=${encodeURIComponent(`${dono}:${branch}`)}&base=${encodeURIComponent(base)}`;
+  const resposta = await fetch(`https://api.github.com/repos/${repo}/pulls?${consulta}`, {
+    headers: {
+      authorization: `Bearer ${token}`,
+      accept: 'application/vnd.github+json',
+      'user-agent': 'canal-margem-fabrica',
+    },
+  });
+  if (!resposta.ok) return { ok: false, status: resposta.status };
+
+  const lista = (await resposta.json().catch(() => [])) as Array<{
+    number?: number;
+    html_url?: string;
+    base?: { ref?: string };
+  }>;
+  const pr = Array.isArray(lista)
+    ? lista.find((item) => !item.base?.ref || item.base.ref === base)
+    : undefined;
+  return {
+    ok: true,
+    pr:
+      typeof pr?.number === 'number' && pr.html_url
+        ? { numero: pr.number, url: pr.html_url }
+        : null,
+  };
+}
+
 async function abrirPullRequest(
   token: string,
   dados: {
@@ -180,6 +218,18 @@ async function executarCiclo(env: Env, pedido: PedidoImplementar): Promise<Respo
   const branch = pedido.branch ?? `fabrica/${tarefa}`;
   const base = pedido.base ?? 'main';
   const mensagem = pedido.mensagem ?? `feat(fabrica): implementa a tarefa ${tarefa}`;
+
+  // Retry depois de um PR já aberto não repete o trabalho nem falha no push.
+  const consulta = await buscarPullRequestAberto(token, pedido.repo, branch, base);
+  if (!consulta.ok) {
+    return json(
+      { estado: 'falha', etapa: 'consulta_pr', detalhe: { status: consulta.status } },
+      502,
+    );
+  }
+  if (consulta.pr) {
+    return json({ estado: 'pr_aberto', branch, pr: consulta.pr, idempotente: true });
+  }
 
   const clone = await chamarSandbox(env, '/clone', { tarefa, repo: pedido.repo, token, branch });
   const cloneOk =

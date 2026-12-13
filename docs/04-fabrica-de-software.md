@@ -151,6 +151,21 @@ O Implementador e o Verificador de Qualidade rodam em sandbox/container, com she
 pnpm, Node e navegador, em branch isolada e com token escopado. A especificação de cada
 agente está em [Plano da fábrica autônoma](05-plano-fabrica-autonoma.md), seção B.
 
+### Rotas internas do sandbox
+
+O Worker `canal-margem-fabrica-sandbox` não tem rota pública; a fábrica o chama pelo service binding `SANDBOX_WORKER`. Todas as rotas são `POST` com JSON:
+
+| Rota      | Uso                                                                                         |
+| --------- | ------------------------------------------------------------------------------------------- |
+| `/exec`   | Executa `argv` no container, com `cwd`, `env` e `timeoutMs` (máx. 30 min; timeout vira 124) |
+| `/clone`  | Clona `repo` em `/workspace/repo` e cria a branch                                           |
+| `/agent`  | Roda o OpenCode no repositório; `passos` e `timeoutMs` limitam a rodada                     |
+| `/diff`   | Stageia tudo e devolve `status`, `stat` e `diff`                                            |
+| `/commit` | Commita o staged com a identidade da fábrica                                                |
+| `/push`   | Empurra `HEAD` para a branch; `git-receive-pack` só é liberado neste gateway                |
+
+O Worker da fábrica expõe `POST /sandbox*` protegido por `STATUS_TOKEN`; ele cunha os tokens (GitHub App e OpenCode Go) e os repassa por requisição. O container nunca recebe as credenciais: os entrypoints `GitGateway` e `ModelGateway` as injetam nas requisições HTTPS interceptadas. `/sandbox/implementar` executa o ciclo completo com orçamento opcional em `minutos` (1 a 30) e abre o PR.
+
 O CI do GitHub é o verificador autoritativo. O revisor confere o **SHA revisado**, o
 resultado real dos checks e o conteúdo do diff; não aceita o relato do implementador.
 
