@@ -682,6 +682,55 @@ describe('rota do batedor', () => {
   });
 });
 
+describe('verificação pós-deploy', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('registra URL, status e conteúdo dos alvos', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request) => {
+        const texto = String(url);
+        if (texto.includes('fabrica.')) {
+          return new Response('{"status":"ok","servico":"canal-margem-fabrica"}', {
+            headers: { 'content-type': 'application/json' },
+          });
+        }
+        return new Response('<html><body>margem</body></html>', {
+          headers: { 'content-type': 'text/html' },
+        });
+      }),
+    );
+
+    const { banco } = bancoFalso();
+    const resposta = await worker.fetch(pedido('/verificacao'), ambiente(banco));
+    const corpo = (await resposta.json()) as {
+      ok: boolean;
+      alvos: Array<{ nome: string; url: string; status: number; ok: boolean; conteudo: string }>;
+    };
+
+    expect(resposta.status).toBe(200);
+    expect(corpo.ok).toBe(true);
+    expect(corpo.alvos[0]).toMatchObject({ nome: 'fabrica', status: 200, ok: true });
+    expect(corpo.alvos[0]?.url).toBe('https://fabrica.canalmargem.com.br/health');
+    expect(corpo.alvos[1]?.conteudo).toContain('<html');
+  });
+
+  it('responde 502 quando um alvo falha', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request) =>
+        String(url).includes('fabrica.')
+          ? new Response('{"status":"ok"}', { headers: { 'content-type': 'application/json' } })
+          : new Response('erro interno', { status: 500 }),
+      ),
+    );
+
+    const { banco } = bancoFalso();
+    const resposta = await worker.fetch(pedido('/verificacao'), ambiente(banco));
+    expect(resposta.status).toBe(502);
+  });
+});
+
 describe('webhook do GitHub', () => {
   const segredo = 'segredo-de-teste';
 
