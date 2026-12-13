@@ -40,8 +40,10 @@ export async function coletarMetricas(env: Env): Promise<Metricas> {
     .all<MetricaContagem>();
 
   const jobs = await env.DB.prepare(
-    'SELECT "jobs" AS chave, state AS estado, COUNT(*) AS total FROM jobs GROUP BY state ORDER BY state',
-  ).all<MetricaContagem>();
+    'SELECT "jobs" AS chave, state AS estado, COUNT(*) AS total FROM jobs WHERE updated_at >= ? GROUP BY state ORDER BY state',
+  )
+    .bind(desde)
+    .all<MetricaContagem>();
 
   const decisoes = await env.DB.prepare(
     'SELECT action AS chave, "decidido" AS estado, COUNT(*) AS total FROM approvals WHERE created_at >= ? GROUP BY action ORDER BY action',
@@ -95,7 +97,7 @@ export function montarDigest(metricas: Metricas): string {
 }
 
 export async function enviarDigest(env: Env, texto: string): Promise<boolean> {
-  const url = env.DISCORD_WEBHOOK_PAINEL ?? env.DISCORD_WEBHOOK_FEED;
+  const url = env.DISCORD_WEBHOOK_PAINEL || env.DISCORD_WEBHOOK_FEED;
   if (!url) {
     log({ event: 'digest.sem_webhook' });
     return false;

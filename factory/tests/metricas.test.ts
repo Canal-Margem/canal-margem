@@ -76,7 +76,9 @@ describe('métricas e digest', () => {
   });
 
   it('envia o digest ao Discord e não falha sem webhook', async () => {
-    const fetchFalso = vi.fn(async () => new Response(null, { status: 204 }));
+    const fetchFalso = vi.fn(
+      async (_url: string | URL | Request) => new Response(null, { status: 204 }),
+    );
     vi.stubGlobal('fetch', fetchFalso);
 
     expect(
@@ -89,6 +91,17 @@ describe('métricas e digest', () => {
 
     expect(await enviarDigest({} as unknown as Env, 'oi')).toBe(false);
     expect(fetchFalso).toHaveBeenCalledTimes(1);
+
+    expect(
+      await enviarDigest(
+        {
+          DISCORD_WEBHOOK_PAINEL: '',
+          DISCORD_WEBHOOK_FEED: 'https://discord.test/feed',
+        } as unknown as Env,
+        'oi',
+      ),
+    ).toBe(true);
+    expect(String(fetchFalso.mock.calls[1]?.[0])).toBe('https://discord.test/feed');
   });
 
   it('executa o digest completo', async () => {

@@ -769,6 +769,8 @@ describe('verificação pós-deploy', () => {
 });
 
 describe('cron do batedor', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
   function contextoFalso() {
     const promessas: Promise<unknown>[] = [];
     const ctx = {
@@ -844,6 +846,25 @@ describe('cron do batedor', () => {
     await Promise.all(promessas);
 
     expect(jobs.chamadas).toHaveLength(0);
+  });
+
+  it('envia o digest no cron', async () => {
+    const fetchFalso = vi.fn(
+      async (_url: string | URL | Request) => new Response(null, { status: 204 }),
+    );
+    vi.stubGlobal('fetch', fetchFalso);
+    const { banco } = bancoFalso();
+    const { ctx, promessas } = contextoFalso();
+
+    await worker.scheduled(
+      controlador,
+      ambiente(banco, { DISCORD_WEBHOOK_FEED: 'https://discord.test/feed' }),
+      ctx,
+    );
+    await Promise.all(promessas);
+
+    expect(fetchFalso).toHaveBeenCalledTimes(1);
+    expect(String(fetchFalso.mock.calls[0]?.[0])).toBe('https://discord.test/feed');
   });
 });
 
