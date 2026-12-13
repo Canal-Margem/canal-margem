@@ -5,6 +5,7 @@ import { tratarWebhookGithub } from './github';
 import { tokenGithub } from './github-auth';
 import { compararSegredo, json } from './http';
 import { erroNoPedido, implementar, type PedidoImplementar } from './implementador';
+import { executarDigest } from './metricas';
 import { log } from './observability';
 import { despacharTarefa } from './orchestrator';
 import { verificarAlvos } from './verificacao';
@@ -215,10 +216,20 @@ export default {
   },
 
   /**
-   * Descoberta contínua: acorda o Batedor com as fontes configuradas.
-   * Sem fontes, não gasta nada.
+   * Descoberta contínua: envia o digest e acorda o Batedor com as fontes
+   * configuradas. O digest é barato; o Batedor só roda com repositório.
    */
   async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    ctx.waitUntil(
+      executarDigest(env).catch((erro) => {
+        log({
+          event: 'digest.falhou',
+          level: 'warn',
+          erro: erro instanceof Error ? erro.message : String(erro),
+        });
+      }),
+    );
+
     const fontes = (env.BATEDOR_FONTES ?? '')
       .split(',')
       .map((fonte) => fonte.trim())
