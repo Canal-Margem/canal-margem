@@ -537,6 +537,7 @@ export class JobAgent implements DurableObject {
         tarefa.nextAlarmAt = null;
         tarefa.updatedAt = new Date().toISOString();
         await this.salvar(tarefa);
+        await this.avisarAprovacao(tarefa);
         log({ event: 'stage.escalado', task: tarefa.id, stage: tarefa.stage });
         return { ok: false, state: tarefa.state, erro: 'correções esgotadas' };
       }
@@ -575,6 +576,7 @@ export class JobAgent implements DurableObject {
           tarefa.state = 'aguardando_humano';
           tarefa.nextAlarmAt = null;
           await this.state.storage.deleteAlarm();
+          await this.avisarAprovacao(tarefa);
         } else {
           tarefa.state = 'aguardando_ci';
           tarefa.nextAlarmAt = new Date(Date.now() + CI_ESPERA_MS).toISOString();
@@ -600,6 +602,7 @@ export class JobAgent implements DurableObject {
         tarefa.state = 'aguardando_humano';
         tarefa.nextAlarmAt = null;
         await this.state.storage.deleteAlarm();
+        await this.avisarAprovacao(tarefa);
       } else if (tarefa.attempt >= MAX_TENTATIVAS) {
         tarefa.state = 'bloqueada';
         tarefa.nextAlarmAt = null;
@@ -669,6 +672,45 @@ export class JobAgent implements DurableObject {
       await this.state.storage.delete(chaveAviso);
       throw new Error(`discord respondeu ${resposta.status}`);
     }
+  }
+
+  /**
+   * Pede decisão humana no Discord com botões Aprovar/Seguir. O custom_id
+   * carrega o id da tarefa (limite de 100 chars do Discord); acima disso,
+   * envia só o aviso.
+   */
+  private async avisarAprovacao(tarefa: Tarefa): Promise<void> {
+    const url = this.env.DISCORD_WEBHOOK_FEED;
+    if (!url) return;
+
+    const alvo = tarefa.issue
+      ? `https://github.com/${tarefa.repo}/issues/${tarefa.issue}`
+      : `https://github.com/${tarefa.repo}/pull/${tarefa.pullRequest}`;
+    const aprovar = `aprovar:${tarefa.id}`;
+    const segurar = `segurar:${tarefa.id}`;
+    const cabemBotoes = aprovar.length <= 100 && segurar.length <= 100;
+
+    await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        content: `⏸️ A fábrica precisa de decisão na etapa \`${tarefa.stage}\`: [${tarefa.repo}#${tarefa.issue ?? tarefa.pullRequest}](${alvo})`,
+        ...(cabemBotoes
+          ? {
+              components: [
+                {
+                  type: 1,
+                  components: [
+                    { type: 2, style: 3, label: 'Aprovar', custom_id: aprovar },
+                    { type: 2, style: 4, label: 'Segurar', custom_id: segurar },
+                  ],
+                },
+              ],
+            }
+          : {}),
+        allowed_mentions: { parse: [] },
+      }),
+    }).catch(() => undefined);
   }
 
   private async lerTarefa(): Promise<Tarefa | null> {

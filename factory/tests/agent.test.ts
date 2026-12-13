@@ -270,11 +270,34 @@ describe('Durable Object da tarefa', () => {
   });
 
   it('escala para humano quando a QA reprova na última rodada', async () => {
-    githubQa([{ name: 'lint', conclusion: 'failure' }]);
+    const chamadas: Array<{ url: string; init?: RequestInit }> = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+        const texto = String(url);
+        chamadas.push({ url: texto, init });
+        if (texto.includes('/check-runs')) {
+          return new Response(
+            JSON.stringify({
+              check_runs: [{ name: 'lint', status: 'completed', conclusion: 'failure' }],
+            }),
+            { headers: { 'content-type': 'application/json' } },
+          );
+        }
+        if (texto.includes('/pulls/')) {
+          return new Response(JSON.stringify({ head: { sha: 'sha1' } }), {
+            headers: { 'content-type': 'application/json' },
+          });
+        }
+        return new Response('{}', { headers: { 'content-type': 'application/json' } });
+      }),
+    );
+
     const estado = estadoDoFalso();
     const agente = new JobAgent(estado.state, {
       DB: bancoFalso().banco,
       GITHUB_TOKEN: 'ghs_teste',
+      DISCORD_WEBHOOK_FEED: 'https://discord.test/hook',
     } as unknown as Env);
 
     await agente.fetch(pedidoTarefa({ ...tarefa, stage: 'qa', rodada: 3 }));
@@ -283,6 +306,10 @@ describe('Durable Object da tarefa', () => {
     expect(final.state).toBe('aguardando_humano');
     expect(final.stage).toBe('qa');
     expect(estado.alarme()).toBeNull();
+    const avisos = chamadas
+      .filter((chamada) => chamada.url === 'https://discord.test/hook')
+      .map((chamada) => String(chamada.init?.body));
+    expect(avisos.some((corpo) => corpo.includes('aprovar:'))).toBe(true);
   });
 
   it('espera o CI quando há check pendente', async () => {
