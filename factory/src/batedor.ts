@@ -44,6 +44,12 @@ export interface ResultadoBatedor {
   minutos: number;
 }
 
+class ErroGithub extends Error {
+  constructor(readonly status: number) {
+    super(`github: ${status}`);
+  }
+}
+
 async function api<T>(token: string, caminho: string, init?: RequestInit): Promise<T> {
   const resposta = await fetch(`${API_GITHUB}${caminho}`, {
     ...init,
@@ -54,8 +60,24 @@ async function api<T>(token: string, caminho: string, init?: RequestInit): Promi
       ...(init?.body ? { 'content-type': 'application/json' } : {}),
     },
   });
-  if (!resposta.ok) throw new Error(`github ${caminho}: ${resposta.status}`);
+  if (!resposta.ok) throw new ErroGithub(resposta.status);
   return (await resposta.json()) as T;
+}
+
+/** Só ausência de permissão degrada; erro de rede ou 5xx derruba a rodada. */
+function semPermissao(erro: unknown): boolean {
+  return erro instanceof ErroGithub && (erro.status === 403 || erro.status === 404);
+}
+
+/** Lista alertas paginando até acabar (teto de 5 páginas). */
+async function listarAlertas<T>(token: string, caminho: string): Promise<T[]> {
+  const itens: T[] = [];
+  for (let pagina = 1; pagina <= 5; pagina += 1) {
+    const lote = await api<T[]>(token, `${caminho}?state=open&per_page=100&page=${pagina}`);
+    itens.push(...lote);
+    if (lote.length < 100) break;
+  }
+  return itens;
 }
 
 /** Acha o fim de um bloco `<nome>...</nome>`, tolerante a `</nome >` e atributos. */
@@ -248,11 +270,30 @@ export async function proporIssues(
   return criadas;
 }
 
+interface AlertaDependabot {
+  number?: number;
+  html_url?: string;
+  dependency?: { package?: { name?: string }; manifest_path?: string };
+  security_advisory?: { ghsa_id?: string; severity?: string; summary?: string };
+  security_vulnerability?: {
+    severity?: string;
+    vulnerable_version_range?: string;
+    first_patched_version?: { identifier?: string } | null;
+  };
+}
+
+interface AlertaCodeScanning {
+  number?: number;
+  html_url?: string;
+  rule?: { id?: string; description?: string; severity?: string };
+  most_recent_instance?: { location?: { path?: string; start_line?: number } };
+}
+
 /**
  * Lê os alertas abertos de Dependabot e de code scanning como fontes.
  *
- * O App pode não ter permissão para esses alertas: a falha degrada para lista
- * vazia, sem derrubar o Batedor.
+ * Só a ausência de permissão (403/404) degrada para lista vazia; erro de rede
+ * ou 5xx derruba a rodada para o retry não passar em silêncio.
  */
 export async function coletarAlertasSeguranca(env: Env, repo: string): Promise<FonteColetada[]> {
   const token = await tokenGithub(env);
@@ -260,21 +301,15 @@ export async function coletarAlertasSeguranca(env: Env, repo: string): Promise<F
 
   const fontes: FonteColetada[] = [];
 
-  const dependabot = await api<
-    Array<{
-      number?: number;
-      html_url?: string;
-      dependency?: { package?: { name?: string }; manifest_path?: string };
-      security_advisory?: { ghsa_id?: string; severity?: string; summary?: string };
-      security_vulnerability?: {
-        severity?: string;
-        vulnerable_version_range?: string;
-        first_patched_version?: { identifier?: string } | null;
-      };
-    }>
-  >(token, `/repos/${repo}/dependabot/alerts?state=open&per_page=100`).catch(() => null);
+  const dependabot = await listarAlertas<AlertaDependabot>(
+    token,
+    `/repos/${repo}/dependabot/alerts`,
+  ).catch((erro) => {
+    if (semPermissao(erro)) return null;
+    throw erro;
+  });
 
-  for (const alerta of Array.isArray(dependabot) ? dependabot : []) {
+  for (const alerta of dependabot ?? []) {
     fontes.push({
       fonte:
         `dependabot:${alerta.security_advisory?.ghsa_id ?? alerta.number ?? '?'} ${alerta.html_url ?? ''}`.trim(),
@@ -288,14 +323,13 @@ export async function coletarAlertasSeguranca(env: Env, repo: string): Promise<F
     });
   }
 
-  const codeScanning = await api<
-    Array<{
-      number?: number;
-      html_url?: string;
-      rule?: { id?: string; description?: string; severity?: string };
-      most_recent_instance?: { location?: { path?: string; start_line?: number } };
-    }>
-  >(token, `/repos/${repo}/code-scanning/alerts?state=open&per_page=100`).catch(() => null);
+  const codeScanning = await listarAlertas<AlertaCodeScanning>(
+    token,
+    `/repos/${repo}/code-scanning/alerts`,
+  ).catch((erro) => {
+    if (semPermissao(erro)) return null;
+    throw erro;
+  });
 
   for (const alerta of Array.isArray(codeScanning) ? codeScanning : []) {
     const local = alerta.most_recent_instance?.location;

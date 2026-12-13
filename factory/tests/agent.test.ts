@@ -527,6 +527,9 @@ describe('Durable Object da tarefa', () => {
         if (texto.includes('fonte.test')) {
           return new Response('achado z', { headers: { 'content-type': 'text/plain' } });
         }
+        if (texto.includes('/dependabot/alerts') || texto.includes('/code-scanning/alerts')) {
+          return new Response('[]', { headers: { 'content-type': 'application/json' } });
+        }
         if (texto.includes('/issues?state=open')) {
           return new Response('[]', { headers: { 'content-type': 'application/json' } });
         }

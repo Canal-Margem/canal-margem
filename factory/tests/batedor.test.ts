@@ -175,6 +175,46 @@ describe('batedor técnico', () => {
     ).toEqual([]);
   });
 
+  it('pagina os alertas até acabar', async () => {
+    const paginas: Record<string, unknown[]> = {
+      'page=1': Array.from({ length: 100 }, (_, indice) => ({ number: indice })),
+      'page=2': [{ number: 100 }],
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request) => {
+        const texto = String(url);
+        if (!texto.includes('/dependabot/alerts')) return jsonResponse([]);
+        const pagina = texto.match(/[?&]page=(\d+)/)?.[1];
+        return jsonResponse(pagina && paginas[`page=${pagina}`] ? paginas[`page=${pagina}`] : []);
+      }),
+    );
+
+    const fontes = await coletarAlertasSeguranca(
+      { GITHUB_TOKEN: 'ghs_teste' } as unknown as Env,
+      'Canal-Margem/canal-margem',
+    );
+
+    expect(fontes).toHaveLength(101);
+  });
+
+  it('propaga erro que não é de permissão', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response('{}', {
+            status: 500,
+            headers: { 'content-type': 'application/json' },
+          }),
+      ),
+    );
+
+    await expect(
+      coletarAlertasSeguranca({ GITHUB_TOKEN: 'ghs_teste' } as unknown as Env, 'a/b'),
+    ).rejects.toThrow();
+  });
+
   it('bate ponta a ponta com executor falso', async () => {
     vi.stubGlobal(
       'fetch',
