@@ -490,6 +490,61 @@ describe('rota do implementador', () => {
     expect(sandbox.chamadas).toHaveLength(0);
   });
 
+  it('falha quando a consulta de PR existente dá erro', async () => {
+    const { banco } = bancoFalso();
+    const sandbox = sandboxRoteado({});
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response('{}', {
+            status: 401,
+            headers: { 'content-type': 'application/json' },
+          }),
+      ),
+    );
+
+    const resposta = await rodar(
+      banco,
+      { ...base, SANDBOX_WORKER: sandbox.fetcher },
+      { tarefa: 'job-1', repo: 'Canal-Margem/canal-margem', prompt: 'faça' },
+      { authorization: 'Bearer x' },
+    );
+
+    expect(resposta.status).toBe(502);
+    expect(sandbox.chamadas).toHaveLength(0);
+  });
+
+  it('repassa o orçamento de minutos ao sandbox', async () => {
+    const { banco } = bancoFalso();
+    const sandbox = sandboxRoteado({
+      '/clone': { clone: { exitCode: 0 }, checkout: { exitCode: 0 } },
+      '/diff': { status: '', stat: '', diff: '' },
+    });
+    githubFalso();
+
+    await rodar(
+      banco,
+      { ...base, SANDBOX_WORKER: sandbox.fetcher },
+      { tarefa: 'job-1', repo: 'a/b', prompt: 'faça', minutos: 30 },
+      { authorization: 'Bearer x' },
+    );
+
+    const chamadaAgente = sandbox.chamadas.find((chamada) => chamada.caminho === '/agent');
+    expect(chamadaAgente?.corpo).toMatchObject({ timeoutMs: 1_800_000 });
+  });
+
+  it('rejeita orçamento acima do teto', async () => {
+    const { banco } = bancoFalso();
+    const resposta = await rodar(
+      banco,
+      base,
+      { tarefa: 'job-1', repo: 'a/b', prompt: 'faça', minutos: 31 },
+      { authorization: 'Bearer x' },
+    );
+    expect(resposta.status).toBe(400);
+  });
+
   it('para sem commit quando o agente não altera nada', async () => {
     const { banco } = bancoFalso();
     const sandbox = sandboxRoteado({

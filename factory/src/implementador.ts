@@ -84,11 +84,15 @@ function comandoOk(resposta: RespostaSandbox): boolean {
   return respostaOk(resposta) && exitCode(resposta) === 0;
 }
 
+type ConsultaPr =
+  | { ok: true; pr: { numero: number; url: string } | null }
+  | { ok: false; status: number };
+
 async function buscarPullRequestAberto(
   token: string,
   repo: string,
   branch: string,
-): Promise<{ numero: number; url: string } | null> {
+): Promise<ConsultaPr> {
   const dono = repo.split('/')[0];
   const resposta = await fetch(
     `https://api.github.com/repos/${repo}/pulls?state=open&head=${encodeURIComponent(`${dono}:${branch}`)}`,
@@ -100,16 +104,20 @@ async function buscarPullRequestAberto(
       },
     },
   );
-  if (!resposta.ok) return null;
+  if (!resposta.ok) return { ok: false, status: resposta.status };
 
   const lista = (await resposta.json().catch(() => [])) as Array<{
     number?: number;
     html_url?: string;
   }>;
   const pr = Array.isArray(lista) ? lista[0] : undefined;
-  return typeof pr?.number === 'number' && pr.html_url
-    ? { numero: pr.number, url: pr.html_url }
-    : null;
+  return {
+    ok: true,
+    pr:
+      typeof pr?.number === 'number' && pr.html_url
+        ? { numero: pr.number, url: pr.html_url }
+        : null,
+  };
 }
 
 async function abrirPullRequest(
@@ -210,9 +218,15 @@ async function executarCiclo(env: Env, pedido: PedidoImplementar): Promise<Respo
   const mensagem = pedido.mensagem ?? `feat(fabrica): implementa a tarefa ${tarefa}`;
 
   // Retry depois de um PR já aberto não repete o trabalho nem falha no push.
-  const existente = await buscarPullRequestAberto(token, pedido.repo, branch);
-  if (existente) {
-    return json({ estado: 'pr_aberto', branch, pr: existente, idempotente: true });
+  const consulta = await buscarPullRequestAberto(token, pedido.repo, branch);
+  if (!consulta.ok) {
+    return json(
+      { estado: 'falha', etapa: 'consulta_pr', detalhe: { status: consulta.status } },
+      502,
+    );
+  }
+  if (consulta.pr) {
+    return json({ estado: 'pr_aberto', branch, pr: consulta.pr, idempotente: true });
   }
 
   const clone = await chamarSandbox(env, '/clone', { tarefa, repo: pedido.repo, token, branch });
