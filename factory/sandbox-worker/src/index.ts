@@ -27,6 +27,70 @@ const LIMITE_SAIDA = 200_000;
 const CA_DOS_CONTAINERS = '/etc/cloudflare/certs/cloudflare-containers-ca.crt';
 const MODELO_PADRAO = 'opencode-go/deepseek-v4.1-flash';
 
+/**
+ * Vigia de orçamento: lê os eventos JSON do agente e mata a rodada quando
+ * tokens ou custo passam do limite. Roda dentro do container, ao lado do CLI.
+ */
+const VIGIA_JS = `
+const fs = require('fs');
+const [pid, maxTokens, maxCusto] = process.argv.slice(2).map(Number);
+function resumo() {
+  let tokens = 0;
+  let custo = 0;
+  try {
+    for (const linha of fs.readFileSync('/workspace/agente.jsonl', 'utf8').split('\\n')) {
+      if (!linha) continue;
+      let evento;
+      try { evento = JSON.parse(linha); } catch { continue; }
+      const parte = evento.part ?? evento;
+      const t = parte.tokens;
+      if (t) tokens += (t.input ?? 0) + (t.output ?? 0) + (t.reasoning ?? 0);
+      if (typeof parte.cost === 'number') custo += parte.cost;
+    }
+  } catch {}
+  return { tokens, custo };
+}
+const intervalo = setInterval(() => {
+  const { tokens, custo } = resumo();
+  const estourou = (maxTokens > 0 && tokens >= maxTokens) || (maxCusto > 0 && custo >= maxCusto);
+  if (!estourou) return;
+  fs.writeFileSync('/workspace/agente.motivo', 'tokens=' + tokens + ' custo=' + custo);
+  try { process.kill(pid, 'SIGTERM'); } catch {}
+  setTimeout(() => { try { process.kill(pid, 'SIGKILL'); } catch {} }, 5000);
+  clearInterval(intervalo);
+}, 250);
+`;
+
+/** Lê os arquivos da rodada e imprime um único JSON com o resultado. */
+const RESUMO_JS = `
+const fs = require('fs');
+const ler = (caminho) => (fs.existsSync(caminho) ? fs.readFileSync(caminho, 'utf8') : '');
+let tokens = 0;
+let custo = 0;
+let texto = '';
+for (const linha of ler('/workspace/agente.jsonl').split('\\n')) {
+  if (!linha) continue;
+  let evento;
+  try { evento = JSON.parse(linha); } catch { continue; }
+  const parte = evento.part ?? evento;
+  const t = parte.tokens;
+  if (t) tokens += (t.input ?? 0) + (t.output ?? 0) + (t.reasoning ?? 0);
+  if (typeof parte.cost === 'number') custo += parte.cost;
+  if (evento.type === 'text' && typeof parte.text === 'string') texto = parte.text;
+}
+const codigo = Number(ler('/workspace/agente.exit').trim());
+const motivo = ler('/workspace/agente.motivo').trim();
+process.stdout.write(JSON.stringify({
+  exitCode: Number.isFinite(codigo) ? codigo : 1,
+  tokens,
+  custo,
+  texto,
+  excedido: motivo.length > 0,
+  motivo,
+  stderr: ler('/workspace/agente.err').slice(-4000),
+}));
+`;
+
 export interface ResultadoComando {
   exitCode: number;
   stdout: string;
@@ -62,6 +126,13 @@ export interface ResultadoDiff {
   diff: string;
 }
 
+export interface ResultadoAgente extends ResultadoComando {
+  tokens: number;
+  custo: number;
+  excedido: boolean;
+  motivo: string;
+}
+
 interface StubSandbox {
   exec(
     argv: string[],
@@ -70,7 +141,7 @@ interface StubSandbox {
     timeoutMs?: number,
   ): Promise<ResultadoComando>;
   clone(pedido: PedidoClone): Promise<ResultadoClone>;
-  agente(pedido: PedidoAgente): Promise<ResultadoComando>;
+  agente(pedido: PedidoAgente): Promise<ResultadoAgente>;
   diff(): Promise<ResultadoDiff>;
   commit(mensagem: string): Promise<ResultadoComando>;
   push(pedido: PedidoPush): Promise<ResultadoComando>;
@@ -181,7 +252,7 @@ export class Sandbox extends DurableObject<Env> {
    * não poluir o diff. A chave real nunca entra no container: o `ModelGateway`
    * substitui a credencial nas requisições para `opencode.ai`.
    */
-  async agente(pedido: PedidoAgente): Promise<ResultadoComando> {
+  async agente(pedido: PedidoAgente): Promise<ResultadoAgente> {
     await this.iniciar();
     const container = this.ctx.container;
     if (!container) throw new Error('container não configurado');
@@ -199,27 +270,41 @@ export class Sandbox extends DurableObject<Env> {
       agent: { implementador: { mode: 'primary', steps: pedido.passos ?? 40 } },
     };
 
-    const escrita = await this.exec(
-      ['bash', '-lc', 'printf %s "$OPENCODE_CONFIG_JSON" > /workspace/opencode.json'],
-      '/workspace',
-      { OPENCODE_CONFIG_JSON: JSON.stringify(config) },
-    );
-    if (escrita.exitCode !== 0) return escrita;
-
-    return this.exec(
+    const preparo = await this.exec(
       [
-        'opencode',
-        'run',
-        '--model',
-        modelo,
-        '--agent',
-        'implementador',
-        '--auto',
-        '--pure',
-        pedido.prompt,
+        'bash',
+        '-lc',
+        'printf %s "$OPENCODE_CONFIG_JSON" > /workspace/opencode.json; printf %s "$VIGIA" > /workspace/vigia.js; printf %s "$RESUMO" > /workspace/resumo.js',
       ],
-      '/workspace/repo',
+      '/workspace',
       {
+        OPENCODE_CONFIG_JSON: JSON.stringify(config),
+        VIGIA: VIGIA_JS,
+        RESUMO: RESUMO_JS,
+      },
+    );
+    if (preparo.exitCode !== 0)
+      return { ...preparo, tokens: 0, custo: 0, excedido: false, motivo: '' };
+
+    const roteiro = [
+      'cd /workspace/repo',
+      'stdbuf -oL -eL opencode run --format json --model "$MODELO" --agent implementador --auto --pure "$1" > /workspace/agente.jsonl 2> /workspace/agente.err &',
+      'pid=$!',
+      'node /workspace/vigia.js "$pid" "$MAX_TOKENS" "$MAX_CUSTO" &',
+      'vigia=$!',
+      'wait "$pid"',
+      'echo $? > /workspace/agente.exit',
+      'kill "$vigia" 2>/dev/null',
+      'exit 0',
+    ].join('\n');
+
+    const rodada = await this.exec(
+      ['bash', '-lc', roteiro, 'implementador', pedido.prompt],
+      '/workspace',
+      {
+        MODELO: modelo,
+        MAX_TOKENS: String(pedido.maxTokens ?? 0),
+        MAX_CUSTO: String(pedido.maxCusto ?? 0),
         OPENCODE_CONFIG: '/workspace/opencode.json',
         OPENCODE_API_KEY: 'injetado-pelo-worker',
         OPENCODE_DISABLE_PROJECT_CONFIG: '1',
@@ -230,6 +315,41 @@ export class Sandbox extends DurableObject<Env> {
       },
       pedido.timeoutMs ?? TEMPO_AGENTE_MS,
     );
+    if (rodada.exitCode === 124) {
+      return { ...rodada, tokens: 0, custo: 0, excedido: true, motivo: 'tempo limite' };
+    }
+
+    const resumo = await this.exec(['node', '/workspace/resumo.js'], '/workspace');
+    if (resumo.exitCode !== 0) {
+      return {
+        exitCode: 1,
+        stdout: '',
+        stderr: `resumo falhou: ${resumo.stderr.trim()}`,
+        tokens: 0,
+        custo: 0,
+        excedido: false,
+        motivo: '',
+      };
+    }
+
+    const dados = JSON.parse(resumo.stdout) as {
+      exitCode: number;
+      tokens: number;
+      custo: number;
+      texto: string;
+      excedido: boolean;
+      motivo: string;
+      stderr: string;
+    };
+    return {
+      exitCode: dados.exitCode,
+      stdout: cortarSaida(dados.texto),
+      stderr: cortarSaida(dados.stderr),
+      tokens: dados.tokens,
+      custo: dados.custo,
+      excedido: dados.excedido,
+      motivo: dados.motivo,
+    };
   }
   /**
    * Captura o estado e o diff completo do repositório, já com tudo staged.

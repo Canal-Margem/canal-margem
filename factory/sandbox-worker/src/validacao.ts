@@ -12,6 +12,8 @@ export interface PedidoAgente {
   modelo?: string;
   passos?: number;
   timeoutMs?: number;
+  maxTokens?: number;
+  maxCusto?: number;
 }
 
 export interface PedidoClone {
@@ -63,6 +65,13 @@ export function erroNoAgente(pedido: Partial<PedidoAgente>): string | null {
       pedido.timeoutMs > 1_800_000)
   )
     return 'timeout_invalido';
+  if (
+    pedido.maxTokens !== undefined &&
+    (!Number.isInteger(pedido.maxTokens) || pedido.maxTokens < 0)
+  )
+    return 'max_tokens_invalido';
+  if (pedido.maxCusto !== undefined && (!Number.isFinite(pedido.maxCusto) || pedido.maxCusto < 0))
+    return 'max_custo_invalido';
   return null;
 }
 
