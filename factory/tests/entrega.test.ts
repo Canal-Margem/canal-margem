@@ -59,6 +59,7 @@ describe('gestor de entrega', () => {
     const chamadas = mockFetch(prAberto(['risk:low']), [
       { name: 'CI', status: 'completed', conclusion: 'success' },
       { name: 'agent/review', status: 'completed', conclusion: 'success' },
+      { name: 'agent/editorial', status: 'completed', conclusion: 'success' },
     ]);
 
     const resultado = await gerirEntrega(env, {
@@ -75,6 +76,8 @@ describe('gestor de entrega', () => {
   it('não mergeia risk:high e comenta o motivo', async () => {
     const chamadas = mockFetch(prAberto(['risk:high']), [
       { name: 'CI', status: 'completed', conclusion: 'success' },
+      { name: 'agent/review', status: 'completed', conclusion: 'success' },
+      { name: 'agent/editorial', status: 'completed', conclusion: 'success' },
     ]);
 
     const resultado = await gerirEntrega(env, {
@@ -130,7 +133,11 @@ describe('gestor de entrega', () => {
   it('reagenda quando o GitHub diz que o PR ainda não é mergeável', async () => {
     mockFetch(
       prAberto(['risk:low']),
-      [{ name: 'CI', status: 'completed', conclusion: 'success' }],
+      [
+        { name: 'CI', status: 'completed', conclusion: 'success' },
+        { name: 'agent/review', status: 'completed', conclusion: 'success' },
+        { name: 'agent/editorial', status: 'completed', conclusion: 'success' },
+      ],
       405,
     );
 
@@ -141,5 +148,59 @@ describe('gestor de entrega', () => {
     });
 
     expect(resultado.decisao).toBe('aguardar_ci');
+  });
+
+  it('não mergeia sem as revisões obrigatórias', async () => {
+    const chamadas = mockFetch(prAberto(['risk:low']), [
+      { name: 'CI', status: 'completed', conclusion: 'success' },
+    ]);
+
+    const resultado = await gerirEntrega(env, {
+      repo: 'Canal-Margem/canal-margem',
+      pullRequest: 7,
+      sha: 'sha1',
+    });
+
+    expect(resultado.decisao).toBe('aguardar_humano');
+    expect(resultado.motivo).toContain('agent/review');
+    expect(chamadas.some((chamada) => chamada.url.endsWith('/pulls/7/merge'))).toBe(false);
+  });
+
+  it('escala com labels de risco conflitantes', async () => {
+    mockFetch(prAberto(['risk:low', 'risk:high']), [
+      { name: 'CI', status: 'completed', conclusion: 'success' },
+      { name: 'agent/review', status: 'completed', conclusion: 'success' },
+      { name: 'agent/editorial', status: 'completed', conclusion: 'success' },
+    ]);
+
+    const resultado = await gerirEntrega(env, {
+      repo: 'Canal-Margem/canal-margem',
+      pullRequest: 7,
+      sha: 'sha1',
+    });
+
+    expect(resultado.decisao).toBe('aguardar_humano');
+    expect(resultado.motivo).toContain('conflitantes');
+  });
+
+  it('espera quando não consegue ler os checks', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request) => {
+        const texto = String(url);
+        if (texto.includes('/check-runs')) return json({ erro: 'falhou' }, 500);
+        if (texto.includes('/pulls/7')) return json(prAberto(['risk:low']));
+        return json({});
+      }),
+    );
+
+    const resultado = await gerirEntrega(env, {
+      repo: 'Canal-Margem/canal-margem',
+      pullRequest: 7,
+      sha: 'sha1',
+    });
+
+    expect(resultado.decisao).toBe('aguardar_ci');
+    expect(resultado.motivo).toContain('checks');
   });
 });

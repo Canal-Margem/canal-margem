@@ -51,8 +51,11 @@ interface CheckBruto {
   conclusion?: string | null;
 }
 
-function riscoDoPr(labels: string[]): string | null {
-  return RISCOS.find((risco) => labels.includes(risco)) ?? null;
+function riscoDoPr(labels: string[]): { risco: string | null; ambiguo: boolean } {
+  const presentes = RISCOS.filter((risco) => labels.includes(risco));
+  if (presentes.length === 1) return { risco: presentes[0] ?? null, ambiguo: false };
+  // Nenhuma label ou mais de uma: conservador, sempre escala.
+  return { risco: presentes.length === 0 ? null : 'risk:high', ambiguo: presentes.length > 1 };
 }
 
 async function comentar(token: string, repo: string, pullRequest: number, corpo: string) {
@@ -95,14 +98,26 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
     `/repos/${entrada.repo}/pulls/${entrada.pullRequest}`,
   );
   const labels = (pr.labels ?? []).flatMap((label) => (label.name ? [label.name] : []));
-  const risco = riscoDoPr(labels);
+  const { risco, ambiguo } = riscoDoPr(labels);
   const sha = pr.head?.sha ?? entrada.sha;
 
-  const dados = await apiGithub<{ check_runs?: CheckBruto[] }>(
-    token,
-    `/repos/${entrada.repo}/commits/${sha}/check-runs?per_page=100`,
-  ).catch(() => ({ check_runs: [] as CheckBruto[] }));
-  const checks: CheckQa[] = (dados.check_runs ?? []).map((check) => ({
+  let checksBrutos: CheckBruto[];
+  try {
+    const dados = await apiGithub<{ check_runs?: CheckBruto[] }>(
+      token,
+      `/repos/${entrada.repo}/commits/${sha}/check-runs?per_page=100`,
+    );
+    checksBrutos = dados.check_runs ?? [];
+  } catch {
+    // Sem leitura confiável dos checks, nunca mergeia.
+    return {
+      decisao: 'aguardar_ci',
+      motivo: 'não foi possível ler os checks do GitHub',
+      risco,
+      checks: [],
+    };
+  }
+  const checks: CheckQa[] = checksBrutos.map((check) => ({
     name: check.name ?? '?',
     status: check.status ?? '?',
     conclusion: check.conclusion ?? null,
@@ -135,23 +150,36 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
     };
   }
 
-  const revisao = checks.find((check) => check.name === 'agent/review');
-  if (revisao && revisao.conclusion !== 'success') {
-    return {
-      decisao: 'aguardar_humano',
-      motivo: `revisão de código: ${revisao.conclusion ?? 'pendente'}`,
-      risco,
-      checks,
-    };
+  // Revisões são obrigatórias: sem os checks, ou com qualquer um não aprovado,
+  // o merge automático não acontece.
+  for (const nome of ['agent/review', 'agent/editorial']) {
+    const check = checks.find((item) => item.name === nome);
+    if (!check) {
+      return {
+        decisao: 'aguardar_humano',
+        motivo: `revisão ausente: ${nome}`,
+        risco,
+        checks,
+      };
+    }
+    if (check.conclusion !== 'success') {
+      return {
+        decisao: 'aguardar_humano',
+        motivo: `${nome}: ${check.conclusion ?? 'pendente'}`,
+        risco,
+        checks,
+      };
+    }
   }
-  const editorial = checks.find((check) => check.name === 'agent/editorial');
-  if (editorial && editorial.conclusion !== 'success') {
-    return {
-      decisao: 'aguardar_humano',
-      motivo: `revisão editorial: ${editorial.conclusion ?? 'pendente'}`,
-      risco,
-      checks,
-    };
+
+  if (ambiguo) {
+    await comentar(
+      token,
+      entrada.repo,
+      entrada.pullRequest,
+      `${MARCADOR}\n## Entrega da fábrica\n\nMais de uma label \`risk:*\`; o merge precisa de humano.`,
+    );
+    return { decisao: 'aguardar_humano', motivo: 'labels de risco conflitantes', risco, checks };
   }
 
   if (!risco) {
