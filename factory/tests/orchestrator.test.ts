@@ -45,6 +45,19 @@ describe('orquestrador', () => {
     expect(banco.chamadas.some((chamada) => chamada.args.includes('task.executada'))).toBe(true);
   });
 
+  it('despacha de forma durável quando pedido', async () => {
+    const { env, jobs } = montar();
+
+    const resultado = await despacharTarefa(
+      env,
+      { repo: 'Canal-Margem/canal-margem', pullRequest: 5, sha: 'abc' },
+      { duravel: true },
+    );
+
+    expect(resultado.aceito).toBe(true);
+    expect(jobs.urls[0]).toContain('/enqueue');
+  });
+
   it('não inicia tarefa com o kill switch ligado', async () => {
     const { env, banco, jobs } = montar(new Map([['kill_switch', 'on']]));
 

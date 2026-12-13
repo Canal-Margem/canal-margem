@@ -588,6 +588,28 @@ describe('Durable Object da tarefa', () => {
     );
   });
 
+  it('agenda a etapa no alarme pela rota /enqueue', async () => {
+    const estado = estadoDoFalso();
+    const banco = bancoFalso();
+    const agente = new JobAgent(estado.state, { DB: banco.banco } as unknown as Env);
+
+    const resposta = await agente.fetch(
+      new Request('https://job/enqueue', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(tarefa),
+      }),
+    );
+    const dados = (await resposta.json()) as { state?: string };
+
+    expect(dados.state).toBe('recebida');
+    expect(estado.alarme()).not.toBeNull();
+
+    await agente.alarm();
+    const final = (await estado.storage.get('task')) as { state: string };
+    expect(final.state).toBe('concluida');
+  });
+
   it('corrige na mesma branch sem abrir outro PR', async () => {
     const chamadas: Array<{ caminho: string; corpo: Record<string, unknown> }> = [];
     const sandbox = {

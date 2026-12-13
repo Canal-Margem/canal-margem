@@ -189,6 +189,10 @@ export class JobAgent implements DurableObject {
         const resultado = await this.receber(await request.json());
         return Response.json(resultado, { status: statusDaResposta(resultado) });
       }
+      if (request.method === 'POST' && url.pathname === '/enqueue') {
+        const resultado = await this.enfileirar(await request.json());
+        return Response.json(resultado, { status: statusDaResposta(resultado) });
+      }
       if (request.method === 'POST' && url.pathname === '/pause') {
         await this.pausar();
         return Response.json(await this.lerTarefa());
@@ -217,11 +221,29 @@ export class JobAgent implements DurableObject {
 
   async alarm(): Promise<void> {
     const tarefa = await this.lerTarefa();
-    if (tarefa?.state !== 'aguardando_retry' && tarefa?.state !== 'aguardando_ci') return;
+    const estados = new Set(['recebida', 'aguardando_retry', 'aguardando_ci', 'em_execucao']);
+    if (!tarefa || !estados.has(tarefa.state)) return;
     await this.executar(tarefa);
   }
 
   private async receber(valor: unknown): Promise<RespostaTarefa> {
+    return this.executar(await this.preparar(valor));
+  }
+
+  /**
+   * Agenda a etapa no alarme em vez de executá-la na requisição do chamador.
+   * É o caminho do webhook: o trabalho sobrevive ao fim do contexto HTTP.
+   */
+  private async enfileirar(valor: unknown): Promise<RespostaTarefa> {
+    const tarefa = await this.preparar(valor);
+    tarefa.state = 'recebida';
+    tarefa.updatedAt = new Date().toISOString();
+    await this.salvar(tarefa);
+    await this.state.storage.setAlarm(Date.now() + 500);
+    return { ok: true, state: 'recebida' };
+  }
+
+  private async preparar(valor: unknown): Promise<Tarefa> {
     const entrada = lerEntradaTarefa(valor);
     const agora = new Date().toISOString();
     const existente = await this.lerTarefa();
@@ -259,8 +281,7 @@ export class JobAgent implements DurableObject {
     if (entrada.rodada !== undefined) tarefa.rodada = entrada.rodada;
     tarefa.updatedAt = agora;
     await this.salvar(tarefa);
-
-    return this.executar(tarefa);
+    return tarefa;
   }
 
   private async executar(tarefa: Tarefa): Promise<RespostaTarefa> {

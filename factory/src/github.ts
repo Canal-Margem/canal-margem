@@ -129,12 +129,16 @@ export async function tratarWebhookGithub(
     const stage = (await lerControle(env, CONTROLE_REVISAO)) === 'on' ? 'review' : 'echo';
 
     const trabalho = (async () => {
-      const despacho = await despacharTarefa(env, {
-        repo: job.repo,
-        pullRequest: job.pullRequest,
-        sha: job.sha,
-        stage,
-      });
+      const despacho = await despacharTarefa(
+        env,
+        {
+          repo: job.repo,
+          pullRequest: job.pullRequest,
+          sha: job.sha,
+          stage,
+        },
+        { duravel: true },
+      );
       await Promise.allSettled([
         sincronizarCardSeguro(
           env,
@@ -245,13 +249,17 @@ function despacharIssue(
   opcoes: { stage: string; prompt?: string; budgetMinutes?: number },
 ): Promise<Response> | Response {
   const issue = payload.issue as { number: number; updated_at?: string };
-  const tarefa = despacharTarefa(env, {
-    repo: payload.repository?.full_name ?? 'desconhecido',
-    pullRequest: 0,
-    issue: issue.number,
-    sha: issue.updated_at ?? `issue-${issue.number}`,
-    ...opcoes,
-  });
+  const tarefa = despacharTarefa(
+    env,
+    {
+      repo: payload.repository?.full_name ?? 'desconhecido',
+      pullRequest: 0,
+      issue: issue.number,
+      sha: issue.updated_at ?? `issue-${issue.number}`,
+      ...opcoes,
+    },
+    { duravel: true },
+  );
 
   if (ctx) {
     ctx.waitUntil(tarefa);
