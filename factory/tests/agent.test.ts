@@ -342,6 +342,48 @@ describe('Durable Object da tarefa', () => {
     expect(dados.state).toBe('concluida');
   });
 
+  it('executa o Triador na etapa triage', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+        const texto = String(url);
+        const corpo = texto.includes('/comments')
+          ? []
+          : !init?.method
+            ? { title: 'Issue', body: 'Corpo', labels: [] }
+            : {};
+        return new Response(JSON.stringify(corpo), {
+          headers: { 'content-type': 'application/json' },
+        });
+      }),
+    );
+
+    const estado = estadoDoFalso();
+    const banco = bancoFalso();
+    const agente = new JobAgent(
+      estado.state,
+      { DB: banco.banco, GITHUB_TOKEN: 'ghs_teste' } as unknown as Env,
+      {
+        executor: {
+          async executar() {
+            return {
+              texto: 'STATUS: seguir\nTIPO: pagina\nINTENCAO: x\nCONFIANCA: alta\nRESUMO: y',
+              tokens: 5,
+              minutos: 0.1,
+            };
+          },
+        },
+      },
+    );
+
+    const resposta = await agente.fetch(
+      pedidoTarefa({ ...tarefa, stage: 'triage', issue: 9, pullRequest: 0 }),
+    );
+    const dados = (await resposta.json()) as { state?: string };
+
+    expect(dados.state).toBe('concluida');
+  });
+
   it('corrige na mesma branch sem abrir outro PR', async () => {
     const chamadas: Array<{ caminho: string; corpo: Record<string, unknown> }> = [];
     const sandbox = {

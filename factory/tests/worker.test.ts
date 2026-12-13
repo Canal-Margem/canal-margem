@@ -727,9 +727,9 @@ describe('webhook do GitHub', () => {
     );
   });
 
-  it('dispara o planejador quando a issue é aberta', async () => {
+  it('dispara o triador quando a issue é aberta', async () => {
     const { banco } = bancoFalso({
-      controles: new Map([['planejamento_automatico', 'on']]),
+      controles: new Map([['triagem_automatica', 'on']]),
     });
     const jobs = jobsFalso();
     const corpo = JSON.stringify({
@@ -759,7 +759,38 @@ describe('webhook do GitHub', () => {
 
     expect(resposta.status).toBe(202);
     expect(jobs.chamadas[0]?.name).toContain(
-      'Canal-Margem/canal-margem#issue-7-plan@2026-12-13T01:00:00Z',
+      'Canal-Margem/canal-margem#issue-7-triage@2026-12-13T01:00:00Z',
+    );
+  });
+
+  it('dispara o planejador quando a issue recebe para-planejamento', async () => {
+    const { banco } = bancoFalso({
+      controles: new Map([['planejamento_automatico', 'on']]),
+    });
+    const jobs = jobsFalso();
+    const corpo = JSON.stringify({
+      action: 'labeled',
+      label: { name: 'para-planejamento' },
+      issue: { number: 8, title: 'Planejar', updated_at: '2026-12-13T01:10:00Z', labels: [] },
+      repository: { full_name: 'Canal-Margem/canal-margem' },
+    });
+
+    const resposta = await worker.fetch(
+      pedido('/github', {
+        method: 'POST',
+        body: corpo,
+        headers: {
+          'x-github-event': 'issues',
+          'x-github-delivery': 'delivery-issue-4',
+          'x-hub-signature-256': await assinarGithub(segredo, corpo),
+        },
+      }),
+      ambiente(banco, { GITHUB_WEBHOOK_SECRET: segredo, JOBS: jobs.namespace }),
+    );
+
+    expect(resposta.status).toBe(202);
+    expect(jobs.chamadas[0]?.name).toContain(
+      'Canal-Margem/canal-margem#issue-8-plan@2026-12-13T01:10:00Z',
     );
   });
 
