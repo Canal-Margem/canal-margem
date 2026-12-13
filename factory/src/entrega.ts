@@ -1,3 +1,4 @@
+import { decidirAcao } from './autonomia';
 import type { Env } from './env';
 import { tokenGithub } from './github-auth';
 import { auditar, log } from './observability';
@@ -192,13 +193,16 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
     return { decisao: 'aguardar_humano', motivo: 'sem label de risco', risco, checks };
   }
   if (risco === 'risk:high') {
-    await comentar(
-      token,
-      entrada.repo,
-      entrada.pullRequest,
-      `${MARCADOR}\n## Entrega da fábrica\n\n\`risk:high\`: o merge segue a política vigente e precisa de aprovação humana.`,
-    );
-    return { decisao: 'aguardar_humano', motivo: 'risk:high exige aprovação', risco, checks };
+    const decisao = await decidirAcao(env, 'merge_high');
+    if (decisao !== 'executar') {
+      await comentar(
+        token,
+        entrada.repo,
+        entrada.pullRequest,
+        `${MARCADOR}\n## Entrega da fábrica\n\n\`risk:high\`: o merge segue a política vigente e precisa de aprovação humana.`,
+      );
+      return { decisao: 'aguardar_humano', motivo: 'risk:high exige aprovação', risco, checks };
+    }
   }
 
   if (pr.mergeable === false) {
