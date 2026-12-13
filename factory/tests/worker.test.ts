@@ -802,6 +802,14 @@ describe('cron do batedor', () => {
     await Promise.all(promessas);
 
     expect(jobs.chamadas[0]?.name).toContain('Canal-Margem/canal-margem#0@cron-123');
+    const corpo = JSON.parse(String(jobs.chamadas[0]?.init?.body)) as {
+      stage?: string;
+      fontes?: string[];
+    };
+    expect(corpo).toMatchObject({
+      stage: 'scout',
+      fontes: ['https://a.test', 'https://b.test'],
+    });
   });
 
   it('não despacha sem fontes configuradas', async () => {
