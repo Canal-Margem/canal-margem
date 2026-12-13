@@ -818,6 +818,25 @@ describe('cron do batedor', () => {
 
     expect(jobs.chamadas).toHaveLength(0);
   });
+
+  it('não despacha com o kill switch ligado', async () => {
+    const { banco } = bancoFalso({ controles: new Map([['kill_switch', 'on']]) });
+    const jobs = jobsFalso();
+    const { ctx, promessas } = contextoFalso();
+
+    await worker.scheduled(
+      controlador,
+      ambiente(banco, {
+        JOBS: jobs.namespace,
+        BATEDOR_REPO: 'a/b',
+        BATEDOR_FONTES: 'https://x.test',
+      }),
+      ctx,
+    );
+    await Promise.all(promessas);
+
+    expect(jobs.chamadas).toHaveLength(0);
+  });
 });
 
 describe('webhook do GitHub', () => {
