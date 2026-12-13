@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Env } from '../src/env';
-import { interpretarPlano, montarComentarioPlano, planejarIssue } from '../src/planner';
+import {
+  decodificarBase64,
+  interpretarPlano,
+  montarComentarioPlano,
+  planejarIssue,
+} from '../src/planner';
 import { bancoFalso } from './helpers/fakes';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -28,6 +33,19 @@ describe('planejador', () => {
       escopo: ['src/index.ts: adicionar rota'],
       criterios: ['POST /x responde 200'],
     });
+  });
+
+  it('decodifica base64 do GitHub como UTF-8', () => {
+    const original = 'Regra: ação e ção';
+    const base64 = btoa(String.fromCharCode(...new TextEncoder().encode(original)));
+    expect(decodificarBase64(base64)).toBe(original);
+  });
+
+  it('tolera markdown e seção com acento no protocolo', () => {
+    const plano = interpretarPlano(
+      '**STATUS:** pronto\n**RESUMO:** x\n**ESCOPO:**\n- a\n**CRITÉRIOS:**\n- b',
+    );
+    expect(plano).toMatchObject({ status: 'pronto', escopo: ['a'], criterios: ['b'] });
   });
 
   it('rejeita plano pronto sem escopo ou critério', () => {

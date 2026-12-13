@@ -65,6 +65,20 @@ async function api<T>(token: string, caminho: string, init?: RequestInit): Promi
   return (await resposta.json()) as T;
 }
 
+/** Decodifica base64 do GitHub como UTF-8 (atob direto corrompe acentos). */
+export function decodificarBase64(base64: string): string {
+  const binario = atob(base64.replace(/\s/g, ''));
+  const bytes = new Uint8Array(binario.length);
+  for (let indice = 0; indice < binario.length; indice += 1) {
+    bytes[indice] = binario.charCodeAt(indice);
+  }
+  return new TextDecoder().decode(bytes);
+}
+
+function semAcento(texto: string): string {
+  return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
 export async function coletarContextoPlano(
   env: Env,
   entrada: EntradaPlano,
@@ -86,9 +100,7 @@ export async function coletarContextoPlano(
     `/repos/${entrada.repo}/contents/AGENTS.md`,
   )
     .then((arquivo) =>
-      arquivo.encoding === 'base64' && arquivo.content
-        ? atob(arquivo.content.replace(/\n/g, ''))
-        : '',
+      arquivo.encoding === 'base64' && arquivo.content ? decodificarBase64(arquivo.content) : '',
     )
     .catch(() => '');
 
@@ -146,12 +158,15 @@ export function montarPromptPlano(contexto: ContextoIssue): string {
 
 function linhasDaSecao(texto: string, secao: string): string[] {
   const linhas = texto.split('\n');
-  const inicio = linhas.findIndex((linha) => new RegExp(`^\\s*${secao}:`, 'i').test(linha));
+  const alvo = semAcento(secao).toUpperCase();
+  const inicio = linhas.findIndex((linha) =>
+    new RegExp(`^\\s*${alvo}:`, 'i').test(semAcento(linha)),
+  );
   if (inicio < 0) return [];
 
   const itens: string[] = [];
   for (const linha of linhas.slice(inicio + 1)) {
-    if (/^\s*[A-ZÇÃÕÉÍÓÚÂÊÔ]+[A-ZÇÃÕÉÍÓÚÂÊÔ ]*:/.test(linha)) break;
+    if (/^\s*[A-ZÇÃÕÉÍÓÚÂÊÔ]+[A-ZÇÃÕÉÍÓÚÂÊÔ ]*:/.test(semAcento(linha).toUpperCase())) break;
     const item = linha.replace(/^\s*-\s*/, '').trim();
     if (item) itens.push(item);
   }
@@ -160,20 +175,22 @@ function linhasDaSecao(texto: string, secao: string): string[] {
 
 /** Interpreta o protocolo de texto do plano; `null` se a saída não o seguir. */
 export function interpretarPlano(texto: string): Plano | null {
-  const status = texto.match(/^\s*STATUS:\s*(pronto|bloqueado)\s*$/im)?.[1] as
+  // Modelos às vezes devolvem markdown ("**STATUS:**"); a normalização tolera.
+  const limpo = texto.replace(/\*\*/g, '');
+  const status = limpo.match(/^\s*STATUS:\s*(pronto|bloqueado)\s*$/im)?.[1] as
     | StatusPlano
     | undefined;
-  const resumo = texto.match(/^\s*RESUMO:\s*(.+)$/im)?.[1]?.trim();
+  const resumo = limpo.match(/^\s*RESUMO:\s*(.+)$/im)?.[1]?.trim();
   if (!status || !resumo) return null;
 
   const plano: Plano = {
     status,
     resumo,
-    escopo: linhasDaSecao(texto, 'ESCOPO'),
-    criterios: linhasDaSecao(texto, 'CRITERIOS'),
-    testes: linhasDaSecao(texto, 'TESTES'),
-    riscos: linhasDaSecao(texto, 'RISCOS'),
-    perguntas: linhasDaSecao(texto, 'PERGUNTAS'),
+    escopo: linhasDaSecao(limpo, 'ESCOPO'),
+    criterios: linhasDaSecao(limpo, 'CRITERIOS'),
+    testes: linhasDaSecao(limpo, 'TESTES'),
+    riscos: linhasDaSecao(limpo, 'RISCOS'),
+    perguntas: linhasDaSecao(limpo, 'PERGUNTAS'),
   };
 
   // Um plano "pronto" sem escopo ou critério não é executável.
