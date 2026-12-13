@@ -1,0 +1,1 @@
+fabrica ok
