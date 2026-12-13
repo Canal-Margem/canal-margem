@@ -6,7 +6,12 @@ export interface EntradaDespacho {
   repo: string;
   pullRequest: number;
   sha: string;
+  issue?: number;
   stage?: string;
+  prompt?: string;
+  budgetMinutes?: number;
+  budgetTokens?: number;
+  budgetCost?: number;
   failUntilAttempt?: number;
 }
 
@@ -17,8 +22,14 @@ export interface ResultadoDespacho {
   resposta?: unknown;
 }
 
-export function idDaTarefa(entrada: { repo: string; pullRequest: number; sha: string }): string {
-  return `${entrada.repo}#${entrada.pullRequest}@${entrada.sha}`;
+export function idDaTarefa(entrada: {
+  repo: string;
+  pullRequest: number;
+  sha: string;
+  issue?: number;
+}): string {
+  const alvo = entrada.issue ? `issue-${entrada.issue}` : String(entrada.pullRequest);
+  return `${entrada.repo}#${alvo}@${entrada.sha}`;
 }
 
 /**

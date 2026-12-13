@@ -2,6 +2,7 @@ import type { Env } from './env';
 
 export const CONTROLE_KILL_SWITCH = 'kill_switch';
 export const CONTROLE_REVISAO = 'revisao_automatica';
+export const CONTROLE_IMPLEMENTACAO = 'implementacao_automatica';
 
 export async function lerControle(env: Env, nome: string): Promise<string | null> {
   const linha = await env.DB.prepare('SELECT value FROM controls WHERE name = ?')
