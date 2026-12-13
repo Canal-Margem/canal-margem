@@ -31,6 +31,32 @@ function pedidoTarefa(corpo: unknown): Request {
   });
 }
 
+function githubQa(
+  checks: Array<{ name: string; status?: string; conclusion?: string | null; summary?: string }>,
+) {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string | URL | Request) => {
+      const texto = String(url);
+      const corpo = texto.includes('/check-runs')
+        ? {
+            check_runs: checks.map((check) => ({
+              status: 'completed',
+              conclusion: 'success',
+              ...check,
+              output: { summary: check.summary ?? null },
+            })),
+          }
+        : texto.includes('/pulls/')
+          ? { head: { sha: 'sha1' } }
+          : {};
+      return new Response(JSON.stringify(corpo), {
+        headers: { 'content-type': 'application/json' },
+      });
+    }),
+  );
+}
+
 afterEach(() => vi.unstubAllGlobals());
 
 describe('Durable Object da tarefa', () => {
@@ -156,7 +182,7 @@ describe('Durable Object da tarefa', () => {
     expect(dados.texto).toMatch(/^eco:/);
   });
 
-  it('executa a etapa de implementação e abre o PR', async () => {
+  it('executa a etapa de implementação, abre o PR e agenda a QA', async () => {
     const chamadas: string[] = [];
     const sandbox = {
       async fetch(url: string) {
@@ -197,9 +223,121 @@ describe('Durable Object da tarefa', () => {
     );
     const dados = (await resposta.json()) as { state?: string };
 
-    expect(resposta.status).toBe(200);
-    expect(dados.state).toBe('concluida');
+    expect(dados.state).toBe('aguardando_retry');
     expect(chamadas).toEqual(['/clone', '/agent', '/diff', '/exec', '/commit', '/push']);
+    const final = (await estado.storage.get('task')) as { stage: string };
+    expect(final.stage).toBe('qa');
+    expect(estado.alarme()).not.toBeNull();
+  });
+
+  it('conclui a QA quando todos os checks passam', async () => {
+    githubQa([{ name: 'lint' }, { name: 'test' }]);
+    const estado = estadoDoFalso();
+    const agente = new JobAgent(estado.state, {
+      DB: bancoFalso().banco,
+      GITHUB_TOKEN: 'ghs_teste',
+    } as unknown as Env);
+
+    const resposta = await agente.fetch(pedidoTarefa({ ...tarefa, stage: 'qa' }));
+    const dados = (await resposta.json()) as { state?: string };
+
+    expect(dados.state).toBe('concluida');
+  });
+
+  it('agenda correção quando a QA reprova', async () => {
+    githubQa([{ name: 'lint', conclusion: 'failure', summary: 'erro no lint' }]);
+    const estado = estadoDoFalso();
+    const agente = new JobAgent(estado.state, {
+      DB: bancoFalso().banco,
+      GITHUB_TOKEN: 'ghs_teste',
+    } as unknown as Env);
+
+    await agente.fetch(pedidoTarefa({ ...tarefa, stage: 'qa', prompt: 'tarefa original' }));
+    const final = (await estado.storage.get('task')) as {
+      stage: string;
+      rodada: number;
+      prompt: string;
+      state: string;
+    };
+
+    expect(final.stage).toBe('implement');
+    expect(final.rodada).toBe(1);
+    expect(final.prompt).toContain('erro no lint');
+    expect(final.state).toBe('aguardando_retry');
+    expect(estado.alarme()).not.toBeNull();
+  });
+
+  it('escala para humano quando a QA reprova na última rodada', async () => {
+    githubQa([{ name: 'lint', conclusion: 'failure' }]);
+    const estado = estadoDoFalso();
+    const agente = new JobAgent(estado.state, {
+      DB: bancoFalso().banco,
+      GITHUB_TOKEN: 'ghs_teste',
+    } as unknown as Env);
+
+    await agente.fetch(pedidoTarefa({ ...tarefa, stage: 'qa', rodada: 3 }));
+    const final = (await estado.storage.get('task')) as { state: string; stage: string };
+
+    expect(final.state).toBe('aguardando_humano');
+    expect(final.stage).toBe('qa');
+    expect(estado.alarme()).toBeNull();
+  });
+
+  it('espera o CI quando há check pendente', async () => {
+    githubQa([{ name: 'test', status: 'in_progress', conclusion: null }]);
+    const estado = estadoDoFalso();
+    const agente = new JobAgent(estado.state, {
+      DB: bancoFalso().banco,
+      GITHUB_TOKEN: 'ghs_teste',
+    } as unknown as Env);
+
+    await agente.fetch(pedidoTarefa({ ...tarefa, stage: 'qa' }));
+    const final = (await estado.storage.get('task')) as { state: string };
+
+    expect(final.state).toBe('aguardando_ci');
+    expect(estado.alarme()).not.toBeNull();
+  });
+
+  it('corrige na mesma branch sem abrir outro PR', async () => {
+    const chamadas: Array<{ caminho: string; corpo: Record<string, unknown> }> = [];
+    const sandbox = {
+      async fetch(url: string, init?: RequestInit) {
+        const caminho = new URL(url).pathname;
+        chamadas.push({ caminho, corpo: JSON.parse(String(init?.body ?? '{}')) });
+        let dados: unknown = { exitCode: 0, stdout: '', stderr: '' };
+        if (caminho === '/clone') dados = { clone: { exitCode: 0 }, checkout: null };
+        if (caminho === '/diff') dados = { status: ' M x', stat: '1 file changed', diff: 'diff' };
+        return new Response(JSON.stringify(dados), {
+          headers: { 'content-type': 'application/json' },
+        });
+      },
+    } as unknown as Fetcher;
+
+    const fetchFalso = vi.fn(
+      async () => new Response('{}', { headers: { 'content-type': 'application/json' } }),
+    );
+    vi.stubGlobal('fetch', fetchFalso);
+
+    const estado = estadoDoFalso();
+    const env = {
+      DB: bancoFalso().banco,
+      SANDBOX_WORKER: sandbox,
+      GITHUB_TOKEN: 'ghs_teste',
+      OPENCODE_API_KEY: 'chave_teste',
+    } as unknown as Env;
+    const agente = new JobAgent(estado.state, env);
+
+    await agente.fetch(
+      pedidoTarefa({ ...tarefa, stage: 'implement', prompt: 'corrija', rodada: 1 }),
+    );
+
+    expect(chamadas.find((chamada) => chamada.caminho === '/clone')?.corpo).toMatchObject({
+      existente: true,
+    });
+    expect(chamadas.some((chamada) => chamada.caminho === '/push')).toBe(true);
+    expect(fetchFalso).not.toHaveBeenCalled();
+    const final = (await estado.storage.get('task')) as { stage: string };
+    expect(final.stage).toBe('qa');
   });
 
   it('para em aguardando_humano quando o orçamento estoura', async () => {
