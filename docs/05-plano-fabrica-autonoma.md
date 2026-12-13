@@ -586,6 +586,19 @@ O limite do Go não gera cobrança surpresa; ele limita ou bloqueia requisiçõe
 - **Backup e retenção:** exportar D1 e R2, prazo de retenção por tipo de artefato, restauração testada, custo de armazenamento.
 - **Plano de saída:** exportar issues, artefatos e logs; revogar tokens; destruir containers e segredos; como operar sem Cloudflare ou sem OpenCode Go se necessário.
 
+#### Proposta de backup, retenção e saída (aguarda decisão)
+
+| Dado                       | Hoje          | Retenção proposta                                             | Backup/exportação                                            |
+| -------------------------- | ------------- | ------------------------------------------------------------- | ------------------------------------------------------------ |
+| D1 `canal-margem-fabrica`  | sem expurgo   | 180 dias para `events`/`runs`; 1 ano para `audit`/`approvals` | `wrangler d1 export` semanal para R2 ou disco do responsável |
+| R2 `canal-margem-fabrica`  | sem lifecycle | 90 dias                                                       | download mensal opcional                                     |
+| Estado dos Durable Objects | efêmero       | descartável                                                   | nenhum (o D1 é a fonte)                                      |
+| Logs (`wrangler tail`)     | 7 dias        | 30 dias                                                       | nenhum                                                       |
+
+- **Restauração:** testar uma vez por trimestre: exportar o D1, importar em um banco local, conferir contagens de `jobs`/`runs`/`audit`.
+- **Saída:** exportar D1 e R2; revogar a chave do GitHub App e a credencial do OpenCode Go; apagar os dois Workers e containers; desregistrar os comandos do Discord; preservar `docs/` e os exports. O site é Astro estático e pode ser republicado em outro host.
+- **Custo:** armazenamento e operações de D1/R2 são baixos no volume atual; a decisão principal é o prazo de retenção.
+
 ---
 
 ## E. Contratos e skills dos agentes
@@ -912,6 +925,8 @@ Cada etapa termina com evidência. Nenhuma etapa começa antes da anterior estar
 - **Fora do escopo:** conteúdo editorial sensível, infraestrutura, deploy autônomo.
 
 ### Etapa 7 — Descoberta contínua
+
+> **Status (2026-12-13):** primeiro slice implementado: Cron Trigger diário (`triggers.crons` em `factory/wrangler.jsonc`, 08:00 em São Paulo) acorda o `scheduled` do Worker, que despacha o Batedor com as fontes de `BATEDOR_FONTES` (URLs separadas por vírgula) para o repositório `BATEDOR_REPO`. Sem fontes configuradas, o cron não gasta nada. Triagem de Dependabot/segurança, digest e métricas seguem pendentes.
 
 - **Objetivo:** alimentar o ciclo sem depender de humano.
 - **Entregáveis:** Cron de auditoria; triagem de Dependabot/segurança; digest; deduplicação; métricas.

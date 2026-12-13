@@ -6,8 +6,13 @@
   "compatibility_flags": ["nodejs_compat"],
   "vars": {
     "GITHUB_PROJECT_OWNER": "Canal-Margem",
-    "GITHUB_PROJECT_NUMBER": "1"
+    "GITHUB_PROJECT_NUMBER": "1",
+    "BATEDOR_REPO": "Canal-Margem/canal-margem",
+    // URLs separadas por vírgula; vazio mantém o cron inativo.
+    "BATEDOR_FONTES": ""
   },
+  // Descoberta contínua: o Batedor acorda uma vez por dia (08:00 em São Paulo).
+  "triggers": { "crons": ["0 11 * * *"] },
   // Custom domain da fábrica. O workers.dev está desativado desde a migração;
   // a rota vale a partir do deploy.
   "routes": [{ "pattern": "fabrica.canalmargem.com.br", "custom_domain": true }],
