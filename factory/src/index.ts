@@ -6,6 +6,7 @@ import { tokenGithub } from './github-auth';
 import { compararSegredo, json } from './http';
 import { erroNoPedido, implementar, type PedidoImplementar } from './implementador';
 import { despacharTarefa } from './orchestrator';
+import { verificarAlvos } from './verificacao';
 
 export { JobAgent };
 
@@ -14,7 +15,20 @@ export default {
     const url = new URL(request.url);
 
     if (request.method === 'GET' && url.pathname === '/health') {
-      return json({ status: 'ok', servico: 'canal-margem-fabrica' });
+      return json({
+        status: 'ok',
+        servico: 'canal-margem-fabrica',
+        versao: env.CF_VERSION_METADATA?.id ?? null,
+      });
+    }
+
+    if (request.method === 'GET' && url.pathname === '/verificacao') {
+      const resultado = await verificarAlvos(
+        env,
+        undefined,
+        url.searchParams.get('fresco') === '1',
+      );
+      return json(resultado, resultado.ok ? 200 : 502);
     }
 
     if (request.method === 'GET' && url.pathname === '/status') {

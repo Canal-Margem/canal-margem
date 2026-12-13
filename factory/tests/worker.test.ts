@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Env } from '../src/env';
 import worker from '../src/index';
+import { limparCacheVerificacao } from '../src/verificacao';
 
 interface OpcoesBanco {
   changes?: number;
@@ -679,6 +680,91 @@ describe('rota do batedor', () => {
 
     expect(resposta.status).toBe(202);
     expect(jobs.chamadas[0]?.name).toContain('Canal-Margem/canal-margem#0@batedor-');
+  });
+});
+
+describe('verificação pós-deploy', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    limparCacheVerificacao();
+  });
+
+  it('registra URL, status e conteúdo dos alvos', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request) => {
+        const texto = String(url);
+        if (texto.includes('fabrica.')) {
+          return new Response('{"status":"ok","servico":"canal-margem-fabrica"}', {
+            headers: { 'content-type': 'application/json' },
+          });
+        }
+        return new Response('<html><body>margem</body></html>', {
+          headers: { 'content-type': 'text/html' },
+        });
+      }),
+    );
+
+    const { banco } = bancoFalso();
+    const resposta = await worker.fetch(pedido('/verificacao'), ambiente(banco));
+    const corpo = (await resposta.json()) as {
+      ok: boolean;
+      alvos: Array<{ nome: string; url: string; status: number; ok: boolean; conteudo: string }>;
+    };
+
+    expect(resposta.status).toBe(200);
+    expect(corpo.ok).toBe(true);
+    expect(corpo.alvos[0]).toMatchObject({ nome: 'fabrica', status: 200, ok: true });
+    expect(corpo.alvos[0]?.url).toBe('https://fabrica.canalmargem.com.br/health');
+    expect(corpo.alvos[1]?.conteudo).toContain('<html');
+  });
+
+  it('responde 502 quando um alvo falha', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request) =>
+        String(url).includes('fabrica.')
+          ? new Response('{"status":"ok"}', { headers: { 'content-type': 'application/json' } })
+          : new Response('erro interno', { status: 500 }),
+      ),
+    );
+
+    const { banco } = bancoFalso();
+    const resposta = await worker.fetch(pedido('/verificacao'), ambiente(banco));
+    expect(resposta.status).toBe(502);
+  });
+
+  it('usa cache curto entre chamadas', async () => {
+    const fetchFalso = vi.fn(
+      async (url: string | URL | Request) =>
+        new Response(String(url).includes('fabrica.') ? '{"status":"ok"}' : '<html>', {
+          headers: { 'content-type': 'text/plain' },
+        }),
+    );
+    vi.stubGlobal('fetch', fetchFalso);
+
+    const { banco } = bancoFalso();
+    await worker.fetch(pedido('/verificacao'), ambiente(banco));
+    await worker.fetch(pedido('/verificacao'), ambiente(banco));
+
+    // Dois alvos na primeira chamada; a segunda vem do cache.
+    expect(fetchFalso).toHaveBeenCalledTimes(2);
+  });
+
+  it('não cacheia falha e ignora o cache com fresco=1', async () => {
+    const fetchFalso = vi.fn(
+      async (url: string | URL | Request) =>
+        new Response(String(url).includes('fabrica.') ? '{"status":"ok"}' : '<html>', {
+          headers: { 'content-type': 'text/plain' },
+        }),
+    );
+    vi.stubGlobal('fetch', fetchFalso);
+
+    const { banco } = bancoFalso();
+    await worker.fetch(pedido('/verificacao'), ambiente(banco));
+    await worker.fetch(pedido('/verificacao?fresco=1'), ambiente(banco));
+
+    expect(fetchFalso).toHaveBeenCalledTimes(4);
   });
 });
 

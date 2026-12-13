@@ -12,6 +12,7 @@ export interface Env {
   DISCORD_PUBLIC_KEY?: string;
   DISCORD_ADMIN_ROLE_IDS?: string;
   STATUS_TOKEN?: string;
+  CF_VERSION_METADATA?: { id?: string; tag?: string; timestamp?: string };
   GITHUB_TOKEN?: string;
   OPENCODE_API_KEY?: string;
   DISCORD_WEBHOOK_PAINEL?: string;

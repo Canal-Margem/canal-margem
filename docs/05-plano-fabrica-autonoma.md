@@ -885,7 +885,7 @@ Cada etapa termina com evidência. Nenhuma etapa começa antes da anterior estar
 
 ### Etapa 6 — Integração e entrega
 
-> **Status (2026-12-13):** primeiro slice implementado: o Gestor de Entrega (`factory/src/entrega.ts`) executa a política de merge no `JobAgent` (estágio `deliver`, encadeado após a QA aprovada): merge squash de `risk:low`/`risk:medium` com checks verdes e revisões aprovadas; `risk:high`, check vermelho, revisão pendente, conflito ou label ausente escalam para `aguardando_humano` com comentário no PR. Ajuste do ruleset e verificação pós-deploy seguem pendentes.
+> **Status (2026-12-13):** primeiro slice implementado: o Gestor de Entrega (`factory/src/entrega.ts`) executa a política de merge no `JobAgent` (estágio `deliver`, encadeado após a QA aprovada): merge squash de `risk:low`/`risk:medium` com checks verdes e revisões aprovadas; `risk:high`, check vermelho, revisão pendente, conflito ou label ausente escalam para `aguardando_humano` com comentário no PR. A verificação pós-deploy foi implementada (`factory/src/verificacao.ts`, rota `/verificacao`): depois da release, o CD consulta o `/health` da fábrica e a home do site e registra URL, status e conteúdo; o `/health` expõe o id da versão publicada (`CF_VERSION_METADATA`). O ajuste do ruleset segue pendente.
 
 - **Objetivo:** fechar o ciclo até produção com os gates existentes.
 - **Entregáveis:** Gestor de Entrega; execução da política de merge; ajuste do ruleset para `risk:high` **depois** de `agent/review` publicado e verde; deploy do Worker da fábrica na CI; release `site-*`; verificação pós-deploy; auditoria.
