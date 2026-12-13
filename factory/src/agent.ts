@@ -5,7 +5,7 @@ import { curarIssue } from './curador';
 import { revisarEditorial } from './editorial';
 import { gerirEntrega } from './entrega';
 import type { Env } from './env';
-import { executarERegistrar, podePromover } from './evals';
+import { executarERegistrar, podePromover, registrarAutonomiaEditorial } from './evals';
 import { CASOS } from './evals-casos';
 import { implementar } from './implementador';
 import type { ExecutorModelo } from './model';
@@ -441,7 +441,14 @@ export class JobAgent implements DurableObject {
             )),
           });
         }
-        conteudo = JSON.stringify({ ...suite, gates });
+        conteudo = JSON.stringify({
+          ...suite,
+          gates,
+          autonomia: await registrarAutonomiaEditorial(
+            this.env,
+            Number.isFinite(teto) && teto > 0 ? teto : undefined,
+          ),
+        });
         rotulo = `evals:${suite.casos.filter((caso) => caso.ok).length}/${suite.casos.length}`;
         tokens = suite.casos.reduce((soma, caso) => soma + caso.tokens, 0);
         if (!suite.aprovado || gates.some((gate) => !gate.ok)) proximaEtapa = { tipo: 'escalar' };

@@ -243,6 +243,23 @@ async function lerCobertura(token: string, repo: string, sha: string): Promise<C
   return null;
 }
 
+export interface SituacaoChecks {
+  situacao: 'ok' | 'pendente' | 'falha';
+  pendentes: CheckQa[];
+  falhas: CheckQa[];
+}
+
+/** Regra única de classificação dos checks, usada pela QA e pelas evals. */
+export function classificarChecks(checks: CheckQa[]): SituacaoChecks {
+  const pendentes = checks.filter((check) => check.status !== 'completed');
+  if (pendentes.length > 0) return { situacao: 'pendente', pendentes, falhas: [] };
+
+  const falhas = checks.filter(
+    (check) => check.conclusion && CONCLUSAO_FALHA.has(check.conclusion),
+  );
+  return { situacao: falhas.length > 0 ? 'falha' : 'ok', pendentes, falhas };
+}
+
 export async function verificarQualidade(env: Env, entrada: EntradaQa): Promise<ResultadoQa> {
   const token = await tokenGithub(env);
   if (!token) throw new Error('sem token do GitHub');
@@ -278,12 +295,12 @@ export async function verificarQualidade(env: Env, entrada: EntradaQa): Promise<
     };
   }
 
-  const pendentes = brutos.filter((check) => check.status !== 'completed');
-  if (pendentes.length > 0) {
+  const classificacao = classificarChecks(checks);
+  if (classificacao.situacao === 'pendente') {
     return {
       status: 'pendente',
       sha,
-      resumo: `${pendentes.length} check(s) pendente(s)`,
+      resumo: `${classificacao.pendentes.length} check(s) pendente(s)`,
       bloqueios: [],
       checks,
       cobertura: null,
@@ -293,13 +310,11 @@ export async function verificarQualidade(env: Env, entrada: EntradaQa): Promise<
   // Fora do poll de pendente, lê uma vez: alimenta a correção e o relatório final.
   const cobertura = await lerCobertura(token, entrada.repo, sha);
 
-  const falhas = brutos.filter(
-    (check) => check.conclusion && CONCLUSAO_FALHA.has(check.conclusion),
-  );
-  if (falhas.length > 0) {
-    const bloqueios = falhas.map((check) => {
-      const resumo = (check.output?.summary ?? '').replace(/\s+/g, ' ').trim();
-      return `check ${check.name ?? '?'}: ${check.conclusion}${resumo ? ` — ${resumo.slice(0, LIMITE_RESUMO)}` : ''}`;
+  if (classificacao.situacao === 'falha') {
+    const bloqueios = classificacao.falhas.map((check) => {
+      const bruto = brutos.find((item) => (item.name ?? '?') === check.name);
+      const resumo = (bruto?.output?.summary ?? '').replace(/\s+/g, ' ').trim();
+      return `check ${check.name}: ${check.conclusion}${resumo ? ` — ${resumo.slice(0, LIMITE_RESUMO)}` : ''}`;
     });
     if (cobertura) {
       bloqueios.push(
@@ -309,7 +324,7 @@ export async function verificarQualidade(env: Env, entrada: EntradaQa): Promise<
     return {
       status: 'corrigir',
       sha,
-      resumo: `${falhas.length} check(s) falharam`,
+      resumo: `${classificacao.falhas.length} check(s) falharam`,
       bloqueios,
       checks,
       cobertura,
