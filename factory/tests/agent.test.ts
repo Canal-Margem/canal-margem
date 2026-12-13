@@ -564,6 +564,26 @@ describe('Durable Object da tarefa', () => {
     expect(dados.state).toBe('concluida');
   });
 
+  it('escala quando a suíte de evals reprova', async () => {
+    const estado = estadoDoFalso();
+    const banco = bancoFalso();
+    const agente = new JobAgent(estado.state, { DB: banco.banco } as unknown as Env, {
+      executor: {
+        async executar() {
+          return { texto: 'resposta fora do contrato', tokens: 1, minutos: 0 };
+        },
+      },
+    });
+
+    await agente.fetch(pedidoTarefa({ ...tarefa, stage: 'eval', pullRequest: 0 }));
+    const final = (await estado.storage.get('task')) as { state: string };
+
+    expect(final.state).toBe('aguardando_humano');
+    expect(banco.chamadas.some((chamada) => chamada.sql.includes('INSERT INTO eval_runs'))).toBe(
+      true,
+    );
+  });
+
   it('corrige na mesma branch sem abrir outro PR', async () => {
     const chamadas: Array<{ caminho: string; corpo: Record<string, unknown> }> = [];
     const sandbox = {
