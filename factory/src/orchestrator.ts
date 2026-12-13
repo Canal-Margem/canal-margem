@@ -45,6 +45,7 @@ export function idDaTarefa(entrada: {
 export async function despacharTarefa(
   env: Env,
   entrada: EntradaDespacho,
+  opcoes: { duravel?: boolean } = {},
 ): Promise<ResultadoDespacho> {
   const id = idDaTarefa(entrada);
 
@@ -60,7 +61,8 @@ export async function despacharTarefa(
   }
 
   const stub = env.JOBS.get(env.JOBS.idFromName(id));
-  const resposta = await stub.fetch('https://job/task', {
+  // `duravel` agenda a etapa no alarme do DO; o chamador pode desconectar.
+  const resposta = await stub.fetch(`https://job${opcoes.duravel ? '/enqueue' : '/task'}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ ...entrada, id }),

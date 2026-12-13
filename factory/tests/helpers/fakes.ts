@@ -110,6 +110,7 @@ export function estadoDoFalso() {
 
 export function namespaceFalso(agente?: { fetch(request: Request): Promise<Response> }) {
   const chamadas: string[] = [];
+  const urls: string[] = [];
 
   const namespace = {
     idFromName(name: string) {
@@ -119,6 +120,7 @@ export function namespaceFalso(agente?: { fetch(request: Request): Promise<Respo
       chamadas.push(id.name);
       return {
         async fetch(url: string, init?: RequestInit) {
+          urls.push(url);
           if (!agente) {
             return new Response(JSON.stringify({ ok: true }), {
               headers: { 'content-type': 'application/json' },
@@ -130,7 +132,7 @@ export function namespaceFalso(agente?: { fetch(request: Request): Promise<Respo
     },
   } as unknown as DurableObjectNamespace;
 
-  return { namespace, chamadas };
+  return { namespace, chamadas, urls };
 }
 
 export function ambienteFalso(extra: Partial<Env> = {}): Env {

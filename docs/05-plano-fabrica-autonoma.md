@@ -852,7 +852,7 @@ Cada etapa termina com evidência. Nenhuma etapa começa antes da anterior estar
 
 ### Etapa 1 — Fundação de orquestração
 
-> **Status (2026-12-08):** contratos, migração 0002, binding R2, DO com lock/alarme, kill switch e testes implementados. O Workflow de eco virou execução durável no DO enquanto a conta não tiver Workers Paid.
+> **Status (2026-12-08):** contratos, migração 0002, binding R2, DO com lock/alarme, kill switch e testes implementados. O Workflow de eco virou execução durável no DO enquanto a conta não tiver Workers Paid. O webhook agenda cada etapa no alarme do DO (`/enqueue`), então a execução não depende do `waitUntil` do chamador.
 
 - **Objetivo:** ter um fluxo durável de ponta a ponta sem chamar modelo.
 - **Entregáveis:** contratos versionados; migração D1; binding R2; Workflow de eco; DO por tarefa com lock e alarme; observabilidade; kill switch; testes do orquestrador.
