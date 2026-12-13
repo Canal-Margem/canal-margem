@@ -230,7 +230,7 @@ describe('Durable Object da tarefa', () => {
     expect(estado.alarme()).not.toBeNull();
   });
 
-  it('conclui a QA quando todos os checks passam', async () => {
+  it('encaminha a QA aprovada para a entrega', async () => {
     githubQa([{ name: 'lint' }, { name: 'test' }]);
     const estado = estadoDoFalso();
     const agente = new JobAgent(estado.state, {
@@ -241,7 +241,9 @@ describe('Durable Object da tarefa', () => {
     const resposta = await agente.fetch(pedidoTarefa({ ...tarefa, stage: 'qa' }));
     const dados = (await resposta.json()) as { state?: string };
 
-    expect(dados.state).toBe('concluida');
+    expect(dados.state).toBe('aguardando_retry');
+    const final = (await estado.storage.get('task')) as { stage: string };
+    expect(final.stage).toBe('deliver');
   });
 
   it('agenda correção quando a QA reprova', async () => {

@@ -15,7 +15,7 @@ const LIMITE_RESUMO = 600;
 const LIMITE_ARTEFATO = 20 * 1024 * 1024;
 const LIMITE_COBERTURA = 2 * 1024 * 1024;
 const CHECKS_IGNORADOS = new Set(['agent/review', 'agent/qa']);
-const CONCLUSAO_FALHA = new Set([
+export const CONCLUSAO_FALHA = new Set([
   'failure',
   'timed_out',
   'cancelled',

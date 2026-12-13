@@ -2,6 +2,7 @@ import { gravarArtefato } from './artifacts';
 import { CONTROLE_EDITORIAL, fabricaPausada, lerControle } from './controls';
 import { curarIssue } from './curador';
 import { revisarEditorial } from './editorial';
+import { gerirEntrega } from './entrega';
 import type { Env } from './env';
 import { implementar } from './implementador';
 import type { ExecutorModelo } from './model';
@@ -391,6 +392,24 @@ export class JobAgent implements DurableObject {
                   esperaMs: CORRECAO_ESPERA_MS,
                 };
         }
+        if (qa.status === 'aprovado') {
+          proximaEtapa = { tipo: 'executar', stage: 'deliver', esperaMs: CORRECAO_ESPERA_MS };
+        }
+      } else if (tarefa.stage === 'deliver') {
+        if (!tarefa.pullRequest) throw new Error('etapa deliver sem PR');
+
+        const entrega = await gerirEntrega(this.env, {
+          repo: tarefa.repo,
+          pullRequest: tarefa.pullRequest,
+          sha: tarefa.sha,
+        });
+        conteudo = JSON.stringify(entrega);
+        rotulo = `entrega:${entrega.decisao}`;
+
+        if (entrega.decisao === 'aguardar_ci') throw new AguardandoCi(entrega.motivo);
+        if (entrega.decisao === 'aguardar_humano') proximaEtapa = { tipo: 'escalar' };
+        if (entrega.decisao === 'bloqueado')
+          throw new Error(`entrega bloqueada: ${entrega.motivo}`);
       } else if (tarefa.stage === 'editorial') {
         const editorial = await revisarEditorial(
           this.env,
@@ -679,6 +698,7 @@ function agenteDaEtapa(stage: string): string {
   if (stage === 'triage') return 'triador';
   if (stage === 'curate') return 'curador';
   if (stage === 'editorial') return 'revisor-editorial';
+  if (stage === 'deliver') return 'gestor-entrega';
   return 'echo';
 }
 
