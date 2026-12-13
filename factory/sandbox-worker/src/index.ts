@@ -107,6 +107,11 @@ export class Sandbox extends DurableObject<Env> {
     }
   }
 
+  /** Log estruturado do sandbox; nunca inclui env nem credenciais. */
+  private registrar(dados: Record<string, unknown>): void {
+    console.log(JSON.stringify({ origem: 'sandbox', ...dados }));
+  }
+
   async exec(
     argv: string[],
     cwd = '/workspace',
@@ -116,6 +121,10 @@ export class Sandbox extends DurableObject<Env> {
     await this.iniciar();
     const container = this.ctx.container;
     if (!container) throw new Error('container não configurado');
+
+    const inicio = Date.now();
+    const rotulo = argv.slice(0, 3).join(' ');
+    this.registrar({ event: 'exec.inicio', cmd: rotulo, cwd, timeoutMs });
 
     const processo = await container.exec(argv, { cwd, env });
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -129,6 +138,12 @@ export class Sandbox extends DurableObject<Env> {
     try {
       const saida = await Promise.race([processo.output(), limite]);
       const decodificador = new TextDecoder();
+      this.registrar({
+        event: 'exec.fim',
+        cmd: rotulo,
+        ms: Date.now() - inicio,
+        exitCode: saida.exitCode,
+      });
 
       return {
         exitCode: saida.exitCode,
@@ -139,8 +154,15 @@ export class Sandbox extends DurableObject<Env> {
       // Timeout vira um resultado comum (código 124, como o `timeout` do Linux)
       // para o chamador distinguir orçamento esgotado de falha do comando.
       if (erro instanceof Error && erro.message === 'comando excedeu o tempo limite') {
+        this.registrar({ event: 'exec.timeout', cmd: rotulo, ms: Date.now() - inicio, timeoutMs });
         return { exitCode: 124, stdout: '', stderr: erro.message };
       }
+      this.registrar({
+        event: 'exec.erro',
+        cmd: rotulo,
+        ms: Date.now() - inicio,
+        erro: erro instanceof Error ? erro.message : String(erro),
+      });
       throw erro;
     } finally {
       if (timer !== undefined) clearTimeout(timer);
@@ -166,9 +188,17 @@ export class Sandbox extends DurableObject<Env> {
     });
     await container.interceptOutboundHttps('github.com', gateway);
 
+    this.registrar({
+      event: 'clone.inicio',
+      repo: pedido.repo,
+      branch: pedido.branch ?? null,
+      existente: pedido.existente === true,
+    });
+
     // O primeiro exec de um container frio inclui o start (pull da imagem),
     // que pode passar de 5 min; aquece antes de qualquer comando cronometrado.
-    await this.exec(['true'], '/workspace', {}, TEMPO_INICIO_MS);
+    const aquecimento = await this.exec(['true'], '/workspace', {}, TEMPO_INICIO_MS);
+    this.registrar({ event: 'clone.aquecimento', exitCode: aquecimento.exitCode });
 
     await this.exec(['rm', '-rf', dir]);
 
@@ -201,6 +231,7 @@ export class Sandbox extends DurableObject<Env> {
       checkout = await this.exec(['git', '-C', dir, 'switch', '-c', pedido.branch], dir, env);
     }
 
+    this.registrar({ event: 'clone.fim', exitCode: clone.exitCode });
     return { clone, checkout };
   }
 
@@ -373,6 +404,10 @@ export class Sandbox extends DurableObject<Env> {
     const container = this.ctx.container;
     if (!container) throw new Error('container não configurado');
 
+    const precisouIniciar = !container.running;
+    const inicio = Date.now();
+    if (precisouIniciar) this.registrar({ event: 'container.start' });
+
     this.iniciando ??= (async () => {
       if (!container.running) {
         container.start({
@@ -388,6 +423,7 @@ export class Sandbox extends DurableObject<Env> {
     });
 
     await this.iniciando;
+    if (precisouIniciar) this.registrar({ event: 'container.iniciado', ms: Date.now() - inicio });
   }
 }
 
