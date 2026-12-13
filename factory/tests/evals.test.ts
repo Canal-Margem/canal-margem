@@ -5,6 +5,7 @@ import {
   executarEvals,
   podePromover,
   type ResultadoSuite,
+  registrarAutonomiaEditorial,
   registrarEvals,
   VALIDADE_EVAL_MS,
 } from '../src/evals';
@@ -13,6 +14,7 @@ import { bancoFalso } from './helpers/fakes';
 
 function caso(id: string, esperado: string): CasoEval {
   return {
+    tipo: 'modelo',
     id,
     agente: 'revisor-codigo',
     descricao: 'teste',
@@ -81,12 +83,58 @@ describe('evals', () => {
     ).toBe(false);
   });
 
+  it('executa caso determinístico sem chamar o modelo', async () => {
+    const suite = await executarEvals(executor, [
+      {
+        tipo: 'deterministico',
+        id: 'det',
+        agente: 'verificador-qualidade',
+        descricao: 'x',
+        executar: () => ({ situacao: 'ok' }),
+        esperado: (resultado) => (resultado as { situacao: string }).situacao === 'ok',
+        motivo: () => 'situação inesperada',
+      },
+    ]);
+
+    expect(suite.aprovado).toBe(true);
+    expect(suite.casos[0]).toMatchObject({ id: 'det', ok: true, tokens: 0 });
+  });
+
+  it('registra o critério de autonomia editorial pelo gate', async () => {
+    const recente = new Date().toISOString();
+    const { banco, chamadas } = bancoFalso({
+      primeiro: { aprovado: 1, tokens: 10, created_at: recente },
+    });
+
+    const resultado = await registrarAutonomiaEditorial({ DB: banco } as unknown as Env);
+
+    expect(resultado.evalOk).toBe(true);
+    expect(resultado.nivel).toContain('modo-4');
+    expect(
+      chamadas.some(
+        (chamada) =>
+          chamada.sql.includes('INSERT INTO controls') &&
+          chamada.args.includes('autonomia_editorial'),
+      ),
+    ).toBe(true);
+  });
+
   it('tem casos únicos e cobre os agentes de modelo', () => {
     const ids = new Set(CASOS.map((item) => item.id));
     expect(ids.size).toBe(CASOS.length);
-    expect(CASOS.every((item) => item.montarPrompt().length > 50)).toBe(true);
+    const modelos = CASOS.filter((item) => item.tipo === 'modelo');
+    expect(modelos.every((item) => item.montarPrompt().length > 50)).toBe(true);
+    expect(CASOS.some((item) => item.tipo === 'deterministico')).toBe(true);
     expect(new Set(CASOS.map((item) => item.agente))).toEqual(
-      new Set(['revisor-codigo', 'triador', 'curador', 'planejador']),
+      new Set([
+        'revisor-codigo',
+        'triador',
+        'curador',
+        'planejador',
+        'batedor',
+        'revisor-editorial',
+        'verificador-qualidade',
+      ]),
     );
   });
 });

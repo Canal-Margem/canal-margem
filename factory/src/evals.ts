@@ -1,3 +1,4 @@
+import { CONTROLE_AUTONOMIA_EDITORIAL, definirControle } from './controls';
 import type { Env } from './env';
 import type { ExecutorModelo } from './model';
 import { log } from './observability';
@@ -11,15 +12,26 @@ import { log } from './observability';
  * recente.
  */
 
-export interface CasoEval {
+export interface CasoEvalBase {
   id: string;
   agente: string;
   descricao: string;
-  montarPrompt: () => string;
-  interpretar: (texto: string) => unknown;
   esperado: (resultado: unknown) => boolean;
   motivo: (resultado: unknown) => string;
 }
+
+export interface CasoModelo extends CasoEvalBase {
+  tipo: 'modelo';
+  montarPrompt: () => string;
+  interpretar: (texto: string) => unknown;
+}
+
+export interface CasoDeterministico extends CasoEvalBase {
+  tipo: 'deterministico';
+  executar: () => Promise<unknown> | unknown;
+}
+
+export type CasoEval = CasoModelo | CasoDeterministico;
 
 export interface ResultadoCaso {
   id: string;
@@ -44,6 +56,19 @@ export async function executarEvals(
   const resultados: ResultadoCaso[] = [];
 
   for (const caso of casos) {
+    if (caso.tipo === 'deterministico') {
+      const resultado = await caso.executar();
+      const ok = caso.esperado(resultado);
+      resultados.push({
+        id: caso.id,
+        agente: caso.agente,
+        ok,
+        motivo: ok ? 'ok' : caso.motivo(resultado),
+        tokens: 0,
+      });
+      continue;
+    }
+
     const modelo = await executor.executar(caso.montarPrompt());
     const interpretado = caso.interpretar(modelo.texto);
     const ok = interpretado !== null && caso.esperado(interpretado);
@@ -127,4 +152,19 @@ export async function executarERegistrar(
     falhas: suite.casos.filter((caso) => !caso.ok).length,
   });
   return suite;
+}
+
+/**
+ * Registra o critério de autonomia editorial do H.2 que o gate consegue
+ * provar: o modo 4 exige evals editoriais aprovadas. O modo efetivo continua
+ * sendo decisão de produto; aqui só se registra o critério de evals.
+ */
+export async function registrarAutonomiaEditorial(
+  env: Env,
+  maxTokens?: number,
+): Promise<{ evalOk: boolean; nivel: string }> {
+  const gate = await podePromover(env, 'revisor-editorial', Date.now(), maxTokens);
+  const nivel = gate.ok ? 'modo-4: critério de evals atendido' : 'modo-3 ou menor';
+  await definirControle(env, CONTROLE_AUTONOMIA_EDITORIAL, nivel, 'evals');
+  return { evalOk: gate.ok, nivel };
 }
