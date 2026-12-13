@@ -534,6 +534,26 @@ describe('rota do implementador', () => {
     expect(chamadaAgente?.corpo).toMatchObject({ timeoutMs: 1_800_000 });
   });
 
+  it('mapeia orçamento de tokens estourado para orcamento_excedido', async () => {
+    const { banco } = bancoFalso();
+    const sandbox = sandboxRoteado({
+      '/clone': { clone: { exitCode: 0 }, checkout: { exitCode: 0 } },
+      '/agent': { exitCode: 143, excedido: true, motivo: 'tokens=1000 custo=0' },
+    });
+    githubFalso();
+
+    const resposta = await rodar(
+      banco,
+      { ...base, SANDBOX_WORKER: sandbox.fetcher },
+      { tarefa: 'job-1', repo: 'a/b', prompt: 'faça', maxTokens: 1000 },
+      { authorization: 'Bearer x' },
+    );
+
+    expect(resposta.status).toBe(504);
+    expect(((await resposta.json()) as { estado: string }).estado).toBe('orcamento_excedido');
+    expect(sandbox.chamadas.some((chamada) => chamada.caminho === '/push')).toBe(false);
+  });
+
   it('rejeita orçamento acima do teto', async () => {
     const { banco } = bancoFalso();
     const resposta = await rodar(

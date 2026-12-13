@@ -22,6 +22,8 @@ export interface PedidoImplementar {
   risco?: string;
   validar?: boolean;
   minutos?: number;
+  maxTokens?: number;
+  maxCusto?: number;
 }
 
 const REPO_VALIDO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
@@ -48,6 +50,13 @@ export function erroNoPedido(pedido: Partial<PedidoImplementar>): string | null 
     (!Number.isInteger(pedido.minutos) || pedido.minutos < 1 || pedido.minutos > 30)
   )
     return 'minutos_invalidos';
+  if (
+    pedido.maxTokens !== undefined &&
+    (!Number.isInteger(pedido.maxTokens) || pedido.maxTokens < 0)
+  )
+    return 'max_tokens_invalido';
+  if (pedido.maxCusto !== undefined && (!Number.isFinite(pedido.maxCusto) || pedido.maxCusto < 0))
+    return 'max_custo_invalido';
   return null;
 }
 
@@ -243,7 +252,12 @@ async function executarCiclo(env: Env, pedido: PedidoImplementar): Promise<Respo
     modelo: pedido.modelo,
     passos: pedido.passos,
     timeoutMs: pedido.minutos ? pedido.minutos * 60_000 : undefined,
+    maxTokens: pedido.maxTokens,
+    maxCusto: pedido.maxCusto,
   });
+  if ((agente.dados as { excedido?: boolean } | null)?.excedido) {
+    return json({ estado: 'orcamento_excedido', etapa: 'agente', detalhe: agente.dados }, 504);
+  }
   if (exitCode(agente) === 124) {
     return json({ estado: 'orcamento_excedido', etapa: 'agente', detalhe: agente.dados }, 504);
   }

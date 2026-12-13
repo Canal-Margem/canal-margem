@@ -26,6 +26,7 @@ const TEMPO_AGENTE_MS = 20 * 60 * 1000;
 const LIMITE_SAIDA = 200_000;
 const CA_DOS_CONTAINERS = '/etc/cloudflare/certs/cloudflare-containers-ca.crt';
 const MODELO_PADRAO = 'opencode-go/deepseek-v4.1-flash';
+const SCRIPTS_FABRICA = '/opt/fabrica/scripts';
 
 export interface ResultadoComando {
   exitCode: number;
@@ -62,6 +63,13 @@ export interface ResultadoDiff {
   diff: string;
 }
 
+export interface ResultadoAgente extends ResultadoComando {
+  tokens: number;
+  custo: number;
+  excedido: boolean;
+  motivo: string;
+}
+
 interface StubSandbox {
   exec(
     argv: string[],
@@ -70,7 +78,7 @@ interface StubSandbox {
     timeoutMs?: number,
   ): Promise<ResultadoComando>;
   clone(pedido: PedidoClone): Promise<ResultadoClone>;
-  agente(pedido: PedidoAgente): Promise<ResultadoComando>;
+  agente(pedido: PedidoAgente): Promise<ResultadoAgente>;
   diff(): Promise<ResultadoDiff>;
   commit(mensagem: string): Promise<ResultadoComando>;
   push(pedido: PedidoPush): Promise<ResultadoComando>;
@@ -181,7 +189,7 @@ export class Sandbox extends DurableObject<Env> {
    * não poluir o diff. A chave real nunca entra no container: o `ModelGateway`
    * substitui a credencial nas requisições para `opencode.ai`.
    */
-  async agente(pedido: PedidoAgente): Promise<ResultadoComando> {
+  async agente(pedido: PedidoAgente): Promise<ResultadoAgente> {
     await this.iniciar();
     const container = this.ctx.container;
     if (!container) throw new Error('container não configurado');
@@ -199,27 +207,33 @@ export class Sandbox extends DurableObject<Env> {
       agent: { implementador: { mode: 'primary', steps: pedido.passos ?? 40 } },
     };
 
-    const escrita = await this.exec(
+    const preparo = await this.exec(
       ['bash', '-lc', 'printf %s "$OPENCODE_CONFIG_JSON" > /workspace/opencode.json'],
       '/workspace',
       { OPENCODE_CONFIG_JSON: JSON.stringify(config) },
     );
-    if (escrita.exitCode !== 0) return escrita;
+    if (preparo.exitCode !== 0)
+      return { ...preparo, tokens: 0, custo: 0, excedido: false, motivo: '' };
 
-    return this.exec(
-      [
-        'opencode',
-        'run',
-        '--model',
-        modelo,
-        '--agent',
-        'implementador',
-        '--auto',
-        '--pure',
-        pedido.prompt,
-      ],
-      '/workspace/repo',
+    const roteiro = [
+      'cd /workspace/repo',
+      'stdbuf -oL -eL opencode run --format json --model "$MODELO" --agent implementador --auto --pure "$1" > /workspace/agente.jsonl 2> /workspace/agente.err &',
+      'pid=$!',
+      `node ${SCRIPTS_FABRICA}/vigia.mjs "$pid" "$MAX_TOKENS" "$MAX_CUSTO" &`,
+      'vigia=$!',
+      'wait "$pid"',
+      'echo $? > /workspace/agente.exit',
+      'kill "$vigia" 2>/dev/null',
+      'exit 0',
+    ].join('\n');
+
+    const rodada = await this.exec(
+      ['bash', '-lc', roteiro, 'implementador', pedido.prompt],
+      '/workspace',
       {
+        MODELO: modelo,
+        MAX_TOKENS: String(pedido.maxTokens ?? 0),
+        MAX_CUSTO: String(pedido.maxCusto ?? 0),
         OPENCODE_CONFIG: '/workspace/opencode.json',
         OPENCODE_API_KEY: 'injetado-pelo-worker',
         OPENCODE_DISABLE_PROJECT_CONFIG: '1',
@@ -230,6 +244,41 @@ export class Sandbox extends DurableObject<Env> {
       },
       pedido.timeoutMs ?? TEMPO_AGENTE_MS,
     );
+    if (rodada.exitCode === 124) {
+      return { ...rodada, tokens: 0, custo: 0, excedido: true, motivo: 'tempo limite' };
+    }
+
+    const resumo = await this.exec(['node', `${SCRIPTS_FABRICA}/resumo.mjs`], '/workspace');
+    if (resumo.exitCode !== 0) {
+      return {
+        exitCode: 1,
+        stdout: '',
+        stderr: `resumo falhou: ${resumo.stderr.trim()}`,
+        tokens: 0,
+        custo: 0,
+        excedido: false,
+        motivo: '',
+      };
+    }
+
+    const dados = JSON.parse(resumo.stdout) as {
+      exitCode: number;
+      tokens: number;
+      custo: number;
+      texto: string;
+      excedido: boolean;
+      motivo: string;
+      stderr: string;
+    };
+    return {
+      exitCode: dados.exitCode,
+      stdout: cortarSaida(dados.texto),
+      stderr: cortarSaida(dados.stderr),
+      tokens: dados.tokens,
+      custo: dados.custo,
+      excedido: dados.excedido,
+      motivo: dados.motivo,
+    };
   }
   /**
    * Captura o estado e o diff completo do repositório, já com tudo staged.

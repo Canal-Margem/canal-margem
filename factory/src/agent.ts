@@ -30,6 +30,8 @@ export interface Tarefa {
   failUntilAttempt: number;
   prompt: string | null;
   budgetMinutes: number | null;
+  budgetTokens: number | null;
+  budgetCost: number | null;
 }
 
 export interface RespostaTarefa {
@@ -68,6 +70,8 @@ interface EntradaTarefa {
   failUntilAttempt: number;
   prompt?: string;
   budgetMinutes?: number;
+  budgetTokens?: number;
+  budgetCost?: number;
 }
 
 class OrcamentoExcedido extends Error {}
@@ -107,6 +111,12 @@ function lerEntradaTarefa(valor: unknown): EntradaTarefa {
       typeof valor.budgetMinutes === 'number' && valor.budgetMinutes > 0
         ? Math.floor(valor.budgetMinutes)
         : undefined,
+    budgetTokens:
+      typeof valor.budgetTokens === 'number' && valor.budgetTokens > 0
+        ? Math.floor(valor.budgetTokens)
+        : undefined,
+    budgetCost:
+      typeof valor.budgetCost === 'number' && valor.budgetCost > 0 ? valor.budgetCost : undefined,
   };
 }
 
@@ -192,12 +202,16 @@ export class JobAgent implements DurableObject {
       failUntilAttempt: entrada.failUntilAttempt,
       prompt: entrada.prompt ?? null,
       budgetMinutes: entrada.budgetMinutes ?? null,
+      budgetTokens: entrada.budgetTokens ?? null,
+      budgetCost: entrada.budgetCost ?? null,
     };
 
     tarefa.stage = entrada.stage;
     if (entrada.failUntilAttempt > 0) tarefa.failUntilAttempt = entrada.failUntilAttempt;
     if (entrada.prompt) tarefa.prompt = entrada.prompt;
     if (entrada.budgetMinutes) tarefa.budgetMinutes = entrada.budgetMinutes;
+    if (entrada.budgetTokens) tarefa.budgetTokens = entrada.budgetTokens;
+    if (entrada.budgetCost) tarefa.budgetCost = entrada.budgetCost;
     tarefa.updatedAt = agora;
     await this.salvar(tarefa);
 
@@ -269,6 +283,8 @@ export class JobAgent implements DurableObject {
           repo: tarefa.repo,
           prompt: tarefa.prompt,
           ...(tarefa.budgetMinutes ? { minutos: tarefa.budgetMinutes } : {}),
+          ...(tarefa.budgetTokens ? { maxTokens: tarefa.budgetTokens } : {}),
+          ...(tarefa.budgetCost ? { maxCusto: tarefa.budgetCost } : {}),
         });
         const estado = String(resultado.corpo.estado ?? 'falha');
         conteudo = JSON.stringify(resultado.corpo);

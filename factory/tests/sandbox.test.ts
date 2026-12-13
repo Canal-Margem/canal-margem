@@ -30,6 +30,13 @@ describe('validação do sandbox', () => {
     expect(erroNoAgente({ ...agente, timeoutMs: 999 })).toBe('timeout_invalido');
   });
 
+  it('rejeita orçamento de tokens ou custo inválido', () => {
+    const agente = { tarefa: 'job-1', token: 'x', prompt: 'p' };
+    expect(erroNoAgente({ ...agente, maxTokens: 1000, maxCusto: 1 })).toBeNull();
+    expect(erroNoAgente({ ...agente, maxTokens: -1 })).toBe('max_tokens_invalido');
+    expect(erroNoAgente({ ...agente, maxCusto: -0.1 })).toBe('max_custo_invalido');
+  });
+
   it('rejeita push sem branch', () => {
     expect(erroNoPush({ tarefa: 'job-1', repo: 'a/b', token: 'x' })).toBe('branch_invalida');
   });
