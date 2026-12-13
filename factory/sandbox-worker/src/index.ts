@@ -30,11 +30,13 @@ interface PedidoExec {
   argv: string[];
   cwd?: string;
   env?: Record<string, string>;
+  timeoutMs?: number;
 }
 
 interface PropsGitGateway {
   repo: string;
   token: string;
+  permitePush?: boolean;
 }
 
 interface PropsModelGateway {
@@ -63,6 +65,19 @@ export interface ResultadoClone {
   checkout: ResultadoComando | null;
 }
 
+export interface ResultadoDiff {
+  status: string;
+  stat: string;
+  diff: string;
+}
+
+interface PedidoPush {
+  tarefa: string;
+  repo: string;
+  token: string;
+  branch: string;
+}
+
 interface StubSandbox {
   exec(
     argv: string[],
@@ -72,6 +87,9 @@ interface StubSandbox {
   ): Promise<ResultadoComando>;
   clone(pedido: PedidoClone): Promise<ResultadoClone>;
   agente(pedido: PedidoAgente): Promise<ResultadoComando>;
+  diff(): Promise<ResultadoDiff>;
+  commit(mensagem: string): Promise<ResultadoComando>;
+  push(pedido: PedidoPush): Promise<ResultadoComando>;
 }
 
 interface Exportacoes {
@@ -113,6 +131,15 @@ function erroNoClone(pedido: Partial<PedidoClone>): string | null {
     (!Number.isInteger(pedido.depth) || pedido.depth < 1 || pedido.depth > 100)
   )
     return 'depth_invalido';
+  return null;
+}
+
+function erroNoPush(pedido: Partial<PedidoPush>): string | null {
+  if (!pedido.tarefa?.trim()) return 'tarefa_obrigatoria';
+  if (!pedido.repo || !REPO_VALIDO.test(pedido.repo)) return 'repo_invalido';
+  if (!pedido.token) return 'token_obrigatorio';
+  if (!pedido.branch || !BRANCH_VALIDA.test(pedido.branch) || pedido.branch.startsWith('-'))
+    return 'branch_invalida';
   return null;
 }
 
@@ -259,6 +286,78 @@ export class Sandbox extends DurableObject<Env> {
     );
   }
 
+  /**
+   * Captura o estado e o diff completo do repositório, já com tudo staged.
+   *
+   * `git diff` sozinho não vê arquivos novos; o `git add -A` antes garante que
+   * o diff represente exatamente o que será commitado.
+   */
+  async diff(): Promise<ResultadoDiff> {
+    const env = { GIT_TERMINAL_PROMPT: '0' };
+    const add = await this.exec(['git', '-C', '/workspace/repo', 'add', '-A'], '/workspace', env);
+    if (add.exitCode !== 0) throw new Error(`git add falhou: ${add.stderr.trim()}`);
+
+    const status = await this.exec(
+      ['git', '-C', '/workspace/repo', 'status', '--porcelain'],
+      '/workspace',
+      env,
+    );
+    const stat = await this.exec(
+      ['git', '-C', '/workspace/repo', 'diff', '--cached', '--stat'],
+      '/workspace',
+      env,
+    );
+    const diff = await this.exec(
+      ['git', '-C', '/workspace/repo', 'diff', '--cached'],
+      '/workspace',
+      env,
+    );
+
+    return { status: status.stdout, stat: stat.stdout, diff: diff.stdout };
+  }
+
+  /** Commita o que está staged, com a identidade da fábrica. */
+  async commit(mensagem: string): Promise<ResultadoComando> {
+    return this.exec(
+      [
+        'git',
+        '-C',
+        '/workspace/repo',
+        '-c',
+        'user.name=canal-margem-fabrica[bot]',
+        '-c',
+        'user.email=canal-margem-fabrica[bot]@users.noreply.github.com',
+        'commit',
+        '-m',
+        mensagem,
+      ],
+      '/workspace',
+      { GIT_TERMINAL_PROMPT: '0' },
+    );
+  }
+
+  /**
+   * Empurra a branch da tarefa. O `GitGateway` é re-registrado liberando
+   * `git-receive-pack`; o token de escrita continua fora do container.
+   */
+  async push(pedido: PedidoPush): Promise<ResultadoComando> {
+    await this.iniciar();
+    const container = this.ctx.container;
+    if (!container) throw new Error('container não configurado');
+
+    const gateway = (this.ctx.exports as unknown as Exportacoes).GitGateway({
+      props: { repo: pedido.repo, token: pedido.token, permitePush: true },
+    });
+    await container.interceptOutboundHttps('github.com', gateway);
+
+    return this.exec(
+      ['git', '-C', '/workspace/repo', 'push', 'origin', `HEAD:refs/heads/${pedido.branch}`],
+      '/workspace',
+      { GIT_SSL_CAINFO: CA_DOS_CONTAINERS, GIT_TERMINAL_PROMPT: '0' },
+      TEMPO_CLONE_MS,
+    );
+  }
+
   private async iniciar(): Promise<void> {
     const container = this.ctx.container;
     if (!container) throw new Error('container não configurado');
@@ -284,13 +383,13 @@ export class Sandbox extends DurableObject<Env> {
 /**
  * Entrypoint que recebe as requisições HTTPS do container para `github.com`.
  *
- * Aceita apenas as requisições que baixam o repositório configurado e injeta a
- * credencial. Push (`git-receive-pack`) e qualquer outro repositório ou rota
- * recebem 403, mesmo que o token tenha permissão maior.
+ * Aceita apenas as requisições do repositório configurado e injeta a
+ * credencial. Push (`git-receive-pack`) só é liberado quando `permitePush` está
+ * ligado; qualquer outro repositório ou rota recebe 403.
  */
 export class GitGateway extends WorkerEntrypoint<Env, PropsGitGateway> {
   async fetch(request: Request): Promise<Response> {
-    const { repo, token } = this.ctx.props ?? {};
+    const { repo, token, permitePush } = this.ctx.props ?? {};
     if (!repo || !token) return new Response('Forbidden', { status: 403 });
 
     const url = new URL(request.url);
@@ -299,7 +398,12 @@ export class GitGateway extends WorkerEntrypoint<Env, PropsGitGateway> {
       (request.method === 'GET' &&
         url.pathname === `${caminho}/info/refs` &&
         url.search === '?service=git-upload-pack') ||
-      (request.method === 'POST' && url.pathname === `${caminho}/git-upload-pack`);
+      (request.method === 'POST' && url.pathname === `${caminho}/git-upload-pack`) ||
+      (permitePush &&
+        request.method === 'GET' &&
+        url.pathname === `${caminho}/info/refs` &&
+        url.search === '?service=git-receive-pack') ||
+      (permitePush && request.method === 'POST' && url.pathname === `${caminho}/git-receive-pack`);
 
     if (url.hostname !== 'github.com' || !buscaRepositorio) {
       return new Response('Forbidden', { status: 403 });
@@ -382,6 +486,65 @@ export default {
       }
     }
 
+    if (url.pathname === '/diff') {
+      const pedido = (await request.json()) as { tarefa?: string };
+      if (!pedido.tarefa?.trim())
+        return Response.json({ error: 'tarefa_obrigatoria' }, { status: 400 });
+
+      const sandbox = exportacoes.Sandbox.getByName(pedido.tarefa.trim());
+      try {
+        return Response.json(await sandbox.diff());
+      } catch (falha) {
+        return Response.json(
+          {
+            error: 'falha_no_diff',
+            detalhe: falha instanceof Error ? falha.message : String(falha),
+          },
+          { status: 500 },
+        );
+      }
+    }
+
+    if (url.pathname === '/commit') {
+      const pedido = (await request.json()) as { tarefa?: string; mensagem?: string };
+      if (!pedido.tarefa?.trim())
+        return Response.json({ error: 'tarefa_obrigatoria' }, { status: 400 });
+      if (!pedido.mensagem?.trim())
+        return Response.json({ error: 'mensagem_obrigatoria' }, { status: 400 });
+
+      const sandbox = exportacoes.Sandbox.getByName(pedido.tarefa.trim());
+      try {
+        return Response.json(await sandbox.commit(pedido.mensagem.trim()));
+      } catch (falha) {
+        return Response.json(
+          {
+            error: 'falha_no_commit',
+            detalhe: falha instanceof Error ? falha.message : String(falha),
+          },
+          { status: 500 },
+        );
+      }
+    }
+
+    if (url.pathname === '/push') {
+      const pedido = (await request.json()) as Partial<PedidoPush>;
+      const problema = erroNoPush(pedido);
+      if (problema) return Response.json({ error: problema }, { status: 400 });
+
+      const sandbox = exportacoes.Sandbox.getByName((pedido.tarefa as string).trim());
+      try {
+        return Response.json(await sandbox.push(pedido as PedidoPush));
+      } catch (falha) {
+        return Response.json(
+          {
+            error: 'falha_no_push',
+            detalhe: falha instanceof Error ? falha.message : String(falha),
+          },
+          { status: 500 },
+        );
+      }
+    }
+
     if (url.pathname !== '/exec') {
       return Response.json({ error: 'rota_desconhecida' }, { status: 404 });
     }
@@ -393,11 +556,21 @@ export default {
     if (!Array.isArray(pedido.argv) || pedido.argv.length === 0) {
       return Response.json({ error: 'argv_obrigatorio' }, { status: 400 });
     }
+    if (
+      pedido.timeoutMs !== undefined &&
+      (!Number.isInteger(pedido.timeoutMs) ||
+        pedido.timeoutMs < 1_000 ||
+        pedido.timeoutMs > 1_800_000)
+    ) {
+      return Response.json({ error: 'timeout_invalido' }, { status: 400 });
+    }
 
     const sandbox = exportacoes.Sandbox.getByName(pedido.tarefa.trim());
 
     try {
-      return Response.json(await sandbox.exec(pedido.argv, pedido.cwd, pedido.env));
+      return Response.json(
+        await sandbox.exec(pedido.argv, pedido.cwd, pedido.env, pedido.timeoutMs),
+      );
     } catch (erro) {
       return Response.json(
         {
