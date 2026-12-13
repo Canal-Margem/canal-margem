@@ -1,5 +1,6 @@
 import { gravarArtefato } from './artifacts';
 import { fabricaPausada } from './controls';
+import { curarIssue } from './curador';
 import type { Env } from './env';
 import { implementar } from './implementador';
 import type { ExecutorModelo } from './model';
@@ -344,6 +345,16 @@ export class JobAgent implements DurableObject {
         );
         conteudo = JSON.stringify(triagem.triagem);
         rotulo = `triagem:${triagem.triagem.status}`;
+      } else if (tarefa.stage === 'curate') {
+        if (!tarefa.issue) throw new Error('etapa curate sem issue');
+
+        const curadoria = await curarIssue(
+          this.env,
+          { repo: tarefa.repo, issue: tarefa.issue },
+          this.executor,
+        );
+        conteudo = JSON.stringify(curadoria.curadoria);
+        rotulo = `curadoria:${curadoria.curadoria.status}`;
       } else if (tarefa.stage === 'plan') {
         if (!tarefa.issue) throw new Error('etapa plan sem issue');
 
@@ -649,6 +660,7 @@ function agenteDaEtapa(stage: string): string {
   if (stage === 'qa') return 'verificador';
   if (stage === 'plan') return 'planejador';
   if (stage === 'triage') return 'triador';
+  if (stage === 'curate') return 'curador';
   return 'echo';
 }
 

@@ -794,6 +794,37 @@ describe('webhook do GitHub', () => {
     );
   });
 
+  it('dispara o curador quando a issue recebe para-curadoria', async () => {
+    const { banco } = bancoFalso({
+      controles: new Map([['curadoria_automatica', 'on']]),
+    });
+    const jobs = jobsFalso();
+    const corpo = JSON.stringify({
+      action: 'labeled',
+      label: { name: 'para-curadoria' },
+      issue: { number: 9, title: 'Curar', updated_at: '2026-12-13T01:20:00Z', labels: [] },
+      repository: { full_name: 'Canal-Margem/canal-margem' },
+    });
+
+    const resposta = await worker.fetch(
+      pedido('/github', {
+        method: 'POST',
+        body: corpo,
+        headers: {
+          'x-github-event': 'issues',
+          'x-github-delivery': 'delivery-issue-5',
+          'x-hub-signature-256': await assinarGithub(segredo, corpo),
+        },
+      }),
+      ambiente(banco, { GITHUB_WEBHOOK_SECRET: segredo, JOBS: jobs.namespace }),
+    );
+
+    expect(resposta.status).toBe(202);
+    expect(jobs.chamadas[0]?.name).toContain(
+      'Canal-Margem/canal-margem#issue-9-curate@2026-12-13T01:20:00Z',
+    );
+  });
+
   it('não dispara a implementação com o controle desligado', async () => {
     const { banco } = bancoFalso();
     const jobs = jobsFalso();
