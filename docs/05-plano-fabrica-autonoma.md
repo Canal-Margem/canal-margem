@@ -532,6 +532,7 @@ Regras:
 | Projects V2             | **Token de instalação do GitHub App** (2026-12-11).                                           | Implementado em `factory/src/projects.ts`: o card do PR vai para `In review` e muda para `Done`/`Backlog` ao fechar.                               |
 | Navegador do sandbox    | **Instalar por run com a versão do repo** (2026-12-13), em vez de assar o Chromium na imagem. | Evita divergir do Playwright do projeto; a imagem fica sem navegador e o e2e instala o Chromium quando a mudança afetar páginas.                   |
 | Skills no sandbox       | **Apontar `skills.paths` no config gerado** (2026-12-13).                                     | O config V2 do projeto fica desligado; sem isso, as skills de `.opencode/skills` não seriam descobertas (as de `.agents/skills` são externas).     |
+| Modo de autonomia       | **Controle no D1 (`modo_autonomia`), padrão 1 (conservador)** (2026-12-13).                   | A matriz H.3 é aplicada por `factory/src/autonomia.ts`; subir de modo é decisão do responsável, não do agente.                                     |
 
 Decisões ainda abertas:
 
