@@ -8,6 +8,7 @@ export interface Env {
   GITHUB_INSTALLATION_ID?: string;
   GITHUB_PROJECT_OWNER?: string;
   GITHUB_PROJECT_NUMBER?: string;
+  GITHUB_PROJECTS?: string;
   BATEDOR_REPO?: string;
   BATEDOR_FONTES?: string;
   EVAL_MAX_TOKENS?: string;

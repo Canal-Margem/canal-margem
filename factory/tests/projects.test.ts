@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Env } from '../src/env';
 import {
+  configuracaoProjeto,
   limparCacheProjetos,
   obterProjeto,
   sincronizarCard,
@@ -93,6 +94,76 @@ afterEach(() => {
 });
 
 describe('projeto do GitHub', () => {
+  it('usa o mapa por repositório e cai no global', () => {
+    const env = {
+      ...envBase,
+      GITHUB_PROJECTS: JSON.stringify({
+        'Canal-Margem/canal-margem': { owner: 'Canal-Margem', number: 2 },
+      }),
+    } as unknown as Env;
+
+    expect(configuracaoProjeto(env, 'Canal-Margem/canal-margem')).toEqual({
+      owner: 'Canal-Margem',
+      numero: 2,
+    });
+    expect(configuracaoProjeto(env, 'Canal-Margem/outro')).toEqual({
+      owner: 'Canal-Margem',
+      numero: 1,
+    });
+  });
+
+  it('ignora JSON inválido e entra sem configuração', () => {
+    const env = { ...envBase, GITHUB_PROJECTS: 'não é json' } as unknown as Env;
+    expect(configuracaoProjeto(env, 'a/b')).toEqual({ owner: 'Canal-Margem', numero: 1 });
+    expect(configuracaoProjeto({} as Env, 'a/b')).toBeNull();
+  });
+
+  it('usa o projeto do repositório no fluxo do card', async () => {
+    const env = {
+      ...envBase,
+      GITHUB_PROJECTS: JSON.stringify({
+        'Canal-Margem/outro': { owner: 'OutraOrg', number: 9 },
+      }),
+    } as unknown as Env;
+    const { chamadas } = mockGraphql((chamada) => {
+      if (chamada.consulta.includes('Projeto(')) {
+        return resposta({
+          organization: {
+            projectV2: {
+              id: 'p1',
+              title: 'T',
+              fields: {
+                nodes: [{ id: 'f1', name: 'Status', options: [{ id: 'o1', name: 'In review' }] }],
+              },
+            },
+          },
+        });
+      }
+      if (chamada.consulta.includes('PR('))
+        return resposta({ repository: { pullRequest: { id: 'c1' } } });
+      if (chamada.consulta.includes('Itens(')) {
+        return resposta({ node: { items: { nodes: [], pageInfo: { hasNextPage: false } } } });
+      }
+      if (chamada.consulta.includes('Adicionar(')) {
+        return resposta({ addProjectV2ItemById: { item: { id: 'i1' } } });
+      }
+      if (chamada.consulta.includes('Status(')) {
+        return resposta({ updateProjectV2ItemFieldValue: { projectV2Item: { id: 'i1' } } });
+      }
+      return resposta({});
+    });
+
+    await sincronizarCard(env, {
+      repo: 'Canal-Margem/outro',
+      numero: 3,
+      tipo: 'pull_request',
+      status: 'In review',
+    });
+
+    const projeto = chamadas.find((chamada) => chamada.consulta.includes('Projeto('));
+    expect(projeto?.variaveis).toMatchObject({ owner: 'OutraOrg', numero: 9 });
+  });
+
   it('lê os metadados e cacheia', async () => {
     const { chamadas } = mockGraphql(responderPadrao);
 
