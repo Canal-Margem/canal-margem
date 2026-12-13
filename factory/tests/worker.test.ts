@@ -768,6 +768,85 @@ describe('verificação pós-deploy', () => {
   });
 });
 
+describe('cron do batedor', () => {
+  function contextoFalso() {
+    const promessas: Promise<unknown>[] = [];
+    const ctx = {
+      waitUntil: (promessa: Promise<unknown>) => {
+        promessas.push(promessa);
+      },
+    } as unknown as ExecutionContext;
+    return { ctx, promessas };
+  }
+
+  const controlador = {
+    cron: '0 11 * * *',
+    scheduledTime: 123,
+    noRetry: () => undefined,
+  } as unknown as ScheduledController;
+
+  it('despacha o batedor com as fontes configuradas', async () => {
+    const { banco } = bancoFalso();
+    const jobs = jobsFalso();
+    const { ctx, promessas } = contextoFalso();
+
+    await worker.scheduled(
+      controlador,
+      ambiente(banco, {
+        JOBS: jobs.namespace,
+        BATEDOR_REPO: 'Canal-Margem/canal-margem',
+        BATEDOR_FONTES: 'https://a.test, https://b.test',
+      }),
+      ctx,
+    );
+    await Promise.all(promessas);
+
+    expect(jobs.chamadas[0]?.name).toContain('Canal-Margem/canal-margem#0@cron-123');
+    const corpo = JSON.parse(String(jobs.chamadas[0]?.init?.body)) as {
+      stage?: string;
+      fontes?: string[];
+    };
+    expect(corpo).toMatchObject({
+      stage: 'scout',
+      fontes: ['https://a.test', 'https://b.test'],
+    });
+  });
+
+  it('não despacha sem fontes configuradas', async () => {
+    const { banco } = bancoFalso();
+    const jobs = jobsFalso();
+    const { ctx, promessas } = contextoFalso();
+
+    await worker.scheduled(
+      controlador,
+      ambiente(banco, { JOBS: jobs.namespace, BATEDOR_REPO: 'a/b', BATEDOR_FONTES: '' }),
+      ctx,
+    );
+    await Promise.all(promessas);
+
+    expect(jobs.chamadas).toHaveLength(0);
+  });
+
+  it('não despacha com o kill switch ligado', async () => {
+    const { banco } = bancoFalso({ controles: new Map([['kill_switch', 'on']]) });
+    const jobs = jobsFalso();
+    const { ctx, promessas } = contextoFalso();
+
+    await worker.scheduled(
+      controlador,
+      ambiente(banco, {
+        JOBS: jobs.namespace,
+        BATEDOR_REPO: 'a/b',
+        BATEDOR_FONTES: 'https://x.test',
+      }),
+      ctx,
+    );
+    await Promise.all(promessas);
+
+    expect(jobs.chamadas).toHaveLength(0);
+  });
+});
+
 describe('webhook do GitHub', () => {
   const segredo = 'segredo-de-teste';
 

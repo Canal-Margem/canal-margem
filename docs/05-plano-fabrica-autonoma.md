@@ -913,6 +913,8 @@ Cada etapa termina com evidência. Nenhuma etapa começa antes da anterior estar
 
 ### Etapa 7 — Descoberta contínua
 
+> **Status (2026-12-13):** primeiro slice implementado: Cron Trigger diário (`triggers.crons` em `factory/wrangler.jsonc`, 08:00 em São Paulo) acorda o `scheduled` do Worker, que despacha o Batedor com as fontes de `BATEDOR_FONTES` (URLs separadas por vírgula) para o repositório `BATEDOR_REPO`. Sem fontes configuradas, o cron não gasta nada. Triagem de Dependabot/segurança, digest e métricas seguem pendentes.
+
 - **Objetivo:** alimentar o ciclo sem depender de humano.
 - **Entregáveis:** Cron de auditoria; triagem de Dependabot/segurança; digest; deduplicação; métricas.
 - **Dependências:** Etapas 2 e 6.

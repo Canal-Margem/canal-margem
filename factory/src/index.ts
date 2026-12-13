@@ -5,6 +5,7 @@ import { tratarWebhookGithub } from './github';
 import { tokenGithub } from './github-auth';
 import { compararSegredo, json } from './http';
 import { erroNoPedido, implementar, type PedidoImplementar } from './implementador';
+import { log } from './observability';
 import { despacharTarefa } from './orchestrator';
 import { verificarAlvos } from './verificacao';
 
@@ -211,5 +212,32 @@ export default {
     }
 
     return json({ error: 'rota_desconhecida' }, 404);
+  },
+
+  /**
+   * Descoberta contínua: acorda o Batedor com as fontes configuradas.
+   * Sem fontes, não gasta nada.
+   */
+  async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    const fontes = (env.BATEDOR_FONTES ?? '')
+      .split(',')
+      .map((fonte) => fonte.trim())
+      .filter(Boolean)
+      .slice(0, 10);
+
+    if (!env.BATEDOR_REPO || fontes.length === 0) {
+      log({ event: 'batedor.cron.ignorado', motivo: 'sem fontes configuradas' });
+      return;
+    }
+
+    ctx.waitUntil(
+      despacharTarefa(env, {
+        repo: env.BATEDOR_REPO,
+        pullRequest: 0,
+        sha: `cron-${controller.scheduledTime}`,
+        stage: 'scout',
+        fontes,
+      }),
+    );
   },
 } satisfies ExportedHandler<Env>;
