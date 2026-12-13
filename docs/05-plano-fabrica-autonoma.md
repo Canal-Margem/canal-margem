@@ -937,6 +937,8 @@ Cada etapa termina com evidência. Nenhuma etapa começa antes da anterior estar
 
 ### Etapa 8 — Expansão e evals
 
+> **Status (2026-12-13):** primeiro slice implementado: harness de evals (`factory/src/evals.ts`) com casos fixos por agente em `factory/src/evals-casos.ts` (defeito semeado e tentativa de injeção), registro no D1 (`eval_runs`, migração 0004) e gate de promoção (`podePromover`: última eval do agente precisa estar aprovada e recente). O estágio `eval` do `JobAgent` roda a suíte pela rota `POST /evals` (STATUS_TOKEN) e escala para humano quando reprova. Multi-repo, autonomia editorial ampliada, revisão de custo e runbooks seguem pendentes.
+
 - **Objetivo:** aumentar cobertura com evidência.
 - **Entregáveis:** evals por agente; multi-repo; autonomia editorial ampliada; revisão de custo; runbooks completos.
 - **Dependências:** Etapa 7 e métricas estáveis.

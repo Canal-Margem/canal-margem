@@ -5,6 +5,8 @@ import { curarIssue } from './curador';
 import { revisarEditorial } from './editorial';
 import { gerirEntrega } from './entrega';
 import type { Env } from './env';
+import { executarERegistrar } from './evals';
+import { CASOS } from './evals-casos';
 import { implementar } from './implementador';
 import type { ExecutorModelo } from './model';
 import { auditar, log } from './observability';
@@ -415,6 +417,11 @@ export class JobAgent implements DurableObject {
         if (qa.status === 'aprovado') {
           proximaEtapa = { tipo: 'executar', stage: 'deliver', esperaMs: CORRECAO_ESPERA_MS };
         }
+      } else if (tarefa.stage === 'eval') {
+        const suite = await executarERegistrar(this.env, this.executor, CASOS);
+        conteudo = JSON.stringify(suite);
+        rotulo = `evals:${suite.casos.filter((caso) => caso.ok).length}/${suite.casos.length}`;
+        if (!suite.aprovado) proximaEtapa = { tipo: 'escalar' };
       } else if (tarefa.stage === 'deliver') {
         if (!tarefa.pullRequest) throw new Error('etapa deliver sem PR');
 
@@ -763,6 +770,7 @@ function agenteDaEtapa(stage: string): string {
   if (stage === 'editorial') return 'revisor-editorial';
   if (stage === 'deliver') return 'gestor-entrega';
   if (stage === 'scout') return 'batedor';
+  if (stage === 'eval') return 'avaliador';
   return 'echo';
 }
 

@@ -139,6 +139,33 @@ export default {
       return json(resultado.corpo, resultado.status);
     }
 
+    if (request.method === 'POST' && url.pathname === '/evals') {
+      if (!env.STATUS_TOKEN) return json({ error: 'nao_configurado' }, 503);
+
+      const autorizado = compararSegredo(
+        env.STATUS_TOKEN,
+        request.headers.get('authorization')?.replace(/^Bearer\s+/i, '') ?? null,
+      );
+      if (!autorizado) return json({ error: 'nao_autorizado' }, 401);
+
+      let pedido: { repo?: string };
+      try {
+        pedido = (await request.json()) as typeof pedido;
+      } catch {
+        return json({ error: 'json_invalido' }, 400);
+      }
+      const repo = pedido.repo?.trim();
+      if (!repo) return json({ error: 'repo_obrigatorio' }, 400);
+
+      const despacho = await despacharTarefa(env, {
+        repo,
+        pullRequest: 0,
+        sha: `evals-${Date.now()}`,
+        stage: 'eval',
+      });
+      return json({ ok: true, despacho }, 202);
+    }
+
     if (request.method === 'POST' && url.pathname === '/batedor') {
       if (!env.STATUS_TOKEN) return json({ error: 'nao_configurado' }, 503);
 

@@ -868,6 +868,37 @@ describe('cron do batedor', () => {
   });
 });
 
+describe('rota de evals', () => {
+  it('exige STATUS_TOKEN configurado', async () => {
+    const { banco } = bancoFalso();
+    const resposta = await worker.fetch(
+      pedido('/evals', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ repo: 'a/b' }),
+      }),
+      ambiente(banco),
+    );
+    expect(resposta.status).toBe(503);
+  });
+
+  it('despacha a suíte de evals', async () => {
+    const { banco } = bancoFalso();
+    const jobs = jobsFalso();
+    const resposta = await worker.fetch(
+      pedido('/evals', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: 'Bearer x' },
+        body: JSON.stringify({ repo: 'Canal-Margem/canal-margem' }),
+      }),
+      ambiente(banco, { STATUS_TOKEN: 'x', JOBS: jobs.namespace }),
+    );
+
+    expect(resposta.status).toBe(202);
+    expect(jobs.chamadas[0]?.name).toContain('Canal-Margem/canal-margem#0@evals-');
+  });
+});
+
 describe('webhook do GitHub', () => {
   const segredo = 'segredo-de-teste';
 
