@@ -1,4 +1,5 @@
 import {
+  CONTROLE_CURADORIA,
   CONTROLE_IMPLEMENTACAO,
   CONTROLE_PLANEJAMENTO,
   CONTROLE_REVISAO,
@@ -14,10 +15,11 @@ import { STATUS_PROJETO, sincronizarCardSeguro } from './projects';
 const ACOES_DE_REVISAO = new Set(['opened', 'reopened', 'synchronize', 'ready_for_review']);
 const LABEL_IMPLEMENTAR = 'pronto-para-implementar';
 const LABEL_PLANEJAMENTO = 'para-planejamento';
+const LABEL_CURADORIA = 'para-curadoria';
 const LABELS_DE_PIPELINE = new Set([
   LABEL_IMPLEMENTAR,
   LABEL_PLANEJAMENTO,
-  'para-curadoria',
+  LABEL_CURADORIA,
   'aguardando-humano',
 ]);
 
@@ -206,6 +208,13 @@ async function tratarIssue(
       prompt,
       budgetMinutes: 20,
     });
+  }
+
+  if (acao === 'labeled' && payload.label?.name === LABEL_CURADORIA) {
+    if ((await lerControle(env, CONTROLE_CURADORIA)) !== 'on') {
+      return json({ ok: true, ignorado: 'curadoria_desligada' });
+    }
+    return despacharIssue(env, payload, ctx, { stage: 'curate', budgetMinutes: 10 });
   }
 
   if (acao === 'labeled' && payload.label?.name === LABEL_PLANEJAMENTO) {

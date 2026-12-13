@@ -5,6 +5,7 @@ export const CONTROLE_REVISAO = 'revisao_automatica';
 export const CONTROLE_IMPLEMENTACAO = 'implementacao_automatica';
 export const CONTROLE_PLANEJAMENTO = 'planejamento_automatico';
 export const CONTROLE_TRIAGEM = 'triagem_automatica';
+export const CONTROLE_CURADORIA = 'curadoria_automatica';
 
 export async function lerControle(env: Env, nome: string): Promise<string | null> {
   const linha = await env.DB.prepare('SELECT value FROM controls WHERE name = ?')
