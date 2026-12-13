@@ -723,7 +723,43 @@ describe('webhook do GitHub', () => {
     expect(resposta.status).toBe(202);
     expect(jobs.chamadas).toHaveLength(1);
     expect(jobs.chamadas[0]?.name).toContain(
-      'Canal-Margem/canal-margem#issue-5@2026-12-13T00:00:00Z',
+      'Canal-Margem/canal-margem#issue-5-implement@2026-12-13T00:00:00Z',
+    );
+  });
+
+  it('dispara o planejador quando a issue é aberta', async () => {
+    const { banco } = bancoFalso({
+      controles: new Map([['planejamento_automatico', 'on']]),
+    });
+    const jobs = jobsFalso();
+    const corpo = JSON.stringify({
+      action: 'opened',
+      issue: {
+        number: 7,
+        title: 'Nova ideia',
+        body: 'texto',
+        updated_at: '2026-12-13T01:00:00Z',
+        labels: [],
+      },
+      repository: { full_name: 'Canal-Margem/canal-margem' },
+    });
+
+    const resposta = await worker.fetch(
+      pedido('/github', {
+        method: 'POST',
+        body: corpo,
+        headers: {
+          'x-github-event': 'issues',
+          'x-github-delivery': 'delivery-issue-3',
+          'x-hub-signature-256': await assinarGithub(segredo, corpo),
+        },
+      }),
+      ambiente(banco, { GITHUB_WEBHOOK_SECRET: segredo, JOBS: jobs.namespace }),
+    );
+
+    expect(resposta.status).toBe(202);
+    expect(jobs.chamadas[0]?.name).toContain(
+      'Canal-Margem/canal-margem#issue-7-plan@2026-12-13T01:00:00Z',
     );
   });
 

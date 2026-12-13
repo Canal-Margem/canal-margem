@@ -4,6 +4,7 @@ import type { Env } from './env';
 import { implementar } from './implementador';
 import type { ExecutorModelo } from './model';
 import { auditar, log } from './observability';
+import { planejarIssue } from './planner';
 import { verificarQualidade } from './qa';
 import { revisarPullRequest } from './reviewer';
 
@@ -332,6 +333,16 @@ export class JobAgent implements DurableObject {
         } else if (estado !== 'sem_alteracoes') {
           throw new Error(`implementação falhou: ${estado} ${conteudo.slice(0, 1000)}`);
         }
+      } else if (tarefa.stage === 'plan') {
+        if (!tarefa.issue) throw new Error('etapa plan sem issue');
+
+        const plano = await planejarIssue(
+          this.env,
+          { repo: tarefa.repo, issue: tarefa.issue },
+          this.executor,
+        );
+        conteudo = JSON.stringify(plano.plano);
+        rotulo = `plan:${plano.plano.status}`;
       } else if (tarefa.stage === 'qa') {
         if (!tarefa.pullRequest) throw new Error('etapa qa sem PR');
 
@@ -625,6 +636,7 @@ function agenteDaEtapa(stage: string): string {
   if (stage === 'review') return 'revisor';
   if (stage === 'implement') return 'implementador';
   if (stage === 'qa') return 'verificador';
+  if (stage === 'plan') return 'planejador';
   return 'echo';
 }
 

@@ -1,4 +1,9 @@
-import { CONTROLE_IMPLEMENTACAO, CONTROLE_REVISAO, lerControle } from './controls';
+import {
+  CONTROLE_IMPLEMENTACAO,
+  CONTROLE_PLANEJAMENTO,
+  CONTROLE_REVISAO,
+  lerControle,
+} from './controls';
 import type { Env } from './env';
 import { hexParaBytes, json } from './http';
 import { notificarJobEnfileirado } from './notify';
@@ -17,6 +22,7 @@ interface PayloadGithub {
     title?: string;
     body?: string | null;
     updated_at?: string;
+    labels?: Array<{ name?: string }>;
     pull_request?: unknown;
   };
   label?: { name?: string };
@@ -151,8 +157,15 @@ export async function tratarWebhookGithub(
 }
 
 /**
- * Dispara o Implementador quando o Planejador marca a issue como
- * `pronto-para-implementar`. O controle permite desligar sem deploy.
+ * Pipeline de issues:
+ *
+ * - `opened`/`reopened`: o Planejador lê a issue, publica o plano e, se estiver
+ *   pronto, aplica `pronto-para-implementar` (controle `planejamento_automatico`).
+ * - `labeled` com essa label: o Implementador roda (controle
+ *   `implementacao_automatica`).
+ *
+ * Cada estágio tem seu próprio Durable Object (o id inclui o estágio), porque o
+ * plano aplica a label enquanto ainda está executando.
  */
 async function tratarIssue(
   env: Env,
@@ -162,42 +175,68 @@ async function tratarIssue(
   const acao = payload.action ?? 'desconhecida';
   const issue = payload.issue;
 
-  if (acao !== 'labeled' || payload.label?.name !== LABEL_IMPLEMENTAR) {
-    return json({ ok: true, ignorado: `issues.${acao}` });
-  }
-  if (!issue?.number || !issue.title || issue.pull_request) {
+  if (!issue?.number || issue.pull_request) {
     return json({ ok: true, ignorado: 'issue_invalida' });
   }
-  if ((await lerControle(env, CONTROLE_IMPLEMENTACAO)) !== 'on') {
-    return json({ ok: true, ignorado: 'implementacao_desligada' });
+
+  if (acao === 'labeled' && payload.label?.name === LABEL_IMPLEMENTAR) {
+    if ((await lerControle(env, CONTROLE_IMPLEMENTACAO)) !== 'on') {
+      return json({ ok: true, ignorado: 'implementacao_desligada' });
+    }
+
+    const repo = payload.repository?.full_name ?? 'desconhecido';
+    const prompt = [
+      `Implemente a issue ${repo}#${issue.number}: ${issue.title ?? ''}`,
+      '',
+      issue.body ?? '(sem descrição)',
+      '',
+      'Leia AGENTS.md e as skills aplicáveis antes de editar. Entregue a menor mudança que satisfaz a issue, com testes, e abra o PR.',
+    ].join('\n');
+
+    return despacharIssue(env, payload, ctx, {
+      stage: 'implement',
+      prompt,
+      budgetMinutes: 20,
+    });
   }
 
-  const repo = payload.repository?.full_name ?? 'desconhecido';
-  const sha = issue.updated_at ?? `issue-${issue.number}`;
-  const prompt = [
-    `Implemente a issue ${repo}#${issue.number}: ${issue.title}`,
-    '',
-    issue.body ?? '(sem descrição)',
-    '',
-    'Leia AGENTS.md e as skills aplicáveis antes de editar. Entregue a menor mudança que satisfaz a issue, com testes, e abra o PR.',
-  ].join('\n');
+  if (acao === 'opened' || acao === 'reopened') {
+    const labels = (issue.labels ?? []).flatMap((label) => (label.name ? [label.name] : []));
+    if (labels.includes(LABEL_IMPLEMENTAR)) {
+      return json({ ok: true, ignorado: 'ja_pronta_para_implementar' });
+    }
+    if ((await lerControle(env, CONTROLE_PLANEJAMENTO)) !== 'on') {
+      return json({ ok: true, ignorado: 'planejamento_desligado' });
+    }
+    return despacharIssue(env, payload, ctx, { stage: 'plan', budgetMinutes: 10 });
+  }
 
-  const trabalho = despacharTarefa(env, {
-    repo,
+  return json({ ok: true, ignorado: `issues.${acao}` });
+}
+
+function despacharIssue(
+  env: Env,
+  payload: PayloadGithub,
+  ctx: ExecutionContext | undefined,
+  opcoes: { stage: string; prompt?: string; budgetMinutes?: number },
+): Promise<Response> | Response {
+  const issue = payload.issue as { number: number; updated_at?: string };
+  const tarefa = despacharTarefa(env, {
+    repo: payload.repository?.full_name ?? 'desconhecido',
     pullRequest: 0,
     issue: issue.number,
-    sha,
-    stage: 'implement',
-    prompt,
-    budgetMinutes: 20,
+    sha: issue.updated_at ?? `issue-${issue.number}`,
+    ...opcoes,
   });
 
   if (ctx) {
-    ctx.waitUntil(trabalho);
-    return json({ ok: true, issue: issue.number, stage: 'implement', aceito: true }, 202);
+    ctx.waitUntil(tarefa);
+    return json({ ok: true, issue: issue.number, stage: opcoes.stage, aceito: true }, 202);
   }
 
-  return json({ ok: true, issue: issue.number, stage: 'implement', despacho: await trabalho }, 202);
+  return tarefa.then((despacho) =>
+    json({ ok: true, issue: issue.number, stage: opcoes.stage, despacho }, 202),
+  );
 }
 
 async function registrarEvento(
