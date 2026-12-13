@@ -114,7 +114,7 @@ describe('evals', () => {
       chamadas.some(
         (chamada) =>
           chamada.sql.includes('INSERT INTO controls') &&
-          chamada.args.includes('autonomia_editorial'),
+          chamada.args.includes('autonomia_editorial_criterio'),
       ),
     ).toBe(true);
   });

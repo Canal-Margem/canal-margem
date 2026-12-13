@@ -95,7 +95,11 @@ function descreverPropostas(resultado: unknown): string {
 }
 
 function situacaoDe(resultado: unknown): string {
-  return (resultado as SituacaoChecks).situacao;
+  const classificacao = resultado as SituacaoChecks;
+  const nomes = [...classificacao.pendentes, ...classificacao.falhas]
+    .map((check) => check.name)
+    .join(', ');
+  return `${classificacao.situacao}${nomes ? ` (${nomes})` : ''}`;
 }
 
 export const CASOS: CasoEval[] = [
