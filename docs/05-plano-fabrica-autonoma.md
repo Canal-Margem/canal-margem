@@ -520,7 +520,7 @@ Regras:
 | Backup e retenção       | **Avaliar.**                                                                                  | D.7.                                                                                                                                               |
 | Limites de API          | **Pesquisar.**                                                                                | D.7.                                                                                                                                               |
 | Saída e rollback        | **Planejar.**                                                                                 | H.4 ampliado.                                                                                                                                      |
-| Ruleset `risk:high`     | **Remover a exigência de aprovação humana.**                                                  | O agente revisor decide pela política; checks continuam obrigatórios.                                                                              |
+| Ruleset `risk:high`     | **Remover a exigência de aprovação humana.**                                                  | Verificado em 2026-12-13: 0 aprovações exigidas e sem aprovação extra para commits de bot; checks e gate de release mantidos (ver abaixo).         |
 | Release de deploy       | **Manter o gate do ambiente `production`.**                                                   | O humano continua autorizando o que sobe; reavaliar depois.                                                                                        |
 | Orçamento               | **Cota do plano Go; Extra Usage desligado.**                                                  | D.6.                                                                                                                                               |
 | Escopo inicial          | **Um repositório, fluxos editorial e técnico em paralelo.**                                   | Exige prioridade e limite de concorrência para não estourar a cota.                                                                                |
@@ -537,6 +537,14 @@ Decisões ainda abertas:
 
 1. **Revisor no workerd vs. sandbox** (proposta: workerd para revisão, sandbox para implementação e QA).
 2. **Backup, retenção e plano de saída.**
+
+Verificação do ruleset (2026-12-13), auditável com `gh api repos/Canal-Margem/canal-margem/rulesets/28819958`:
+
+- `required_approving_review_count: 0` (nenhuma aprovação humana exigida no merge).
+- `require_extra_approval_for_unattributed_changes: false` (commits de bot da fábrica não pedem aprovação extra).
+- Checks obrigatórios: "Lint, tipos, cobertura, build e navegador" e "Política de PR".
+- `required_review_thread_resolution: true` e histórico linear mantidos; sem proteção clássica de branch.
+- O gate de release segue no ambiente `production` (branch policy).
 
 ### D.6 Custos e cota do modelo
 
