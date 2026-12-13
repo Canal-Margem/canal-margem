@@ -80,7 +80,14 @@ describe('curador', () => {
     );
 
     expect(resultado.label).toBe('para-planejamento');
-    const labels = chamadas.find((chamada) => chamada.url.endsWith('/issues/6/labels'));
+    const labels = chamadas.find(
+      (chamada) => chamada.url.endsWith('/issues/6/labels') && chamada.init?.method === 'POST',
+    );
     expect(String(labels?.init?.body)).toContain('para-planejamento');
+    const removidos = chamadas
+      .filter((chamada) => chamada.init?.method === 'DELETE')
+      .map((chamada) => chamada.url);
+    expect(removidos.some((url) => url.endsWith('/labels/para-curadoria'))).toBe(true);
+    expect(removidos.some((url) => url.endsWith('/labels/aguardando-humano'))).toBe(true);
   });
 });

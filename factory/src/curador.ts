@@ -15,6 +15,7 @@ import { auditar, log } from './observability';
 const API_GITHUB = 'https://api.github.com';
 const MARCADOR = '<!-- fabrica-margem:curadoria -->';
 const LABEL_PLANEJAMENTO = 'para-planejamento';
+const LABEL_CURADORIA = 'para-curadoria';
 const LABEL_HUMANO = 'aguardando-humano';
 const LIMITE_CORPO = 12_000;
 
@@ -210,6 +211,27 @@ export async function publicarCuradoria(
   );
 
   const label = curadoria.status === 'seguir' ? LABEL_PLANEJAMENTO : LABEL_HUMANO;
+
+  // Convergência: consome o label da etapa anterior e remove o estado oposto,
+  // para um retry não deixar a issue em dois estados ao mesmo tempo.
+  const remover = [
+    LABEL_CURADORIA,
+    curadoria.status === 'seguir' ? LABEL_HUMANO : LABEL_PLANEJAMENTO,
+  ];
+  for (const nome of remover) {
+    await fetch(
+      `${API_GITHUB}/repos/${entrada.repo}/issues/${entrada.issue}/labels/${encodeURIComponent(nome)}`,
+      {
+        method: 'DELETE',
+        headers: {
+          authorization: `Bearer ${token}`,
+          accept: 'application/vnd.github+json',
+          'user-agent': 'canal-margem-fabrica',
+        },
+      },
+    ).catch(() => undefined);
+  }
+
   await api(token, `/repos/${entrada.repo}/issues/${entrada.issue}/labels`, {
     method: 'POST',
     body: JSON.stringify({ labels: [label] }),
