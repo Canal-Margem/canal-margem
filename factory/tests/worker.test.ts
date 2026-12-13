@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Env } from '../src/env';
 import worker from '../src/index';
+import { limparCacheVerificacao } from '../src/verificacao';
 
 interface OpcoesBanco {
   changes?: number;
@@ -683,7 +684,10 @@ describe('rota do batedor', () => {
 });
 
 describe('verificação pós-deploy', () => {
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    limparCacheVerificacao();
+  });
 
   it('registra URL, status e conteúdo dos alvos', async () => {
     vi.stubGlobal(
@@ -728,6 +732,23 @@ describe('verificação pós-deploy', () => {
     const { banco } = bancoFalso();
     const resposta = await worker.fetch(pedido('/verificacao'), ambiente(banco));
     expect(resposta.status).toBe(502);
+  });
+
+  it('usa cache curto entre chamadas', async () => {
+    const fetchFalso = vi.fn(
+      async (url: string | URL | Request) =>
+        new Response(String(url).includes('fabrica.') ? '{"status":"ok"}' : '<html>', {
+          headers: { 'content-type': 'text/plain' },
+        }),
+    );
+    vi.stubGlobal('fetch', fetchFalso);
+
+    const { banco } = bancoFalso();
+    await worker.fetch(pedido('/verificacao'), ambiente(banco));
+    await worker.fetch(pedido('/verificacao'), ambiente(banco));
+
+    // Dois alvos na primeira chamada; a segunda vem do cache.
+    expect(fetchFalso).toHaveBeenCalledTimes(2);
   });
 });
 

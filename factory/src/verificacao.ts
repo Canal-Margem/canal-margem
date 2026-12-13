@@ -24,6 +24,15 @@ export interface ResultadoVerificacao {
 }
 
 const LIMITE_CONTEUDO = 500;
+const TEMPO_ALVO_MS = 10_000;
+const VALIDADE_CACHE_MS = 60_000;
+
+let cache: { em: number; resultado: ResultadoVerificacao } | null = null;
+
+/** Só para testes: descarta o cache em memória. */
+export function limparCacheVerificacao(): void {
+  cache = null;
+}
 
 export const ALVOS: ReadonlyArray<{ nome: string; url: string; contem: string }> = [
   {
@@ -38,6 +47,9 @@ export async function verificarAlvos(
   env: Env,
   alvos: ReadonlyArray<{ nome: string; url: string; contem: string }> = ALVOS,
 ): Promise<ResultadoVerificacao> {
+  // Rota pública: um cache curto evita que o endpoint vire amplificador de fetch.
+  if (cache && Date.now() - cache.em < VALIDADE_CACHE_MS) return cache.resultado;
+
   const resultados: AlvoVerificado[] = [];
 
   for (const alvo of alvos) {
@@ -45,6 +57,7 @@ export async function verificarAlvos(
       const resposta = await fetch(alvo.url, {
         method: 'GET',
         headers: { 'user-agent': 'canal-margem-fabrica' },
+        signal: AbortSignal.timeout(TEMPO_ALVO_MS),
       });
       const conteudo = (await resposta.text()).slice(0, LIMITE_CONTEUDO);
       resultados.push({
@@ -65,10 +78,12 @@ export async function verificarAlvos(
     }
   }
 
-  return {
+  const resultado: ResultadoVerificacao = {
     ok: resultados.every((item) => item.ok),
     verificado_em: new Date().toISOString(),
     versao: env.CF_VERSION_METADATA?.id ?? null,
     alvos: resultados,
   };
+  cache = { em: Date.now(), resultado };
+  return resultado;
 }
