@@ -1,4 +1,9 @@
-import { CONTROLE_AUTONOMIA_EDITORIAL, CONTROLE_KILL_SWITCH, definirControle } from './controls';
+import {
+  CONTROLE_AUTONOMIA_EDITORIAL,
+  CONTROLE_KILL_SWITCH,
+  CONTROLE_MODO,
+  definirControle,
+} from './controls';
 import type { Env, UsageSnapshot } from './env';
 import { hexParaBytes, json } from './http';
 import {
@@ -20,6 +25,7 @@ export interface Resumo {
   pausados: Array<{ id: string; paused_until: string | null }>;
   uso: UsageSnapshot | null;
   autonomia_editorial: string | null;
+  modo_autonomia: number;
   atualizado_em: string;
 }
 
@@ -40,11 +46,17 @@ export async function resumir(env: Env): Promise<Resumo> {
     .bind(CONTROLE_AUTONOMIA_EDITORIAL)
     .first<{ value: string }>();
 
+  const modo = await env.DB.prepare('SELECT value FROM controls WHERE name = ?')
+    .bind(CONTROLE_MODO)
+    .first<{ value: string }>();
+  const modoNumero = Number(modo?.value);
+
   return {
     jobs: jobs.results,
     pausados: pausados.results,
     uso: uso ?? null,
     autonomia_editorial: autonomia?.value ?? null,
+    modo_autonomia: modoNumero >= 1 && modoNumero <= 4 ? modoNumero : 1,
     atualizado_em: new Date().toISOString(),
   };
 }
@@ -60,7 +72,7 @@ export function resumoEmTexto(resumo: Resumo): string {
       ? 'nenhum job pausado'
       : `${resumo.pausados.length} pausado(s) até ${resumo.pausados[0]?.paused_until ?? 'horário indefinido'}`;
 
-  return `**Fila** ${estados || 'vazia'}\n**Cota** ${uso}\n**Pausas** ${pausados}\n**Autonomia editorial (critério de evals)** ${resumo.autonomia_editorial ?? 'não avaliada'}`;
+  return `**Fila** ${estados || 'vazia'}\n**Cota** ${uso}\n**Pausas** ${pausados}\n**Modo de autonomia** ${resumo.modo_autonomia}\n**Autonomia editorial (critério de evals)** ${resumo.autonomia_editorial ?? 'não avaliada'}`;
 }
 
 function pct(valor: number | null): string {

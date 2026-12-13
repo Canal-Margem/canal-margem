@@ -106,6 +106,27 @@ describe('gestor de entrega', () => {
     expect(resultado.motivo).toContain('CI');
   });
 
+  it('mergeia risk:high no modo 2', async () => {
+    const envModo = {
+      GITHUB_TOKEN: 'ghp_x',
+      DB: bancoFalso({ controles: new Map([['modo_autonomia', '2']]) }).banco,
+    } as unknown as Env;
+    const chamadas = mockFetch(prAberto(['risk:high']), [
+      { name: 'CI', status: 'completed', conclusion: 'success' },
+      { name: 'agent/review', status: 'completed', conclusion: 'success' },
+      { name: 'agent/editorial', status: 'completed', conclusion: 'success' },
+    ]);
+
+    const resultado = await gerirEntrega(envModo, {
+      repo: 'Canal-Margem/canal-margem',
+      pullRequest: 7,
+      sha: 'sha1',
+    });
+
+    expect(resultado.decisao).toBe('mergeado');
+    expect(chamadas.some((chamada) => chamada.url.endsWith('/pulls/7/merge'))).toBe(true);
+  });
+
   it('espera quando há check pendente', async () => {
     mockFetch(prAberto(['risk:low']), [{ name: 'CI', status: 'in_progress', conclusion: null }]);
 
