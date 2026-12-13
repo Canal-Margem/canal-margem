@@ -84,6 +84,38 @@ describe('cobertura na QA', () => {
     expect(new TextDecoder().decode(arquivo as Uint8Array)).toBe(resumoCobertura);
   });
 
+  it('degrada para nulo com ZIP corrompido', async () => {
+    const lixo = new Uint8Array(30).fill(7);
+    expect(await extrairDoZip(lixo, 'x')).toBeNull();
+  });
+
+  it('não baixa o artefato quando a QA está aprovada', async () => {
+    const chamadas: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request) => {
+        const texto = String(url);
+        chamadas.push(texto);
+        if (texto.includes('/pulls/')) return jsonResponse({ head: { sha: 'sha1' } });
+        if (texto.includes('/check-runs')) {
+          return jsonResponse({
+            check_runs: [{ name: 'lint', status: 'completed', conclusion: 'success' }],
+          });
+        }
+        return jsonResponse({});
+      }),
+    );
+
+    const resultado = await verificarQualidade({ GITHUB_TOKEN: 'ghs_teste' } as unknown as Env, {
+      repo: 'a/b',
+      pullRequest: 1,
+    });
+
+    expect(resultado.status).toBe('aprovado');
+    expect(resultado.cobertura).toBeNull();
+    expect(chamadas.some((url) => url.includes('/actions/'))).toBe(false);
+  });
+
   it('interpreta o total do coverage-summary', () => {
     expect(interpretarCobertura(resumoCobertura)).toEqual({
       linhas: 80,

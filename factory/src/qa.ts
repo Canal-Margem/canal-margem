@@ -71,14 +71,15 @@ async function api<T>(token: string, caminho: string): Promise<T> {
 
 /** Lê `total` do `coverage-summary.json` do Vitest. */
 export function interpretarCobertura(json: string): Cobertura | null {
-  let dados: { total?: Record<string, { pct?: number }> };
+  let dados: unknown;
   try {
-    dados = JSON.parse(json) as typeof dados;
+    dados = JSON.parse(json);
   } catch {
     return null;
   }
+  if (typeof dados !== 'object' || dados === null) return null;
 
-  const total = dados.total;
+  const total = (dados as { total?: Record<string, { pct?: number }> }).total;
   if (!total) return null;
   const linhas = total.lines?.pct;
   const statements = total.statements?.pct;
@@ -109,6 +110,17 @@ async function inflar(dados: Uint8Array): Promise<Uint8Array | null> {
  * deflate). Sem dependência: o runtime fornece o `DecompressionStream`.
  */
 export async function extrairDoZip(
+  zip: Uint8Array,
+  nomeProcurado: string,
+): Promise<Uint8Array | null> {
+  try {
+    return await extrairDoZipInterno(zip, nomeProcurado);
+  } catch {
+    return null;
+  }
+}
+
+async function extrairDoZipInterno(
   zip: Uint8Array,
   nomeProcurado: string,
 ): Promise<Uint8Array | null> {
@@ -166,7 +178,11 @@ async function baixarArtefato(
     },
   }).catch(() => null);
   if (!resposta?.ok) return null;
-  return new Uint8Array(await resposta.arrayBuffer());
+  try {
+    return new Uint8Array(await resposta.arrayBuffer());
+  } catch {
+    return null;
+  }
 }
 
 /** Baixa o `coverage-summary.json` do artefato `test-results` do SHA. */
@@ -218,7 +234,6 @@ export async function verificarQualidade(env: Env, entrada: EntradaQa): Promise<
     status: check.status ?? '?',
     conclusion: check.conclusion ?? null,
   }));
-  const cobertura = await lerCobertura(token, entrada.repo, sha);
 
   if (brutos.length === 0) {
     return {
@@ -227,7 +242,7 @@ export async function verificarQualidade(env: Env, entrada: EntradaQa): Promise<
       resumo: 'nenhum check reportado ainda',
       bloqueios: [],
       checks,
-      cobertura,
+      cobertura: null,
     };
   }
 
@@ -239,7 +254,7 @@ export async function verificarQualidade(env: Env, entrada: EntradaQa): Promise<
       resumo: `${pendentes.length} check(s) pendente(s)`,
       bloqueios: [],
       checks,
-      cobertura,
+      cobertura: null,
     };
   }
 
@@ -247,6 +262,8 @@ export async function verificarQualidade(env: Env, entrada: EntradaQa): Promise<
     (check) => check.conclusion && CONCLUSAO_FALHA.has(check.conclusion),
   );
   if (falhas.length > 0) {
+    // Só vale pagar o download do artefato quando há correção a instruir.
+    const cobertura = await lerCobertura(token, entrada.repo, sha);
     const bloqueios = falhas.map((check) => {
       const resumo = (check.output?.summary ?? '').replace(/\s+/g, ' ').trim();
       return `check ${check.name ?? '?'}: ${check.conclusion}${resumo ? ` — ${resumo.slice(0, LIMITE_RESUMO)}` : ''}`;
@@ -272,6 +289,6 @@ export async function verificarQualidade(env: Env, entrada: EntradaQa): Promise<
     resumo: 'todos os checks passaram',
     bloqueios: [],
     checks,
-    cobertura,
+    cobertura: null,
   };
 }
