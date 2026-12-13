@@ -94,6 +94,8 @@ async function api<T>(token: string, caminho: string): Promise<T> {
   return (await resposta.json()) as T;
 }
 
+export { api as apiGithub };
+
 function montarDiff(arquivos: RespostaArquivo[]): { diff: string; truncado: boolean } {
   const partes: string[] = [];
   let total = 0;
