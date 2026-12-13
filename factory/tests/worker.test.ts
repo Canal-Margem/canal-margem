@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Env } from '../src/env';
 import worker from '../src/index';
 
@@ -349,6 +349,152 @@ describe('rota de agente do sandbox', () => {
     const corpo = String(sandbox.chamadas[0]?.init?.body);
     expect(corpo).toContain('chave_interna');
     expect(corpo).not.toContain('token_do_chamador');
+  });
+});
+
+describe('rota do implementador', () => {
+  function sandboxRoteado(respostas: Record<string, unknown>) {
+    const chamadas: Array<{ caminho: string; corpo: Record<string, unknown> }> = [];
+    const fetcher = {
+      async fetch(url: string, init?: RequestInit) {
+        const caminho = new URL(url).pathname;
+        chamadas.push({ caminho, corpo: JSON.parse(String(init?.body ?? '{}')) });
+        const dados = respostas[caminho] ?? { exitCode: 0, stdout: '', stderr: '' };
+        return new Response(JSON.stringify(dados), {
+          headers: { 'content-type': 'application/json' },
+        });
+      },
+    } as unknown as Fetcher;
+    return { fetcher, chamadas };
+  }
+
+  function githubFalso() {
+    const chamadas: Array<{ url: string; init?: RequestInit }> = [];
+    vi.stubGlobal('fetch', async (url: string | URL | Request, init?: RequestInit) => {
+      const texto = String(url);
+      chamadas.push({ url: texto, init });
+      if (texto.endsWith('/pulls')) {
+        return new Response(
+          JSON.stringify({ number: 99, html_url: 'https://github.com/x/y/pull/99' }),
+          {
+            status: 201,
+            headers: { 'content-type': 'application/json' },
+          },
+        );
+      }
+      return new Response('{}', { headers: { 'content-type': 'application/json' } });
+    });
+    return { chamadas };
+  }
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  function rodar(
+    banco: D1Database,
+    extra: Partial<Env>,
+    corpo: unknown,
+    headers: Record<string, string> = {},
+  ): Promise<Response> {
+    return worker.fetch(
+      pedido('/sandbox/implementar', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', ...headers },
+        body: JSON.stringify(corpo),
+      }),
+      ambiente(banco, extra),
+    );
+  }
+
+  const base: Partial<Env> = {
+    STATUS_TOKEN: 'x',
+    GITHUB_TOKEN: 'ghs_teste',
+    OPENCODE_API_KEY: 'chave_teste',
+  };
+
+  it('exige STATUS_TOKEN configurado', async () => {
+    const { banco } = bancoFalso();
+    expect((await rodar(banco, {}, { tarefa: 't', repo: 'a/b', prompt: 'p' })).status).toBe(503);
+  });
+
+  it('exige o prompt', async () => {
+    const { banco } = bancoFalso();
+    const resposta = await rodar(
+      banco,
+      base,
+      { tarefa: 't', repo: 'a/b' },
+      { authorization: 'Bearer x' },
+    );
+    expect(resposta.status).toBe(400);
+  });
+
+  it('executa o ciclo e abre o PR', async () => {
+    const { banco } = bancoFalso();
+    const sandbox = sandboxRoteado({
+      '/clone': { clone: { exitCode: 0 }, checkout: { exitCode: 0 } },
+      '/diff': { status: ' M a.txt', stat: '1 file changed', diff: 'diff' },
+    });
+    const github = githubFalso();
+
+    const resposta = await rodar(
+      banco,
+      { ...base, SANDBOX_WORKER: sandbox.fetcher },
+      { tarefa: 'job-1', repo: 'Canal-Margem/canal-margem', prompt: 'faça' },
+      { authorization: 'Bearer x' },
+    );
+
+    const corpo = (await resposta.json()) as { estado: string; pr: { numero: number } };
+    expect(resposta.status).toBe(200);
+    expect(corpo.estado).toBe('pr_aberto');
+    expect(corpo.pr.numero).toBe(99);
+    expect(sandbox.chamadas.map((chamada) => chamada.caminho)).toEqual([
+      '/clone',
+      '/agent',
+      '/diff',
+      '/exec',
+      '/commit',
+      '/push',
+    ]);
+    expect(github.chamadas[0]?.url).toContain('/repos/Canal-Margem/canal-margem/pulls');
+    const corpoPr = JSON.parse(String(github.chamadas[0]?.init?.body)) as { head: string };
+    expect(corpoPr.head).toBe('fabrica/job-1');
+  });
+
+  it('para sem commit quando o agente não altera nada', async () => {
+    const { banco } = bancoFalso();
+    const sandbox = sandboxRoteado({
+      '/clone': { clone: { exitCode: 0 }, checkout: { exitCode: 0 } },
+      '/diff': { status: '', stat: '', diff: '' },
+    });
+
+    const resposta = await rodar(
+      banco,
+      { ...base, SANDBOX_WORKER: sandbox.fetcher },
+      { tarefa: 'job-1', repo: 'a/b', prompt: 'faça' },
+      { authorization: 'Bearer x' },
+    );
+
+    expect(((await resposta.json()) as { estado: string }).estado).toBe('sem_alteracoes');
+    expect(sandbox.chamadas.some((chamada) => chamada.caminho === '/commit')).toBe(false);
+    expect(sandbox.chamadas.some((chamada) => chamada.caminho === '/push')).toBe(false);
+  });
+
+  it('não faz push quando a validação falha', async () => {
+    const { banco } = bancoFalso();
+    const sandbox = sandboxRoteado({
+      '/clone': { clone: { exitCode: 0 }, checkout: { exitCode: 0 } },
+      '/diff': { status: ' M a.txt', stat: '1 file changed', diff: 'diff' },
+      '/exec': { exitCode: 1, stdout: '', stderr: 'erro' },
+    });
+
+    const resposta = await rodar(
+      banco,
+      { ...base, SANDBOX_WORKER: sandbox.fetcher },
+      { tarefa: 'job-1', repo: 'a/b', prompt: 'faça' },
+      { authorization: 'Bearer x' },
+    );
+
+    expect(resposta.status).toBe(422);
+    expect(sandbox.chamadas.some((chamada) => chamada.caminho === '/push')).toBe(false);
   });
 });
 

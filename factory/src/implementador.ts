@@ -1,0 +1,234 @@
+import type { Env } from './env';
+import { tokenGithub } from './github-auth';
+import { json } from './http';
+
+/**
+ * Implementador: executa uma tarefa no sandbox e abre o PR.
+ *
+ * O token do GitHub é cunhado aqui e repassado ao sandbox apenas para o clone e
+ * o push; o sandbox o injeta na saída HTTPS e o container nunca o vê. A chave do
+ * modelo segue o mesmo caminho.
+ */
+
+export interface PedidoImplementar {
+  tarefa: string;
+  repo: string;
+  prompt: string;
+  mensagem?: string;
+  branch?: string;
+  base?: string;
+  modelo?: string;
+  passos?: number;
+  risco?: string;
+  validar?: boolean;
+}
+
+const REPO_VALIDO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+const BRANCH_VALIDA = /^[A-Za-z0-9._/-]+$/;
+const RISCOS = ['risk:low', 'risk:medium', 'risk:high'];
+
+export function erroNoPedido(pedido: Partial<PedidoImplementar>): string | null {
+  if (!pedido.tarefa?.trim()) return 'tarefa_obrigatoria';
+  if (!pedido.repo || !REPO_VALIDO.test(pedido.repo)) return 'repo_invalido';
+  if (!pedido.prompt?.trim()) return 'prompt_obrigatorio';
+  if (
+    pedido.branch !== undefined &&
+    (!BRANCH_VALIDA.test(pedido.branch) || pedido.branch.startsWith('-'))
+  )
+    return 'branch_invalida';
+  if (
+    pedido.base !== undefined &&
+    (!BRANCH_VALIDA.test(pedido.base) || pedido.base.startsWith('-'))
+  )
+    return 'base_invalida';
+  if (pedido.risco !== undefined && !RISCOS.includes(pedido.risco)) return 'risco_invalido';
+  return null;
+}
+
+interface RespostaSandbox {
+  status: number;
+  dados: Record<string, unknown> | null;
+}
+
+async function chamarSandbox(
+  env: Env,
+  rota: string,
+  corpo: Record<string, unknown>,
+): Promise<RespostaSandbox> {
+  const resposta = await env.SANDBOX_WORKER.fetch(`https://sandbox${rota}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(corpo),
+  });
+  const dados = (await resposta.json().catch(() => null)) as Record<string, unknown> | null;
+  return { status: resposta.status, dados };
+}
+
+function respostaOk(resposta: RespostaSandbox): boolean {
+  return resposta.status === 200 && resposta.dados !== null;
+}
+
+function exitCode(resposta: RespostaSandbox, campo?: string): number | null {
+  const alvo = campo ? resposta.dados?.[campo] : resposta.dados;
+  const codigo = (alvo as { exitCode?: unknown } | null | undefined)?.exitCode;
+  return typeof codigo === 'number' ? codigo : null;
+}
+
+function comandoOk(resposta: RespostaSandbox): boolean {
+  return respostaOk(resposta) && exitCode(resposta) === 0;
+}
+
+async function abrirPullRequest(
+  token: string,
+  dados: {
+    repo: string;
+    branch: string;
+    base: string;
+    titulo: string;
+    corpo: string;
+    risco: string;
+  },
+): Promise<{ ok: boolean; status: number; dados: Record<string, unknown> | null }> {
+  const cabecalhos = {
+    authorization: `Bearer ${token}`,
+    accept: 'application/vnd.github+json',
+    'content-type': 'application/json',
+    'user-agent': 'canal-margem-fabrica',
+  };
+
+  const resposta = await fetch(`https://api.github.com/repos/${dados.repo}/pulls`, {
+    method: 'POST',
+    headers: cabecalhos,
+    body: JSON.stringify({
+      title: dados.titulo,
+      head: dados.branch,
+      base: dados.base,
+      body: dados.corpo,
+    }),
+  });
+  const corpo = (await resposta.json().catch(() => null)) as Record<string, unknown> | null;
+
+  if (resposta.ok && corpo?.number) {
+    await fetch(`https://api.github.com/repos/${dados.repo}/issues/${corpo.number}/labels`, {
+      method: 'POST',
+      headers: cabecalhos,
+      body: JSON.stringify({ labels: [dados.risco] }),
+    }).catch(() => undefined);
+  }
+
+  return { ok: resposta.ok, status: resposta.status, dados: corpo };
+}
+
+function corpoDoPr(
+  pedido: PedidoImplementar,
+  diff: Record<string, unknown>,
+  validacao: Record<string, unknown> | null,
+): string {
+  const stat = typeof diff.stat === 'string' ? diff.stat.trim() : '';
+  let validacaoTexto = '- Validação não executada';
+  if (typeof validacao?.exitCode === 'number') {
+    validacaoTexto =
+      validacao.exitCode === 0
+        ? '- `pnpm check` no sandbox: OK'
+        : `- \`pnpm check\` no sandbox: FALHOU (exit ${validacao.exitCode})`;
+  }
+
+  return [
+    '## Resumo',
+    '',
+    `Implementação automática da tarefa \`${pedido.tarefa}\` pela fábrica.`,
+    '',
+    '## Diff',
+    '',
+    '```',
+    stat || '(sem estatística)',
+    '```',
+    '',
+    '## Validação',
+    '',
+    validacaoTexto,
+    '',
+    '## Riscos',
+    '',
+    `Risco declarado: \`${pedido.risco ?? 'risk:medium'}\`. O merge segue a política de risco do projeto.`,
+  ].join('\n');
+}
+
+export async function implementar(env: Env, pedido: PedidoImplementar): Promise<Response> {
+  const token = await tokenGithub(env);
+  if (!token) return json({ error: 'github_nao_configurado' }, 503);
+  if (!env.OPENCODE_API_KEY) return json({ error: 'modelo_nao_configurado' }, 503);
+
+  const tarefa = pedido.tarefa.trim();
+  const branch = pedido.branch ?? `fabrica/${tarefa}`;
+  const base = pedido.base ?? 'main';
+  const mensagem = pedido.mensagem ?? `feat(fabrica): implementa a tarefa ${tarefa}`;
+
+  const clone = await chamarSandbox(env, '/clone', { tarefa, repo: pedido.repo, token, branch });
+  const cloneOk =
+    respostaOk(clone) && exitCode(clone, 'clone') === 0 && (exitCode(clone, 'checkout') ?? 0) === 0;
+  if (!cloneOk) return json({ estado: 'falha', etapa: 'clone', detalhe: clone.dados }, 502);
+
+  const agente = await chamarSandbox(env, '/agent', {
+    tarefa,
+    token: env.OPENCODE_API_KEY,
+    prompt: pedido.prompt,
+    modelo: pedido.modelo,
+    passos: pedido.passos,
+  });
+  if (!comandoOk(agente)) {
+    return json({ estado: 'falha', etapa: 'agente', detalhe: agente.dados }, 502);
+  }
+
+  const diff = await chamarSandbox(env, '/diff', { tarefa });
+  if (!respostaOk(diff)) return json({ estado: 'falha', etapa: 'diff', detalhe: diff.dados }, 502);
+  if (!String(diff.dados?.status ?? '').trim()) {
+    return json({ estado: 'sem_alteracoes', branch, diff: diff.dados });
+  }
+
+  let validacao: Record<string, unknown> | null = null;
+  if (pedido.validar !== false) {
+    const execucao = await chamarSandbox(env, '/exec', {
+      tarefa,
+      cwd: '/workspace/repo',
+      argv: ['bash', '-lc', 'pnpm install --frozen-lockfile && pnpm check'],
+      timeoutMs: 900_000,
+    });
+    validacao = execucao.dados;
+    if (!comandoOk(execucao)) {
+      return json(
+        { estado: 'validacao_falhou', branch, diff: diff.dados, validacao: execucao.dados },
+        422,
+      );
+    }
+  }
+
+  const commit = await chamarSandbox(env, '/commit', { tarefa, mensagem });
+  if (!comandoOk(commit)) {
+    return json({ estado: 'falha', etapa: 'commit', detalhe: commit.dados }, 502);
+  }
+
+  const push = await chamarSandbox(env, '/push', { tarefa, repo: pedido.repo, token, branch });
+  if (!comandoOk(push)) {
+    return json({ estado: 'falha', etapa: 'push', detalhe: push.dados }, 502);
+  }
+
+  const risco = pedido.risco ?? 'risk:medium';
+  const pr = await abrirPullRequest(token, {
+    repo: pedido.repo,
+    branch,
+    base,
+    titulo: mensagem,
+    corpo: corpoDoPr(pedido, diff.dados ?? {}, validacao),
+    risco,
+  });
+  if (!pr.ok) return json({ estado: 'falha', etapa: 'pull_request', detalhe: pr.dados }, 502);
+
+  return json({
+    estado: 'pr_aberto',
+    branch,
+    pr: { numero: pr.dados?.number, url: pr.dados?.html_url },
+    diff: { status: diff.dados?.status, stat: diff.dados?.stat },
+    validacao,
+  });
+}
