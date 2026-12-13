@@ -231,7 +231,9 @@ export class Sandbox extends DurableObject<Env> {
         TEMPO_COMANDO_MS,
       );
       if (limpeza.exitCode !== 0) {
-        throw new Error(`workspace não pôde ser limpo: ${limpeza.stderr.trim()}`);
+        throw new Error(
+          `workspace não pôde ser limpo (exit ${limpeza.exitCode}): ${limpeza.stderr.trim() || 'processo ainda usando o diretório'}`,
+        );
       }
 
       const env = { GIT_SSL_CAINFO: CA_DOS_CONTAINERS, GIT_TERMINAL_PROMPT: '0' };
