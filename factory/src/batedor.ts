@@ -58,13 +58,47 @@ async function api<T>(token: string, caminho: string, init?: RequestInit): Promi
   return (await resposta.json()) as T;
 }
 
-function textoDeHtml(html: string): string {
-  return html
-    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+/** Acha o fim de um bloco `<nome>...</nome>`, tolerante a `</nome >` e atributos. */
+function fimDoBloco(texto: string, inicio: number, nome: string): number {
+  const aberturaFim = `</${nome}`;
+  let indice = texto.indexOf(aberturaFim, inicio);
+  while (indice >= 0) {
+    const proximo = texto[indice + aberturaFim.length];
+    if (proximo === undefined || proximo === '>' || proximo === '/' || /\s/.test(proximo)) {
+      const fim = texto.indexOf('>', indice);
+      return fim < 0 ? texto.length : fim + 1;
+    }
+    indice = texto.indexOf(aberturaFim, indice + 1);
+  }
+  return texto.length;
+}
+
+/** Extrai o texto visível, descartando o conteúdo de script/style. */
+export function textoDeHtml(html: string): string {
+  let saida = '';
+  let indice = 0;
+  const minusculo = html.toLowerCase();
+
+  while (indice < html.length) {
+    const abertura = minusculo.indexOf('<', indice);
+    if (abertura < 0) {
+      saida += html.slice(indice);
+      break;
+    }
+    saida += html.slice(indice, abertura);
+
+    const fechamento = minusculo.indexOf('>', abertura);
+    if (fechamento < 0) break;
+    const tag = minusculo.slice(abertura + 1, fechamento).trim();
+    indice = fechamento + 1;
+
+    const nome = tag.split(/[\s/>]/)[0];
+    if ((nome === 'script' || nome === 'style') && !tag.startsWith('/')) {
+      indice = fimDoBloco(minusculo, indice, nome);
+    }
+  }
+
+  return saida.replace(/\s+/g, ' ').trim();
 }
 
 /** Busca cada fonte com GET e devolve o texto; nada é escrito no repositório. */

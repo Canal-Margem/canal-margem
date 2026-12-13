@@ -5,6 +5,7 @@ import {
   interpretarPropostas,
   normalizarTitulo,
   proporIssues,
+  textoDeHtml,
 } from '../src/batedor';
 import type { Env } from '../src/env';
 import { bancoFalso } from './helpers/fakes';
@@ -40,6 +41,15 @@ describe('batedor técnico', () => {
     expect(coletadas[1]?.texto).toContain('Alerta: dependência y');
     expect(coletadas[1]?.texto).not.toContain('<p>');
     expect(coletadas[2]?.texto).toContain('500');
+  });
+
+  it('limpa HTML com script e style, inclusive tags fechadas com espaço', () => {
+    const texto = textoDeHtml(
+      '<html><body><script>malicioso()</script ><style>x{}</style><p>Conteúdo <b>real</b></p></body></html>',
+    );
+    expect(texto).toContain('Conteúdo real');
+    expect(texto).not.toContain('malicioso');
+    expect(texto).not.toContain('x{}');
   });
 
   it('interpreta blocos válidos e ignora inválidos', () => {
