@@ -148,10 +148,61 @@ export async function tratarInteracaoDiscord(
   }
 
   if (interacao.type === 3) {
-    return efemero('Aprovação por botão entra com o revisor remoto. Nada foi alterado.');
+    return tratarBotao(env, interacao);
   }
 
   return json({ error: 'interacao_desconhecida' }, 400);
+}
+
+/**
+ * Botão de aprovação: `aprovar:<id da tarefa>` retoma o DO, `segurar:<id>`
+ * pausa. O id viaja no custom_id (limite de 100 chars do Discord); decisões
+ * ficam registradas em `approvals` e na auditoria.
+ */
+async function tratarBotao(
+  env: Env,
+  interacao: {
+    data?: { custom_id?: string };
+    member?: { user?: { id?: string }; roles?: string[] };
+    user?: { id?: string };
+  },
+): Promise<Response> {
+  const customId = interacao.data?.custom_id ?? '';
+  const separador = customId.indexOf(':');
+  const acao = customId.slice(0, separador);
+  const tarefaId = customId.slice(separador + 1);
+
+  if ((acao !== 'aprovar' && acao !== 'segurar') || !tarefaId) {
+    return efemero('Botão desconhecido; nada foi alterado.');
+  }
+
+  const cargo = temCargoAdmin(env, interacao);
+  if (cargo === false) return efemero('Sem permissão para aprovar ou segurar a tarefa.');
+
+  const ator = atorDaInteracao(interacao);
+  const stub = env.JOBS.get(env.JOBS.idFromName(tarefaId));
+  const resposta = await stub.fetch(`https://job/${acao === 'aprovar' ? 'resume' : 'pause'}`, {
+    method: 'POST',
+  });
+  const estado = (await resposta.json().catch(() => null)) as { state?: string } | null;
+
+  await env.DB.prepare(
+    'INSERT INTO approvals (job_id, action, actor_discord, created_at) VALUES (?, ?, ?, ?)',
+  )
+    .bind(tarefaId, acao, ator, new Date().toISOString())
+    .run();
+  await auditar(env, {
+    actor: ator,
+    action: `aprovacao.${acao}`,
+    target: tarefaId,
+    detail: estado?.state ?? String(resposta.status),
+  });
+
+  return efemero(
+    acao === 'aprovar'
+      ? `Aprovado: tarefa retomada (${estado?.state ?? resposta.status}).`
+      : `Segurado: tarefa pausada (${estado?.state ?? resposta.status}).`,
+  );
 }
 
 function efemero(conteudo: string): Response {
@@ -216,24 +267,27 @@ function atorDaInteracao(interacao: {
   return interacao.member?.user?.id ?? interacao.user?.id ?? 'desconhecido';
 }
 
-function autorizarControle(
-  env: Env,
-  interacao: { member?: { roles?: string[] } },
-  acao: 'pausar' | 'retomar',
-): true | string {
+function temCargoAdmin(env: Env, interacao: { member?: { roles?: string[] } }): boolean | null {
   const exigidos = (env.DISCORD_ADMIN_ROLE_IDS ?? '')
     .split(',')
     .map((id) => id.trim())
     .filter(Boolean);
 
-  if (exigidos.length === 0) {
+  if (exigidos.length === 0) return null;
+  const cargos = interacao.member?.roles ?? [];
+  return exigidos.some((id) => cargos.includes(id));
+}
+
+function autorizarControle(
+  env: Env,
+  interacao: { member?: { roles?: string[] } },
+  acao: 'pausar' | 'retomar',
+): true | string {
+  const cargo = temCargoAdmin(env, interacao);
+  if (cargo === null) {
     return acao === 'pausar' ? true : 'Configure DISCORD_ADMIN_ROLE_IDS para permitir /retomar.';
   }
-
-  const cargos = interacao.member?.roles ?? [];
-  return exigidos.some((id) => cargos.includes(id))
-    ? true
-    : `Sem permissão para ${acao} a fábrica.`;
+  return cargo ? true : `Sem permissão para ${acao} a fábrica.`;
 }
 
 export async function verificarAssinaturaDiscord(

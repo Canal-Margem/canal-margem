@@ -49,15 +49,15 @@ function bancoFalso(opcoes: OpcoesBanco = {}) {
 }
 
 function jobsFalso() {
-  const chamadas: Array<{ name: string; init?: RequestInit }> = [];
+  const chamadas: Array<{ name: string; url: string; init?: RequestInit }> = [];
   const namespace = {
     idFromName(name: string) {
       return { name };
     },
     get(id: { name: string }) {
       return {
-        async fetch(_url: string, init?: RequestInit) {
-          chamadas.push({ name: id.name, init });
+        async fetch(url: string, init?: RequestInit) {
+          chamadas.push({ name: id.name, url, init });
           return new Response(JSON.stringify({ ok: true }), {
             headers: { 'content-type': 'application/json' },
           });
@@ -960,6 +960,83 @@ describe('interações do Discord', () => {
       ambiente(banco, { DISCORD_PUBLIC_KEY: publica }),
     );
     expect(resposta.status).toBe(401);
+  });
+
+  it('aprova uma tarefa pelo botão, retomando o DO e registrando a decisão', async () => {
+    const { banco, chamadas } = bancoFalso();
+    const { par, publica, hex } = await chaveDiscord();
+    const jobs = jobsFalso();
+    const corpo = JSON.stringify({
+      type: 3,
+      data: { custom_id: 'aprovar:tarefa-1' },
+      member: { user: { id: 'u1' }, roles: ['admin'] },
+    });
+    const timestamp = '1700000000';
+    const assinatura = await crypto.subtle.sign(
+      { name: 'Ed25519' },
+      par.privateKey,
+      new TextEncoder().encode(`${timestamp}${corpo}`),
+    );
+
+    const resposta = await worker.fetch(
+      pedido('/discord', {
+        method: 'POST',
+        body: corpo,
+        headers: {
+          'x-signature-timestamp': timestamp,
+          'x-signature-ed25519': hex(new Uint8Array(assinatura)),
+        },
+      }),
+      ambiente(banco, {
+        DISCORD_PUBLIC_KEY: publica,
+        DISCORD_ADMIN_ROLE_IDS: 'admin',
+        JOBS: jobs.namespace,
+      }),
+    );
+
+    expect(resposta.status).toBe(200);
+    expect(jobs.chamadas[0]).toMatchObject({ name: 'tarefa-1', url: 'https://job/resume' });
+    expect(
+      chamadas.some(
+        (chamada) =>
+          chamada.sql.includes('INSERT INTO approvals') && chamada.args.includes('tarefa-1'),
+      ),
+    ).toBe(true);
+  });
+
+  it('recusa o botão sem o cargo exigido', async () => {
+    const { banco } = bancoFalso();
+    const { par, publica, hex } = await chaveDiscord();
+    const jobs = jobsFalso();
+    const corpo = JSON.stringify({
+      type: 3,
+      data: { custom_id: 'segurar:tarefa-1' },
+      member: { user: { id: 'u1' }, roles: [] },
+    });
+    const timestamp = '1700000000';
+    const assinatura = await crypto.subtle.sign(
+      { name: 'Ed25519' },
+      par.privateKey,
+      new TextEncoder().encode(`${timestamp}${corpo}`),
+    );
+
+    await worker.fetch(
+      pedido('/discord', {
+        method: 'POST',
+        body: corpo,
+        headers: {
+          'x-signature-timestamp': timestamp,
+          'x-signature-ed25519': hex(new Uint8Array(assinatura)),
+        },
+      }),
+      ambiente(banco, {
+        DISCORD_PUBLIC_KEY: publica,
+        DISCORD_ADMIN_ROLE_IDS: 'admin',
+        JOBS: jobs.namespace,
+      }),
+    );
+
+    expect(jobs.chamadas).toHaveLength(0);
   });
 
   it('pausa a fábrica pelo comando /pausar', async () => {
