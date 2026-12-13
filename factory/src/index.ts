@@ -118,7 +118,8 @@ export default {
       const problema = erroNoPedido(pedido);
       if (problema) return json({ error: problema }, 400);
 
-      return implementar(env, pedido as PedidoImplementar);
+      const resultado = await implementar(env, pedido as PedidoImplementar);
+      return json(resultado.corpo, resultado.status);
     }
 
     if (request.method === 'POST' && url.pathname === '/sandbox') {

@@ -1,6 +1,7 @@
 import { gravarArtefato } from './artifacts';
 import { fabricaPausada } from './controls';
 import type { Env } from './env';
+import { implementar } from './implementador';
 import type { ExecutorModelo } from './model';
 import { auditar, log } from './observability';
 import { revisarPullRequest } from './reviewer';
@@ -9,6 +10,7 @@ export type EstadoTarefa =
   | 'recebida'
   | 'em_execucao'
   | 'aguardando_retry'
+  | 'aguardando_humano'
   | 'pausada'
   | 'concluida'
   | 'bloqueada';
@@ -26,6 +28,8 @@ export interface Tarefa {
   nextAlarmAt: string | null;
   lastError: string | null;
   failUntilAttempt: number;
+  prompt: string | null;
+  budgetMinutes: number | null;
 }
 
 export interface RespostaTarefa {
@@ -62,7 +66,11 @@ interface EntradaTarefa {
   sha: string;
   stage: string;
   failUntilAttempt: number;
+  prompt?: string;
+  budgetMinutes?: number;
 }
+
+class OrcamentoExcedido extends Error {}
 
 const CHAVE_TAREFA = 'task';
 const CHAVE_LOCK = 'lock';
@@ -94,6 +102,11 @@ function lerEntradaTarefa(valor: unknown): EntradaTarefa {
       typeof valor.failUntilAttempt === 'number' && valor.failUntilAttempt > 0
         ? Math.floor(valor.failUntilAttempt)
         : 0,
+    prompt: typeof valor.prompt === 'string' && valor.prompt ? valor.prompt : undefined,
+    budgetMinutes:
+      typeof valor.budgetMinutes === 'number' && valor.budgetMinutes > 0
+        ? Math.floor(valor.budgetMinutes)
+        : undefined,
   };
 }
 
@@ -177,10 +190,14 @@ export class JobAgent implements DurableObject {
       nextAlarmAt: null,
       lastError: null,
       failUntilAttempt: entrada.failUntilAttempt,
+      prompt: entrada.prompt ?? null,
+      budgetMinutes: entrada.budgetMinutes ?? null,
     };
 
     tarefa.stage = entrada.stage;
     if (entrada.failUntilAttempt > 0) tarefa.failUntilAttempt = entrada.failUntilAttempt;
+    if (entrada.prompt) tarefa.prompt = entrada.prompt;
+    if (entrada.budgetMinutes) tarefa.budgetMinutes = entrada.budgetMinutes;
     tarefa.updatedAt = agora;
     await this.salvar(tarefa);
 
@@ -232,9 +249,9 @@ export class JobAgent implements DurableObject {
     const agoraIso = new Date().toISOString();
     await this.env.DB.prepare(
       `INSERT OR IGNORE INTO runs (id, task_id, stage, agent, state, started_at)
-       VALUES (?, ?, ?, 'echo', 'running', ?)`,
+       VALUES (?, ?, ?, ?, 'running', ?)`,
     )
-      .bind(runId, tarefa.id, tarefa.stage, agoraIso)
+      .bind(runId, tarefa.id, tarefa.stage, agenteDaEtapa(tarefa.stage), agoraIso)
       .run();
 
     try {
@@ -244,7 +261,28 @@ export class JobAgent implements DurableObject {
 
       let conteudo: string;
       let rotulo: string;
-      if (tarefa.stage === 'review') {
+      if (tarefa.stage === 'implement') {
+        if (!tarefa.prompt) throw new Error('tarefa de implementação sem prompt');
+
+        const resultado = await implementar(this.env, {
+          tarefa: tarefa.id,
+          repo: tarefa.repo,
+          prompt: tarefa.prompt,
+          ...(tarefa.budgetMinutes ? { minutos: tarefa.budgetMinutes } : {}),
+        });
+        const estado = String(resultado.corpo.estado ?? 'falha');
+        conteudo = JSON.stringify(resultado.corpo);
+        rotulo = `implement:${estado}`;
+
+        if (estado === 'pr_aberto') {
+          const pr = resultado.corpo.pr as { numero?: number } | undefined;
+          if (typeof pr?.numero === 'number') tarefa.pullRequest = pr.numero;
+        } else if (estado === 'orcamento_excedido') {
+          throw new OrcamentoExcedido('orçamento de execução esgotado');
+        } else if (estado !== 'sem_alteracoes') {
+          throw new Error(`implementação falhou: ${estado} ${conteudo.slice(0, 1000)}`);
+        }
+      } else if (tarefa.stage === 'review') {
         const revisao = await revisarPullRequest(
           this.env,
           { repo: tarefa.repo, pullRequest: tarefa.pullRequest, sha: tarefa.sha },
@@ -342,7 +380,11 @@ export class JobAgent implements DurableObject {
       tarefa.updatedAt = new Date().toISOString();
       await this.state.storage.delete(CHAVE_LOCK);
 
-      if (tarefa.attempt >= MAX_TENTATIVAS) {
+      if (erro instanceof OrcamentoExcedido) {
+        tarefa.state = 'aguardando_humano';
+        tarefa.nextAlarmAt = null;
+        await this.state.storage.deleteAlarm();
+      } else if (tarefa.attempt >= MAX_TENTATIVAS) {
         tarefa.state = 'bloqueada';
         tarefa.nextAlarmAt = null;
         await this.state.storage.deleteAlarm();
@@ -442,4 +484,10 @@ function statusDaResposta(resultado: RespostaTarefa): number {
   if (resultado.pausado) return 423;
   if (resultado.bloqueado) return 409;
   return 500;
+}
+
+function agenteDaEtapa(stage: string): string {
+  if (stage === 'review') return 'revisor';
+  if (stage === 'implement') return 'implementador';
+  return 'echo';
 }

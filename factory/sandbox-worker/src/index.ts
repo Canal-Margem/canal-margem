@@ -49,6 +49,7 @@ interface PedidoAgente {
   prompt: string;
   modelo?: string;
   passos?: number;
+  timeoutMs?: number;
 }
 
 interface PedidoClone {
@@ -113,6 +114,13 @@ function erroNoAgente(pedido: Partial<PedidoAgente>): string | null {
     (!Number.isInteger(pedido.passos) || pedido.passos < 1 || pedido.passos > 200)
   )
     return 'passos_invalidos';
+  if (
+    pedido.timeoutMs !== undefined &&
+    (!Number.isInteger(pedido.timeoutMs) ||
+      pedido.timeoutMs < 1_000 ||
+      pedido.timeoutMs > 1_200_000)
+  )
+    return 'timeout_invalido';
   return null;
 }
 
@@ -186,6 +194,13 @@ export class Sandbox extends DurableObject<Env> {
         stdout: cortarSaida(decodificador.decode(saida.stdout)),
         stderr: cortarSaida(decodificador.decode(saida.stderr)),
       };
+    } catch (erro) {
+      // Timeout vira um resultado comum (código 124, como o `timeout` do Linux)
+      // para o chamador distinguir orçamento esgotado de falha do comando.
+      if (erro instanceof Error && erro.message === 'comando excedeu o tempo limite') {
+        return { exitCode: 124, stdout: '', stderr: erro.message };
+      }
+      throw erro;
     } finally {
       if (timer !== undefined) clearTimeout(timer);
     }
@@ -282,10 +297,9 @@ export class Sandbox extends DurableObject<Env> {
         NODE_EXTRA_CA_CERTS: CA_DOS_CONTAINERS,
         HOME: '/workspace',
       },
-      TEMPO_AGENTE_MS,
+      pedido.timeoutMs ?? TEMPO_AGENTE_MS,
     );
   }
-
   /**
    * Captura o estado e o diff completo do repositório, já com tudo staged.
    *

@@ -155,4 +155,93 @@ describe('Durable Object da tarefa', () => {
     expect(dados).toMatchObject({ ok: true, tokens: 3 });
     expect(dados.texto).toMatch(/^eco:/);
   });
+
+  it('executa a etapa de implementação e abre o PR', async () => {
+    const chamadas: string[] = [];
+    const sandbox = {
+      async fetch(url: string) {
+        const caminho = new URL(url).pathname;
+        chamadas.push(caminho);
+        let dados: unknown = { exitCode: 0, stdout: '', stderr: '' };
+        if (caminho === '/clone') dados = { clone: { exitCode: 0 }, checkout: { exitCode: 0 } };
+        if (caminho === '/diff') dados = { status: ' M x', stat: '1 file changed', diff: 'diff' };
+        return new Response(JSON.stringify(dados), {
+          headers: { 'content-type': 'application/json' },
+        });
+      },
+    } as unknown as Fetcher;
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ number: 12, html_url: 'https://github.com/x/y/pull/12' }), {
+            status: 201,
+            headers: { 'content-type': 'application/json' },
+          }),
+      ),
+    );
+
+    const estado = estadoDoFalso();
+    const banco = bancoFalso();
+    const env = {
+      DB: banco.banco,
+      SANDBOX_WORKER: sandbox,
+      GITHUB_TOKEN: 'ghs_teste',
+      OPENCODE_API_KEY: 'chave_teste',
+    } as unknown as Env;
+    const agente = new JobAgent(estado.state, env);
+
+    const resposta = await agente.fetch(
+      pedidoTarefa({ ...tarefa, stage: 'implement', prompt: 'faça a tarefa' }),
+    );
+    const dados = (await resposta.json()) as { state?: string };
+
+    expect(resposta.status).toBe(200);
+    expect(dados.state).toBe('concluida');
+    expect(chamadas).toEqual(['/clone', '/agent', '/diff', '/exec', '/commit', '/push']);
+  });
+
+  it('para em aguardando_humano quando o orçamento estoura', async () => {
+    const sandbox = {
+      async fetch(url: string) {
+        const caminho = new URL(url).pathname;
+        if (caminho === '/clone') {
+          return new Response(
+            JSON.stringify({ clone: { exitCode: 0 }, checkout: { exitCode: 0 } }),
+            {
+              headers: { 'content-type': 'application/json' },
+            },
+          );
+        }
+        if (caminho === '/agent') {
+          return new Response(
+            JSON.stringify({ exitCode: 124, stdout: '', stderr: 'comando excedeu o tempo limite' }),
+            { headers: { 'content-type': 'application/json' } },
+          );
+        }
+        return new Response(JSON.stringify({ exitCode: 0 }), {
+          headers: { 'content-type': 'application/json' },
+        });
+      },
+    } as unknown as Fetcher;
+
+    const estado = estadoDoFalso();
+    const banco = bancoFalso();
+    const env = {
+      DB: banco.banco,
+      SANDBOX_WORKER: sandbox,
+      GITHUB_TOKEN: 'ghs_teste',
+      OPENCODE_API_KEY: 'chave_teste',
+    } as unknown as Env;
+    const agente = new JobAgent(estado.state, env);
+
+    await agente.fetch(
+      pedidoTarefa({ ...tarefa, stage: 'implement', prompt: 'faça a tarefa', budgetMinutes: 5 }),
+    );
+    const final = (await estado.storage.get('task')) as { state: string };
+
+    expect(final.state).toBe('aguardando_humano');
+    expect(estado.alarme()).toBeNull();
+  });
 });
