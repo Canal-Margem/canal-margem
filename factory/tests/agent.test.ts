@@ -426,6 +426,70 @@ describe('Durable Object da tarefa', () => {
     expect(dados.state).toBe('concluida');
   });
 
+  it('agenda a revisão editorial depois da revisão de código quando o controle está ligado', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+        const texto = String(url);
+        if (texto.includes('/files')) {
+          return new Response(
+            JSON.stringify([
+              { filename: 'a.md', status: 'modified', additions: 1, deletions: 1, patch: '+x' },
+            ]),
+            { headers: { 'content-type': 'application/json' } },
+          );
+        }
+        if (texto.endsWith('/pulls/1')) {
+          return new Response(
+            JSON.stringify({
+              title: 'T',
+              body: 'B',
+              user: { login: 'x' },
+              labels: [],
+              changed_files: 1,
+              additions: 1,
+              deletions: 1,
+              base: { sha: 'base1' },
+            }),
+            { headers: { 'content-type': 'application/json' } },
+          );
+        }
+        if (texto.includes('/check-runs') && init?.method === 'POST') {
+          return new Response('{"id":1}', { headers: { 'content-type': 'application/json' } });
+        }
+        if (texto.includes('/check-runs')) {
+          return new Response('{"check_runs":[]}', {
+            headers: { 'content-type': 'application/json' },
+          });
+        }
+        if (texto.includes('/comments') && (!init?.method || init.method === 'GET')) {
+          return new Response('[]', { headers: { 'content-type': 'application/json' } });
+        }
+        return new Response('{}', { headers: { 'content-type': 'application/json' } });
+      }),
+    );
+
+    const estado = estadoDoFalso();
+    const banco = bancoFalso({ controles: new Map([['revisao_editorial', 'on']]) });
+    const agente = new JobAgent(
+      estado.state,
+      { DB: banco.banco, GITHUB_TOKEN: 'ghs_teste' } as unknown as Env,
+      {
+        executor: {
+          async executar() {
+            return { texto: 'STATUS: aprovado\nRESUMO: ok', tokens: 1, minutos: 0 };
+          },
+        },
+      },
+    );
+
+    await agente.fetch(pedidoTarefa({ ...tarefa, stage: 'review' }));
+    const final = (await estado.storage.get('task')) as { stage: string; state: string };
+
+    expect(final.stage).toBe('editorial');
+    expect(final.state).toBe('aguardando_retry');
+  });
+
   it('corrige na mesma branch sem abrir outro PR', async () => {
     const chamadas: Array<{ caminho: string; corpo: Record<string, unknown> }> = [];
     const sandbox = {

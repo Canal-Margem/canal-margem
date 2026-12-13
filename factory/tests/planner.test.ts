@@ -1,11 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { decodificarBase64 } from '../src/base64';
 import type { Env } from '../src/env';
-import {
-  decodificarBase64,
-  interpretarPlano,
-  montarComentarioPlano,
-  planejarIssue,
-} from '../src/planner';
+import { interpretarPlano, montarComentarioPlano, planejarIssue } from '../src/planner';
 import { bancoFalso } from './helpers/fakes';
 
 afterEach(() => vi.unstubAllGlobals());

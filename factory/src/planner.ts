@@ -1,3 +1,4 @@
+import { decodificarBase64 } from './base64';
 import type { Env } from './env';
 import { tokenGithub } from './github-auth';
 import type { ExecutorModelo } from './model';
@@ -63,16 +64,6 @@ async function api<T>(token: string, caminho: string, init?: RequestInit): Promi
   });
   if (!resposta.ok) throw new Error(`github ${caminho}: ${resposta.status}`);
   return (await resposta.json()) as T;
-}
-
-/** Decodifica base64 do GitHub como UTF-8 (atob direto corrompe acentos). */
-export function decodificarBase64(base64: string): string {
-  const binario = atob(base64.replace(/\s/g, ''));
-  const bytes = new Uint8Array(binario.length);
-  for (let indice = 0; indice < binario.length; indice += 1) {
-    bytes[indice] = binario.charCodeAt(indice);
-  }
-  return new TextDecoder().decode(bytes);
 }
 
 function semAcento(texto: string): string {

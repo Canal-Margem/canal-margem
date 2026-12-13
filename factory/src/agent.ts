@@ -1,6 +1,7 @@
 import { gravarArtefato } from './artifacts';
-import { fabricaPausada } from './controls';
+import { CONTROLE_EDITORIAL, fabricaPausada, lerControle } from './controls';
 import { curarIssue } from './curador';
+import { revisarEditorial } from './editorial';
 import type { Env } from './env';
 import { implementar } from './implementador';
 import type { ExecutorModelo } from './model';
@@ -390,6 +391,14 @@ export class JobAgent implements DurableObject {
                   esperaMs: CORRECAO_ESPERA_MS,
                 };
         }
+      } else if (tarefa.stage === 'editorial') {
+        const editorial = await revisarEditorial(
+          this.env,
+          { repo: tarefa.repo, pullRequest: tarefa.pullRequest, sha: tarefa.sha },
+          this.executor,
+        );
+        conteudo = JSON.stringify(editorial.veredito);
+        rotulo = `agent/editorial:${editorial.veredito.status}`;
       } else if (tarefa.stage === 'review') {
         const revisao = await revisarPullRequest(
           this.env,
@@ -401,6 +410,14 @@ export class JobAgent implements DurableObject {
         await this.env.DB.prepare('UPDATE jobs SET verdict = ?, updated_at = ? WHERE id = ?')
           .bind(revisao.veredito.status, new Date().toISOString(), tarefa.id)
           .run();
+
+        if ((await lerControle(this.env, CONTROLE_EDITORIAL)) === 'on') {
+          proximaEtapa = {
+            tipo: 'executar',
+            stage: 'editorial',
+            esperaMs: CORRECAO_ESPERA_MS,
+          };
+        }
       } else {
         conteudo = JSON.stringify({
           task: tarefa.id,
@@ -661,6 +678,7 @@ function agenteDaEtapa(stage: string): string {
   if (stage === 'plan') return 'planejador';
   if (stage === 'triage') return 'triador';
   if (stage === 'curate') return 'curador';
+  if (stage === 'editorial') return 'revisor-editorial';
   return 'echo';
 }
 
