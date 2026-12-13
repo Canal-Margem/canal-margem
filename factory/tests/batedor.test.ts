@@ -1,0 +1,135 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  bater,
+  coletarFontes,
+  interpretarPropostas,
+  normalizarTitulo,
+  proporIssues,
+} from '../src/batedor';
+import type { Env } from '../src/env';
+import { bancoFalso } from './helpers/fakes';
+
+afterEach(() => vi.unstubAllGlobals());
+
+const jsonResponse = (dados: unknown, status = 200): Response =>
+  new Response(JSON.stringify(dados), {
+    status,
+    headers: { 'content-type': 'application/json' },
+  });
+
+describe('batedor técnico', () => {
+  it('coleta só https e tolera erro da fonte', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request) => {
+        const texto = String(url);
+        if (texto.includes('falha')) return new Response('nada', { status: 500 });
+        return new Response('<html><style>x</style><p>Alerta: dependência y</p></html>', {
+          headers: { 'content-type': 'text/html' },
+        });
+      }),
+    );
+
+    const coletadas = await coletarFontes([
+      'http://inseguro',
+      'https://ok.test',
+      'https://falha.test',
+    ]);
+
+    expect(coletadas[0]?.texto).toContain('https');
+    expect(coletadas[1]?.texto).toContain('Alerta: dependência y');
+    expect(coletadas[1]?.texto).not.toContain('<p>');
+    expect(coletadas[2]?.texto).toContain('500');
+  });
+
+  it('interpreta blocos válidos e ignora inválidos', () => {
+    const texto = [
+      'TITULO: Atualizar dependência x',
+      'TIPO: dependencia',
+      'IMPACTO: alto',
+      'EVIDENCIA: fonte 1: CVE-2026-0001',
+      'ACAO: subir para 2.0',
+      '---',
+      'TITULO: sem tipo',
+      'IMPACTO: alto',
+      'EVIDENCIA: x',
+      'ACAO: y',
+    ].join('\n');
+
+    const propostas = interpretarPropostas(texto);
+    expect(propostas).toHaveLength(1);
+    expect(propostas[0]).toMatchObject({ titulo: 'Atualizar dependência x', tipo: 'dependencia' });
+    expect(interpretarPropostas('SEM_ACHADOS')).toEqual([]);
+  });
+
+  it('normaliza o título para deduplicar', () => {
+    expect(normalizarTitulo('Atualizar Dependência X!')).toBe('atualizar dependencia x');
+  });
+
+  it('não cria issue duplicada e cria as novas', async () => {
+    const chamadas: Array<{ url: string; init?: RequestInit }> = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+        const texto = String(url);
+        chamadas.push({ url: texto, init });
+        if (texto.includes('/issues?state=open')) {
+          return jsonResponse([{ title: 'Atualizar dependência x' }]);
+        }
+        if (texto.endsWith('/issues')) return jsonResponse({ number: 42 }, 201);
+        return jsonResponse({});
+      }),
+    );
+
+    const criadas = await proporIssues(
+      { GITHUB_TOKEN: 'ghs_teste' } as unknown as Env,
+      'Canal-Margem/canal-margem',
+      [
+        {
+          titulo: 'Atualizar dependência X',
+          tipo: 'dependencia',
+          impacto: 'alto',
+          evidencia: 'e',
+          acao: 'a',
+        },
+        { titulo: 'Corrigir bug y', tipo: 'bug', impacto: 'medio', evidencia: 'e', acao: 'a' },
+      ],
+    );
+
+    expect(criadas[0]).toMatchObject({ existente: true });
+    expect(criadas[1]).toMatchObject({ existente: false, numero: 42 });
+    expect(chamadas.filter((chamada) => chamada.init?.method === 'POST')).toHaveLength(1);
+  });
+
+  it('bate ponta a ponta com executor falso', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request) => {
+        const texto = String(url);
+        if (texto.includes('fonte.test')) {
+          return new Response('achado z', { headers: { 'content-type': 'text/plain' } });
+        }
+        if (texto.includes('/issues?state=open')) return jsonResponse([]);
+        if (texto.endsWith('/issues')) return jsonResponse({ number: 7 }, 201);
+        return jsonResponse({});
+      }),
+    );
+
+    const resultado = await bater(
+      { GITHUB_TOKEN: 'ghs_teste', DB: bancoFalso().banco } as unknown as Env,
+      { repo: 'Canal-Margem/canal-margem', fontes: ['https://fonte.test'] },
+      {
+        async executar() {
+          return {
+            texto: 'TITULO: Corrigir z\nTIPO: bug\nIMPACTO: alto\nEVIDENCIA: fonte\nACAO: corrigir',
+            tokens: 10,
+            minutos: 0.1,
+          };
+        },
+      },
+    );
+
+    expect(resultado.propostas).toHaveLength(1);
+    expect(resultado.criadas[0]?.numero).toBe(7);
+  });
+});

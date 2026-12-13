@@ -1,4 +1,5 @@
 import { gravarArtefato } from './artifacts';
+import { bater } from './batedor';
 import { CONTROLE_EDITORIAL, fabricaPausada, lerControle } from './controls';
 import { curarIssue } from './curador';
 import { revisarEditorial } from './editorial';
@@ -37,6 +38,7 @@ export interface Tarefa {
   lastError: string | null;
   failUntilAttempt: number;
   prompt: string | null;
+  fontes: string[] | null;
   budgetMinutes: number | null;
   budgetTokens: number | null;
   budgetCost: number | null;
@@ -80,6 +82,7 @@ interface EntradaTarefa {
   stage: string;
   failUntilAttempt: number;
   prompt?: string;
+  fontes?: string[];
   budgetMinutes?: number;
   budgetTokens?: number;
   budgetCost?: number;
@@ -133,6 +136,11 @@ function lerEntradaTarefa(valor: unknown): EntradaTarefa {
         ? Math.floor(valor.failUntilAttempt)
         : 0,
     prompt: typeof valor.prompt === 'string' && valor.prompt ? valor.prompt : undefined,
+    fontes: Array.isArray(valor.fontes)
+      ? valor.fontes
+          .filter((fonte): fonte is string => typeof fonte === 'string' && !!fonte)
+          .slice(0, 10)
+      : undefined,
     budgetMinutes:
       typeof valor.budgetMinutes === 'number' && valor.budgetMinutes > 0
         ? Math.floor(valor.budgetMinutes)
@@ -230,6 +238,7 @@ export class JobAgent implements DurableObject {
       lastError: null,
       failUntilAttempt: entrada.failUntilAttempt,
       prompt: entrada.prompt ?? null,
+      fontes: entrada.fontes ?? null,
       budgetMinutes: entrada.budgetMinutes ?? null,
       budgetTokens: entrada.budgetTokens ?? null,
       budgetCost: entrada.budgetCost ?? null,
@@ -241,6 +250,7 @@ export class JobAgent implements DurableObject {
     if (entrada.issue) tarefa.issue = entrada.issue;
     if (entrada.failUntilAttempt > 0) tarefa.failUntilAttempt = entrada.failUntilAttempt;
     if (entrada.prompt) tarefa.prompt = entrada.prompt;
+    if (entrada.fontes) tarefa.fontes = entrada.fontes;
     if (entrada.budgetMinutes) tarefa.budgetMinutes = entrada.budgetMinutes;
     if (entrada.budgetTokens) tarefa.budgetTokens = entrada.budgetTokens;
     if (entrada.budgetCost) tarefa.budgetCost = entrada.budgetCost;
@@ -357,6 +367,16 @@ export class JobAgent implements DurableObject {
         );
         conteudo = JSON.stringify(curadoria.curadoria);
         rotulo = `curadoria:${curadoria.curadoria.status}`;
+      } else if (tarefa.stage === 'scout') {
+        if (!tarefa.fontes || tarefa.fontes.length === 0) throw new Error('etapa scout sem fontes');
+
+        const batedor = await bater(
+          this.env,
+          { repo: tarefa.repo, fontes: tarefa.fontes },
+          this.executor,
+        );
+        conteudo = JSON.stringify(batedor);
+        rotulo = `batedor:${batedor.propostas.length}`;
       } else if (tarefa.stage === 'plan') {
         if (!tarefa.issue) throw new Error('etapa plan sem issue');
 
@@ -655,6 +675,7 @@ export class JobAgent implements DurableObject {
     const tarefa = (await this.state.storage.get<Tarefa>(CHAVE_TAREFA)) ?? null;
     if (!tarefa) return null;
     tarefa.issue ??= null;
+    tarefa.fontes ??= null;
     tarefa.rodada ??= 0;
     tarefa.esperasCi ??= 0;
     return tarefa;
@@ -699,6 +720,7 @@ function agenteDaEtapa(stage: string): string {
   if (stage === 'curate') return 'curador';
   if (stage === 'editorial') return 'revisor-editorial';
   if (stage === 'deliver') return 'gestor-entrega';
+  if (stage === 'scout') return 'batedor';
   return 'echo';
 }
 

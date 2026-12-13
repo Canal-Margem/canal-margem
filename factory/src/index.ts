@@ -5,6 +5,7 @@ import { tratarWebhookGithub } from './github';
 import { tokenGithub } from './github-auth';
 import { compararSegredo, json } from './http';
 import { erroNoPedido, implementar, type PedidoImplementar } from './implementador';
+import { despacharTarefa } from './orchestrator';
 
 export { JobAgent };
 
@@ -120,6 +121,44 @@ export default {
 
       const resultado = await implementar(env, pedido as PedidoImplementar);
       return json(resultado.corpo, resultado.status);
+    }
+
+    if (request.method === 'POST' && url.pathname === '/batedor') {
+      if (!env.STATUS_TOKEN) return json({ error: 'nao_configurado' }, 503);
+
+      const autorizado = compararSegredo(
+        env.STATUS_TOKEN,
+        request.headers.get('authorization')?.replace(/^Bearer\s+/i, '') ?? null,
+      );
+      if (!autorizado) return json({ error: 'nao_autorizado' }, 401);
+
+      let pedido: { tarefa?: string; repo?: string; fontes?: unknown };
+      try {
+        pedido = (await request.json()) as typeof pedido;
+      } catch {
+        return json({ error: 'json_invalido' }, 400);
+      }
+
+      const tarefa = pedido.tarefa?.trim();
+      if (!tarefa) return json({ error: 'tarefa_obrigatoria' }, 400);
+      if (!pedido.repo) return json({ error: 'repo_obrigatorio' }, 400);
+      if (
+        !Array.isArray(pedido.fontes) ||
+        pedido.fontes.length === 0 ||
+        pedido.fontes.length > 10 ||
+        pedido.fontes.some((fonte) => typeof fonte !== 'string' || !fonte)
+      ) {
+        return json({ error: 'fontes_invalidas' }, 400);
+      }
+
+      const despacho = await despacharTarefa(env, {
+        repo: pedido.repo,
+        pullRequest: 0,
+        sha: `batedor-${Date.now()}`,
+        stage: 'scout',
+        fontes: pedido.fontes as string[],
+      });
+      return json({ ok: true, despacho }, 202);
     }
 
     if (request.method === 'POST' && url.pathname === '/sandbox') {

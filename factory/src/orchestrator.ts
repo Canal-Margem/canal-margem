@@ -13,6 +13,7 @@ export interface EntradaDespacho {
   budgetTokens?: number;
   budgetCost?: number;
   failUntilAttempt?: number;
+  fontes?: string[];
 }
 
 export interface ResultadoDespacho {
