@@ -118,7 +118,7 @@ function erroNoAgente(pedido: Partial<PedidoAgente>): string | null {
     pedido.timeoutMs !== undefined &&
     (!Number.isInteger(pedido.timeoutMs) ||
       pedido.timeoutMs < 1_000 ||
-      pedido.timeoutMs > 1_200_000)
+      pedido.timeoutMs > 1_800_000)
   )
     return 'timeout_invalido';
   return null;
