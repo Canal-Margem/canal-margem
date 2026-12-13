@@ -126,7 +126,15 @@ export class Sandbox extends DurableObject<Env> {
     const rotulo = argv.slice(0, 3).join(' ');
     this.registrar({ event: 'exec.inicio', cmd: rotulo, cwd, timeoutMs });
 
-    const processo = await container.exec(argv, { cwd, env });
+    const processo = await container.exec(argv, { cwd, env }).catch((erro) => {
+      this.registrar({
+        event: 'exec.erro',
+        cmd: rotulo,
+        ms: Date.now() - inicio,
+        erro: erro instanceof Error ? erro.message : String(erro),
+      });
+      throw erro;
+    });
     let timer: ReturnType<typeof setTimeout> | undefined;
     const limite = new Promise<never>((_, rejeitar) => {
       timer = setTimeout(() => {
@@ -195,44 +203,59 @@ export class Sandbox extends DurableObject<Env> {
       existente: pedido.existente === true,
     });
 
-    // O primeiro exec de um container frio inclui o start (pull da imagem),
-    // que pode passar de 5 min; aquece antes de qualquer comando cronometrado.
-    const aquecimento = await this.exec(['true'], '/workspace', {}, TEMPO_INICIO_MS);
-    this.registrar({ event: 'clone.aquecimento', exitCode: aquecimento.exitCode });
+    try {
+      // O primeiro exec de um container frio inclui o start (pull da imagem),
+      // que pode passar de 5 min; aquece antes de qualquer comando cronometrado.
+      const aquecimento = await this.exec(['true'], '/workspace', {}, TEMPO_INICIO_MS);
+      this.registrar({ event: 'clone.aquecimento', exitCode: aquecimento.exitCode });
 
-    await this.exec(['rm', '-rf', dir]);
+      await this.exec(['rm', '-rf', dir]);
 
-    const env = { GIT_SSL_CAINFO: CA_DOS_CONTAINERS, GIT_TERMINAL_PROMPT: '0' };
-    const clone = pedido.existente
-      ? await this.exec(
-          [
-            'git',
-            'clone',
-            '--depth',
-            String(depth),
-            '--branch',
-            pedido.branch ?? 'main',
-            `https://github.com/${pedido.repo}.git`,
-            dir,
-          ],
-          '/workspace',
-          env,
-          TEMPO_CLONE_MS,
-        )
-      : await this.exec(
-          ['git', 'clone', '--depth', String(depth), `https://github.com/${pedido.repo}.git`, dir],
-          '/workspace',
-          env,
-          TEMPO_CLONE_MS,
-        );
+      const env = { GIT_SSL_CAINFO: CA_DOS_CONTAINERS, GIT_TERMINAL_PROMPT: '0' };
+      const clone = pedido.existente
+        ? await this.exec(
+            [
+              'git',
+              'clone',
+              '--depth',
+              String(depth),
+              '--branch',
+              pedido.branch ?? 'main',
+              `https://github.com/${pedido.repo}.git`,
+              dir,
+            ],
+            '/workspace',
+            env,
+            TEMPO_CLONE_MS,
+          )
+        : await this.exec(
+            [
+              'git',
+              'clone',
+              '--depth',
+              String(depth),
+              `https://github.com/${pedido.repo}.git`,
+              dir,
+            ],
+            '/workspace',
+            env,
+            TEMPO_CLONE_MS,
+          );
 
-    let checkout: ResultadoComando | null = null;
-    if (!pedido.existente && clone.exitCode === 0 && pedido.branch) {
-      checkout = await this.exec(['git', '-C', dir, 'switch', '-c', pedido.branch], dir, env);
+      let checkout: ResultadoComando | null = null;
+      if (!pedido.existente && clone.exitCode === 0 && pedido.branch) {
+        checkout = await this.exec(['git', '-C', dir, 'switch', '-c', pedido.branch], dir, env);
+      }
+
+      this.registrar({ event: 'clone.fim', exitCode: clone.exitCode });
+      return { clone, checkout };
+    } catch (erro) {
+      this.registrar({
+        event: 'clone.erro',
+        erro: erro instanceof Error ? erro.message : String(erro),
+      });
+      throw erro;
     }
-
-    this.registrar({ event: 'clone.fim', exitCode: clone.exitCode });
-    return { clone, checkout };
   }
 
   /**
@@ -404,7 +427,7 @@ export class Sandbox extends DurableObject<Env> {
     const container = this.ctx.container;
     if (!container) throw new Error('container não configurado');
 
-    const precisouIniciar = !container.running;
+    const precisouIniciar = !container.running && this.iniciando === undefined;
     const inicio = Date.now();
     if (precisouIniciar) this.registrar({ event: 'container.start' });
 
