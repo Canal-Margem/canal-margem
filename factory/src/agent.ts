@@ -321,6 +321,8 @@ export class JobAgent implements DurableObject {
       let conteudo: string;
       let rotulo: string;
       let proximaEtapa: ProximaEtapa | null = null;
+      let tokens = 0;
+      let custo = 0;
       if (tarefa.stage === 'implement') {
         if (!tarefa.prompt) throw new Error('tarefa de implementação sem prompt');
         const corrigindo = tarefa.rodada > 0;
@@ -337,6 +339,8 @@ export class JobAgent implements DurableObject {
         const estado = String(resultado.corpo.estado ?? 'falha');
         conteudo = JSON.stringify(resultado.corpo);
         rotulo = `implement:${estado}`;
+        tokens = Number((resultado.corpo as { tokens?: number }).tokens ?? 0);
+        custo = Number((resultado.corpo as { custo?: number }).custo ?? 0);
 
         if (estado === 'pr_aberto') {
           const pr = resultado.corpo.pr as { numero?: number } | undefined;
@@ -359,6 +363,7 @@ export class JobAgent implements DurableObject {
         );
         conteudo = JSON.stringify(triagem.triagem);
         rotulo = `triagem:${triagem.triagem.status}`;
+        tokens = triagem.tokens;
       } else if (tarefa.stage === 'curate') {
         if (!tarefa.issue) throw new Error('etapa curate sem issue');
 
@@ -369,6 +374,7 @@ export class JobAgent implements DurableObject {
         );
         conteudo = JSON.stringify(curadoria.curadoria);
         rotulo = `curadoria:${curadoria.curadoria.status}`;
+        tokens = curadoria.tokens;
       } else if (tarefa.stage === 'scout') {
         if (!tarefa.fontes || tarefa.fontes.length === 0) throw new Error('etapa scout sem fontes');
 
@@ -379,6 +385,7 @@ export class JobAgent implements DurableObject {
         );
         conteudo = JSON.stringify(batedor);
         rotulo = `batedor:${batedor.propostas.length}`;
+        tokens = batedor.tokens;
       } else if (tarefa.stage === 'plan') {
         if (!tarefa.issue) throw new Error('etapa plan sem issue');
 
@@ -389,6 +396,7 @@ export class JobAgent implements DurableObject {
         );
         conteudo = JSON.stringify(plano.plano);
         rotulo = `plan:${plano.plano.status}`;
+        tokens = plano.tokens;
       } else if (tarefa.stage === 'qa') {
         if (!tarefa.pullRequest) throw new Error('etapa qa sem PR');
 
@@ -421,6 +429,7 @@ export class JobAgent implements DurableObject {
         const suite = await executarERegistrar(this.env, this.executor, CASOS);
         conteudo = JSON.stringify(suite);
         rotulo = `evals:${suite.casos.filter((caso) => caso.ok).length}/${suite.casos.length}`;
+        tokens = suite.casos.reduce((soma, caso) => soma + caso.tokens, 0);
         if (!suite.aprovado) proximaEtapa = { tipo: 'escalar' };
       } else if (tarefa.stage === 'deliver') {
         if (!tarefa.pullRequest) throw new Error('etapa deliver sem PR');
@@ -445,6 +454,7 @@ export class JobAgent implements DurableObject {
         );
         conteudo = JSON.stringify(editorial.veredito);
         rotulo = `agent/editorial:${editorial.veredito.status}`;
+        tokens = editorial.tokens;
       } else if (tarefa.stage === 'review') {
         const revisao = await revisarPullRequest(
           this.env,
@@ -453,6 +463,7 @@ export class JobAgent implements DurableObject {
         );
         conteudo = JSON.stringify(revisao.veredito);
         rotulo = `agent/review:${revisao.veredito.status}`;
+        tokens = revisao.tokens;
         await this.env.DB.prepare('UPDATE jobs SET verdict = ?, updated_at = ? WHERE id = ?')
           .bind(revisao.veredito.status, new Date().toISOString(), tarefa.id)
           .run();
@@ -505,8 +516,10 @@ export class JobAgent implements DurableObject {
           )
           .run();
       }
-      await this.env.DB.prepare("UPDATE runs SET state = 'done', finished_at = ? WHERE id = ?")
-        .bind(agoraEtapa, runId)
+      await this.env.DB.prepare(
+        "UPDATE runs SET state = 'done', finished_at = ?, tokens = ?, cost = ? WHERE id = ?",
+      )
+        .bind(agoraEtapa, tokens, custo, runId)
         .run();
       await auditar(this.env, {
         actor: 'agente',

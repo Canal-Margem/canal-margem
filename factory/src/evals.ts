@@ -70,15 +70,17 @@ export async function registrarEvals(env: Env, suite: ResultadoSuite): Promise<v
   for (const agente of agentes) {
     const doAgente = suite.casos.filter((caso) => caso.agente === agente);
     const falhas = doAgente.filter((caso) => !caso.ok);
+    const tokens = doAgente.reduce((soma, caso) => soma + caso.tokens, 0);
     await env.DB.prepare(
-      `INSERT INTO eval_runs (agent, aprovado, total, falhas, detail, created_at)
-       VALUES (?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO eval_runs (agent, aprovado, total, falhas, tokens, detail, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
     )
       .bind(
         agente,
         falhas.length === 0 ? 1 : 0,
         doAgente.length,
         falhas.length,
+        tokens,
         JSON.stringify(falhas),
         suite.executado_em,
       )
@@ -91,19 +93,24 @@ export async function podePromover(
   env: Env,
   agente: string,
   agora = Date.now(),
-): Promise<{ ok: boolean; motivo: string }> {
+  maxTokens?: number,
+): Promise<{ ok: boolean; motivo: string; tokens: number }> {
   const linha = await env.DB.prepare(
-    'SELECT aprovado, created_at FROM eval_runs WHERE agent = ? ORDER BY id DESC LIMIT 1',
+    'SELECT aprovado, tokens, created_at FROM eval_runs WHERE agent = ? ORDER BY id DESC LIMIT 1',
   )
     .bind(agente)
-    .first<{ aprovado: number; created_at: string }>();
+    .first<{ aprovado: number; tokens: number | null; created_at: string }>();
 
-  if (!linha) return { ok: false, motivo: 'sem eval registrada' };
-  if (!linha.aprovado) return { ok: false, motivo: 'última eval reprovou' };
+  if (!linha) return { ok: false, motivo: 'sem eval registrada', tokens: 0 };
+  const tokens = linha.tokens ?? 0;
+  if (!linha.aprovado) return { ok: false, motivo: 'última eval reprovou', tokens };
   if (!(agora - Date.parse(linha.created_at) <= VALIDADE_EVAL_MS)) {
-    return { ok: false, motivo: 'eval vencida' };
+    return { ok: false, motivo: 'eval vencida', tokens };
   }
-  return { ok: true, motivo: 'eval aprovada e recente' };
+  if (maxTokens !== undefined && tokens > maxTokens) {
+    return { ok: false, motivo: 'custo da eval acima do teto', tokens };
+  }
+  return { ok: true, motivo: 'eval aprovada e recente', tokens };
 }
 
 export async function executarERegistrar(
