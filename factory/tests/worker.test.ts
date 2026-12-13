@@ -634,6 +634,54 @@ describe('rota do implementador', () => {
   });
 });
 
+describe('rota do batedor', () => {
+  it('exige STATUS_TOKEN configurado', async () => {
+    const { banco } = bancoFalso();
+    const resposta = await worker.fetch(
+      pedido('/batedor', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ tarefa: 't', repo: 'a/b', fontes: ['https://x.test'] }),
+      }),
+      ambiente(banco),
+    );
+    expect(resposta.status).toBe(503);
+  });
+
+  it('exige fontes', async () => {
+    const { banco } = bancoFalso();
+    const resposta = await worker.fetch(
+      pedido('/batedor', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: 'Bearer x' },
+        body: JSON.stringify({ tarefa: 't', repo: 'a/b' }),
+      }),
+      ambiente(banco, { STATUS_TOKEN: 'x' }),
+    );
+    expect(resposta.status).toBe(400);
+  });
+
+  it('despacha a tarefa do batedor', async () => {
+    const { banco } = bancoFalso();
+    const jobs = jobsFalso();
+    const resposta = await worker.fetch(
+      pedido('/batedor', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: 'Bearer x' },
+        body: JSON.stringify({
+          tarefa: 't',
+          repo: 'Canal-Margem/canal-margem',
+          fontes: ['https://x.test'],
+        }),
+      }),
+      ambiente(banco, { STATUS_TOKEN: 'x', JOBS: jobs.namespace }),
+    );
+
+    expect(resposta.status).toBe(202);
+    expect(jobs.chamadas[0]?.name).toContain('Canal-Margem/canal-margem#0@batedor-');
+  });
+});
+
 describe('webhook do GitHub', () => {
   const segredo = 'segredo-de-teste';
 

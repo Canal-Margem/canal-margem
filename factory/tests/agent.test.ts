@@ -492,6 +492,48 @@ describe('Durable Object da tarefa', () => {
     expect(final.state).toBe('aguardando_retry');
   });
 
+  it('executa o Batedor na etapa scout', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request) => {
+        const texto = String(url);
+        if (texto.includes('fonte.test')) {
+          return new Response('achado z', { headers: { 'content-type': 'text/plain' } });
+        }
+        if (texto.includes('/issues?state=open')) {
+          return new Response('[]', { headers: { 'content-type': 'application/json' } });
+        }
+        return new Response('{"number":7}', { headers: { 'content-type': 'application/json' } });
+      }),
+    );
+
+    const estado = estadoDoFalso();
+    const banco = bancoFalso();
+    const agente = new JobAgent(
+      estado.state,
+      { DB: banco.banco, GITHUB_TOKEN: 'ghs_teste' } as unknown as Env,
+      {
+        executor: {
+          async executar() {
+            return {
+              texto:
+                'TITULO: Corrigir z\nTIPO: bug\nIMPACTO: alto\nEVIDENCIA: fonte\nACAO: corrigir',
+              tokens: 5,
+              minutos: 0.1,
+            };
+          },
+        },
+      },
+    );
+
+    const resposta = await agente.fetch(
+      pedidoTarefa({ ...tarefa, stage: 'scout', pullRequest: 0, fontes: ['https://fonte.test'] }),
+    );
+    const dados = (await resposta.json()) as { state?: string };
+
+    expect(dados.state).toBe('concluida');
+  });
+
   it('corrige na mesma branch sem abrir outro PR', async () => {
     const chamadas: Array<{ caminho: string; corpo: Record<string, unknown> }> = [];
     const sandbox = {
