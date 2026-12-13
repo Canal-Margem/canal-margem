@@ -22,7 +22,8 @@ type Env = Record<string, unknown>;
 
 const TEMPO_INATIVIDADE_MS = 10 * 60 * 1000;
 const TEMPO_COMANDO_MS = 2 * 60 * 1000;
-const TEMPO_CLONE_MS = 5 * 60 * 1000;
+const TEMPO_INICIO_MS = 12 * 60 * 1000;
+const TEMPO_CLONE_MS = 10 * 60 * 1000;
 const TEMPO_AGENTE_MS = 20 * 60 * 1000;
 const LIMITE_SAIDA = 200_000;
 const CA_DOS_CONTAINERS = '/etc/cloudflare/certs/cloudflare-containers-ca.crt';
@@ -164,6 +165,10 @@ export class Sandbox extends DurableObject<Env> {
       props: { repo: pedido.repo, token: pedido.token },
     });
     await container.interceptOutboundHttps('github.com', gateway);
+
+    // O primeiro exec de um container frio inclui o start (pull da imagem),
+    // que pode passar de 5 min; aquece antes de qualquer comando cronometrado.
+    await this.exec(['true'], '/workspace', {}, TEMPO_INICIO_MS);
 
     await this.exec(['rm', '-rf', dir]);
 
