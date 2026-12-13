@@ -204,6 +204,9 @@ export class Sandbox extends DurableObject<Env> {
       $schema: 'https://opencode.ai/config.json',
       model: modelo,
       provider: { 'opencode-go': { options: { apiKey: 'injetado-pelo-worker' } } },
+      // O config do projeto é desligado (formato V2), então as skills do
+      // repositório precisam ser apontadas explicitamente.
+      skills: { paths: ['/workspace/repo/.opencode/skills', '/workspace/repo/.agents/skills'] },
       agent: { implementador: { mode: 'primary', steps: pedido.passos ?? 40 } },
     };
 
