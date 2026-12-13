@@ -37,16 +37,16 @@ interface Projeto {
 }
 
 interface CacheProjeto {
-  chave: string;
   expiraEm: number;
   projeto: Projeto;
 }
 
-let cache: CacheProjeto | null = null;
+// Um projeto por chave: dois repositórios com boards diferentes não se misturam.
+const cache = new Map<string, CacheProjeto>();
 
-/** Só para testes: limpa o cache de metadados do projeto. */
+/** Só para testes: limpa o cache de metadados dos projetos. */
 export function limparCacheProjetos(): void {
-  cache = null;
+  cache.clear();
 }
 
 /**
@@ -146,7 +146,8 @@ export async function obterProjeto(env: Env, repo?: string): Promise<Projeto> {
   }
 
   const chave = `${config.owner}#${config.numero}`;
-  if (cache && cache.chave === chave && cache.expiraEm > Date.now()) return cache.projeto;
+  const guardado = cache.get(chave);
+  if (guardado && guardado.expiraEm > Date.now()) return guardado.projeto;
 
   const dados = await graphql<RespostaProjeto>(env, CONSULTA_PROJETO, {
     owner: config.owner,
@@ -167,7 +168,7 @@ export async function obterProjeto(env: Env, repo?: string): Promise<Projeto> {
     titulo: projeto.title,
     campoStatus: { id: campo.id, nome: campo.name ?? 'Status', opcoes: campo.options },
   };
-  cache = { chave, expiraEm: Date.now() + VALIDADE_CACHE_MS, projeto: resultado };
+  cache.set(chave, { expiraEm: Date.now() + VALIDADE_CACHE_MS, projeto: resultado });
   return resultado;
 }
 
