@@ -247,12 +247,18 @@ describe('Durable Object da tarefa', () => {
     );
 
     await agente.fetch(
-      pedidoTarefa({ ...tarefa, stage: 'implement', prompt: 'faça a tarefa', budgetMinutes: 5 }),
+      pedidoTarefa({
+        ...tarefa,
+        stage: 'implement',
+        prompt: 'faça a tarefa',
+        budgetMinutes: 5,
+        budgetTokens: 1000,
+      }),
     );
     const final = (await estado.storage.get('task')) as { state: string };
 
     expect(final.state).toBe('aguardando_humano');
     expect(estado.alarme()).toBeNull();
-    expect(corposDoAgente[0]).toMatchObject({ timeoutMs: 300_000 });
+    expect(corposDoAgente[0]).toMatchObject({ timeoutMs: 300_000, maxTokens: 1000 });
   });
 });
