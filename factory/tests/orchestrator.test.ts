@@ -19,8 +19,13 @@ function montar(controles?: Map<string, string>) {
 }
 
 describe('orquestrador', () => {
-  it('usa a issue no id quando a tarefa vem de uma issue', () => {
-    expect(idDaTarefa({ repo: 'a/b', pullRequest: 0, issue: 5, sha: 'x' })).toBe('a/b#issue-5@x');
+  it('usa a issue e o estágio no id quando a tarefa vem de uma issue', () => {
+    expect(idDaTarefa({ repo: 'a/b', pullRequest: 0, issue: 5, sha: 'x' })).toBe(
+      'a/b#issue-5-implement@x',
+    );
+    expect(idDaTarefa({ repo: 'a/b', pullRequest: 0, issue: 5, stage: 'plan', sha: 'x' })).toBe(
+      'a/b#issue-5-plan@x',
+    );
     expect(idDaTarefa({ repo: 'a/b', pullRequest: 7, sha: 'x' })).toBe('a/b#7@x');
   });
 

@@ -27,8 +27,13 @@ export function idDaTarefa(entrada: {
   pullRequest: number;
   sha: string;
   issue?: number;
+  stage?: string;
 }): string {
-  const alvo = entrada.issue ? `issue-${entrada.issue}` : String(entrada.pullRequest);
+  // Issues usam o estágio no id: o Planejador aplica a label que dispara o
+  // Implementador enquanto ainda está rodando, e cada estágio tem seu DO.
+  const alvo = entrada.issue
+    ? `issue-${entrada.issue}-${entrada.stage ?? 'implement'}`
+    : String(entrada.pullRequest);
   return `${entrada.repo}#${alvo}@${entrada.sha}`;
 }
 

@@ -298,6 +298,50 @@ describe('Durable Object da tarefa', () => {
     expect(estado.alarme()).not.toBeNull();
   });
 
+  it('executa o Planejador na etapa plan', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+        const texto = String(url);
+        const corpo = texto.includes('/contents/AGENTS.md')
+          ? { content: btoa('# regras'), encoding: 'base64' }
+          : texto.includes('/comments')
+            ? []
+            : !init?.method
+              ? { title: 'Issue', body: 'Corpo', labels: [] }
+              : {};
+        return new Response(JSON.stringify(corpo), {
+          headers: { 'content-type': 'application/json' },
+        });
+      }),
+    );
+
+    const estado = estadoDoFalso();
+    const banco = bancoFalso();
+    const agente = new JobAgent(
+      estado.state,
+      { DB: banco.banco, GITHUB_TOKEN: 'ghs_teste' } as unknown as Env,
+      {
+        executor: {
+          async executar() {
+            return {
+              texto: 'STATUS: pronto\nRESUMO: x\nESCOPO:\n- a\nCRITERIOS:\n- b',
+              tokens: 5,
+              minutos: 0.1,
+            };
+          },
+        },
+      },
+    );
+
+    const resposta = await agente.fetch(
+      pedidoTarefa({ ...tarefa, stage: 'plan', issue: 9, pullRequest: 0 }),
+    );
+    const dados = (await resposta.json()) as { state?: string };
+
+    expect(dados.state).toBe('concluida');
+  });
+
   it('corrige na mesma branch sem abrir outro PR', async () => {
     const chamadas: Array<{ caminho: string; corpo: Record<string, unknown> }> = [];
     const sandbox = {
