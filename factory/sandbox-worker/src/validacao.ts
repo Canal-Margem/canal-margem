@@ -23,6 +23,8 @@ export interface PedidoClone {
   dir?: string;
   branch?: string;
   depth?: number;
+  /** Clona uma branch já existente (correção) em vez de criar uma nova. */
+  existente?: boolean;
 }
 
 export interface PedidoPush {

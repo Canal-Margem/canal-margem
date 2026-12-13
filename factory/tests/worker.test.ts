@@ -559,6 +559,29 @@ describe('rota do implementador', () => {
     expect(sandbox.chamadas.some((chamada) => chamada.caminho === '/push')).toBe(false);
   });
 
+  it('sanitiza o id da tarefa no nome da branch', async () => {
+    const { banco } = bancoFalso();
+    const sandbox = sandboxRoteado({
+      '/clone': { clone: { exitCode: 0 }, checkout: { exitCode: 0 } },
+      '/diff': { status: '', stat: '', diff: '' },
+    });
+    githubFalso();
+
+    await rodar(
+      banco,
+      { ...base, SANDBOX_WORKER: sandbox.fetcher },
+      {
+        tarefa: 'Canal-Margem/canal-margem#issue-5@abc',
+        repo: 'Canal-Margem/canal-margem',
+        prompt: 'faça',
+      },
+      { authorization: 'Bearer x' },
+    );
+
+    const clone = sandbox.chamadas.find((chamada) => chamada.caminho === '/clone');
+    expect(clone?.corpo.branch).toBe('fabrica/Canal-Margem-canal-margem-issue-5-abc');
+  });
+
   it('rejeita orçamento acima do teto', async () => {
     const { banco } = bancoFalso();
     const resposta = await rodar(

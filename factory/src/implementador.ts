@@ -24,11 +24,18 @@ export interface PedidoImplementar {
   minutos?: number;
   maxTokens?: number;
   maxCusto?: number;
+  /** Rodada de correção: reusa a branch/PR existentes em vez de abrir outro PR. */
+  corrigir?: boolean;
 }
 
 const REPO_VALIDO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 const BRANCH_VALIDA = /^[A-Za-z0-9._/-]+$/;
 const RISCOS = ['risk:low', 'risk:medium', 'risk:high'];
+
+/** Nome de branch válido para o Git a partir de um id de tarefa arbitrário. */
+export function nomeDaBranch(id: string): string {
+  return `fabrica/${id.replace(/[^\w.-]+/g, '-').replace(/^-+|-+$/g, '')}`;
+}
 
 export function erroNoPedido(pedido: Partial<PedidoImplementar>): string | null {
   if (!pedido.tarefa?.trim()) return 'tarefa_obrigatoria';
@@ -224,23 +231,32 @@ async function executarCiclo(env: Env, pedido: PedidoImplementar): Promise<Respo
   if (!env.OPENCODE_API_KEY) return json({ error: 'modelo_nao_configurado' }, 503);
 
   const tarefa = pedido.tarefa.trim();
-  const branch = pedido.branch ?? `fabrica/${tarefa}`;
+  const branch = pedido.branch ?? nomeDaBranch(tarefa);
   const base = pedido.base ?? 'main';
   const mensagem = pedido.mensagem ?? `feat(fabrica): implementa a tarefa ${tarefa}`;
 
   // Retry depois de um PR já aberto não repete o trabalho nem falha no push.
-  const consulta = await buscarPullRequestAberto(token, pedido.repo, branch, base);
-  if (!consulta.ok) {
-    return json(
-      { estado: 'falha', etapa: 'consulta_pr', detalhe: { status: consulta.status } },
-      502,
-    );
-  }
-  if (consulta.pr) {
-    return json({ estado: 'pr_aberto', branch, pr: consulta.pr, idempotente: true });
+  // Na correção o PR existente é justamente o alvo, então não há curto-circuito.
+  if (!pedido.corrigir) {
+    const consulta = await buscarPullRequestAberto(token, pedido.repo, branch, base);
+    if (!consulta.ok) {
+      return json(
+        { estado: 'falha', etapa: 'consulta_pr', detalhe: { status: consulta.status } },
+        502,
+      );
+    }
+    if (consulta.pr) {
+      return json({ estado: 'pr_aberto', branch, pr: consulta.pr, idempotente: true });
+    }
   }
 
-  const clone = await chamarSandbox(env, '/clone', { tarefa, repo: pedido.repo, token, branch });
+  const clone = await chamarSandbox(env, '/clone', {
+    tarefa,
+    repo: pedido.repo,
+    token,
+    branch,
+    existente: pedido.corrigir === true,
+  });
   const cloneOk =
     respostaOk(clone) && exitCode(clone, 'clone') === 0 && (exitCode(clone, 'checkout') ?? 0) === 0;
   if (!cloneOk) return json({ estado: 'falha', etapa: 'clone', detalhe: clone.dados }, 502);
@@ -302,6 +318,15 @@ async function executarCiclo(env: Env, pedido: PedidoImplementar): Promise<Respo
   const push = await chamarSandbox(env, '/push', { tarefa, repo: pedido.repo, token, branch });
   if (!comandoOk(push)) {
     return json({ estado: 'falha', etapa: 'push', detalhe: push.dados }, 502);
+  }
+
+  if (pedido.corrigir) {
+    return json({
+      estado: 'corrigido',
+      branch,
+      diff: { status: diff.dados?.status, stat: diff.dados?.stat },
+      validacao,
+    });
   }
 
   const risco = pedido.risco ?? 'risk:medium';
