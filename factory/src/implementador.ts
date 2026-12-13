@@ -234,6 +234,7 @@ async function executarCiclo(env: Env, pedido: PedidoImplementar): Promise<Respo
   const branch = pedido.branch ?? nomeDaBranch(tarefa);
   const base = pedido.base ?? 'main';
   const mensagem = pedido.mensagem ?? `feat(fabrica): implementa a tarefa ${tarefa}`;
+  let consumo = { tokens: 0, custo: 0 };
 
   // Retry depois de um PR já aberto não repete o trabalho nem falha no push.
   // Na correção o PR existente é justamente o alvo, então não há curto-circuito.
@@ -280,6 +281,8 @@ async function executarCiclo(env: Env, pedido: PedidoImplementar): Promise<Respo
   if (!comandoOk(agente)) {
     return json({ estado: 'falha', etapa: 'agente', detalhe: agente.dados }, 502);
   }
+  const agenteDados = agente.dados as { tokens?: number; custo?: number } | null;
+  consumo = { tokens: agenteDados?.tokens ?? 0, custo: agenteDados?.custo ?? 0 };
 
   const diff = await chamarSandbox(env, '/diff', { tarefa });
   if (!respostaOk(diff)) return json({ estado: 'falha', etapa: 'diff', detalhe: diff.dados }, 502);
@@ -326,6 +329,7 @@ async function executarCiclo(env: Env, pedido: PedidoImplementar): Promise<Respo
       branch,
       diff: { status: diff.dados?.status, stat: diff.dados?.stat },
       validacao,
+      ...consumo,
     });
   }
 
@@ -346,5 +350,6 @@ async function executarCiclo(env: Env, pedido: PedidoImplementar): Promise<Respo
     pr: { numero: pr.dados?.number, url: pr.dados?.html_url },
     diff: { status: diff.dados?.status, stat: diff.dados?.stat },
     validacao,
+    ...consumo,
   });
 }

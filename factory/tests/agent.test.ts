@@ -369,6 +369,10 @@ describe('Durable Object da tarefa', () => {
     const dados = (await resposta.json()) as { state?: string };
 
     expect(dados.state).toBe('concluida');
+    const atualizacao = banco.chamadas.find(
+      (chamada) => chamada.sql.includes('UPDATE runs') && chamada.sql.includes('tokens = ?'),
+    );
+    expect(atualizacao?.args[1]).toBe(5);
   });
 
   it('executa o Triador na etapa triage', async () => {

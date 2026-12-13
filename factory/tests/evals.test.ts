@@ -55,6 +55,7 @@ describe('evals', () => {
     const insercoes = chamadas.filter((chamada) => chamada.sql.includes('INSERT INTO eval_runs'));
     expect(insercoes).toHaveLength(2);
     expect(insercoes[0]?.args.slice(0, 4)).toEqual(['a', 0, 2, 1]);
+    expect(insercoes[0]?.args[4]).toBe(2);
     expect(insercoes[1]?.args.slice(0, 4)).toEqual(['b', 1, 1, 0]);
   });
 
@@ -74,6 +75,10 @@ describe('evals', () => {
     expect((await podePromover(com({ aprovado: 0, created_at: recente }), 'x', agora)).ok).toBe(
       false,
     );
+    expect(
+      (await podePromover(com({ aprovado: 1, created_at: recente, tokens: 500 }), 'x', agora, 100))
+        .ok,
+    ).toBe(false);
   });
 
   it('tem casos únicos e cobre os agentes de modelo', () => {

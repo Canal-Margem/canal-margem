@@ -22,6 +22,7 @@ export interface Metricas {
   runs: MetricaContagem[];
   jobs: MetricaContagem[];
   decisoes: MetricaContagem[];
+  consumo: { tokens: number; custo: number } | null;
   cota: {
     status: string;
     rolling_percent: number | null;
@@ -55,11 +56,18 @@ export async function coletarMetricas(env: Env): Promise<Metricas> {
     'SELECT status, rolling_percent, weekly_percent, monthly_percent FROM usage_snapshots ORDER BY id DESC LIMIT 1',
   ).first<Metricas['cota']>();
 
+  const consumo = await env.DB.prepare(
+    'SELECT COALESCE(SUM(tokens), 0) AS tokens, COALESCE(SUM(cost), 0) AS custo FROM runs WHERE started_at >= ?',
+  )
+    .bind(desde)
+    .first<{ tokens: number; custo: number }>();
+
   return {
     desde,
     runs: runs.results,
     jobs: jobs.results,
     decisoes: decisoes.results,
+    consumo: consumo ?? null,
     cota: cota ?? null,
   };
 }
@@ -85,14 +93,17 @@ export function montarDigest(metricas: Metricas): string {
   const cota = metricas.cota
     ? `cota ${metricas.cota.status} — 5h ${pct(metricas.cota.rolling_percent)}, semana ${pct(metricas.cota.weekly_percent)}, mês ${pct(metricas.cota.monthly_percent)}`
     : 'cota ainda não registrada';
+  const consumo = metricas.consumo
+    ? `${metricas.consumo.tokens} tokens · US$ ${metricas.consumo.custo.toFixed(4)}`
+    : 'sem registro';
 
   return [
     `📊 **Digest da fábrica** (últimos ${JANELA_DIAS} dias)`,
     `**Runs:** ${linhas(metricas.runs)}`,
     `**Jobs:** ${linhas(metricas.jobs)}`,
     `**Decisões:** ${linhas(metricas.decisoes)}`,
+    `**Consumo:** ${consumo}`,
     `**Cota:** ${cota}`,
-    '_Tokens e custo do modelo ainda não são persistidos no D1._',
   ].join('\n');
 }
 

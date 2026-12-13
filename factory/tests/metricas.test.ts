@@ -45,6 +45,7 @@ const metricas: Metricas = {
   ],
   jobs: [{ chave: 'jobs', estado: 'done', total: 10 }],
   decisoes: [{ chave: 'aprovar', estado: 'decidido', total: 1 }],
+  consumo: { tokens: 1234, custo: 0.0123 },
   cota: { status: 'ok', rolling_percent: 12, weekly_percent: 30, monthly_percent: 40 },
 };
 
@@ -56,6 +57,8 @@ describe('métricas e digest', () => {
     expect(texto).toContain('qa: done 3');
     expect(texto).toContain('jobs: done 10');
     expect(texto).toContain('aprovar: decidido 1');
+    expect(texto).toContain('1234 tokens');
+    expect(texto).toContain('US$ 0.0123');
     expect(texto).toContain('5h 12%');
   });
 

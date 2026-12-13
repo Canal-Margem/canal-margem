@@ -10,6 +10,7 @@ export interface Env {
   GITHUB_PROJECT_NUMBER?: string;
   BATEDOR_REPO?: string;
   BATEDOR_FONTES?: string;
+  EVAL_MAX_TOKENS?: string;
   GITHUB_WEBHOOK_SECRET?: string;
   DISCORD_PUBLIC_KEY?: string;
   DISCORD_ADMIN_ROLE_IDS?: string;
