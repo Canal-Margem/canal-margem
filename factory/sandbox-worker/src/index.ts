@@ -166,11 +166,11 @@ export class Sandbox extends DurableObject<Env> {
     });
     await container.interceptOutboundHttps('github.com', gateway);
 
-    await this.exec(['rm', '-rf', dir]);
-
     // O primeiro exec de um container frio inclui o start (pull da imagem),
-    // que pode passar de 5 min; aquece antes do clone cronometrado.
+    // que pode passar de 5 min; aquece antes de qualquer comando cronometrado.
     await this.exec(['true'], '/workspace', {}, TEMPO_INICIO_MS);
+
+    await this.exec(['rm', '-rf', dir]);
 
     const env = { GIT_SSL_CAINFO: CA_DOS_CONTAINERS, GIT_TERMINAL_PROMPT: '0' };
     const clone = pedido.existente
