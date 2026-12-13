@@ -5,7 +5,7 @@ import { curarIssue } from './curador';
 import { revisarEditorial } from './editorial';
 import { gerirEntrega } from './entrega';
 import type { Env } from './env';
-import { executarERegistrar } from './evals';
+import { executarERegistrar, podePromover } from './evals';
 import { CASOS } from './evals-casos';
 import { implementar } from './implementador';
 import type { ExecutorModelo } from './model';
@@ -427,10 +427,24 @@ export class JobAgent implements DurableObject {
         }
       } else if (tarefa.stage === 'eval') {
         const suite = await executarERegistrar(this.env, this.executor, CASOS);
-        conteudo = JSON.stringify(suite);
+        const teto = Number(this.env.EVAL_MAX_TOKENS ?? '');
+        const agentes = [...new Set(suite.casos.map((caso) => caso.agente))];
+        const gates = [];
+        for (const agente of agentes) {
+          gates.push({
+            agente,
+            ...(await podePromover(
+              this.env,
+              agente,
+              Date.now(),
+              Number.isFinite(teto) && teto > 0 ? teto : undefined,
+            )),
+          });
+        }
+        conteudo = JSON.stringify({ ...suite, gates });
         rotulo = `evals:${suite.casos.filter((caso) => caso.ok).length}/${suite.casos.length}`;
         tokens = suite.casos.reduce((soma, caso) => soma + caso.tokens, 0);
-        if (!suite.aprovado) proximaEtapa = { tipo: 'escalar' };
+        if (!suite.aprovado || gates.some((gate) => !gate.ok)) proximaEtapa = { tipo: 'escalar' };
       } else if (tarefa.stage === 'deliver') {
         if (!tarefa.pullRequest) throw new Error('etapa deliver sem PR');
 
