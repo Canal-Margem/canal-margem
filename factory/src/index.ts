@@ -166,6 +166,49 @@ export default {
       return json({ ok: true, despacho }, 202);
     }
 
+    if (request.method === 'POST' && url.pathname === '/tarefa') {
+      if (!env.STATUS_TOKEN) return json({ error: 'nao_configurado' }, 503);
+
+      const autorizado = compararSegredo(
+        env.STATUS_TOKEN,
+        request.headers.get('authorization')?.replace(/^Bearer\s+/i, '') ?? null,
+      );
+      if (!autorizado) return json({ error: 'nao_autorizado' }, 401);
+
+      let pedido: {
+        repo?: string;
+        stage?: string;
+        pullRequest?: number;
+        issue?: number;
+        sha?: string;
+        prompt?: string;
+        fontes?: unknown;
+      };
+      try {
+        pedido = (await request.json()) as typeof pedido;
+      } catch {
+        return json({ error: 'json_invalido' }, 400);
+      }
+
+      const repo = pedido.repo?.trim();
+      const stage = pedido.stage?.trim();
+      if (!repo) return json({ error: 'repo_obrigatorio' }, 400);
+      if (!stage) return json({ error: 'stage_obrigatorio' }, 400);
+
+      const despacho = await despacharTarefa(env, {
+        repo,
+        stage,
+        pullRequest: pedido.pullRequest ?? 0,
+        sha: pedido.sha ?? `${stage}-${Date.now()}`,
+        ...(pedido.issue ? { issue: pedido.issue } : {}),
+        ...(pedido.prompt ? { prompt: pedido.prompt } : {}),
+        ...(Array.isArray(pedido.fontes)
+          ? { fontes: pedido.fontes.filter((fonte): fonte is string => typeof fonte === 'string') }
+          : {}),
+      });
+      return json({ ok: true, despacho }, 202);
+    }
+
     if (request.method === 'POST' && url.pathname === '/batedor') {
       if (!env.STATUS_TOKEN) return json({ error: 'nao_configurado' }, 503);
 

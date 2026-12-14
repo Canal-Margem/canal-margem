@@ -19,6 +19,7 @@ pnpm fabrica:tarefa --prompt "Crie docs/exemplo.md com um parágrafo." --sem-val
 - Estado local: D1 em `.wrangler/state` (por config), segredos em `factory/.dev.vars` (gitignored).
 - `--sem-validar` pula `pnpm install/check` no sandbox; use ao validar só o agente.
 - Despacho paralelo: `pnpm fabrica:paralela --tarefas tarefas.json --concorrencia 2`, com `tarefas.json` no formato `[{ "id": "t1", "prompt": "...", "arquivos": ["factory/src"] }]`. O limite de concorrência protege a cota e os locks por área impedem duas tarefas de editarem os mesmos arquivos.
+- Gatilho local: `pnpm fabrica:poll` lê issues e PRs abertos do GitHub com requisições condicionais (ETag) e despacha os estágios para `POST /tarefa`; `--seco` mostra o que faria e `--uma-vez` roda um ciclo. É o substituto do webhook no modo local, sem abrir porta nenhuma.
 - O container local é Docker na sua máquina: não há start a frio da Cloudflare.
 - Ctrl+C no `fabrica:local` encerra a árvore inteira (grupo de processos).
 

@@ -899,6 +899,61 @@ describe('rota de evals', () => {
   });
 });
 
+describe('rota de tarefa local', () => {
+  function despachar(
+    banco: D1Database,
+    extra: Partial<Env>,
+    corpo: unknown,
+    headers: Record<string, string> = {},
+  ): Promise<Response> {
+    return worker.fetch(
+      pedido('/tarefa', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', ...headers },
+        body: JSON.stringify(corpo),
+      }),
+      ambiente(banco, extra),
+    );
+  }
+
+  it('exige STATUS_TOKEN configurado', async () => {
+    const { banco } = bancoFalso();
+    expect((await despachar(banco, {}, { repo: 'a/b', stage: 'review' })).status).toBe(503);
+  });
+
+  it('rejeita sem token', async () => {
+    const { banco } = bancoFalso();
+    expect(
+      (await despachar(banco, { STATUS_TOKEN: 'x' }, { repo: 'a/b', stage: 'review' })).status,
+    ).toBe(401);
+  });
+
+  it('exige estágio', async () => {
+    const { banco } = bancoFalso();
+    const resposta = await despachar(
+      banco,
+      { STATUS_TOKEN: 'x' },
+      { repo: 'a/b' },
+      { authorization: 'Bearer x' },
+    );
+    expect(resposta.status).toBe(400);
+  });
+
+  it('despacha o estágio ao Durable Object', async () => {
+    const { banco } = bancoFalso();
+    const jobs = jobsFalso();
+    const resposta = await despachar(
+      banco,
+      { STATUS_TOKEN: 'x', JOBS: jobs.namespace },
+      { repo: 'Canal-Margem/canal-margem', stage: 'review', pullRequest: 7, sha: 'abc' },
+      { authorization: 'Bearer x' },
+    );
+
+    expect(resposta.status).toBe(202);
+    expect(jobs.chamadas[0]?.name).toContain('Canal-Margem/canal-margem#7@abc');
+  });
+});
+
 describe('webhook do GitHub', () => {
   const segredo = 'segredo-de-teste';
 
