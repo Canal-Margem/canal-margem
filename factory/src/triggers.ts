@@ -38,11 +38,14 @@ export interface PedidoEstagio {
   issue?: number;
   pullRequest?: number;
   sha: string;
+  prompt?: string;
 }
 
 /** Issue mínima que o gatilho precisa. */
 export interface IssueGatilho {
   number: number;
+  title?: string;
+  body?: string | null;
   labels: Array<{ name?: string }>;
   updated_at?: string;
 }
@@ -53,6 +56,21 @@ export interface PullGatilho {
   state?: string;
   draft?: boolean;
   head?: { sha?: string };
+}
+
+/**
+ * Prompt do Implementador a partir da issue (mesmo texto do webhook).
+ *
+ * @param issue - Issue com título e corpo.
+ */
+export function promptDaIssue(issue: IssueGatilho): string {
+  return [
+    `Implemente a issue ${issue.number}: ${issue.title ?? ''}`.trim(),
+    '',
+    issue.body ?? '(sem descrição)',
+    '',
+    'Leia AGENTS.md e as skills aplicáveis antes de editar. Entregue a menor mudança que satisfaz a issue, com testes, e abra o PR.',
+  ].join('\n');
 }
 
 /**
@@ -73,6 +91,7 @@ export function pedidosDasIssues(repo: string, issues: readonly IssueGatilho[]):
       stage,
       issue: issue.number,
       sha: issue.updated_at ?? `issue-${issue.number}`,
+      ...(stage === 'implement' ? { prompt: promptDaIssue(issue) } : {}),
     });
   }
 
