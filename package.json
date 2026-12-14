@@ -31,6 +31,7 @@
     "fabrica:local": "node scripts/fabrica-local.mjs",
     "fabrica:tarefa": "node scripts/fabrica-tarefa.mjs",
     "fabrica:paralela": "node factory/cli/paralelo.ts",
+    "fabrica:poll": "node factory/cli/poll.ts",
     "prepare": "git config core.hooksPath .githooks || true",
     "setup:hooks": "git config core.hooksPath .githooks",
     "check:md": "node scripts/check-markdown-html.mjs"
