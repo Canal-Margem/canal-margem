@@ -20,6 +20,22 @@ describe('gatilhos locais', () => {
     ]);
   });
 
+  it('inclui o prompt na implementação', () => {
+    const pedidos = pedidosDasIssues('a/b', [
+      {
+        number: 5,
+        title: 'Ajustar página',
+        body: 'Detalhes',
+        labels: [{ name: 'pronto-para-implementar' }],
+        updated_at: '2026-12-14T11:00:00Z',
+      },
+    ]);
+
+    expect(pedidos[0]?.stage).toBe('implement');
+    expect(pedidos[0]?.prompt).toContain('Implemente a issue 5: Ajustar página');
+    expect(pedidos[0]?.prompt).toContain('Detalhes');
+  });
+
   it('monta revisão só para PR aberto e não rascunho', () => {
     const pedidos = pedidosDosPulls('a/b', [
       { number: 1, state: 'open', draft: false, head: { sha: 'sha1' } },
