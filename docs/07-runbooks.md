@@ -7,6 +7,40 @@ pnpm exec wrangler whoami   # conta do projeto (Contato.canalmargem@gmail.com)
 gh auth status             # Acauhi99
 ```
 
+## Modo local da fábrica (2026-12-14)
+
+Até o fluxo e as skills estarem validados, a fábrica roda na máquina do responsável, sem depender de webhook, cron ou deploy:
+
+```bash
+pnpm fabrica:local    # fábrica (:8787) + sandbox (Docker) em um único wrangler dev
+pnpm fabrica:tarefa --prompt "Crie docs/exemplo.md com um parágrafo." --sem-validar
+```
+
+- Estado local: D1 em `.wrangler/state` (por config), segredos em `factory/.dev.vars` (gitignored).
+- `--sem-validar` pula `pnpm install/check` no sandbox; use ao validar só o agente.
+- O container local é Docker na sua máquina: não há start a frio da Cloudflare.
+- Ctrl+C no `fabrica:local` encerra a árvore inteira (grupo de processos).
+
+## Desligamento dos recursos externos (só depois de validar o local)
+
+Não desligue nada antes de validar o fluxo local e exportar o que precisa ser guardado. Ordem sugerida:
+
+1. **Guardar dados**: `wrangler d1 export canal-margem-fabrica --remote --output=fabrica-d1.sql -c factory/wrangler.jsonc` e baixar os artefatos do R2.
+2. **Parar a fábrica**: remover o webhook do GitHub (`gh api -X DELETE repos/Canal-Margem/canal-margem/hooks/721163945`), desregistrar os comandos do Discord, apagar os segredos (`wrangler secret delete ... -c factory/wrangler.jsonc`) e apagar o Worker `canal-margem-fabrica`.
+3. **Parar o sandbox**: apagar o Worker `canal-margem-fabrica-sandbox` e a aplicação de container (`wrangler containers delete aa4ddf08d0c443749a5ae2522aedfe75`), depois as imagens (`wrangler containers images list/delete`).
+4. **Limpar dados remotos**: apagar o D1 e o R2 remotos só depois do passo 1.
+5. **Plano Workers Paid (US$ 5)**: só cancelar depois que o site estiver confirmado no plano Free. O plano pago é exigido por Containers; o site pode continuar na Cloudflare (é o único recurso de produção que deve ficar).
+6. **GitHub App e OpenCode Go**: sem custo; mantenha se for usar localmente (credenciais em `.dev.vars`) ou revogue a chave.
+7. **Conferir**: `wrangler containers list` sem app da fábrica, `wrangler deployments list` sem Worker da fábrica, site respondendo 200.
+
+## Contas do GitHub na mesma máquina
+
+Contexto: `Acauhi99` para o Canal Margem e `acauhi-mateus` para o trabalho (Melhor Envio). Estratégia por diretório, sem trocar a conta global:
+
+- **direnv**: `.envrc` no diretório pai dos repositórios do Melhor Envio exporta `GH_TOKEN`/`GITHUB_TOKEN` da conta do trabalho; no resto da máquina vale a conta ativa `Acauhi99`. O `GH_TOKEN` do ambiente vence a configuração global do `gh`.
+- **Git**: `includeIf "gitdir:~/caminho/melhor-envio/"` no `~/.gitconfig` carregando um `.gitconfig-trabalho` com `user.email` do trabalho e `core.sshCommand` apontando para a chave SSH do trabalho (Host próprio no `~/.ssh/config`).
+- **Conferir**: `gh auth status` e `git config user.email` dentro de um diretório de cada árvore.
+
 ## Deploy de uma release
 
 1. Merge do PR na `main` (o merge é o candidato; nada sobe sozinho).

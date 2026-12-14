@@ -151,6 +151,10 @@ O Implementador e o Verificador de Qualidade rodam em sandbox/container, com she
 pnpm, Node e navegador instalado por run quando o e2e exigir, em branch isolada e com token escopado. A especificação de cada
 agente está em [Plano da fábrica autônoma](05-plano-fabrica-autonoma.md), seção B.
 
+### Modo local (2026-12-14)
+
+Enquanto o fluxo é validado, a fábrica roda na máquina do responsável: `pnpm fabrica:local` sobe o Worker da fábrica e o do sandbox (Docker) em um único `wrangler dev`, e `pnpm fabrica:tarefa --prompt "..."` dispara o ciclo do Implementador. O D1 é local (`.wrangler/state`) e não há webhook, cron nem deploy da fábrica. O site continua publicado na Cloudflare. Detalhes e o checklist de desligamento dos recursos externos estão em [Runbooks](07-runbooks.md).
+
 ### Rotas internas do sandbox
 
 O Worker `canal-margem-fabrica-sandbox` não tem rota pública; a fábrica o chama pelo service binding `SANDBOX_WORKER`. Todas as rotas são `POST` com JSON:
