@@ -9,6 +9,9 @@ RUN apt-get update \
   && ln -s /usr/local/lib/node_modules/opencode-linux-x64-baseline/bin/opencode /usr/local/bin/opencode \
   && npm cache clean --force \
   && rm -rf /root/.npm /root/.cache/node /usr/local/lib/node_modules/npm \
+  && rm -f /usr/local/bin/npm /usr/local/bin/npx \
+  && npm cache clean --force \
+  && rm -rf /root/.npm /root/.cache/node /usr/local/lib/node_modules/npm \
   && rm -f /usr/local/bin/npm /usr/local/bin/npx
 
 WORKDIR /workspace
