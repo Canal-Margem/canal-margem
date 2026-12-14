@@ -1,5 +1,6 @@
 import { DurableObject, WorkerEntrypoint } from 'cloudflare:workers';
 import { montarConfigAgente } from './config';
+import { garantirDns } from './dns';
 import {
   erroNoAgente,
   erroNoClone,
@@ -195,6 +196,7 @@ export class Sandbox extends DurableObject<Env> {
     const depth = pedido.depth ?? 1;
 
     await this.iniciar();
+    await this.prepararDns();
     const container = this.ctx.container;
     if (!container) throw new Error('container não configurado');
 
@@ -299,6 +301,7 @@ export class Sandbox extends DurableObject<Env> {
    */
   async agente(pedido: PedidoAgente): Promise<ResultadoAgente> {
     await this.iniciar();
+    await this.prepararDns();
     const container = this.ctx.container;
     if (!container) throw new Error('container não configurado');
 
@@ -439,6 +442,7 @@ export class Sandbox extends DurableObject<Env> {
    */
   async push(pedido: PedidoPush): Promise<ResultadoComando> {
     await this.iniciar();
+    await this.prepararDns();
     const container = this.ctx.container;
     if (!container) throw new Error('container não configurado');
 
@@ -490,6 +494,15 @@ export class Sandbox extends DurableObject<Env> {
 
     await container.setInactivityTimeout(TEMPO_INATIVIDADE_MS);
     await this.ctx.storage.setAlarm(Date.now() + TEMPO_HEARTBEAT_MS);
+  }
+
+  /**
+   * Em algumas redes o DNS UDP do container é bloqueado. Se `github.com` não
+   * resolver, força TCP (`use-vc`) no `resolv.conf`; quando já resolve, nada muda.
+   */
+  private async prepararDns(): Promise<void> {
+    const resultado = await garantirDns((argv) => this.exec(argv, '/workspace', {}));
+    if (resultado === 'reparado') this.registrar({ event: 'dns.reparado' });
   }
 
   private async iniciar(): Promise<void> {
