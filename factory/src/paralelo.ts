@@ -77,6 +77,20 @@ export interface Locks {
 }
 
 /**
+ * Duas áreas conflitam quando uma contém a outra no caminho
+ * (`factory/src` × `factory/src/agent.ts`) ou são iguais.
+ */
+export function areasConflitam(a: string, b: string): boolean {
+  const normalizar = (area: string): string => area.replace(/\/+$/, '');
+  const primeira = normalizar(a);
+  const segunda = normalizar(b);
+  if (!primeira || !segunda) return false;
+  return (
+    primeira === segunda || primeira.startsWith(`${segunda}/`) || segunda.startsWith(`${primeira}/`)
+  );
+}
+
+/**
  * Cria um conjunto de locks em memória, com fila justa o suficiente para não
  * deixar tarefas presas quando uma área é liberada.
  */
@@ -84,11 +98,14 @@ export function criarLocks(): Locks {
   const ocupadas = new Set<string>();
   const fila: Array<{ areas: string[]; liberar: () => void }> = [];
 
+  const conflita = (areas: string[]): boolean =>
+    areas.some((area) => [...ocupadas].some((ocupada) => areasConflitam(area, ocupada)));
+
   const tentar = (): void => {
     for (let indice = 0; indice < fila.length; ) {
       const pedido = fila[indice];
       if (!pedido) break;
-      if (pedido.areas.some((area) => ocupadas.has(area))) {
+      if (conflita(pedido.areas)) {
         indice += 1;
         continue;
       }
@@ -128,6 +145,17 @@ export interface ResumoParalelo {
   total: number;
   ok: number;
   falhas: number;
+}
+
+/** Corpo do pedido enviado à rota `/sandbox/implementar`. */
+export function montarPedido(tarefa: TarefaParalela): Record<string, unknown> {
+  return {
+    tarefa: tarefa.id,
+    repo: tarefa.repo ?? 'Canal-Margem/canal-margem',
+    prompt: tarefa.prompt,
+    ...(tarefa.branch ? { branch: tarefa.branch } : {}),
+    validar: tarefa.validar ?? true,
+  };
 }
 
 /** Resume os resultados em total, sucessos e falhas. */

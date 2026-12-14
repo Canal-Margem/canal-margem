@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { criarLocks, executarComLimite, resumir } from '../src/paralelo';
+import { criarLocks, executarComLimite, montarPedido, resumir } from '../src/paralelo';
 
 describe('despacho paralelo', () => {
   it('respeita o limite de concorrência e devolve na ordem', async () => {
@@ -45,6 +45,36 @@ describe('despacho paralelo', () => {
     await Promise.all([tarefa('a', 'src/lib'), tarefa('b', 'src/lib'), tarefa('c', 'docs')]);
 
     expect(eventos.indexOf('inicio:b')).toBeGreaterThan(eventos.indexOf('fim:a'));
+  });
+
+  it('trata área pai e filha como conflitantes', async () => {
+    const locks = criarLocks();
+    const eventos: string[] = [];
+
+    const tarefa = (id: string, area: string) =>
+      (async () => {
+        const liberar = await locks.adquirir([area]);
+        eventos.push(`inicio:${id}`);
+        await new Promise((resolver) => setTimeout(resolver, 5));
+        eventos.push(`fim:${id}`);
+        liberar();
+      })();
+
+    await Promise.all([tarefa('a', 'factory/src'), tarefa('b', 'factory/src/agent.ts')]);
+
+    expect(eventos.indexOf('inicio:b')).toBeGreaterThan(eventos.indexOf('fim:a'));
+  });
+
+  it('monta o pedido com os padrões da fábrica', () => {
+    expect(montarPedido({ id: 't1', prompt: 'faça' })).toEqual({
+      tarefa: 't1',
+      repo: 'Canal-Margem/canal-margem',
+      prompt: 'faça',
+      validar: true,
+    });
+    expect(
+      montarPedido({ id: 't2', prompt: 'p', repo: 'a/b', branch: 'x', validar: false }),
+    ).toMatchObject({ repo: 'a/b', branch: 'x', validar: false });
   });
 
   it('libera área vazia na hora e resume os resultados', async () => {

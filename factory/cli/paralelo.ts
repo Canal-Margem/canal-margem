@@ -9,7 +9,13 @@
  * pnpm fabrica:paralela --tarefas tarefas.json --concorrencia 2
  */
 import fs from 'node:fs';
-import { criarLocks, executarComLimite, resumir, type TarefaParalela } from '../src/paralelo.ts';
+import {
+  criarLocks,
+  executarComLimite,
+  montarPedido,
+  resumir,
+  type TarefaParalela,
+} from '../src/paralelo.ts';
 
 const AJUDA = `Uso: pnpm fabrica:paralela --tarefas <arquivo.json> [opções]
 
@@ -88,13 +94,7 @@ const resultados = await executarComLimite(tarefas, opcoes.concorrencia, async (
     const resposta = await fetch(opcoes.url, {
       method: 'POST',
       headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-      body: JSON.stringify({
-        tarefa: tarefa.id,
-        repo: tarefa.repo ?? 'Canal-Margem/canal-margem',
-        prompt: tarefa.prompt,
-        ...(tarefa.branch ? { branch: tarefa.branch } : {}),
-        validar: tarefa.validar ?? true,
-      }),
+      body: JSON.stringify(montarPedido(tarefa)),
     });
     const dados = (await resposta.json().catch(() => ({}))) as Record<string, unknown>;
     if (!resposta.ok)
