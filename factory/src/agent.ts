@@ -272,13 +272,15 @@ export class JobAgent implements DurableObject {
 
     tarefa.stage = entrada.stage;
     if (entrada.issue) tarefa.issue = entrada.issue;
-    if (entrada.failUntilAttempt > 0) tarefa.failUntilAttempt = entrada.failUntilAttempt;
+    tarefa.failUntilAttempt = entrada.failUntilAttempt;
     if (entrada.prompt) tarefa.prompt = entrada.prompt;
     if (entrada.fontes) tarefa.fontes = entrada.fontes;
     if (entrada.budgetMinutes) tarefa.budgetMinutes = entrada.budgetMinutes;
     if (entrada.budgetTokens) tarefa.budgetTokens = entrada.budgetTokens;
     if (entrada.budgetCost) tarefa.budgetCost = entrada.budgetCost;
     if (entrada.rodada !== undefined) tarefa.rodada = entrada.rodada;
+    // Entrega nova é um novo início: zera tentativas e estado de bloqueio.
+    tarefa.attempt = 0;
     tarefa.updatedAt = agora;
     await this.salvar(tarefa);
     return tarefa;

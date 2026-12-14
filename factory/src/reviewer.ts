@@ -384,7 +384,11 @@ export async function publicarRevisao(
       },
     }),
   });
-  if (!check.ok) throw new Error(`check agent/review: ${check.status}`);
+  if (!check.ok) {
+    // Token local pode não ter checks:write; o comentário leva o veredito.
+    if (check.status !== 403) throw new Error(`check agent/review: ${check.status}`);
+    log({ event: 'review.check_sem_permissao', status: check.status });
+  }
 
   const corpo = montarComentario(veredito, entrada.sha);
   const existentes = await fetch(

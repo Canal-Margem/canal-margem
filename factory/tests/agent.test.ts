@@ -610,6 +610,16 @@ describe('Durable Object da tarefa', () => {
     expect(final.state).toBe('concluida');
   });
 
+  it('recomeça o contador quando a tarefa é entregue de novo', async () => {
+    const { agente } = criarAgente();
+
+    await agente.fetch(pedidoTarefa({ ...tarefa, failUntilAttempt: 5 }));
+    const segunda = await agente.fetch(pedidoTarefa({ ...tarefa }));
+    const dados = (await segunda.json()) as { state?: string };
+
+    expect(dados.state).toBe('concluida');
+  });
+
   it('corrige na mesma branch sem abrir outro PR', async () => {
     const chamadas: Array<{ caminho: string; corpo: Record<string, unknown> }> = [];
     const sandbox = {

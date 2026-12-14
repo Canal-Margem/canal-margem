@@ -215,6 +215,7 @@ export class Sandbox extends DurableObject<Env> {
       // que pode passar de 5 min; aquece antes de qualquer comando cronometrado.
       const aquecimento = await this.exec(['true'], '/workspace', {}, TEMPO_INICIO_MS);
       this.registrar({ event: 'clone.aquecimento', exitCode: aquecimento.exitCode });
+      await this.garantirDns();
 
       // Restos de uma tentativa anterior (o timeout mata o shell, não os filhos)
       // impedem o clone no mesmo diretório; limpa e confirma que sumiu.
@@ -306,6 +307,8 @@ export class Sandbox extends DurableObject<Env> {
       props: { token: pedido.token },
     });
     await container.interceptOutboundHttps('opencode.ai', gateway);
+
+    await this.garantirDns();
 
     const modelo = pedido.modelo ?? MODELO_PADRAO;
     const config = montarConfigAgente(modelo, pedido.passos);
@@ -447,6 +450,8 @@ export class Sandbox extends DurableObject<Env> {
     });
     await container.interceptOutboundHttps('github.com', gateway);
 
+    await this.garantirDns();
+
     return this.exec(
       ['git', '-C', '/workspace/repo', 'push', 'origin', `HEAD:refs/heads/${pedido.branch}`],
       '/workspace',
@@ -490,6 +495,22 @@ export class Sandbox extends DurableObject<Env> {
 
     await container.setInactivityTimeout(TEMPO_INATIVIDADE_MS);
     await this.ctx.storage.setAlarm(Date.now() + TEMPO_HEARTBEAT_MS);
+  }
+
+  /**
+   * Em algumas redes o DNS UDP do container é bloqueado. Se github.com não
+   * resolver, força TCP (`use-vc`); quando já resolve, nada muda.
+   */
+  private async garantirDns(): Promise<void> {
+    await this.exec(
+      [
+        'bash',
+        '-lc',
+        'getent hosts github.com >/dev/null 2>&1 || printf "options use-vc\\n" >> /etc/resolv.conf',
+      ],
+      '/workspace',
+      {},
+    );
   }
 
   private async iniciar(): Promise<void> {
