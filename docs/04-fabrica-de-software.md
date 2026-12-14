@@ -153,7 +153,9 @@ agente está em [Plano da fábrica autônoma](05-plano-fabrica-autonoma.md), se�
 
 ### Modo local (2026-12-14)
 
-Enquanto o fluxo é validado, a fábrica roda na máquina do responsável: `pnpm fabrica:local` sobe o Worker da fábrica e o do sandbox (Docker) em um único `wrangler dev`, e `pnpm fabrica:tarefa --prompt "..."` dispara o ciclo do Implementador. O D1 é local (`.wrangler/state`) e não há webhook, cron nem deploy da fábrica. O site continua publicado na Cloudflare. Detalhes e o checklist de desligamento dos recursos externos estão em [Runbooks](07-runbooks.md).
+Enquanto o fluxo é validado, a fábrica roda na máquina do responsável: `pnpm fabrica:local` sobe o Worker da fábrica e o do sandbox (Docker) em um único `wrangler dev`, e `pnpm fabrica:tarefa --prompt "..."` dispara o ciclo do Implementador; `pnpm fabrica:paralela --tarefas <arquivo>` despacha várias com limite de concorrência e locks por área. O D1 é local (`.wrangler/state`) e não há webhook, cron nem deploy da fábrica. O site continua publicado na Cloudflare. Detalhes e o checklist de desligamento dos recursos externos estão em [Runbooks](07-runbooks.md).
+
+**TypeScript**: o site usa TypeScript 6 porque o `astro check` ainda não suporta o 7; a fábrica usa TypeScript 7 pelo alias `typescript-7`, chamado por caminho explícito nos scripts (`factory:check` e `check`).
 
 ### Rotas internas do sandbox
 
