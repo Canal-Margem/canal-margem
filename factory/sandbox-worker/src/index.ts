@@ -20,9 +20,11 @@ import {
 
 type Env = Record<string, unknown>;
 
-const TEMPO_INATIVIDADE_MS = 10 * 60 * 1000;
+const TEMPO_INATIVIDADE_MS = 30 * 60 * 1000;
+const TEMPO_HEARTBEAT_MS = 4 * 60 * 1000;
+const TEMPO_HEARTBEAT_MAX_MS = 40 * 60 * 1000;
 const TEMPO_COMANDO_MS = 2 * 60 * 1000;
-const TEMPO_INICIO_MS = 12 * 60 * 1000;
+const TEMPO_INICIO_MS = 20 * 60 * 1000;
 const TEMPO_CLONE_MS = 10 * 60 * 1000;
 const TEMPO_AGENTE_MS = 20 * 60 * 1000;
 const LIMITE_SAIDA = 200_000;
@@ -135,6 +137,10 @@ export class Sandbox extends DurableObject<Env> {
       });
       throw erro;
     });
+
+    // Heartbeat por alarme mantém a instância viva enquanto o comando roda,
+    // mesmo que o Durable Object reinicie no meio (o timeout não sobrevive).
+    await this.iniciarHeartbeat();
     let timer: ReturnType<typeof setTimeout> | undefined;
     const limite = new Promise<never>((_, rejeitar) => {
       timer = setTimeout(() => {
@@ -174,6 +180,7 @@ export class Sandbox extends DurableObject<Env> {
       throw erro;
     } finally {
       if (timer !== undefined) clearTimeout(timer);
+      await this.pararHeartbeat();
     }
   }
 
@@ -448,6 +455,43 @@ export class Sandbox extends DurableObject<Env> {
     );
   }
 
+  private heartbeats = 0;
+
+  private async iniciarHeartbeat(): Promise<void> {
+    this.heartbeats += 1;
+    // TTL: se o comando se perder, o alarme para em vez de manter a instância viva.
+    await this.ctx.storage.put('heartbeat', Date.now() + TEMPO_HEARTBEAT_MAX_MS);
+    await this.ctx.storage.setAlarm(Date.now() + TEMPO_HEARTBEAT_MS);
+  }
+
+  private async pararHeartbeat(): Promise<void> {
+    this.heartbeats = Math.max(0, this.heartbeats - 1);
+    if (this.heartbeats > 0) return;
+    await this.ctx.storage.delete('heartbeat');
+    await this.ctx.storage.deleteAlarm();
+  }
+
+  /**
+   * Heartbeat: reativa o timeout de inatividade e se reagenda enquanto houver
+   * comando rodando e o prazo máximo não tiver acabado.
+   */
+  async alarm(): Promise<void> {
+    const ate = await this.ctx.storage.get<number>('heartbeat');
+    if (!ate || Date.now() > ate) {
+      await this.ctx.storage.delete('heartbeat');
+      return;
+    }
+
+    const container = this.ctx.container;
+    if (!container?.running) {
+      await this.ctx.storage.delete('heartbeat');
+      return;
+    }
+
+    await container.setInactivityTimeout(TEMPO_INATIVIDADE_MS);
+    await this.ctx.storage.setAlarm(Date.now() + TEMPO_HEARTBEAT_MS);
+  }
+
   private async iniciar(): Promise<void> {
     const container = this.ctx.container;
     if (!container) throw new Error('container não configurado');
@@ -460,7 +504,7 @@ export class Sandbox extends DurableObject<Env> {
       if (!container.running) {
         container.start({
           image: container.images.base,
-          instance: 'lite',
+          instance: 'basic',
           enableInternet: true,
         });
       }
