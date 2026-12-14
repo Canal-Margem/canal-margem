@@ -6,7 +6,10 @@ RUN apt-get update \
   && corepack enable \
   && corepack prepare pnpm@11.22.0 --activate \
   && npm install --global --ignore-scripts opencode-linux-x64-baseline@1.19.6 \
-  && ln -s /usr/local/lib/node_modules/opencode-linux-x64-baseline/bin/opencode /usr/local/bin/opencode
+  && ln -s /usr/local/lib/node_modules/opencode-linux-x64-baseline/bin/opencode /usr/local/bin/opencode \
+  && npm cache clean --force \
+  && rm -rf /root/.npm /root/.cache/node /usr/local/lib/node_modules/npm \
+  && rm -f /usr/local/bin/npm /usr/local/bin/npx
 
 WORKDIR /workspace
 

@@ -22,7 +22,7 @@ type Env = Record<string, unknown>;
 
 const TEMPO_INATIVIDADE_MS = 10 * 60 * 1000;
 const TEMPO_COMANDO_MS = 2 * 60 * 1000;
-const TEMPO_INICIO_MS = 12 * 60 * 1000;
+const TEMPO_INICIO_MS = 20 * 60 * 1000;
 const TEMPO_CLONE_MS = 10 * 60 * 1000;
 const TEMPO_AGENTE_MS = 20 * 60 * 1000;
 const LIMITE_SAIDA = 200_000;
