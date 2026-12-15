@@ -23,6 +23,19 @@ pnpm fabrica:tarefa --prompt "Crie docs/exemplo.md com um parágrafo." --sem-val
 - O container local é Docker na sua máquina: não há start a frio da Cloudflare.
 - Ctrl+C no `fabrica:local` encerra a árvore inteira (grupo de processos).
 
+### DNS dos containers em rede restrita
+
+Se a rede bloquear DNS UDP de saída, o container do sandbox não resolve nomes. O reparo do sandbox tenta forçar TCP e, depois, um nameserver de fallback (`SANDBOX_DNS`). Para subir um encaminhador local no gateway do Docker, usando o `systemd-resolved` do host:
+
+```bash
+docker run -d --name margem-dns-local --network host \
+  -v "$PWD/scripts/dns-local.mjs:/dns.mjs:ro" node:22-alpine \
+  node /dns.mjs 172.17.0.1:53 127.0.0.53:53
+printf 'SANDBOX_DNS=172.17.0.1\n' > factory/sandbox-worker/.dev.vars
+```
+
+O `margem-dns-local` é descartável (`docker rm -f margem-dns-local`). Em rede normal, não defina `SANDBOX_DNS`: o sandbox resolve direto.
+
 ## Desligamento dos recursos externos (só depois de validar o local)
 
 Não desligue nada antes de validar o fluxo local e exportar o que precisa ser guardado. Ordem sugerida:

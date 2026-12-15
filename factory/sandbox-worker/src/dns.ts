@@ -20,31 +20,61 @@ const FORCAR_TCP = [
   '-lc',
   'grep -q use-vc /etc/resolv.conf || printf "options use-vc\\n" >> /etc/resolv.conf',
 ];
+const ENDERECO_VALIDO = /^[0-9a-fA-F.:]+$/;
+
+/**
+ * Comando que coloca um nameserver no topo do `resolv.conf`, sem duplicar.
+ *
+ * @param nameserver - Endereço do servidor DNS de fallback.
+ */
+export function comandoNameserver(nameserver: string): string[] {
+  return [
+    'bash',
+    '-lc',
+    [
+      `grep -q "^nameserver ${nameserver}$" /etc/resolv.conf && exit 0`,
+      'cp /etc/resolv.conf /tmp/resolv.fabrica',
+      `printf "nameserver ${nameserver}\\n" > /etc/resolv.conf`,
+      'cat /tmp/resolv.fabrica >> /etc/resolv.conf',
+    ].join('\n'),
+  ];
+}
 
 /**
  * Garante que `github.com` resolve dentro do container.
  *
- * Em redes que bloqueiam DNS UDP a resolução falha; nesse caso força TCP
- * (`use-vc`) no `resolv.conf` e confirma que a resolução passou a funcionar.
- * Quando já resolve, não altera nada. O comando de reparo é idempotente.
+ * Tenta, nesta ordem: forçar TCP (`use-vc`), útil quando só o DNS UDP é
+ * bloqueado; e usar o nameserver de fallback, para redes em que a porta 53
+ * externa é bloqueada mas há um encaminhador local. Cada tentativa só é
+ * aceita depois de uma nova sonda confirmar a resolução.
  *
  * @param executar - Executor de comandos do container.
- * @returns `ok` quando já resolvia; `reparado` quando o TCP foi forçado e validado.
+ * @param nameserverFallback - Servidor DNS alcançável pelo container, se houver.
+ * @returns `ok` quando já resolvia; o modo que reparou, quando precisou.
  */
-export async function garantirDns(executar: ExecutarDns): Promise<'ok' | 'reparado'> {
+export async function garantirDns(
+  executar: ExecutarDns,
+  nameserverFallback?: string,
+): Promise<'ok' | 'reparado' | 'fallback'> {
   const sonda = await executar(SONDA);
   if (sonda.exitCode === 0) return 'ok';
 
-  const reparo = await executar(FORCAR_TCP);
-  if (reparo.exitCode !== 0) {
-    throw new Error(`reparo de DNS falhou (exit ${reparo.exitCode})`);
+  const tcp = await executar(FORCAR_TCP);
+  if (tcp.exitCode === 0 && (await executar(SONDA)).exitCode === 0) return 'reparado';
+
+  if (nameserverFallback) {
+    if (!ENDERECO_VALIDO.test(nameserverFallback)) {
+      throw new Error(`nameserver de fallback inválido: ${nameserverFallback}`);
+    }
+
+    const escrito = await executar(comandoNameserver(nameserverFallback));
+    if (escrito.exitCode !== 0) {
+      throw new Error(
+        `não consegui configurar o nameserver ${nameserverFallback} (exit ${escrito.exitCode})`,
+      );
+    }
+    if ((await executar(SONDA)).exitCode === 0) return 'fallback';
   }
 
-  const confirmacao = await executar(SONDA);
-  if (confirmacao.exitCode !== 0) {
-    throw new Error(
-      `github.com continua sem resolver após forçar TCP (exit ${confirmacao.exitCode})`,
-    );
-  }
-  return 'reparado';
+  throw new Error('github.com continua sem resolver no container');
 }

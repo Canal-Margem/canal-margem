@@ -501,8 +501,9 @@ export class Sandbox extends DurableObject<Env> {
    * resolver, força TCP (`use-vc`) no `resolv.conf`; quando já resolve, nada muda.
    */
   private async prepararDns(): Promise<void> {
-    const resultado = await garantirDns((argv) => this.exec(argv, '/workspace', {}));
-    if (resultado === 'reparado') this.registrar({ event: 'dns.reparado' });
+    const nameserver = typeof this.env.SANDBOX_DNS === 'string' ? this.env.SANDBOX_DNS : undefined;
+    const resultado = await garantirDns((argv) => this.exec(argv, '/workspace', {}), nameserver);
+    if (resultado !== 'ok') this.registrar({ event: 'dns.reparado', modo: resultado });
   }
 
   private async iniciar(): Promise<void> {
