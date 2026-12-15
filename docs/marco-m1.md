@@ -1,6 +1,10 @@
 # Marco M1
 
-O Marco M1 é o primeiro card feito de ponta a ponta pela própria fábrica: um card pequeno, real e reversível que sai de uma ideia registrada e chega à `main` com evidência, sem revisão humana do código. O humano só observa e pode acionar `hold`.
+O Marco M1 é o primeiro card feito de ponta a ponta pela própria fábrica: um card pequeno, real e reversível que sai de uma ideia registrada e chega à `main` com evidência. A fábrica conduz o ciclo e a aprovação humana segue a política de risco vigente; o humano observa e pode acionar `hold`.
+
+## Escopo da issue #93
+
+Esta issue (#93) tem escopo exclusivamente documental: atualizar este documento em `docs/marco-m1.md`, sem mudanças de código.
 
 Ver o [Plano da fábrica autônoma](05-plano-fabrica-autonoma.md).
 
