@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Env } from '../src/env';
+import type { ExecutorModelo } from '../src/model';
 import {
   type ContextoPr,
   interpretarVeredito,
@@ -217,15 +218,15 @@ describe('revisarPullRequest', () => {
     const chamadas = mockFetch(
       roteador(false, [{ name: 'CI', status: 'in_progress', conclusion: null }]),
     );
+    const executar = vi.fn<ExecutorModelo['executar']>();
 
     await expect(
-      revisarPullRequest(
-        env,
-        { repo: 'Canal-Margem/canal-margem', pullRequest: 7, sha: 'sha1' },
-        executor(JSON.stringify(veredito)),
-      ),
+      revisarPullRequest(env, { repo: 'Canal-Margem/canal-margem', pullRequest: 7, sha: 'sha1' }, {
+        executar,
+      } as unknown as ExecutorModelo),
     ).rejects.toThrow('pendente');
 
+    expect(executar).not.toHaveBeenCalled();
     expect(
       chamadas.some((chamada) => chamada.metodo === 'POST' && chamada.url.endsWith('/check-runs')),
     ).toBe(false);

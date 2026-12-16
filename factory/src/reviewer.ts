@@ -17,6 +17,12 @@ const API_GITHUB = 'https://api.github.com';
 const MARCADOR = '<!-- fabrica-margem:revisao -->';
 const LIMITE_DIFF = 120_000;
 const LIMITE_CORPO = 8_000;
+const PREFIXO_CHECKS_FABRICA = 'agent/';
+
+/** Checks publicados pela própria fábrica não bloqueiam a espera pelo CI. */
+export function ehCheckDaFabrica(check: { name?: string }): boolean {
+  return (check.name ?? '').startsWith(PREFIXO_CHECKS_FABRICA);
+}
 
 export interface EntradaRevisao {
   repo: string;
@@ -150,11 +156,13 @@ export async function coletarContexto(env: Env, entrada: EntradaRevisao): Promis
     arquivos: pr.changed_files ?? arquivos.length,
     adicoes: pr.additions ?? 0,
     remocoes: pr.deletions ?? 0,
-    checks: (checks.check_runs ?? []).map((check) => ({
-      name: check.name ?? '?',
-      status: check.status ?? '?',
-      conclusion: check.conclusion ?? null,
-    })),
+    checks: (checks.check_runs ?? [])
+      .filter((check) => !ehCheckDaFabrica(check))
+      .map((check) => ({
+        name: check.name ?? '?',
+        status: check.status ?? '?',
+        conclusion: check.conclusion ?? null,
+      })),
     diff,
     truncado,
   };
@@ -172,7 +180,7 @@ export async function esperarChecks(env: Env, entrada: EntradaRevisao): Promise<
     `/repos/${owner}/${nome}/commits/${entrada.sha}/check-runs?per_page=100`,
   );
   const checks = (dados.check_runs ?? [])
-    .filter((check) => !(check.name ?? '').startsWith('agent/'))
+    .filter((check) => !ehCheckDaFabrica(check))
     .map((check) => ({
       name: check.name ?? '?',
       status: check.status ?? '?',

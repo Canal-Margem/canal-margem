@@ -41,7 +41,12 @@ function mockFetch(handler: (chamada: Chamada) => Response | undefined): Chamada
   return chamadas;
 }
 
-function roteador(arquivo: string) {
+function roteador(
+  arquivo: string,
+  checks: Array<{ name: string; status: string; conclusion: string | null }> = [
+    { name: 'CI', status: 'completed', conclusion: 'success' },
+  ],
+) {
   return (chamada: Chamada): Response | undefined => {
     if (chamada.url.includes('/pulls/7/files')) {
       return json([
@@ -61,7 +66,7 @@ function roteador(arquivo: string) {
       });
     }
     if (chamada.url.includes('/commits/sha1/check-runs')) {
-      return json({ check_runs: [{ name: 'CI', status: 'completed', conclusion: 'success' }] });
+      return json({ check_runs: checks });
     }
     if (chamada.url.includes('/contents/.opencode/skills/editorial-margem')) {
       return json({ content: btoa('Regras editoriais.'), encoding: 'base64' });
@@ -94,6 +99,21 @@ describe('revisor editorial', () => {
       (chamada) => chamada.metodo === 'POST' && chamada.url.endsWith('/check-runs'),
     );
     expect((check?.corpo as { name?: string } | undefined)?.name).toBe('agent/editorial');
+  });
+
+  it('espera o CI quando há check pendente', async () => {
+    mockFetch(
+      roteador('src/content/artigo.md', [{ name: 'CI', status: 'queued', conclusion: null }]),
+    );
+    const executar = vi.fn<ExecutorModelo['executar']>();
+
+    await expect(
+      revisarEditorial(env, { repo: 'Canal-Margem/canal-margem', pullRequest: 7, sha: 'sha1' }, {
+        executar,
+      } as unknown as ExecutorModelo),
+    ).rejects.toThrow('pendente');
+
+    expect(executar).not.toHaveBeenCalled();
   });
 
   it('chama o modelo com a skill pinada quando há markdown no diff', async () => {
