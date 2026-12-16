@@ -183,6 +183,7 @@ export default {
         sha?: string;
         prompt?: string;
         fontes?: unknown;
+        rodada?: number;
       };
       try {
         pedido = (await request.json()) as typeof pedido;
@@ -205,6 +206,7 @@ export default {
         ...(Array.isArray(pedido.fontes)
           ? { fontes: pedido.fontes.filter((fonte): fonte is string => typeof fonte === 'string') }
           : {}),
+        ...(typeof pedido.rodada === 'number' ? { rodada: pedido.rodada } : {}),
       });
       return json({ ok: true, despacho }, 202);
     }

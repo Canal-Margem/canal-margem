@@ -952,6 +952,25 @@ describe('rota de tarefa local', () => {
     expect(resposta.status).toBe(202);
     expect(jobs.chamadas[0]?.name).toContain('Canal-Margem/canal-margem#7@abc');
   });
+
+  it('repassa a rodada ao Durable Object', async () => {
+    const { banco } = bancoFalso();
+    const jobs = jobsFalso();
+    const resposta = await despachar(
+      banco,
+      { STATUS_TOKEN: 'x', JOBS: jobs.namespace },
+      { repo: 'Canal-Margem/canal-margem', stage: 'implement', issue: 93, sha: 'abc', rodada: 1 },
+      { authorization: 'Bearer x' },
+    );
+
+    expect(resposta.status).toBe(202);
+    expect(jobs.chamadas[0]?.name).toContain('Canal-Margem/canal-margem#issue-93-implement@abc');
+    const corpo = JSON.parse(String(jobs.chamadas[0]?.init?.body)) as Record<string, unknown>;
+    expect(corpo).toMatchObject({
+      rodada: 1,
+      id: 'Canal-Margem/canal-margem#issue-93-implement@abc',
+    });
+  });
 });
 
 describe('webhook do GitHub', () => {
