@@ -6,7 +6,7 @@ import {
   CONTROLE_TRIAGEM,
   lerControle,
 } from './controls';
-import { cancelarAutoMerge, marcarHold } from './entrega';
+import { cancelarAutoMerge, invalidarAutoMerge, marcarHold } from './entrega';
 import type { Env } from './env';
 import { hexParaBytes, json } from './http';
 import { notificarJobEnfileirado } from './notify';
@@ -126,6 +126,40 @@ export async function tratarWebhookGithub(
     }
 
     const branchDoPr = payload.pull_request?.head?.ref ?? '';
+    const shaDoPr = payload.pull_request?.head?.sha ?? '';
+
+    if (
+      (acao === 'labeled' || acao === 'unlabeled') &&
+      payload.label?.name === 'hold' &&
+      payload.pull_request?.node_id &&
+      branchDoPr.startsWith('fabrica/')
+    ) {
+      if (acao === 'labeled') {
+        const invalido = await invalidarAutoMerge(env, {
+          repo: payload.repository?.full_name ?? '',
+          nodeId: payload.pull_request.node_id,
+          sha: shaDoPr,
+          motivo: 'hold adicionado',
+        });
+        if (!invalido.ok) {
+          log({ event: 'auto_merge.invalidacao_falhou', pr: numero, erro: invalido.erro });
+        }
+      } else {
+        // Retirar o hold deve reavaliar a Entrega, não ficar parado.
+        await despacharTarefa(
+          env,
+          {
+            repo: payload.repository?.full_name ?? 'desconhecido',
+            pullRequest: numero,
+            sha: shaDoPr,
+            stage: 'deliver',
+          },
+          { duravel: true },
+        );
+      }
+      return json({ ok: true, hold: acao });
+    }
+
     if (
       acao === 'synchronize' &&
       payload.pull_request?.node_id &&

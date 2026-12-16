@@ -5,7 +5,10 @@ import { bancoFalso } from './helpers/fakes';
 
 afterEach(() => vi.unstubAllGlobals());
 
-const env = { GITHUB_TOKEN: 'ghp_x', DB: bancoFalso().banco } as unknown as Env;
+const env = {
+  GITHUB_TOKEN: 'ghp_x',
+  DB: bancoFalso({ controles: new Map([['auto_merge_nativo', 'on']]) }).banco,
+} as unknown as Env;
 
 interface Chamada {
   metodo: string;
@@ -24,6 +27,7 @@ interface OpcoesMock {
   enableErro?: string;
   cancelErro?: string;
   prDepois?: Record<string, unknown>;
+  gateExistente?: boolean;
 }
 
 function mockFetch(
@@ -57,13 +61,18 @@ function mockFetch(
           },
         });
       }
+      if (texto.endsWith('/pulls/7/merge')) return json({ merged: true, message: 'ok' });
       if (texto.includes('/pulls/7')) {
         leiturasDoPr += 1;
         return json(leiturasDoPr === 1 || !opcoes.prDepois ? pr : opcoes.prDepois);
       }
-      if (texto.includes('/check-runs?check_name=agent/delivery')) return json({ check_runs: [] });
+      if (texto.includes('/check-runs?check_name=agent/delivery')) {
+        return json({
+          check_runs: opcoes.gateExistente ? [{ id: 9, name: 'agent/delivery' }] : [],
+        });
+      }
       if (texto.includes('/check-runs') && init?.method === 'POST') return json({ id: 5 }, 201);
-      if (texto.includes('/check-runs') && init?.method === 'PATCH') return json({ id: 5 });
+      if (texto.includes('/check-runs') && init?.method === 'PATCH') return json({ id: 9 });
       if (texto.includes('/check-runs')) return json({ check_runs: checks });
       if (texto.includes('/comments') && (!init?.method || init.method === 'GET')) return json([]);
       if (texto.includes('/comments')) return json({ id: 1 }, 201);
@@ -150,7 +159,12 @@ describe('gestor de entrega', () => {
   it('habilita auto-merge de risk:high no modo 2', async () => {
     const envModo = {
       GITHUB_TOKEN: 'ghp_x',
-      DB: bancoFalso({ controles: new Map([['modo_autonomia', '2']]) }).banco,
+      DB: bancoFalso({
+        controles: new Map([
+          ['modo_autonomia', '2'],
+          ['auto_merge_nativo', 'on'],
+        ]),
+      }).banco,
     } as unknown as Env;
     const chamadas = mockFetch(prAberto(['risk:high']), [
       { name: 'CI', status: 'completed', conclusion: 'success' },
@@ -368,5 +382,50 @@ describe('gestor de entrega', () => {
 
     expect(resultado.decisao).toBe('aguardar_ci');
     expect(resultado.motivo).toContain('checks');
+  });
+
+  it('atualiza o gate existente em vez de criar outro', async () => {
+    const chamadas = mockFetch(
+      prAberto(['risk:low']),
+      [
+        { name: 'CI', status: 'completed', conclusion: 'success' },
+        { name: 'agent/review', status: 'completed', conclusion: 'success' },
+        { name: 'agent/editorial', status: 'completed', conclusion: 'success' },
+      ],
+      { gateExistente: true },
+    );
+
+    const resultado = await gerirEntrega(env, {
+      repo: 'Canal-Margem/canal-margem',
+      pullRequest: 7,
+      sha: 'sha1',
+    });
+
+    expect(resultado.decisao).toBe('auto_merge_habilitado');
+    expect(
+      chamadas.some(
+        (chamada) => chamada.metodo === 'PATCH' && chamada.url.endsWith('/check-runs/9'),
+      ),
+    ).toBe(true);
+  });
+
+  it('mantém o merge direto com SHA quando o auto-merge nativo está desligado', async () => {
+    const envDireto = { GITHUB_TOKEN: 'ghp_x', DB: bancoFalso().banco } as unknown as Env;
+    const chamadas = mockFetch(prAberto(['risk:low']), [
+      { name: 'CI', status: 'completed', conclusion: 'success' },
+      { name: 'agent/review', status: 'completed', conclusion: 'success' },
+      { name: 'agent/editorial', status: 'completed', conclusion: 'success' },
+    ]);
+
+    const resultado = await gerirEntrega(envDireto, {
+      repo: 'Canal-Margem/canal-margem',
+      pullRequest: 7,
+      sha: 'sha1',
+    });
+
+    expect(resultado.decisao).toBe('mergeado');
+    const merge = chamadas.find((chamada) => chamada.url.endsWith('/pulls/7/merge'));
+    expect(merge?.metodo).toBe('PUT');
+    expect(merge?.corpo).toContain('"sha":"sha1"');
   });
 });

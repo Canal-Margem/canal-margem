@@ -1183,6 +1183,71 @@ describe('webhook do GitHub', () => {
     expect(String(hold?.init?.body)).toContain('hold');
   });
 
+  it('invalida a entrega quando hold é adicionado', async () => {
+    const { banco } = bancoFalso();
+    const jobs = jobsFalso();
+    const chamadas: Array<{ url: string; init?: RequestInit }> = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+        const texto = String(url);
+        chamadas.push({ url: texto, init });
+        if (texto.endsWith('/graphql')) {
+          return new Response(
+            JSON.stringify({
+              data: { disablePullRequestAutoMerge: { pullRequest: { number: 12 } } },
+            }),
+            { headers: { 'content-type': 'application/json' } },
+          );
+        }
+        if (texto.includes('/check-runs?check_name=')) {
+          return new Response(JSON.stringify({ check_runs: [] }), {
+            headers: { 'content-type': 'application/json' },
+          });
+        }
+        if (texto.endsWith('/check-runs')) {
+          return new Response(JSON.stringify({ id: 1 }), {
+            status: 201,
+            headers: { 'content-type': 'application/json' },
+          });
+        }
+        return new Response('[]', { headers: { 'content-type': 'application/json' } });
+      }),
+    );
+
+    const corpo = JSON.stringify({
+      action: 'labeled',
+      label: { name: 'hold' },
+      repository: { full_name: 'Canal-Margem/canal-margem' },
+      pull_request: {
+        node_id: 'PR_node_12',
+        number: 12,
+        head: { sha: 'def456', ref: 'fabrica/teste' },
+      },
+    });
+    await worker.fetch(
+      pedido('/github', {
+        method: 'POST',
+        body: corpo,
+        headers: {
+          'x-github-event': 'pull_request',
+          'x-github-delivery': 'delivery-hold-1',
+          'x-hub-signature-256': await assinarGithub(segredo, corpo),
+        },
+      }),
+      ambiente(banco, {
+        GITHUB_WEBHOOK_SECRET: segredo,
+        JOBS: jobs.namespace,
+        GITHUB_TOKEN: 'x',
+      }),
+    );
+
+    const gate = chamadas.find(
+      (chamada) => chamada.url.endsWith('/check-runs') && chamada.init?.method === 'POST',
+    );
+    expect(JSON.parse(String(gate?.init?.body))).toMatchObject({ conclusion: 'failure' });
+  });
+
   afterEach(() => vi.unstubAllGlobals());
 
   it('dispara a implementação quando a issue recebe a label', async () => {

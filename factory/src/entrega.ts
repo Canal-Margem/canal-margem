@@ -1,4 +1,5 @@
 import { decidirAcao } from './autonomia';
+import { lerControle } from './controls';
 import type { Env } from './env';
 import { tokenGithub } from './github-auth';
 import { auditar, log } from './observability';
@@ -37,6 +38,7 @@ mutation DesabilitarAutoMerge($id: ID!) {
 
 export type DecisaoEntrega =
   | 'auto_merge_habilitado'
+  | 'mergeado'
   | 'ja_mergeado'
   | 'aguardar_ci'
   | 'aguardar_humano'
@@ -240,9 +242,30 @@ async function publicarGate(
   if (!resposta.ok) throw new Error(`check ${CHECK_ENTREGA}: ${resposta.status}`);
 }
 
+/** Invalida a Entrega de um PR: cancela auto-merge e reprova o gate do SHA. */
+export async function invalidarAutoMerge(
+  env: Env,
+  entrada: { repo: string; nodeId: string; sha: string; motivo: string },
+): Promise<{ ok: boolean; erro?: string }> {
+  const token = await tokenGithub(env);
+  if (!token) return { ok: false, erro: 'sem token do GitHub' };
+
+  const cancelamento = await desabilitarAutoMerge(token, entrada.nodeId);
+  if (!cancelamento.ok) return cancelamento;
+
+  try {
+    await publicarGate(token, entrada.repo, entrada.sha, 'failure', entrada.motivo);
+  } catch (erro) {
+    return { ok: false, erro: erro instanceof Error ? erro.message : String(erro) };
+  }
+  return { ok: true };
+}
+
 export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<ResultadoEntrega> {
   const token = await tokenGithub(env);
   if (!token) throw new Error('sem token do GitHub');
+  // O auto-merge nativo só é armado depois do ruleset exigir o gate.
+  const autoMerge = (await lerControle(env, 'auto_merge_nativo')) === 'on';
 
   const pr = await apiGithub<RespostaPr>(
     token,
@@ -286,6 +309,8 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
    * não-aprovado no SHA (o obrigatório do ruleset impede o merge).
    */
   const encerrar = async (decisao: DecisaoEntrega, motivo: string): Promise<ResultadoEntrega> => {
+    if (!autoMerge) return { decisao, motivo, risco, checks };
+
     const problemas: string[] = [];
 
     if (pr.node_id) {
@@ -374,8 +399,46 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
     return encerrar('aguardar_humano', 'PR com conflito');
   }
 
+  if (!autoMerge) {
+    const resposta = await fetch(
+      `${API_GITHUB}/repos/${entrada.repo}/pulls/${entrada.pullRequest}/merge`,
+      {
+        method: 'PUT',
+        headers: {
+          authorization: `Bearer ${token}`,
+          accept: 'application/vnd.github+json',
+          'content-type': 'application/json',
+          'user-agent': 'canal-margem-fabrica',
+        },
+        body: JSON.stringify({ merge_method: 'squash', sha }),
+      },
+    );
+    const corpo = (await resposta.json().catch(() => ({}))) as {
+      message?: string;
+      merged?: boolean;
+    };
+
+    if (resposta.ok && corpo.merged) {
+      await auditar(env, {
+        actor: 'gestor-entrega',
+        action: 'entrega.mergeada',
+        target: `${entrada.repo}#${entrada.pullRequest}@${sha}`,
+        detail: risco,
+      });
+      log({ event: 'entrega.mergeada', pr: entrada.pullRequest, risco });
+      return { decisao: 'mergeado', motivo: 'merge squash executado', risco, checks };
+    }
+
+    return {
+      decisao: resposta.status === 405 || resposta.status === 409 ? 'aguardar_ci' : 'bloqueado',
+      motivo: `merge recusado (${resposta.status}): ${corpo.message ?? 'sem detalhe'}`,
+      risco,
+      checks,
+    };
+  }
+
   if (!pr.node_id) {
-    return { decisao: 'bloqueado', motivo: 'PR sem node_id para auto-merge', risco, checks };
+    return encerrar('bloqueado', 'PR sem node_id para auto-merge');
   }
 
   // Evita habilitar quando o head já mudou; a garantia de SHA é o gate
@@ -412,6 +475,14 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
       }
       return { decisao: transitorio ? 'aguardar_ci' : 'bloqueado', motivo, risco, checks };
     }
+  }
+
+  const depois = await apiGithub<RespostaPr>(
+    token,
+    `/repos/${entrada.repo}/pulls/${entrada.pullRequest}`,
+  );
+  if ((depois.head?.sha ?? sha) !== sha) {
+    return encerrar('aguardar_ci', 'PR mudou após habilitar o auto-merge');
   }
 
   try {
