@@ -37,10 +37,13 @@ gh api repos/Canal-Margem/canal-margem/rulesets/28819958 \
 
 Ordem de rollout:
 
-1. Ligue o controle (o gate passa a ser publicado pela Entrega):
+1. Confirme e habilite o auto-merge nativo do repositório **antes** de ligar o controle ou aplicar o ruleset:
+   `gh api repos/Canal-Margem/canal-margem --jq .allow_auto_merge`
+   Se responder `false`: `gh api -X PATCH repos/Canal-Margem/canal-margem -f allow_auto_merge=true`.
+2. Aplique a migração `0006_auto_merge.sql` no D1 (`npx wrangler d1 migrations apply canal-margem-fabrica --remote --config factory/wrangler.jsonc`) e ligue o controle (o gate passa a ser publicado pela Entrega):
    `npx wrangler d1 execute canal-margem-fabrica --remote --config factory/wrangler.jsonc --command "UPDATE controls SET value='on', updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'), updated_by='acauhi' WHERE name='auto_merge_nativo'"`
-2. Aplique o ruleset com o `PUT` acima.
-3. Confirme que um PR recebe o check `agent/delivery` e que `allow_auto_merge` está habilitado no repositório (`gh api repos/Canal-Margem/canal-margem --jq .allow_auto_merge`).
+3. Aplique o ruleset com o `PUT` acima.
+4. Confirme que um PR recebe o check `agent/delivery` e que `allow_auto_merge` continua habilitado (`gh api repos/Canal-Margem/canal-margem --jq .allow_auto_merge`).
 
 Nunca aplique o ruleset com o controle desligado: o gate não seria publicado e todo PR ficaria preso. Depois de aplicado, todo PR (inclusive humano) precisa do gate aprovado pela Entrega para mergear; não há `bypass_actors` configurado (`bypass_actors: []`), então uma emergência exige um admin editar ou desativar o ruleset. PRs humanos precisam de label `risk:*` e revisões de agente aprovadas para receber o gate.
 

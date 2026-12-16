@@ -25,6 +25,7 @@ function json(dados: unknown, status = 200): Response {
 
 interface OpcoesMock {
   enableErro?: string;
+  enableErroUmaVez?: string;
   cancelErro?: string;
   prDepois?: Record<string, unknown>;
   gateExistente?: boolean;
@@ -37,6 +38,7 @@ function mockFetch(
 ): Chamada[] {
   const chamadas: Chamada[] = [];
   let leiturasDoPr = 0;
+  let tentativasEnable = 0;
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
@@ -53,6 +55,10 @@ function mockFetch(
           return json({ data: { disablePullRequestAutoMerge: { pullRequest: { number: 7 } } } });
         }
         if (opcoes.enableErro) return json({ errors: [{ message: opcoes.enableErro }] });
+        tentativasEnable += 1;
+        if (opcoes.enableErroUmaVez && tentativasEnable === 1) {
+          return json({ errors: [{ message: opcoes.enableErroUmaVez }] });
+        }
         return json({
           data: {
             enablePullRequestAutoMerge: {
@@ -303,9 +309,9 @@ describe('gestor de entrega', () => {
     expect(JSON.parse(gate?.corpo ?? '{}')).toMatchObject({ conclusion: 'failure' });
   });
 
-  it('trata auto-merge já habilitado como idempotente', async () => {
-    mockFetch(
-      prAberto(['risk:low']),
+  it('trata auto-merge já habilitado em SQUASH como idempotente', async () => {
+    const chamadas = mockFetch(
+      prAberto(['risk:low'], { auto_merge: { merge_method: 'squash' } }),
       [
         { name: 'CI', status: 'completed', conclusion: 'success' },
         { name: 'agent/review', status: 'completed', conclusion: 'success' },
@@ -321,6 +327,56 @@ describe('gestor de entrega', () => {
     });
 
     expect(resultado.decisao).toBe('auto_merge_habilitado');
+    expect(mutationGraphql(chamadas, 'disablePullRequestAutoMerge')).toBe(false);
+  });
+
+  it('cancela e rearma em SQUASH quando o auto-merge já está em outro método', async () => {
+    const chamadas = mockFetch(
+      prAberto(['risk:low'], { auto_merge: { merge_method: 'merge' } }),
+      [
+        { name: 'CI', status: 'completed', conclusion: 'success' },
+        { name: 'agent/review', status: 'completed', conclusion: 'success' },
+        { name: 'agent/editorial', status: 'completed', conclusion: 'success' },
+      ],
+      { enableErroUmaVez: 'Pull request is already in auto-merge' },
+    );
+
+    const resultado = await gerirEntrega(env, {
+      repo: 'Canal-Margem/canal-margem',
+      pullRequest: 7,
+      sha: 'sha1',
+    });
+
+    expect(resultado.decisao).toBe('auto_merge_habilitado');
+    expect(mutationGraphql(chamadas, 'disablePullRequestAutoMerge')).toBe(true);
+    expect(
+      chamadas.filter(
+        (chamada) =>
+          chamada.url.endsWith('/graphql') &&
+          (chamada.corpo ?? '').includes('enablePullRequestAutoMerge'),
+      ),
+    ).toHaveLength(2);
+  });
+
+  it('não aprova o gate se não conseguir cancelar auto-merge em método errado', async () => {
+    mockFetch(
+      prAberto(['risk:low'], { auto_merge: { merge_method: 'merge' } }),
+      [
+        { name: 'CI', status: 'completed', conclusion: 'success' },
+        { name: 'agent/review', status: 'completed', conclusion: 'success' },
+        { name: 'agent/editorial', status: 'completed', conclusion: 'success' },
+      ],
+      { enableErro: 'Pull request is already in auto-merge', cancelErro: 'boom' },
+    );
+
+    const resultado = await gerirEntrega(env, {
+      repo: 'Canal-Margem/canal-margem',
+      pullRequest: 7,
+      sha: 'sha1',
+    });
+
+    expect(resultado.decisao).toBe('bloqueado');
+    expect(resultado.motivo).toContain('merge');
   });
 
   it('cancela o auto-merge quando há hold', async () => {
@@ -376,6 +432,29 @@ describe('gestor de entrega', () => {
     });
 
     expect(resultado.decisao).toBe('aguardar_ci');
+  });
+
+  it('reagenda em falha de rede do fetch e em 429', async () => {
+    for (const mensagem of ['fetch failed', 'graphql 429: too many requests']) {
+      mockFetch(
+        prAberto(['risk:low']),
+        [
+          { name: 'CI', status: 'completed', conclusion: 'success' },
+          { name: 'agent/review', status: 'completed', conclusion: 'success' },
+          { name: 'agent/editorial', status: 'completed', conclusion: 'success' },
+        ],
+        { enableErro: mensagem },
+      );
+
+      const resultado = await gerirEntrega(env, {
+        repo: 'Canal-Margem/canal-margem',
+        pullRequest: 7,
+        sha: 'sha1',
+      });
+
+      expect(resultado.decisao).toBe('aguardar_ci');
+      expect(resultado.motivo).toContain('temporariamente');
+    }
   });
 
   it('não mergeia sem as revisões obrigatórias', async () => {

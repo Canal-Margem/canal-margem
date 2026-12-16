@@ -64,7 +64,12 @@ interface RespostaPr {
   mergeable?: boolean | null;
   labels?: Array<{ name?: string }>;
   head?: { sha?: string };
+  auto_merge?: { merge_method?: string } | null;
 }
+
+/** Falha transitória do GraphQL/REST: vale reagendar em vez de bloquear. */
+const ERRO_TRANSITORIO =
+  /rate limit|\b429\b|graphql 5\d\d|timeout|timed out|temporar|fetch failed|econnreset|econnrefused|etimedout|enotfound|network|socket hang up/i;
 
 interface CheckBruto {
   name?: string;
@@ -443,6 +448,7 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
   if (!pr.node_id) {
     return encerrar('bloqueado', 'PR sem node_id para auto-merge');
   }
+  const nodeId = pr.node_id;
 
   // Evita habilitar quando o head já mudou; a garantia de SHA é o gate
   // publicado abaixo, que é por commit.
@@ -454,30 +460,65 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
     return encerrar('aguardar_ci', 'PR mudou durante a avaliação');
   }
 
-  try {
-    await habilitarAutoMerge(token, pr.node_id);
-  } catch (erro) {
-    const mensagem = erro instanceof Error ? erro.message : String(erro);
-    if (!/already (?:in auto[- ]merge|enabled)/i.test(mensagem)) {
-      const transitorio = /rate limit|graphql 5\d\d|timeout|temporar/i.test(mensagem);
-      const motivo = transitorio
-        ? `auto-merge temporariamente indisponível: ${mensagem}`
-        : `auto-merge recusado: ${mensagem}`;
+  /** Falha ao habilitar: publica gate `failure` sem cancelar (o auto-merge não está armado). */
+  const falharHabilitacao = async (mensagem: string): Promise<ResultadoEntrega> => {
+    const transitorio = ERRO_TRANSITORIO.test(mensagem);
+    const motivo = transitorio
+      ? `auto-merge temporariamente indisponível: ${mensagem}`
+      : `auto-merge recusado: ${mensagem}`;
 
-      try {
-        await publicarGate(token, entrada.repo, sha, 'failure', motivo);
-      } catch (falhaGate) {
-        return {
-          decisao: 'bloqueado',
-          motivo: `${motivo}; falha ao publicar gate: ${
-            falhaGate instanceof Error ? falhaGate.message : String(falhaGate)
-          }`,
-          risco,
-          checks,
-        };
-      }
-      return { decisao: transitorio ? 'aguardar_ci' : 'bloqueado', motivo, risco, checks };
+    try {
+      await publicarGate(token, entrada.repo, sha, 'failure', motivo);
+    } catch (falhaGate) {
+      return {
+        decisao: 'bloqueado',
+        motivo: `${motivo}; falha ao publicar gate: ${
+          falhaGate instanceof Error ? falhaGate.message : String(falhaGate)
+        }`,
+        risco,
+        checks,
+      };
     }
+    return { decisao: transitorio ? 'aguardar_ci' : 'bloqueado', motivo, risco, checks };
+  };
+
+  // Habilita com SQUASH. Se o GitHub disser que já está armado, confirma o
+  // método; método diferente é cancelado e rearmado em SQUASH antes do gate.
+  let armado = false;
+  for (let tentativa = 0; tentativa < 2 && !armado; tentativa += 1) {
+    try {
+      await habilitarAutoMerge(token, nodeId);
+      armado = true;
+    } catch (erro) {
+      const mensagem = erro instanceof Error ? erro.message : String(erro);
+      if (!/already (?:in auto[- ]merge|enabled)/i.test(mensagem)) {
+        return falharHabilitacao(mensagem);
+      }
+
+      const estado = await apiGithub<RespostaPr>(
+        token,
+        `/repos/${entrada.repo}/pulls/${entrada.pullRequest}`,
+      );
+      if (estado.auto_merge?.merge_method === 'squash') {
+        armado = true;
+        break;
+      }
+
+      const metodo = estado.auto_merge?.merge_method ?? 'desconhecido';
+      const cancelamento = await desabilitarAutoMerge(token, nodeId);
+      if (!cancelamento.ok) {
+        return encerrar(
+          'bloqueado',
+          `auto-merge armado em ${metodo} e falha ao cancelar: ${cancelamento.erro}`,
+        );
+      }
+      if (tentativa === 1) {
+        return encerrar('bloqueado', `auto-merge não confirma SQUASH após rearmar (${metodo})`);
+      }
+    }
+  }
+  if (!armado) {
+    return encerrar('bloqueado', 'não foi possível confirmar o auto-merge em SQUASH');
   }
 
   const depois = await apiGithub<RespostaPr>(
