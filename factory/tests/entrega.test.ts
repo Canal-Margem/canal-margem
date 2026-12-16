@@ -22,7 +22,7 @@ function json(dados: unknown, status = 200): Response {
 function mockFetch(
   pr: Record<string, unknown>,
   checks: Array<Record<string, unknown>>,
-  mergeStatus = 200,
+  graphqlErro?: string,
 ): Chamada[] {
   const chamadas: Chamada[] = [];
   vi.stubGlobal(
@@ -30,10 +30,19 @@ function mockFetch(
     vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
       const texto = String(url);
       chamadas.push({ metodo: init?.method ?? 'GET', url: texto });
-      if (texto.endsWith('/pulls/7/merge')) {
-        return mergeStatus === 200
-          ? json({ merged: true, message: 'Pull Request successfully merged' })
-          : json({ merged: false, message: 'Pull Request is not mergeable' }, mergeStatus);
+      if (texto.endsWith('/graphql')) {
+        const corpo = JSON.parse(String(init?.body ?? '{}')) as { query?: string };
+        if (corpo.query?.includes('disablePullRequestAutoMerge')) {
+          return json({ data: { disablePullRequestAutoMerge: { pullRequest: { number: 7 } } } });
+        }
+        if (graphqlErro) return json({ errors: [{ message: graphqlErro }] });
+        return json({
+          data: {
+            enablePullRequestAutoMerge: {
+              pullRequest: { number: 7, autoMergeRequest: { enabledAt: 'agora' } },
+            },
+          },
+        });
       }
       if (texto.includes('/pulls/7')) return json(pr);
       if (texto.includes('/check-runs')) return json({ check_runs: checks });
@@ -46,6 +55,7 @@ function mockFetch(
 }
 
 const prAberto = (labels: string[], extra: Record<string, unknown> = {}) => ({
+  node_id: 'PR_node_7',
   state: 'open',
   merged: false,
   mergeable: true,
@@ -55,7 +65,7 @@ const prAberto = (labels: string[], extra: Record<string, unknown> = {}) => ({
 });
 
 describe('gestor de entrega', () => {
-  it('faz merge squash de risk:low com checks verdes', async () => {
+  it('habilita auto-merge de risk:low com checks verdes', async () => {
     const chamadas = mockFetch(prAberto(['risk:low']), [
       { name: 'CI', status: 'completed', conclusion: 'success' },
       { name: 'agent/review', status: 'completed', conclusion: 'success' },
@@ -68,9 +78,9 @@ describe('gestor de entrega', () => {
       sha: 'sha1',
     });
 
-    expect(resultado.decisao).toBe('mergeado');
-    const merge = chamadas.find((chamada) => chamada.url.endsWith('/pulls/7/merge'));
-    expect(merge?.metodo).toBe('PUT');
+    expect(resultado.decisao).toBe('auto_merge_habilitado');
+    const graphql = chamadas.find((chamada) => chamada.url.endsWith('/graphql'));
+    expect(graphql?.metodo).toBe('POST');
   });
 
   it('não mergeia risk:high e comenta o motivo', async () => {
@@ -87,7 +97,7 @@ describe('gestor de entrega', () => {
     });
 
     expect(resultado.decisao).toBe('aguardar_humano');
-    expect(chamadas.some((chamada) => chamada.url.endsWith('/pulls/7/merge'))).toBe(false);
+    expect(chamadas.some((chamada) => chamada.url.endsWith('/graphql'))).toBe(false);
     expect(
       chamadas.some((chamada) => chamada.metodo === 'POST' && chamada.url.includes('/comments')),
     ).toBe(true);
@@ -106,7 +116,7 @@ describe('gestor de entrega', () => {
     expect(resultado.motivo).toContain('CI');
   });
 
-  it('mergeia risk:high no modo 2', async () => {
+  it('habilita auto-merge de risk:high no modo 2', async () => {
     const envModo = {
       GITHUB_TOKEN: 'ghp_x',
       DB: bancoFalso({ controles: new Map([['modo_autonomia', '2']]) }).banco,
@@ -123,8 +133,8 @@ describe('gestor de entrega', () => {
       sha: 'sha1',
     });
 
-    expect(resultado.decisao).toBe('mergeado');
-    expect(chamadas.some((chamada) => chamada.url.endsWith('/pulls/7/merge'))).toBe(true);
+    expect(resultado.decisao).toBe('auto_merge_habilitado');
+    expect(chamadas.some((chamada) => chamada.url.endsWith('/graphql'))).toBe(true);
   });
 
   it('espera quando há check pendente', async () => {
@@ -151,7 +161,7 @@ describe('gestor de entrega', () => {
     expect(resultado.decisao).toBe('ja_mergeado');
   });
 
-  it('reagenda quando o GitHub diz que o PR ainda não é mergeável', async () => {
+  it('bloqueia quando o GraphQL recusa o auto-merge', async () => {
     mockFetch(
       prAberto(['risk:low']),
       [
@@ -159,7 +169,7 @@ describe('gestor de entrega', () => {
         { name: 'agent/review', status: 'completed', conclusion: 'success' },
         { name: 'agent/editorial', status: 'completed', conclusion: 'success' },
       ],
-      405,
+      'Pull request is not mergeable',
     );
 
     const resultado = await gerirEntrega(env, {
@@ -168,7 +178,46 @@ describe('gestor de entrega', () => {
       sha: 'sha1',
     });
 
-    expect(resultado.decisao).toBe('aguardar_ci');
+    expect(resultado.decisao).toBe('bloqueado');
+  });
+
+  it('trata auto-merge já habilitado como idempotente', async () => {
+    mockFetch(
+      prAberto(['risk:low']),
+      [
+        { name: 'CI', status: 'completed', conclusion: 'success' },
+        { name: 'agent/review', status: 'completed', conclusion: 'success' },
+        { name: 'agent/editorial', status: 'completed', conclusion: 'success' },
+      ],
+      'Pull request is already in auto-merge',
+    );
+
+    const resultado = await gerirEntrega(env, {
+      repo: 'Canal-Margem/canal-margem',
+      pullRequest: 7,
+      sha: 'sha1',
+    });
+
+    expect(resultado.decisao).toBe('auto_merge_habilitado');
+  });
+
+  it('cancela o auto-merge quando há hold', async () => {
+    const chamadas = mockFetch(prAberto(['risk:low', 'hold']), [
+      { name: 'CI', status: 'completed', conclusion: 'success' },
+      { name: 'agent/review', status: 'completed', conclusion: 'success' },
+      { name: 'agent/editorial', status: 'completed', conclusion: 'success' },
+    ]);
+
+    const resultado = await gerirEntrega(env, {
+      repo: 'Canal-Margem/canal-margem',
+      pullRequest: 7,
+      sha: 'sha1',
+    });
+
+    expect(resultado.decisao).toBe('aguardar_humano');
+    expect(resultado.motivo).toBe('hold ativo');
+    const graphql = chamadas.find((chamada) => chamada.url.endsWith('/graphql'));
+    expect(graphql).toBeDefined();
   });
 
   it('não mergeia sem as revisões obrigatórias', async () => {
@@ -184,7 +233,7 @@ describe('gestor de entrega', () => {
 
     expect(resultado.decisao).toBe('aguardar_humano');
     expect(resultado.motivo).toContain('agent/review');
-    expect(chamadas.some((chamada) => chamada.url.endsWith('/pulls/7/merge'))).toBe(false);
+    expect(chamadas.some((chamada) => chamada.url.endsWith('/graphql'))).toBe(false);
   });
 
   it('escala com labels de risco conflitantes', async () => {

@@ -8,18 +8,34 @@ import { apiGithub } from './reviewer';
 /**
  * Gestor de Entrega da fábrica.
  *
- * Executa a política de merge: só mergeia `risk:low`/`risk:medium` com checks
- * verdes, revisão aprovada e PR mergeável. `risk:high`, check vermelho,
- * revisão pendente ou conflito escalam para humano com motivo. Nunca usa
- * `--admin` nem força nada.
+ * Executa a política de merge: com `risk:low`/`risk:medium` e checks verdes,
+ * habilita o auto-merge nativo do GitHub (squash), que mergeia quando os
+ * checks obrigatórios do ruleset passarem. `risk:high`, check vermelho,
+ * revisão pendente, conflito ou `hold` escalam para humano com motivo.
+ * Nunca usa `--admin` nem força nada.
  */
 
 const API_GITHUB = 'https://api.github.com';
+const API_GRAPHQL = 'https://api.github.com/graphql';
 const MARCADOR = '<!-- fabrica-margem:entrega -->';
 const RISCOS = ['risk:low', 'risk:medium', 'risk:high'];
 
+const HABILITAR_AUTO_MERGE = `
+mutation HabilitarAutoMerge($id: ID!) {
+  enablePullRequestAutoMerge(input: { pullRequestId: $id, mergeMethod: SQUASH }) {
+    pullRequest { number autoMergeRequest { enabledAt } }
+  }
+}`;
+
+const DESABILITAR_AUTO_MERGE = `
+mutation DesabilitarAutoMerge($id: ID!) {
+  disablePullRequestAutoMerge(input: { pullRequestId: $id }) {
+    pullRequest { number }
+  }
+}`;
+
 export type DecisaoEntrega =
-  | 'mergeado'
+  | 'auto_merge_habilitado'
   | 'ja_mergeado'
   | 'aguardar_ci'
   | 'aguardar_humano'
@@ -39,6 +55,7 @@ export interface ResultadoEntrega {
 }
 
 interface RespostaPr {
+  node_id?: string;
   state?: string;
   merged?: boolean;
   mergeable?: boolean | null;
@@ -90,6 +107,42 @@ async function comentar(token: string, repo: string, pullRequest: number, corpo:
   });
 }
 
+async function graphql<T>(
+  token: string,
+  query: string,
+  variables: Record<string, unknown>,
+): Promise<T> {
+  const resposta = await fetch(API_GRAPHQL, {
+    method: 'POST',
+    headers: {
+      authorization: `Bearer ${token}`,
+      accept: 'application/vnd.github+json',
+      'content-type': 'application/json',
+      'user-agent': 'canal-margem-fabrica',
+    },
+    body: JSON.stringify({ query, variables }),
+  });
+  const corpo = (await resposta.json().catch(() => ({}))) as {
+    data?: T;
+    errors?: Array<{ message?: string }>;
+  };
+  if (!resposta.ok || corpo.errors?.length) {
+    throw new Error(
+      `graphql ${resposta.status}: ${corpo.errors?.map((erro) => erro.message).join('; ') ?? 'sem detalhe'}`,
+    );
+  }
+  return corpo.data as T;
+}
+
+async function habilitarAutoMerge(token: string, nodeId: string): Promise<void> {
+  await graphql(token, HABILITAR_AUTO_MERGE, { id: nodeId });
+}
+
+async function desabilitarAutoMerge(token: string, nodeId: string): Promise<void> {
+  // Já desabilitado não é erro: a operação é idempotente.
+  await graphql(token, DESABILITAR_AUTO_MERGE, { id: nodeId }).catch(() => undefined);
+}
+
 export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<ResultadoEntrega> {
   const token = await tokenGithub(env);
   if (!token) throw new Error('sem token do GitHub');
@@ -127,6 +180,11 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
   if (pr.merged) return { decisao: 'ja_mergeado', motivo: 'PR já mergeado', risco, checks };
   if (pr.state !== 'open') {
     return { decisao: 'bloqueado', motivo: `PR ${pr.state ?? 'desconhecido'}`, risco, checks };
+  }
+
+  if (labels.includes('hold')) {
+    if (pr.node_id) await desabilitarAutoMerge(token, pr.node_id);
+    return { decisao: 'aguardar_humano', motivo: 'hold ativo', risco, checks };
   }
 
   const pendentes = checks.filter((check) => check.status !== 'completed');
@@ -209,35 +267,30 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
     return { decisao: 'aguardar_humano', motivo: 'PR com conflito', risco, checks };
   }
 
-  const resposta = await fetch(
-    `${API_GITHUB}/repos/${entrada.repo}/pulls/${entrada.pullRequest}/merge`,
-    {
-      method: 'PUT',
-      headers: {
-        authorization: `Bearer ${token}`,
-        accept: 'application/vnd.github+json',
-        'content-type': 'application/json',
-        'user-agent': 'canal-margem-fabrica',
-      },
-      body: JSON.stringify({ merge_method: 'squash', sha }),
-    },
-  );
-  const corpo = (await resposta.json().catch(() => ({}))) as { message?: string; merged?: boolean };
-
-  if (resposta.ok && corpo.merged) {
-    await auditar(env, {
-      actor: 'gestor-entrega',
-      action: 'entrega.mergeada',
-      target: `${entrada.repo}#${entrada.pullRequest}@${sha}`,
-      detail: risco,
-    });
-    log({ event: 'entrega.mergeada', pr: entrada.pullRequest, risco });
-    return { decisao: 'mergeado', motivo: 'merge squash executado', risco, checks };
+  if (!pr.node_id) {
+    return { decisao: 'bloqueado', motivo: 'PR sem node_id para auto-merge', risco, checks };
   }
 
+  try {
+    await habilitarAutoMerge(token, pr.node_id);
+  } catch (erro) {
+    const mensagem = erro instanceof Error ? erro.message : String(erro);
+    // Habilitar duas vezes ou já estar na fila de merge é idempotente.
+    if (!/already|merge queue/i.test(mensagem)) {
+      return { decisao: 'bloqueado', motivo: `auto-merge recusado: ${mensagem}`, risco, checks };
+    }
+  }
+
+  await auditar(env, {
+    actor: 'gestor-entrega',
+    action: 'entrega.auto_merge',
+    target: `${entrada.repo}#${entrada.pullRequest}@${sha}`,
+    detail: risco,
+  });
+  log({ event: 'entrega.auto_merge', pr: entrada.pullRequest, risco });
   return {
-    decisao: resposta.status === 405 || resposta.status === 409 ? 'aguardar_ci' : 'bloqueado',
-    motivo: `merge recusado (${resposta.status}): ${corpo.message ?? 'sem detalhe'}`,
+    decisao: 'auto_merge_habilitado',
+    motivo: 'auto-merge squash habilitado',
     risco,
     checks,
   };
