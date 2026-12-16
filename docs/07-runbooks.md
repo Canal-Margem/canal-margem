@@ -23,6 +23,20 @@ pnpm fabrica:tarefa --prompt "Crie docs/exemplo.md com um parágrafo." --sem-val
 - O container local é Docker na sua máquina: não há start a frio da Cloudflare.
 - Ctrl+C no `fabrica:local` encerra a árvore inteira (grupo de processos).
 
+## Ruleset da main (versionado)
+
+O ruleset de proteção da `main` (ID `28819958`) está versionado em `.github/rulesets/main.json`. Além do CI e da política de PR, ele exige os checks `agent/review`, `agent/editorial` e `agent/delivery`, publicados pelo App `canal-margem-fabrica` (`integration_id` 6109098).
+
+Aplicar (exige admin) e conferir:
+
+```bash
+gh api -X PUT repos/Canal-Margem/canal-margem/rulesets/28819958 --input .github/rulesets/main.json
+gh api repos/Canal-Margem/canal-margem/rulesets/28819958 \
+  --jq '.rules[] | select(.type=="required_status_checks") | .parameters.required_status_checks'
+```
+
+Ordem de rollout: aplique **depois** que o PR que introduz o gate `agent/delivery` estiver na `main`; antes disso o próprio PR fica preso. Depois de aplicado, todo PR (inclusive humano) precisa do gate aprovado pela Entrega para mergear; o bypass de admin do ruleset continua disponível.
+
 ## Desligamento dos recursos externos (só depois de validar o local)
 
 Não desligue nada antes de validar o fluxo local e exportar o que precisa ser guardado. Ordem sugerida:

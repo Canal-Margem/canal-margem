@@ -199,7 +199,7 @@ async function publicarGate(
   token: string,
   repo: string,
   sha: string,
-  conclusao: 'success' | 'failure' | 'neutral',
+  conclusao: 'success' | 'failure',
   resumo: string,
 ): Promise<void> {
   const cabecalhos = {
@@ -294,13 +294,7 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
     }
 
     try {
-      await publicarGate(
-        token,
-        entrada.repo,
-        sha,
-        decisao === 'aguardar_ci' ? 'neutral' : 'failure',
-        motivo,
-      );
+      await publicarGate(token, entrada.repo, sha, 'failure', motivo);
     } catch (erro) {
       problemas.push(
         `falha ao publicar gate: ${erro instanceof Error ? erro.message : String(erro)}`,
@@ -395,6 +389,32 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
   }
 
   try {
+    await habilitarAutoMerge(token, pr.node_id);
+  } catch (erro) {
+    const mensagem = erro instanceof Error ? erro.message : String(erro);
+    if (!/already (?:in auto[- ]merge|enabled)/i.test(mensagem)) {
+      const transitorio = /rate limit|graphql 5\d\d|timeout|temporar/i.test(mensagem);
+      const motivo = transitorio
+        ? `auto-merge temporariamente indisponível: ${mensagem}`
+        : `auto-merge recusado: ${mensagem}`;
+
+      try {
+        await publicarGate(token, entrada.repo, sha, 'failure', motivo);
+      } catch (falhaGate) {
+        return {
+          decisao: 'bloqueado',
+          motivo: `${motivo}; falha ao publicar gate: ${
+            falhaGate instanceof Error ? falhaGate.message : String(falhaGate)
+          }`,
+          risco,
+          checks,
+        };
+      }
+      return { decisao: transitorio ? 'aguardar_ci' : 'bloqueado', motivo, risco, checks };
+    }
+  }
+
+  try {
     await publicarGate(
       token,
       entrada.repo,
@@ -403,30 +423,16 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
       `Política de risco aprovada (${risco}).`,
     );
   } catch (erro) {
+    // Sem gate aprovado, o auto-merge não pode ficar habilitado.
+    const cancelamento = await desabilitarAutoMerge(token, pr.node_id);
     return {
       decisao: 'bloqueado',
-      motivo: `falha ao publicar gate: ${erro instanceof Error ? erro.message : String(erro)}`,
+      motivo: `falha ao publicar gate: ${erro instanceof Error ? erro.message : String(erro)}${
+        cancelamento.ok ? '' : `; falha ao cancelar auto-merge: ${cancelamento.erro}`
+      }`,
       risco,
       checks,
     };
-  }
-
-  try {
-    await habilitarAutoMerge(token, pr.node_id);
-  } catch (erro) {
-    const mensagem = erro instanceof Error ? erro.message : String(erro);
-    if (/already (?:in auto[- ]merge|enabled)/i.test(mensagem)) {
-      // Idempotente: já estava habilitado.
-    } else if (/rate limit|graphql 5\d\d|timeout|temporar/i.test(mensagem)) {
-      return {
-        decisao: 'aguardar_ci',
-        motivo: `auto-merge temporariamente indisponível: ${mensagem}`,
-        risco,
-        checks,
-      };
-    } else {
-      return { decisao: 'bloqueado', motivo: `auto-merge recusado: ${mensagem}`, risco, checks };
-    }
   }
 
   await auditar(env, {
