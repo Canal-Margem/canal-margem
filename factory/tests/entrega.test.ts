@@ -457,6 +457,22 @@ describe('gestor de entrega', () => {
     ).toBe(true);
   });
 
+  it('dispensa o editorial quando o controle está desligado', async () => {
+    const chamadas = mockFetch(prAberto(['risk:low']), [
+      { name: 'CI', status: 'completed', conclusion: 'success' },
+      { name: 'agent/review', status: 'completed', conclusion: 'success' },
+    ]);
+
+    const resultado = await gerirEntrega(env, {
+      repo: 'Canal-Margem/canal-margem',
+      pullRequest: 7,
+      sha: 'sha1',
+    });
+
+    expect(resultado.decisao).toBe('auto_merge_habilitado');
+    expect(mutationGraphql(chamadas, 'enablePullRequestAutoMerge')).toBe(true);
+  });
+
   it('mantém o merge direto com SHA quando o auto-merge nativo está desligado', async () => {
     const envDireto = { GITHUB_TOKEN: 'ghp_x', DB: bancoFalso().banco } as unknown as Env;
     const chamadas = mockFetch(prAberto(['risk:low']), [

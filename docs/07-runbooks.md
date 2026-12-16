@@ -25,7 +25,7 @@ pnpm fabrica:tarefa --prompt "Crie docs/exemplo.md com um parágrafo." --sem-val
 
 ## Ruleset da main (versionado)
 
-O ruleset de proteção da `main` (ID `28819958`) está versionado em `.github/rulesets/main.json`. Além do CI e da política de PR, ele exige os checks `agent/review`, `agent/editorial` e `agent/delivery`, publicados pelo App `canal-margem-fabrica` (`integration_id` 6109098).
+O ruleset de proteção da `main` (ID `28819958`) está versionado em `.github/rulesets/main.json`. Além do CI e da política de PR, ele exige os checks `agent/review` e `agent/delivery`, publicados pelo App `canal-margem-fabrica` (`integration_id` 6109098). O check `agent/editorial` não é obrigatório no ruleset: a Entrega o exige quando o controle `revisao_editorial` está ligado.
 
 Aplicar (exige admin) e conferir:
 

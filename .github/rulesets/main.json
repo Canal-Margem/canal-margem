@@ -56,10 +56,6 @@
             "integration_id": 6109098
           },
           {
-            "context": "agent/editorial",
-            "integration_id": 6109098
-          },
-          {
             "context": "agent/delivery",
             "integration_id": 6109098
           }

@@ -1222,7 +1222,7 @@ describe('webhook do GitHub', () => {
       pull_request: {
         node_id: 'PR_node_12',
         number: 12,
-        head: { sha: 'def456', ref: 'fabrica/teste' },
+        head: { sha: 'def456', ref: 'humano/teste' },
       },
     });
     await worker.fetch(

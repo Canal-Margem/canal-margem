@@ -1,5 +1,5 @@
 import { decidirAcao } from './autonomia';
-import { lerControle } from './controls';
+import { CONTROLE_EDITORIAL, lerControle } from './controls';
 import type { Env } from './env';
 import { tokenGithub } from './github-auth';
 import { auditar, log } from './observability';
@@ -354,8 +354,9 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
   }
 
   // Revisões são obrigatórias: sem os checks, ou com qualquer um não aprovado,
-  // o merge automático não acontece.
-  for (const nome of ['agent/review', 'agent/editorial']) {
+  // o merge automático não acontece. O editorial só é exigido quando ligado.
+  const exigeEditorial = (await lerControle(env, CONTROLE_EDITORIAL)) === 'on';
+  for (const nome of ['agent/review', ...(exigeEditorial ? ['agent/editorial'] : [])]) {
     const check = checks.find((item) => item.name === nome);
     if (!check) {
       return encerrar('aguardar_humano', `revisão ausente: ${nome}`);

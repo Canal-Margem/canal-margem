@@ -131,8 +131,7 @@ export async function tratarWebhookGithub(
     if (
       (acao === 'labeled' || acao === 'unlabeled') &&
       payload.label?.name === 'hold' &&
-      payload.pull_request?.node_id &&
-      branchDoPr.startsWith('fabrica/')
+      payload.pull_request?.node_id
     ) {
       if (acao === 'labeled') {
         const invalido = await invalidarAutoMerge(env, {
