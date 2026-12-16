@@ -10,6 +10,7 @@ const env = { GITHUB_TOKEN: 'ghp_x', DB: bancoFalso().banco } as unknown as Env;
 interface Chamada {
   metodo: string;
   url: string;
+  corpo?: string;
 }
 
 function json(dados: unknown, status = 200): Response {
@@ -19,23 +20,33 @@ function json(dados: unknown, status = 200): Response {
   });
 }
 
+interface OpcoesMock {
+  enableErro?: string;
+  cancelErro?: string;
+}
+
 function mockFetch(
   pr: Record<string, unknown>,
   checks: Array<Record<string, unknown>>,
-  graphqlErro?: string,
+  opcoes: OpcoesMock = {},
 ): Chamada[] {
   const chamadas: Chamada[] = [];
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
       const texto = String(url);
-      chamadas.push({ metodo: init?.method ?? 'GET', url: texto });
+      chamadas.push({
+        metodo: init?.method ?? 'GET',
+        url: texto,
+        corpo: init?.body ? String(init.body) : undefined,
+      });
       if (texto.endsWith('/graphql')) {
         const corpo = JSON.parse(String(init?.body ?? '{}')) as { query?: string };
         if (corpo.query?.includes('disablePullRequestAutoMerge')) {
+          if (opcoes.cancelErro) return json({ errors: [{ message: opcoes.cancelErro }] });
           return json({ data: { disablePullRequestAutoMerge: { pullRequest: { number: 7 } } } });
         }
-        if (graphqlErro) return json({ errors: [{ message: graphqlErro }] });
+        if (opcoes.enableErro) return json({ errors: [{ message: opcoes.enableErro }] });
         return json({
           data: {
             enablePullRequestAutoMerge: {
@@ -52,6 +63,12 @@ function mockFetch(
     }),
   );
   return chamadas;
+}
+
+function mutationGraphql(chamadas: Chamada[], trecho: string): boolean {
+  return chamadas.some(
+    (chamada) => chamada.url.endsWith('/graphql') && (chamada.corpo ?? '').includes(trecho),
+  );
 }
 
 const prAberto = (labels: string[], extra: Record<string, unknown> = {}) => ({
@@ -79,8 +96,7 @@ describe('gestor de entrega', () => {
     });
 
     expect(resultado.decisao).toBe('auto_merge_habilitado');
-    const graphql = chamadas.find((chamada) => chamada.url.endsWith('/graphql'));
-    expect(graphql?.metodo).toBe('POST');
+    expect(mutationGraphql(chamadas, 'enablePullRequestAutoMerge')).toBe(true);
   });
 
   it('não mergeia risk:high e comenta o motivo', async () => {
@@ -97,7 +113,7 @@ describe('gestor de entrega', () => {
     });
 
     expect(resultado.decisao).toBe('aguardar_humano');
-    expect(chamadas.some((chamada) => chamada.url.endsWith('/graphql'))).toBe(false);
+    expect(mutationGraphql(chamadas, 'enablePullRequestAutoMerge')).toBe(false);
     expect(
       chamadas.some((chamada) => chamada.metodo === 'POST' && chamada.url.includes('/comments')),
     ).toBe(true);
@@ -134,7 +150,7 @@ describe('gestor de entrega', () => {
     });
 
     expect(resultado.decisao).toBe('auto_merge_habilitado');
-    expect(chamadas.some((chamada) => chamada.url.endsWith('/graphql'))).toBe(true);
+    expect(mutationGraphql(chamadas, 'enablePullRequestAutoMerge')).toBe(true);
   });
 
   it('espera quando há check pendente', async () => {
@@ -169,7 +185,7 @@ describe('gestor de entrega', () => {
         { name: 'agent/review', status: 'completed', conclusion: 'success' },
         { name: 'agent/editorial', status: 'completed', conclusion: 'success' },
       ],
-      'Pull request is not mergeable',
+      { enableErro: 'Pull request is not mergeable' },
     );
 
     const resultado = await gerirEntrega(env, {
@@ -189,7 +205,7 @@ describe('gestor de entrega', () => {
         { name: 'agent/review', status: 'completed', conclusion: 'success' },
         { name: 'agent/editorial', status: 'completed', conclusion: 'success' },
       ],
-      'Pull request is already in auto-merge',
+      { enableErro: 'Pull request is already in auto-merge' },
     );
 
     const resultado = await gerirEntrega(env, {
@@ -216,8 +232,40 @@ describe('gestor de entrega', () => {
 
     expect(resultado.decisao).toBe('aguardar_humano');
     expect(resultado.motivo).toBe('hold ativo');
-    const graphql = chamadas.find((chamada) => chamada.url.endsWith('/graphql'));
-    expect(graphql).toBeDefined();
+    expect(mutationGraphql(chamadas, 'disablePullRequestAutoMerge')).toBe(true);
+  });
+
+  it('bloqueia quando não consegue cancelar o auto-merge no hold', async () => {
+    mockFetch(prAberto(['risk:low', 'hold']), [], { cancelErro: 'boom' });
+
+    const resultado = await gerirEntrega(env, {
+      repo: 'Canal-Margem/canal-margem',
+      pullRequest: 7,
+      sha: 'sha1',
+    });
+
+    expect(resultado.decisao).toBe('bloqueado');
+    expect(resultado.motivo).toContain('falha ao cancelar auto-merge');
+  });
+
+  it('reagenda quando o GraphQL está temporariamente indisponível', async () => {
+    mockFetch(
+      prAberto(['risk:low']),
+      [
+        { name: 'CI', status: 'completed', conclusion: 'success' },
+        { name: 'agent/review', status: 'completed', conclusion: 'success' },
+        { name: 'agent/editorial', status: 'completed', conclusion: 'success' },
+      ],
+      { enableErro: 'rate limit exceeded' },
+    );
+
+    const resultado = await gerirEntrega(env, {
+      repo: 'Canal-Margem/canal-margem',
+      pullRequest: 7,
+      sha: 'sha1',
+    });
+
+    expect(resultado.decisao).toBe('aguardar_ci');
   });
 
   it('não mergeia sem as revisões obrigatórias', async () => {
@@ -233,7 +281,7 @@ describe('gestor de entrega', () => {
 
     expect(resultado.decisao).toBe('aguardar_humano');
     expect(resultado.motivo).toContain('agent/review');
-    expect(chamadas.some((chamada) => chamada.url.endsWith('/graphql'))).toBe(false);
+    expect(mutationGraphql(chamadas, 'enablePullRequestAutoMerge')).toBe(false);
   });
 
   it('escala com labels de risco conflitantes', async () => {

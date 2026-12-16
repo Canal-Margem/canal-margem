@@ -6,9 +6,11 @@ import {
   CONTROLE_TRIAGEM,
   lerControle,
 } from './controls';
+import { cancelarAutoMerge } from './entrega';
 import type { Env } from './env';
 import { hexParaBytes, json } from './http';
 import { notificarJobEnfileirado } from './notify';
+import { log } from './observability';
 import { despacharTarefa } from './orchestrator';
 import { STATUS_PROJETO, sincronizarCardSeguro } from './projects';
 
@@ -26,7 +28,7 @@ const LABELS_DE_PIPELINE = new Set([
 interface PayloadGithub {
   action?: string;
   repository?: { full_name?: string };
-  pull_request?: { number?: number; merged?: boolean; head?: { sha?: string } };
+  pull_request?: { node_id?: string; number?: number; merged?: boolean; head?: { sha?: string } };
   issue?: {
     number?: number;
     title?: string;
@@ -116,6 +118,15 @@ export async function tratarWebhookGithub(
         'pull_request.closed',
       );
       return json({ ok: true, projeto: status });
+    }
+
+    if (acao === 'synchronize' && payload.pull_request?.node_id) {
+      // Push novo invalida a avaliação anterior: o auto-merge não pode
+      // mergear um SHA que ainda não passou pelos gates.
+      const cancelamento = await cancelarAutoMerge(env, payload.pull_request.node_id);
+      if (!cancelamento.ok) {
+        log({ event: 'auto_merge.cancelamento_falhou', pr: numero, erro: cancelamento.erro });
+      }
     }
 
     if (!ACOES_DE_REVISAO.has(acao)) return json({ ok: true, ignorado: `pull_request.${acao}` });

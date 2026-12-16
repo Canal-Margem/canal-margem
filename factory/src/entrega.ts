@@ -138,9 +138,31 @@ async function habilitarAutoMerge(token: string, nodeId: string): Promise<void> 
   await graphql(token, HABILITAR_AUTO_MERGE, { id: nodeId });
 }
 
-async function desabilitarAutoMerge(token: string, nodeId: string): Promise<void> {
-  // Já desabilitado não é erro: a operação é idempotente.
-  await graphql(token, DESABILITAR_AUTO_MERGE, { id: nodeId }).catch(() => undefined);
+async function desabilitarAutoMerge(
+  token: string,
+  nodeId: string,
+): Promise<{ ok: boolean; erro?: string }> {
+  try {
+    await graphql(token, DESABILITAR_AUTO_MERGE, { id: nodeId });
+    return { ok: true };
+  } catch (erro) {
+    const mensagem = erro instanceof Error ? erro.message : String(erro);
+    // Já não habilitado não é erro: a operação é idempotente.
+    if (/not (?:in|enabled)|no auto[- ]merge|already disabled/i.test(mensagem)) {
+      return { ok: true };
+    }
+    return { ok: false, erro: mensagem };
+  }
+}
+
+/** Cancela o auto-merge de um PR (chamado quando chega push novo no branch). */
+export async function cancelarAutoMerge(
+  env: Env,
+  nodeId: string,
+): Promise<{ ok: boolean; erro?: string }> {
+  const token = await tokenGithub(env);
+  if (!token) return { ok: false, erro: 'sem token do GitHub' };
+  return desabilitarAutoMerge(token, nodeId);
 }
 
 export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<ResultadoEntrega> {
@@ -182,31 +204,41 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
     return { decisao: 'bloqueado', motivo: `PR ${pr.state ?? 'desconhecido'}`, risco, checks };
   }
 
+  /**
+   * Encerra sem habilitar: cancela qualquer auto-merge ativo e falha fechado
+   * se o cancelamento não puder ser confirmado.
+   */
+  const encerrar = async (decisao: DecisaoEntrega, motivo: string): Promise<ResultadoEntrega> => {
+    if (!pr.node_id) return { decisao, motivo, risco, checks };
+    const cancelamento = await desabilitarAutoMerge(token, pr.node_id);
+    if (!cancelamento.ok) {
+      return {
+        decisao: 'bloqueado',
+        motivo: `${motivo}; falha ao cancelar auto-merge: ${cancelamento.erro}`,
+        risco,
+        checks,
+      };
+    }
+    return { decisao, motivo, risco, checks };
+  };
+
   if (labels.includes('hold')) {
-    if (pr.node_id) await desabilitarAutoMerge(token, pr.node_id);
-    return { decisao: 'aguardar_humano', motivo: 'hold ativo', risco, checks };
+    return encerrar('aguardar_humano', 'hold ativo');
   }
 
   const pendentes = checks.filter((check) => check.status !== 'completed');
   if (pendentes.length > 0) {
-    return {
-      decisao: 'aguardar_ci',
-      motivo: `${pendentes.length} check(s) pendente(s)`,
-      risco,
-      checks,
-    };
+    return encerrar('aguardar_ci', `${pendentes.length} check(s) pendente(s)`);
   }
 
   const falhas = checks.filter(
     (check) => check.conclusion && CONCLUSAO_FALHA.has(check.conclusion),
   );
   if (falhas.length > 0) {
-    return {
-      decisao: 'aguardar_humano',
-      motivo: `check(s) falharam: ${falhas.map((check) => check.name).join(', ')}`,
-      risco,
-      checks,
-    };
+    return encerrar(
+      'aguardar_humano',
+      `check(s) falharam: ${falhas.map((check) => check.name).join(', ')}`,
+    );
   }
 
   // Revisões são obrigatórias: sem os checks, ou com qualquer um não aprovado,
@@ -214,20 +246,10 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
   for (const nome of ['agent/review', 'agent/editorial']) {
     const check = checks.find((item) => item.name === nome);
     if (!check) {
-      return {
-        decisao: 'aguardar_humano',
-        motivo: `revisão ausente: ${nome}`,
-        risco,
-        checks,
-      };
+      return encerrar('aguardar_humano', `revisão ausente: ${nome}`);
     }
     if (check.conclusion !== 'success') {
-      return {
-        decisao: 'aguardar_humano',
-        motivo: `${nome}: ${check.conclusion ?? 'pendente'}`,
-        risco,
-        checks,
-      };
+      return encerrar('aguardar_humano', `${nome}: ${check.conclusion ?? 'pendente'}`);
     }
   }
 
@@ -238,7 +260,7 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
       entrada.pullRequest,
       `${MARCADOR}\n## Entrega da fábrica\n\nMais de uma label \`risk:*\`; o merge precisa de humano.`,
     );
-    return { decisao: 'aguardar_humano', motivo: 'labels de risco conflitantes', risco, checks };
+    return encerrar('aguardar_humano', 'labels de risco conflitantes');
   }
 
   if (!risco) {
@@ -248,7 +270,7 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
       entrada.pullRequest,
       `${MARCADOR}\n## Entrega da fábrica\n\nSem label \`risk:*\`; o merge precisa de humano.`,
     );
-    return { decisao: 'aguardar_humano', motivo: 'sem label de risco', risco, checks };
+    return encerrar('aguardar_humano', 'sem label de risco');
   }
   if (risco === 'risk:high') {
     const decisao = await decidirAcao(env, 'merge_high');
@@ -259,12 +281,12 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
         entrada.pullRequest,
         `${MARCADOR}\n## Entrega da fábrica\n\n\`risk:high\`: o merge segue a política vigente e precisa de aprovação humana.`,
       );
-      return { decisao: 'aguardar_humano', motivo: 'risk:high exige aprovação', risco, checks };
+      return encerrar('aguardar_humano', 'risk:high exige aprovação');
     }
   }
 
   if (pr.mergeable === false) {
-    return { decisao: 'aguardar_humano', motivo: 'PR com conflito', risco, checks };
+    return encerrar('aguardar_humano', 'PR com conflito');
   }
 
   if (!pr.node_id) {
@@ -275,8 +297,16 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
     await habilitarAutoMerge(token, pr.node_id);
   } catch (erro) {
     const mensagem = erro instanceof Error ? erro.message : String(erro);
-    // Habilitar duas vezes ou já estar na fila de merge é idempotente.
-    if (!/already|merge queue/i.test(mensagem)) {
+    if (/already (?:in auto[- ]merge|enabled)/i.test(mensagem)) {
+      // Idempotente: já estava habilitado.
+    } else if (/rate limit|graphql 5\d\d|timeout|temporar/i.test(mensagem)) {
+      return {
+        decisao: 'aguardar_ci',
+        motivo: `auto-merge temporariamente indisponível: ${mensagem}`,
+        risco,
+        checks,
+      };
+    } else {
       return { decisao: 'bloqueado', motivo: `auto-merge recusado: ${mensagem}`, risco, checks };
     }
   }
