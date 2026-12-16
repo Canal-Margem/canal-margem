@@ -972,23 +972,21 @@ describe('rota de tarefa local', () => {
     });
   });
 
-  it('descarta rodada negativa ou fracionária', async () => {
+  it('rejeita rodada negativa ou fracionária', async () => {
     const { banco } = bancoFalso();
     const jobs = jobsFalso();
 
     for (const rodada of [-1, 1.5]) {
-      await despachar(
+      const resposta = await despachar(
         banco,
         { STATUS_TOKEN: 'x', JOBS: jobs.namespace },
         { repo: 'Canal-Margem/canal-margem', stage: 'review', pullRequest: 7, sha: 'abc', rodada },
         { authorization: 'Bearer x' },
       );
+      expect(resposta.status).toBe(400);
     }
 
-    for (const chamada of jobs.chamadas) {
-      const corpo = JSON.parse(String(chamada.init?.body)) as Record<string, unknown>;
-      expect(corpo.rodada).toBeUndefined();
-    }
+    expect(jobs.chamadas).toHaveLength(0);
   });
 });
 

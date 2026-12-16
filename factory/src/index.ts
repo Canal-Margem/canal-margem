@@ -195,10 +195,9 @@ export default {
       const stage = pedido.stage?.trim();
       if (!repo) return json({ error: 'repo_obrigatorio' }, 400);
       if (!stage) return json({ error: 'stage_obrigatorio' }, 400);
-      const rodada =
-        typeof pedido.rodada === 'number' && Number.isInteger(pedido.rodada) && pedido.rodada >= 0
-          ? pedido.rodada
-          : undefined;
+      if (pedido.rodada !== undefined && (!Number.isInteger(pedido.rodada) || pedido.rodada < 0)) {
+        return json({ error: 'rodada_invalida' }, 400);
+      }
 
       const despacho = await despacharTarefa(env, {
         repo,
@@ -210,7 +209,7 @@ export default {
         ...(Array.isArray(pedido.fontes)
           ? { fontes: pedido.fontes.filter((fonte): fonte is string => typeof fonte === 'string') }
           : {}),
-        ...(rodada !== undefined ? { rodada } : {}),
+        ...(pedido.rodada !== undefined ? { rodada: pedido.rodada } : {}),
       });
       return json({ ok: true, despacho }, 202);
     }
