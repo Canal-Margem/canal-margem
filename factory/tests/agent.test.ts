@@ -93,6 +93,21 @@ describe('Durable Object da tarefa', () => {
     );
   });
 
+  it('reexecuta a etapa quando a rodada avança', async () => {
+    const { agente, estado } = criarAgente();
+
+    await agente.fetch(pedidoTarefa(tarefa));
+    expect(await estado.storage.get('stage:echo:abc123:0')).toBeTruthy();
+
+    const mesma = (await (await agente.fetch(pedidoTarefa(tarefa))).json()) as {
+      idempotente?: boolean;
+    };
+    expect(mesma.idempotente).toBe(true);
+
+    await agente.fetch(pedidoTarefa({ ...tarefa, rodada: 1 }));
+    expect(await estado.storage.get('stage:echo:abc123:1')).toBeTruthy();
+  });
+
   it('respeita o kill switch', async () => {
     const { agente, r2 } = criarAgente({ controles: new Map([['kill_switch', 'on']]) });
 

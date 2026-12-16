@@ -14,6 +14,7 @@ export interface EntradaDespacho {
   budgetCost?: number;
   failUntilAttempt?: number;
   fontes?: string[];
+  rodada?: number;
 }
 
 export interface ResultadoDespacho {
