@@ -23,8 +23,8 @@ const CHECK_ENTREGA = 'agent/delivery';
 const RISCOS = ['risk:low', 'risk:medium', 'risk:high'];
 
 const HABILITAR_AUTO_MERGE = `
-mutation HabilitarAutoMerge($id: ID!) {
-  enablePullRequestAutoMerge(input: { pullRequestId: $id, mergeMethod: SQUASH }) {
+mutation HabilitarAutoMerge($id: ID!, $head: GitObjectID!) {
+  enablePullRequestAutoMerge(input: { pullRequestId: $id, mergeMethod: SQUASH, expectedHeadOid: $head }) {
     pullRequest { number autoMergeRequest { enabledAt } }
   }
 }`;
@@ -142,8 +142,8 @@ async function graphql<T>(
   return corpo.data as T;
 }
 
-async function habilitarAutoMerge(token: string, nodeId: string): Promise<void> {
-  await graphql(token, HABILITAR_AUTO_MERGE, { id: nodeId });
+async function habilitarAutoMerge(token: string, nodeId: string, headSha: string): Promise<void> {
+  await graphql(token, HABILITAR_AUTO_MERGE, { id: nodeId, head: headSha });
 }
 
 async function desabilitarAutoMerge(
@@ -182,17 +182,21 @@ export async function marcarHold(
   const token = await tokenGithub(env);
   if (!token) return { ok: false, erro: 'sem token do GitHub' };
 
-  const resposta = await fetch(`${API_GITHUB}/repos/${repo}/issues/${pullRequest}/labels`, {
-    method: 'POST',
-    headers: {
-      authorization: `Bearer ${token}`,
-      accept: 'application/vnd.github+json',
-      'content-type': 'application/json',
-      'user-agent': 'canal-margem-fabrica',
-    },
-    body: JSON.stringify({ labels: ['hold'] }),
-  });
-  return resposta.ok ? { ok: true } : { ok: false, erro: `label hold: ${resposta.status}` };
+  try {
+    const resposta = await fetch(`${API_GITHUB}/repos/${repo}/issues/${pullRequest}/labels`, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${token}`,
+        accept: 'application/vnd.github+json',
+        'content-type': 'application/json',
+        'user-agent': 'canal-margem-fabrica',
+      },
+      body: JSON.stringify({ labels: ['hold'] }),
+    });
+    return resposta.ok ? { ok: true } : { ok: false, erro: `label hold: ${resposta.status}` };
+  } catch (erro) {
+    return { ok: false, erro: erro instanceof Error ? erro.message : String(erro) };
+  }
 }
 
 /**
@@ -334,7 +338,14 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
     }
 
     if (problemas.length > 0) {
-      return { decisao: 'bloqueado', motivo: `${motivo}; ${problemas.join('; ')}`, risco, checks };
+      // Em `aguardar_ci` (falha transitória) preserva o alarme/retry mesmo se a
+      // limpeza falhou; o gate não aprovado continua impedindo merge.
+      return {
+        decisao: decisao === 'aguardar_ci' ? 'aguardar_ci' : 'bloqueado',
+        motivo: `${motivo}; ${problemas.join('; ')}`,
+        risco,
+        checks,
+      };
     }
     return { decisao, motivo, risco, checks };
   };
@@ -408,19 +419,49 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
   }
 
   if (!autoMerge) {
-    const resposta = await fetch(
-      `${API_GITHUB}/repos/${entrada.repo}/pulls/${entrada.pullRequest}/merge`,
-      {
-        method: 'PUT',
-        headers: {
-          authorization: `Bearer ${token}`,
-          accept: 'application/vnd.github+json',
-          'content-type': 'application/json',
-          'user-agent': 'canal-margem-fabrica',
+    // O gate também vale no merge direto: com o ruleset aplicado, a Entrega
+    // precisa publicá-lo antes do REST, e desligar o auto-merge nativo não
+    // trava PRs (rollback seguro).
+    try {
+      await publicarGate(
+        token,
+        entrada.repo,
+        sha,
+        'success',
+        `Política de risco aprovada (${risco}).`,
+      );
+    } catch (erro) {
+      return {
+        decisao: 'bloqueado',
+        motivo: `falha ao publicar gate: ${erro instanceof Error ? erro.message : String(erro)}`,
+        risco,
+        checks,
+      };
+    }
+
+    let resposta: Response;
+    try {
+      resposta = await fetch(
+        `${API_GITHUB}/repos/${entrada.repo}/pulls/${entrada.pullRequest}/merge`,
+        {
+          method: 'PUT',
+          headers: {
+            authorization: `Bearer ${token}`,
+            accept: 'application/vnd.github+json',
+            'content-type': 'application/json',
+            'user-agent': 'canal-margem-fabrica',
+          },
+          body: JSON.stringify({ merge_method: 'squash', sha }),
         },
-        body: JSON.stringify({ merge_method: 'squash', sha }),
-      },
-    );
+      );
+    } catch (erro) {
+      return {
+        decisao: 'aguardar_ci',
+        motivo: `merge temporariamente indisponível: ${erro instanceof Error ? erro.message : String(erro)}`,
+        risco,
+        checks,
+      };
+    }
     const corpo = (await resposta.json().catch(() => ({}))) as {
       message?: string;
       merged?: boolean;
@@ -437,9 +478,15 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
       return { decisao: 'mergeado', motivo: 'merge squash executado', risco, checks };
     }
 
+    const motivo = `merge recusado (${resposta.status}): ${corpo.message ?? 'sem detalhe'}`;
+    try {
+      await publicarGate(token, entrada.repo, sha, 'failure', motivo);
+    } catch {
+      // O motivo do merge já basta para o retorno; o gate será reavaliado no retry.
+    }
     return {
       decisao: resposta.status === 405 || resposta.status === 409 ? 'aguardar_ci' : 'bloqueado',
-      motivo: `merge recusado (${resposta.status}): ${corpo.message ?? 'sem detalhe'}`,
+      motivo,
       risco,
       checks,
     };
@@ -456,30 +503,39 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
     token,
     `/repos/${entrada.repo}/pulls/${entrada.pullRequest}`,
   );
-  if ((atual.head?.sha ?? sha) !== sha) {
-    return encerrar('aguardar_ci', 'PR mudou durante a avaliação');
+  if (!atual.head?.sha || atual.head.sha !== sha) {
+    return encerrar('aguardar_ci', 'PR mudou (ou SHA do head ausente) durante a avaliação');
   }
 
-  /** Falha ao habilitar: publica gate `failure` sem cancelar (o auto-merge não está armado). */
+  /**
+   * Falha ao habilitar: a mutation pode ter chegado ao GitHub mesmo com erro
+   * de rede/timeout, então cancela o auto-merge e publica gate `failure`.
+   */
   const falharHabilitacao = async (mensagem: string): Promise<ResultadoEntrega> => {
     const transitorio = ERRO_TRANSITORIO.test(mensagem);
     const motivo = transitorio
       ? `auto-merge temporariamente indisponível: ${mensagem}`
       : `auto-merge recusado: ${mensagem}`;
+    const problemas: string[] = [];
+
+    const cancelamento = await desabilitarAutoMerge(token, nodeId);
+    if (!cancelamento.ok) problemas.push(`falha ao cancelar auto-merge: ${cancelamento.erro}`);
 
     try {
       await publicarGate(token, entrada.repo, sha, 'failure', motivo);
     } catch (falhaGate) {
-      return {
-        decisao: 'bloqueado',
-        motivo: `${motivo}; falha ao publicar gate: ${
-          falhaGate instanceof Error ? falhaGate.message : String(falhaGate)
-        }`,
-        risco,
-        checks,
-      };
+      problemas.push(
+        `falha ao publicar gate: ${falhaGate instanceof Error ? falhaGate.message : String(falhaGate)}`,
+      );
     }
-    return { decisao: transitorio ? 'aguardar_ci' : 'bloqueado', motivo, risco, checks };
+
+    const decisao = transitorio ? 'aguardar_ci' : 'bloqueado';
+    return {
+      decisao,
+      motivo: problemas.length > 0 ? `${motivo}; ${problemas.join('; ')}` : motivo,
+      risco,
+      checks,
+    };
   };
 
   // Habilita com SQUASH. Se o GitHub disser que já está armado, confirma o
@@ -487,7 +543,7 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
   let armado = false;
   for (let tentativa = 0; tentativa < 2 && !armado; tentativa += 1) {
     try {
-      await habilitarAutoMerge(token, nodeId);
+      await habilitarAutoMerge(token, nodeId, sha);
       armado = true;
     } catch (erro) {
       const mensagem = erro instanceof Error ? erro.message : String(erro);
@@ -526,8 +582,8 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
     `/repos/${entrada.repo}/pulls/${entrada.pullRequest}`,
   );
   const labelsDepois = (depois.labels ?? []).flatMap((label) => (label.name ? [label.name] : []));
-  if ((depois.head?.sha ?? sha) !== sha) {
-    return encerrar('aguardar_ci', 'PR mudou após habilitar o auto-merge');
+  if (!depois.head?.sha || depois.head.sha !== sha) {
+    return encerrar('aguardar_ci', 'PR mudou (ou SHA do head ausente) após habilitar o auto-merge');
   }
   if (labelsDepois.includes('hold')) {
     return encerrar('aguardar_humano', 'hold adicionado durante a avaliação');

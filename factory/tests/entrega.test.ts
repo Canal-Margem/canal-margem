@@ -570,5 +570,61 @@ describe('gestor de entrega', () => {
     const merge = chamadas.find((chamada) => chamada.url.endsWith('/pulls/7/merge'));
     expect(merge?.metodo).toBe('PUT');
     expect(merge?.corpo).toContain('"sha":"sha1"');
+    // O gate é publicado antes do merge REST para funcionar com o ruleset.
+    const gate = chamadas.find(
+      (chamada) => chamada.metodo === 'POST' && chamada.url.endsWith('/check-runs'),
+    );
+    expect(JSON.parse(gate?.corpo ?? '{}')).toMatchObject({
+      name: 'agent/delivery',
+      conclusion: 'success',
+    });
+    const indiceGate = chamadas.findIndex(
+      (chamada) => chamada.metodo === 'POST' && chamada.url.endsWith('/check-runs'),
+    );
+    const indiceMerge = chamadas.findIndex((chamada) => chamada.url.endsWith('/pulls/7/merge'));
+    expect(indiceGate).toBeGreaterThanOrEqual(0);
+    expect(indiceMerge).toBeGreaterThan(indiceGate);
+  });
+
+  it('cancela o auto-merge em falha ambígua da habilitação', async () => {
+    const chamadas = mockFetch(
+      prAberto(['risk:low']),
+      [
+        { name: 'CI', status: 'completed', conclusion: 'success' },
+        { name: 'agent/review', status: 'completed', conclusion: 'success' },
+        { name: 'agent/editorial', status: 'completed', conclusion: 'success' },
+      ],
+      { enableErro: 'fetch failed' },
+    );
+
+    const resultado = await gerirEntrega(env, {
+      repo: 'Canal-Margem/canal-margem',
+      pullRequest: 7,
+      sha: 'sha1',
+    });
+
+    expect(resultado.decisao).toBe('aguardar_ci');
+    expect(mutationGraphql(chamadas, 'disablePullRequestAutoMerge')).toBe(true);
+    const habilita = chamadas.find(
+      (chamada) =>
+        chamada.url.endsWith('/graphql') &&
+        (chamada.corpo ?? '').includes('enablePullRequestAutoMerge'),
+    );
+    expect(habilita?.corpo).toContain('expectedHeadOid');
+  });
+
+  it('preserva o retry quando a limpeza falha em aguardar_ci', async () => {
+    mockFetch(prAberto(['risk:low']), [{ name: 'CI', status: 'in_progress', conclusion: null }], {
+      cancelErro: 'boom',
+      enableErro: undefined,
+    });
+
+    const resultado = await gerirEntrega(env, {
+      repo: 'Canal-Margem/canal-margem',
+      pullRequest: 7,
+      sha: 'sha1',
+    });
+
+    expect(resultado.decisao).toBe('aguardar_ci');
   });
 });

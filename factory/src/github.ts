@@ -181,7 +181,8 @@ export async function tratarWebhookGithub(
       const cancelamento = await cancelarAutoMerge(env, payload.pull_request.node_id);
       if (!cancelamento.ok) {
         // Fail-closed em camadas: `hold` força a Entrega a cancelar de novo e
-        // o SHA novo ainda precisa da própria revisão aprovada.
+        // o SHA novo ainda precisa da própria revisão aprovada. Se até o hold
+        // falhar, uma Entrega durável retenta o cancelamento por alarme.
         const hold = await marcarHold(env, payload.repository?.full_name ?? '', numero);
         log({
           event: 'auto_merge.cancelamento_falhou',
@@ -189,6 +190,16 @@ export async function tratarWebhookGithub(
           erro: cancelamento.erro,
           hold: hold.ok,
         });
+        await despacharTarefa(
+          env,
+          {
+            repo: payload.repository?.full_name ?? 'desconhecido',
+            pullRequest: numero,
+            sha: shaDoPr,
+            stage: 'deliver',
+          },
+          { duravel: true },
+        );
       }
     }
 

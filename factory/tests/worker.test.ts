@@ -1181,6 +1181,54 @@ describe('webhook do GitHub', () => {
 
     const hold = chamadas.find((chamada) => chamada.url.includes('/issues/12/labels'));
     expect(String(hold?.init?.body)).toContain('hold');
+    // Mesmo com o hold, agenda Entrega durável para retentar o cancelamento.
+    expect(jobs.chamadas.some((chamada) => chamada.name.includes('#12@def456'))).toBe(true);
+  });
+
+  it('não derruba o webhook quando o hold falha por exceção e agenda retry', async () => {
+    const { banco } = bancoFalso();
+    const jobs = jobsFalso();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request) => {
+        const texto = String(url);
+        if (texto.endsWith('/graphql')) {
+          return new Response(JSON.stringify({ errors: [{ message: 'boom' }] }), {
+            headers: { 'content-type': 'application/json' },
+          });
+        }
+        if (texto.includes('/issues/12/labels')) throw new TypeError('fetch failed');
+        return new Response('[]', { headers: { 'content-type': 'application/json' } });
+      }),
+    );
+    const corpo = JSON.stringify({
+      action: 'synchronize',
+      repository: { full_name: 'Canal-Margem/canal-margem' },
+      pull_request: {
+        node_id: 'PR_node_12',
+        number: 12,
+        head: { sha: 'def456', ref: 'fabrica/teste' },
+      },
+    });
+    const resposta = await worker.fetch(
+      pedido('/github', {
+        method: 'POST',
+        body: corpo,
+        headers: {
+          'x-github-event': 'pull_request',
+          'x-github-delivery': 'delivery-sync-4',
+          'x-hub-signature-256': await assinarGithub(segredo, corpo),
+        },
+      }),
+      ambiente(banco, {
+        GITHUB_WEBHOOK_SECRET: segredo,
+        JOBS: jobs.namespace,
+        GITHUB_TOKEN: 'x',
+      }),
+    );
+
+    expect(resposta.status).toBe(202);
+    expect(jobs.chamadas.some((chamada) => chamada.name.includes('#12@def456'))).toBe(true);
   });
 
   it('invalida a entrega quando hold é adicionado', async () => {
