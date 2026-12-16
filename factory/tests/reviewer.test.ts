@@ -235,7 +235,7 @@ describe('revisarPullRequest', () => {
   it('mostra checks da fábrica como informativos e não espera por eles', async () => {
     mockFetch(
       roteador(false, [
-        { name: 'agent/editorial', status: 'completed', conclusion: 'neutral' },
+        { name: 'agent/editorial', status: 'in_progress', conclusion: null },
         { name: 'CI', status: 'completed', conclusion: 'success' },
       ]),
     );
