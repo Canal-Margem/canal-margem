@@ -48,7 +48,12 @@ function mockFetch(handler: (chamada: Chamada) => Response | undefined): Chamada
   return chamadas;
 }
 
-function roteador(comentarioExistente = false) {
+function roteador(
+  comentarioExistente = false,
+  checks: Array<{ name: string; status: string; conclusion: string | null }> = [
+    { name: 'CI', status: 'completed', conclusion: 'success' },
+  ],
+) {
   return (chamada: Chamada): Response | undefined => {
     if (chamada.url.includes('/pulls/7/files')) {
       return json([
@@ -73,7 +78,7 @@ function roteador(comentarioExistente = false) {
       });
     }
     if (chamada.url.includes('/commits/sha1/check-runs')) {
-      return json({ check_runs: [{ name: 'CI', status: 'completed', conclusion: 'success' }] });
+      return json({ check_runs: checks });
     }
     if (chamada.metodo === 'POST' && chamada.url.endsWith('/check-runs')) {
       return json({ id: 1 }, 201);
@@ -206,6 +211,24 @@ describe('revisarPullRequest', () => {
     expect(String((comentario?.corpo as { body?: string })?.body)).toContain(
       '<!-- fabrica-margem:revisao -->',
     );
+  });
+
+  it('espera o CI quando há check pendente', async () => {
+    const chamadas = mockFetch(
+      roteador(false, [{ name: 'CI', status: 'in_progress', conclusion: null }]),
+    );
+
+    await expect(
+      revisarPullRequest(
+        env,
+        { repo: 'Canal-Margem/canal-margem', pullRequest: 7, sha: 'sha1' },
+        executor(JSON.stringify(veredito)),
+      ),
+    ).rejects.toThrow('pendente');
+
+    expect(
+      chamadas.some((chamada) => chamada.metodo === 'POST' && chamada.url.endsWith('/check-runs')),
+    ).toBe(false);
   });
 
   it('edita o comentário existente em vez de duplicar', async () => {

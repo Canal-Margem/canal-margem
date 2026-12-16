@@ -142,6 +142,21 @@ describe('Durable Object da tarefa', () => {
     expect(r2.objetos.size).toBe(1);
   });
 
+  it('espera o CI antes de revisar o PR', async () => {
+    githubQa([{ name: 'test', status: 'in_progress', conclusion: null }]);
+    const estado = estadoDoFalso();
+    const agente = new JobAgent(estado.state, {
+      DB: bancoFalso().banco,
+      GITHUB_TOKEN: 'ghs_teste',
+    } as unknown as Env);
+
+    await agente.fetch(pedidoTarefa({ ...tarefa, stage: 'review' }));
+    const final = (await estado.storage.get('task')) as { state: string };
+
+    expect(final.state).toBe('aguardando_ci');
+    expect(estado.alarme()).not.toBeNull();
+  });
+
   it('bloqueia depois do limite de tentativas', async () => {
     const { agente, estado } = criarAgente();
 

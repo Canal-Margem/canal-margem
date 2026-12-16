@@ -5,6 +5,7 @@ import { curarIssue } from './curador';
 import { revisarEditorial } from './editorial';
 import { gerirEntrega } from './entrega';
 import type { Env } from './env';
+import { AguardandoCi } from './espera';
 import { executarERegistrar, podePromover, registrarAutonomiaEditorial } from './evals';
 import { CASOS } from './evals-casos';
 import { implementar } from './implementador';
@@ -92,7 +93,6 @@ interface EntradaTarefa {
 }
 
 class OrcamentoExcedido extends Error {}
-class AguardandoCi extends Error {}
 
 interface ProximaEtapa {
   tipo: 'executar' | 'escalar';

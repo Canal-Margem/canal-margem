@@ -1,7 +1,9 @@
 import type { Env } from './env';
+import { AguardandoCi } from './espera';
 import { tokenGithub } from './github-auth';
 import type { ExecutorModelo } from './model';
 import { auditar, log } from './observability';
+import { classificarChecks } from './qa';
 
 /**
  * Revisor de Código da fábrica.
@@ -156,6 +158,33 @@ export async function coletarContexto(env: Env, entrada: EntradaRevisao): Promis
     diff,
     truncado,
   };
+}
+
+export async function esperarChecks(env: Env, entrada: EntradaRevisao): Promise<void> {
+  const token = await tokenGithub(env);
+  if (!token) throw new Error('sem token do GitHub');
+
+  const [owner, nome] = entrada.repo.split('/');
+  if (!owner || !nome) throw new Error(`repositório inválido: ${entrada.repo}`);
+
+  const dados = await api<RespostaChecks>(
+    token,
+    `/repos/${owner}/${nome}/commits/${entrada.sha}/check-runs?per_page=100`,
+  );
+  const checks = (dados.check_runs ?? [])
+    .filter((check) => !(check.name ?? '').startsWith('agent/'))
+    .map((check) => ({
+      name: check.name ?? '?',
+      status: check.status ?? '?',
+      conclusion: check.conclusion ?? null,
+    }));
+
+  const { situacao, pendentes } = classificarChecks(checks);
+  if (situacao === 'pendente') {
+    throw new AguardandoCi(
+      `${pendentes.length} check(s) pendente(s): ${pendentes.map((check) => check.name).join(', ')}`,
+    );
+  }
 }
 
 const RUBRICA = [
@@ -412,6 +441,7 @@ export async function revisarPullRequest(
   entrada: EntradaRevisao,
   executor: ExecutorModelo,
 ): Promise<ResultadoRevisao> {
+  await esperarChecks(env, entrada);
   const contexto = await coletarContexto(env, entrada);
   const modelo = await executor.executar(montarPrompt(contexto));
   const veredito = interpretarVeredito(modelo.texto);
