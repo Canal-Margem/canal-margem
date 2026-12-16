@@ -232,6 +232,35 @@ describe('revisarPullRequest', () => {
     ).toBe(false);
   });
 
+  it('mostra checks da fábrica como informativos e não espera por eles', async () => {
+    mockFetch(
+      roteador(false, [
+        { name: 'agent/editorial', status: 'completed', conclusion: 'neutral' },
+        { name: 'CI', status: 'completed', conclusion: 'success' },
+      ]),
+    );
+    const prompts: string[] = [];
+    const executar = vi.fn(async (prompt: string) => {
+      prompts.push(prompt);
+      return {
+        texto: JSON.stringify({ status: 'aprovado', resumo: 'ok', bloqueios: [], perguntas: [] }),
+        tokens: 1,
+        minutos: 0,
+      };
+    });
+
+    await revisarPullRequest(
+      env,
+      { repo: 'Canal-Margem/canal-margem', pullRequest: 7, sha: 'sha1' },
+      { executar } as unknown as ExecutorModelo,
+    );
+
+    expect(executar).toHaveBeenCalledTimes(1);
+    expect(prompts[0]).toContain('CI: completed (success)');
+    expect(prompts[0]).toContain('agent/editorial');
+    expect(prompts[0]).toContain('check da fábrica');
+  });
+
   it('edita o comentário existente em vez de duplicar', async () => {
     const chamadas = mockFetch(roteador(true));
 

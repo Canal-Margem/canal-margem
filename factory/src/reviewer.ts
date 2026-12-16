@@ -156,13 +156,11 @@ export async function coletarContexto(env: Env, entrada: EntradaRevisao): Promis
     arquivos: pr.changed_files ?? arquivos.length,
     adicoes: pr.additions ?? 0,
     remocoes: pr.deletions ?? 0,
-    checks: (checks.check_runs ?? [])
-      .filter((check) => !ehCheckDaFabrica(check))
-      .map((check) => ({
-        name: check.name ?? '?',
-        status: check.status ?? '?',
-        conclusion: check.conclusion ?? null,
-      })),
+    checks: (checks.check_runs ?? []).map((check) => ({
+      name: check.name ?? '?',
+      status: check.status ?? '?',
+      conclusion: check.conclusion ?? null,
+    })),
     diff,
     truncado,
   };
@@ -216,7 +214,11 @@ export function montarPrompt(contexto: ContextoPr): string {
       : contexto.checks
           .map(
             (check) =>
-              `${check.name}: ${check.status}${check.conclusion ? ` (${check.conclusion})` : ''}`,
+              `${check.name}: ${check.status}${check.conclusion ? ` (${check.conclusion})` : ''}${
+                ehCheckDaFabrica(check)
+                  ? ' [check da fábrica: informativo, não bloqueia a espera]'
+                  : ''
+              }`,
           )
           .join('; ');
 
