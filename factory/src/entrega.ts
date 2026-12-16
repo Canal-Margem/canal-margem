@@ -18,6 +18,7 @@ import { apiGithub } from './reviewer';
 const API_GITHUB = 'https://api.github.com';
 const API_GRAPHQL = 'https://api.github.com/graphql';
 const MARCADOR = '<!-- fabrica-margem:entrega -->';
+const CHECK_ENTREGA = 'agent/delivery';
 const RISCOS = ['risk:low', 'risk:medium', 'risk:high'];
 
 const HABILITAR_AUTO_MERGE = `
@@ -187,6 +188,58 @@ export async function marcarHold(
   return resposta.ok ? { ok: true } : { ok: false, erro: `label hold: ${resposta.status}` };
 }
 
+/**
+ * Publica o gate da Entrega no SHA avaliado.
+ *
+ * É o check obrigatório do ruleset: um SHA novo só pode mergear depois que a
+ * Entrega o avaliar e publicar `success`. Assim o auto-merge nativo fica
+ * preso ao SHA mesmo sem operação atômica.
+ */
+async function publicarGate(
+  token: string,
+  repo: string,
+  sha: string,
+  conclusao: 'success' | 'failure' | 'neutral',
+  resumo: string,
+): Promise<void> {
+  const cabecalhos = {
+    authorization: `Bearer ${token}`,
+    accept: 'application/vnd.github+json',
+    'content-type': 'application/json',
+    'user-agent': 'canal-margem-fabrica',
+  };
+
+  const consulta = await fetch(
+    `${API_GITHUB}/repos/${repo}/commits/${sha}/check-runs?check_name=${CHECK_ENTREGA}&per_page=100`,
+    { headers: cabecalhos },
+  );
+  const dados = consulta.ok
+    ? ((await consulta.json()) as { check_runs?: Array<{ id?: number; name?: string }> })
+    : { check_runs: [] };
+  const existente = (dados.check_runs ?? []).find((check) => check.name === CHECK_ENTREGA);
+
+  const saida = {
+    title: conclusao === 'success' ? 'Entrega aprovada' : 'Entrega bloqueada',
+    summary: resumo.slice(0, 60_000),
+  };
+  const resposta = await fetch(
+    existente?.id
+      ? `${API_GITHUB}/repos/${repo}/check-runs/${existente.id}`
+      : `${API_GITHUB}/repos/${repo}/check-runs`,
+    {
+      method: existente?.id ? 'PATCH' : 'POST',
+      headers: cabecalhos,
+      body: JSON.stringify({
+        ...(existente?.id ? {} : { name: CHECK_ENTREGA, head_sha: sha }),
+        status: 'completed',
+        conclusion: conclusao,
+        output: saida,
+      }),
+    },
+  );
+  if (!resposta.ok) throw new Error(`check ${CHECK_ENTREGA}: ${resposta.status}`);
+}
+
 export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<ResultadoEntrega> {
   const token = await tokenGithub(env);
   if (!token) throw new Error('sem token do GitHub');
@@ -215,11 +268,13 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
       checks: [],
     };
   }
-  const checks: CheckQa[] = checksBrutos.map((check) => ({
-    name: check.name ?? '?',
-    status: check.status ?? '?',
-    conclusion: check.conclusion ?? null,
-  }));
+  const checks: CheckQa[] = checksBrutos
+    .filter((check) => check.name !== CHECK_ENTREGA)
+    .map((check) => ({
+      name: check.name ?? '?',
+      status: check.status ?? '?',
+      conclusion: check.conclusion ?? null,
+    }));
 
   if (pr.merged) return { decisao: 'ja_mergeado', motivo: 'PR já mergeado', risco, checks };
   if (pr.state !== 'open') {
@@ -227,19 +282,33 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
   }
 
   /**
-   * Encerra sem habilitar: cancela qualquer auto-merge ativo e falha fechado
-   * se o cancelamento não puder ser confirmado.
+   * Encerra sem habilitar: cancela qualquer auto-merge ativo e publica um gate
+   * não-aprovado no SHA (o obrigatório do ruleset impede o merge).
    */
   const encerrar = async (decisao: DecisaoEntrega, motivo: string): Promise<ResultadoEntrega> => {
-    if (!pr.node_id) return { decisao, motivo, risco, checks };
-    const cancelamento = await desabilitarAutoMerge(token, pr.node_id);
-    if (!cancelamento.ok) {
-      return {
-        decisao: 'bloqueado',
-        motivo: `${motivo}; falha ao cancelar auto-merge: ${cancelamento.erro}`,
-        risco,
-        checks,
-      };
+    const problemas: string[] = [];
+
+    if (pr.node_id) {
+      const cancelamento = await desabilitarAutoMerge(token, pr.node_id);
+      if (!cancelamento.ok) problemas.push(`falha ao cancelar auto-merge: ${cancelamento.erro}`);
+    }
+
+    try {
+      await publicarGate(
+        token,
+        entrada.repo,
+        sha,
+        decisao === 'aguardar_ci' ? 'neutral' : 'failure',
+        motivo,
+      );
+    } catch (erro) {
+      problemas.push(
+        `falha ao publicar gate: ${erro instanceof Error ? erro.message : String(erro)}`,
+      );
+    }
+
+    if (problemas.length > 0) {
+      return { decisao: 'bloqueado', motivo: `${motivo}; ${problemas.join('; ')}`, risco, checks };
     }
     return { decisao, motivo, risco, checks };
   };
@@ -315,14 +384,31 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
     return { decisao: 'bloqueado', motivo: 'PR sem node_id para auto-merge', risco, checks };
   }
 
-  // Fecha a corrida: um push entre a leitura dos checks e o enable poderia
-  // habilitar o merge de um SHA ainda não avaliado.
+  // Evita habilitar quando o head já mudou; a garantia de SHA é o gate
+  // publicado abaixo, que é por commit.
   const atual = await apiGithub<RespostaPr>(
     token,
     `/repos/${entrada.repo}/pulls/${entrada.pullRequest}`,
   );
   if ((atual.head?.sha ?? sha) !== sha) {
     return encerrar('aguardar_ci', 'PR mudou durante a avaliação');
+  }
+
+  try {
+    await publicarGate(
+      token,
+      entrada.repo,
+      sha,
+      'success',
+      `Política de risco aprovada (${risco}).`,
+    );
+  } catch (erro) {
+    return {
+      decisao: 'bloqueado',
+      motivo: `falha ao publicar gate: ${erro instanceof Error ? erro.message : String(erro)}`,
+      risco,
+      checks,
+    };
   }
 
   try {

@@ -61,6 +61,9 @@ function mockFetch(
         leiturasDoPr += 1;
         return json(leiturasDoPr === 1 || !opcoes.prDepois ? pr : opcoes.prDepois);
       }
+      if (texto.includes('/check-runs?check_name=agent/delivery')) return json({ check_runs: [] });
+      if (texto.includes('/check-runs') && init?.method === 'POST') return json({ id: 5 }, 201);
+      if (texto.includes('/check-runs') && init?.method === 'PATCH') return json({ id: 5 });
       if (texto.includes('/check-runs')) return json({ check_runs: checks });
       if (texto.includes('/comments') && (!init?.method || init.method === 'GET')) return json([]);
       if (texto.includes('/comments')) return json({ id: 1 }, 201);
@@ -102,6 +105,13 @@ describe('gestor de entrega', () => {
 
     expect(resultado.decisao).toBe('auto_merge_habilitado');
     expect(mutationGraphql(chamadas, 'enablePullRequestAutoMerge')).toBe(true);
+    const gate = chamadas.find(
+      (chamada) => chamada.metodo === 'POST' && chamada.url.endsWith('/check-runs'),
+    );
+    expect(JSON.parse(gate?.corpo ?? '{}')).toMatchObject({
+      name: 'agent/delivery',
+      conclusion: 'success',
+    });
   });
 
   it('não mergeia risk:high e comenta o motivo', async () => {
@@ -156,6 +166,13 @@ describe('gestor de entrega', () => {
 
     expect(resultado.decisao).toBe('auto_merge_habilitado');
     expect(mutationGraphql(chamadas, 'enablePullRequestAutoMerge')).toBe(true);
+    const gate = chamadas.find(
+      (chamada) => chamada.metodo === 'POST' && chamada.url.endsWith('/check-runs'),
+    );
+    expect(JSON.parse(gate?.corpo ?? '{}')).toMatchObject({
+      name: 'agent/delivery',
+      conclusion: 'success',
+    });
   });
 
   it('espera quando há check pendente', async () => {
@@ -260,6 +277,10 @@ describe('gestor de entrega', () => {
     expect(resultado.decisao).toBe('aguardar_humano');
     expect(resultado.motivo).toBe('hold ativo');
     expect(mutationGraphql(chamadas, 'disablePullRequestAutoMerge')).toBe(true);
+    const gate = chamadas.find(
+      (chamada) => chamada.metodo === 'POST' && chamada.url.endsWith('/check-runs'),
+    );
+    expect(JSON.parse(gate?.corpo ?? '{}')).toMatchObject({ conclusion: 'failure' });
   });
 
   it('bloqueia quando não consegue cancelar o auto-merge no hold', async () => {
