@@ -971,6 +971,25 @@ describe('rota de tarefa local', () => {
       id: 'Canal-Margem/canal-margem#issue-93-implement@abc',
     });
   });
+
+  it('descarta rodada negativa ou fracionária', async () => {
+    const { banco } = bancoFalso();
+    const jobs = jobsFalso();
+
+    for (const rodada of [-1, 1.5]) {
+      await despachar(
+        banco,
+        { STATUS_TOKEN: 'x', JOBS: jobs.namespace },
+        { repo: 'Canal-Margem/canal-margem', stage: 'review', pullRequest: 7, sha: 'abc', rodada },
+        { authorization: 'Bearer x' },
+      );
+    }
+
+    for (const chamada of jobs.chamadas) {
+      const corpo = JSON.parse(String(chamada.init?.body)) as Record<string, unknown>;
+      expect(corpo.rodada).toBeUndefined();
+    }
+  });
 });
 
 describe('webhook do GitHub', () => {
