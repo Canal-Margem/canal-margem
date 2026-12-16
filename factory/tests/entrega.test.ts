@@ -23,6 +23,7 @@ function json(dados: unknown, status = 200): Response {
 interface OpcoesMock {
   enableErro?: string;
   cancelErro?: string;
+  prDepois?: Record<string, unknown>;
 }
 
 function mockFetch(
@@ -31,6 +32,7 @@ function mockFetch(
   opcoes: OpcoesMock = {},
 ): Chamada[] {
   const chamadas: Chamada[] = [];
+  let leiturasDoPr = 0;
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
@@ -55,7 +57,10 @@ function mockFetch(
           },
         });
       }
-      if (texto.includes('/pulls/7')) return json(pr);
+      if (texto.includes('/pulls/7')) {
+        leiturasDoPr += 1;
+        return json(leiturasDoPr === 1 || !opcoes.prDepois ? pr : opcoes.prDepois);
+      }
       if (texto.includes('/check-runs')) return json({ check_runs: checks });
       if (texto.includes('/comments') && (!init?.method || init.method === 'GET')) return json([]);
       if (texto.includes('/comments')) return json({ id: 1 }, 201);
@@ -175,6 +180,28 @@ describe('gestor de entrega', () => {
     });
 
     expect(resultado.decisao).toBe('ja_mergeado');
+  });
+
+  it('não habilita quando o head muda durante a avaliação', async () => {
+    const chamadas = mockFetch(
+      prAberto(['risk:low']),
+      [
+        { name: 'CI', status: 'completed', conclusion: 'success' },
+        { name: 'agent/review', status: 'completed', conclusion: 'success' },
+        { name: 'agent/editorial', status: 'completed', conclusion: 'success' },
+      ],
+      { prDepois: prAberto(['risk:low'], { head: { sha: 'sha2' } }) },
+    );
+
+    const resultado = await gerirEntrega(env, {
+      repo: 'Canal-Margem/canal-margem',
+      pullRequest: 7,
+      sha: 'sha1',
+    });
+
+    expect(resultado.decisao).toBe('aguardar_ci');
+    expect(resultado.motivo).toContain('mudou');
+    expect(mutationGraphql(chamadas, 'enablePullRequestAutoMerge')).toBe(false);
   });
 
   it('bloqueia quando o GraphQL recusa o auto-merge', async () => {

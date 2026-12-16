@@ -165,6 +165,28 @@ export async function cancelarAutoMerge(
   return desabilitarAutoMerge(token, nodeId);
 }
 
+/** Marca o PR com `hold` para que a Entrega cancele o auto-merge e espere humano. */
+export async function marcarHold(
+  env: Env,
+  repo: string,
+  pullRequest: number,
+): Promise<{ ok: boolean; erro?: string }> {
+  const token = await tokenGithub(env);
+  if (!token) return { ok: false, erro: 'sem token do GitHub' };
+
+  const resposta = await fetch(`${API_GITHUB}/repos/${repo}/issues/${pullRequest}/labels`, {
+    method: 'POST',
+    headers: {
+      authorization: `Bearer ${token}`,
+      accept: 'application/vnd.github+json',
+      'content-type': 'application/json',
+      'user-agent': 'canal-margem-fabrica',
+    },
+    body: JSON.stringify({ labels: ['hold'] }),
+  });
+  return resposta.ok ? { ok: true } : { ok: false, erro: `label hold: ${resposta.status}` };
+}
+
 export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<ResultadoEntrega> {
   const token = await tokenGithub(env);
   if (!token) throw new Error('sem token do GitHub');
@@ -291,6 +313,16 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
 
   if (!pr.node_id) {
     return { decisao: 'bloqueado', motivo: 'PR sem node_id para auto-merge', risco, checks };
+  }
+
+  // Fecha a corrida: um push entre a leitura dos checks e o enable poderia
+  // habilitar o merge de um SHA ainda não avaliado.
+  const atual = await apiGithub<RespostaPr>(
+    token,
+    `/repos/${entrada.repo}/pulls/${entrada.pullRequest}`,
+  );
+  if ((atual.head?.sha ?? sha) !== sha) {
+    return encerrar('aguardar_ci', 'PR mudou durante a avaliação');
   }
 
   try {

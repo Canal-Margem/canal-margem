@@ -6,7 +6,7 @@ import {
   CONTROLE_TRIAGEM,
   lerControle,
 } from './controls';
-import { cancelarAutoMerge } from './entrega';
+import { cancelarAutoMerge, marcarHold } from './entrega';
 import type { Env } from './env';
 import { hexParaBytes, json } from './http';
 import { notificarJobEnfileirado } from './notify';
@@ -28,7 +28,12 @@ const LABELS_DE_PIPELINE = new Set([
 interface PayloadGithub {
   action?: string;
   repository?: { full_name?: string };
-  pull_request?: { node_id?: string; number?: number; merged?: boolean; head?: { sha?: string } };
+  pull_request?: {
+    node_id?: string;
+    number?: number;
+    merged?: boolean;
+    head?: { sha?: string; ref?: string };
+  };
   issue?: {
     number?: number;
     title?: string;
@@ -120,12 +125,25 @@ export async function tratarWebhookGithub(
       return json({ ok: true, projeto: status });
     }
 
-    if (acao === 'synchronize' && payload.pull_request?.node_id) {
+    const branchDoPr = payload.pull_request?.head?.ref ?? '';
+    if (
+      acao === 'synchronize' &&
+      payload.pull_request?.node_id &&
+      branchDoPr.startsWith('fabrica/')
+    ) {
       // Push novo invalida a avaliação anterior: o auto-merge não pode
       // mergear um SHA que ainda não passou pelos gates.
       const cancelamento = await cancelarAutoMerge(env, payload.pull_request.node_id);
       if (!cancelamento.ok) {
-        log({ event: 'auto_merge.cancelamento_falhou', pr: numero, erro: cancelamento.erro });
+        // Fail-closed em camadas: `hold` força a Entrega a cancelar de novo e
+        // o SHA novo ainda precisa da própria revisão aprovada.
+        const hold = await marcarHold(env, payload.repository?.full_name ?? '', numero);
+        log({
+          event: 'auto_merge.cancelamento_falhou',
+          pr: numero,
+          erro: cancelamento.erro,
+          hold: hold.ok,
+        });
       }
     }
 

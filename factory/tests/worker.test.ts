@@ -1066,7 +1066,11 @@ describe('webhook do GitHub', () => {
     const corpo = JSON.stringify({
       action: 'synchronize',
       repository: { full_name: 'Canal-Margem/canal-margem' },
-      pull_request: { node_id: 'PR_node_12', number: 12, head: { sha: 'def456' } },
+      pull_request: {
+        node_id: 'PR_node_12',
+        number: 12,
+        head: { sha: 'def456', ref: 'fabrica/teste' },
+      },
     });
     const resposta = await worker.fetch(
       pedido('/github', {
@@ -1088,6 +1092,95 @@ describe('webhook do GitHub', () => {
     expect(resposta.status).toBe(202);
     const graphql = chamadas.find((chamada) => chamada.url.endsWith('/graphql'));
     expect(String(graphql?.init?.body)).toContain('disablePullRequestAutoMerge');
+  });
+
+  it('não mexe no auto-merge de PR fora da fábrica', async () => {
+    const { banco } = bancoFalso();
+    const jobs = jobsFalso();
+    const chamadas: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request) => {
+        chamadas.push(String(url));
+        return new Response('{}', { headers: { 'content-type': 'application/json' } });
+      }),
+    );
+
+    const corpo = JSON.stringify({
+      action: 'synchronize',
+      repository: { full_name: 'Canal-Margem/canal-margem' },
+      pull_request: {
+        node_id: 'PR_node_13',
+        number: 13,
+        head: { sha: 'abc', ref: 'humano/ajuste' },
+      },
+    });
+    await worker.fetch(
+      pedido('/github', {
+        method: 'POST',
+        body: corpo,
+        headers: {
+          'x-github-event': 'pull_request',
+          'x-github-delivery': 'delivery-sync-2',
+          'x-hub-signature-256': await assinarGithub(segredo, corpo),
+        },
+      }),
+      ambiente(banco, {
+        GITHUB_WEBHOOK_SECRET: segredo,
+        JOBS: jobs.namespace,
+        GITHUB_TOKEN: 'x',
+      }),
+    );
+
+    expect(chamadas.some((url) => url.endsWith('/graphql'))).toBe(false);
+  });
+
+  it('marca hold quando não consegue cancelar o auto-merge', async () => {
+    const { banco } = bancoFalso();
+    const jobs = jobsFalso();
+    const chamadas: Array<{ url: string; init?: RequestInit }> = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+        const texto = String(url);
+        chamadas.push({ url: texto, init });
+        if (texto.endsWith('/graphql')) {
+          return new Response(JSON.stringify({ errors: [{ message: 'boom' }] }), {
+            headers: { 'content-type': 'application/json' },
+          });
+        }
+        return new Response('[]', { headers: { 'content-type': 'application/json' } });
+      }),
+    );
+
+    const corpo = JSON.stringify({
+      action: 'synchronize',
+      repository: { full_name: 'Canal-Margem/canal-margem' },
+      pull_request: {
+        node_id: 'PR_node_12',
+        number: 12,
+        head: { sha: 'def456', ref: 'fabrica/teste' },
+      },
+    });
+    await worker.fetch(
+      pedido('/github', {
+        method: 'POST',
+        body: corpo,
+        headers: {
+          'x-github-event': 'pull_request',
+          'x-github-delivery': 'delivery-sync-3',
+          'x-hub-signature-256': await assinarGithub(segredo, corpo),
+        },
+      }),
+      ambiente(banco, {
+        GITHUB_WEBHOOK_SECRET: segredo,
+        JOBS: jobs.namespace,
+        GITHUB_TOKEN: 'x',
+      }),
+    );
+
+    const hold = chamadas.find((chamada) => chamada.url.includes('/issues/12/labels'));
+    expect(String(hold?.init?.body)).toContain('hold');
   });
 
   afterEach(() => vi.unstubAllGlobals());
