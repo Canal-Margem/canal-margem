@@ -35,7 +35,14 @@ gh api repos/Canal-Margem/canal-margem/rulesets/28819958 \
   --jq '.rules[] | select(.type=="required_status_checks") | .parameters.required_status_checks'
 ```
 
-Ordem de rollout: aplique **depois** que o PR que introduz o gate `agent/delivery` estiver na `main`; antes disso o próprio PR fica preso. Depois de aplicado, todo PR (inclusive humano) precisa do gate aprovado pela Entrega para mergear; o bypass de admin do ruleset continua disponível.
+Ordem de rollout:
+
+1. Ligue o controle (o gate passa a ser publicado pela Entrega):
+   `npx wrangler d1 execute canal-margem-fabrica --remote --config factory/wrangler.jsonc --command "UPDATE controls SET value='on', updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'), updated_by='acauhi' WHERE name='auto_merge_nativo'"`
+2. Aplique o ruleset com o `PUT` acima.
+3. Confirme que um PR recebe o check `agent/delivery` e que `allow_auto_merge` está habilitado no repositório (`gh api repos/Canal-Margem/canal-margem --jq .allow_auto_merge`).
+
+Nunca aplique o ruleset com o controle desligado: o gate não seria publicado e todo PR ficaria preso. Depois de aplicado, todo PR (inclusive humano) precisa do gate aprovado pela Entrega para mergear; não há `bypass_actors` configurado (`bypass_actors: []`), então uma emergência exige um admin editar ou desativar o ruleset. PRs humanos precisam de label `risk:*` e revisões de agente aprovadas para receber o gate.
 
 ## Desligamento dos recursos externos (só depois de validar o local)
 

@@ -250,15 +250,19 @@ export async function invalidarAutoMerge(
   const token = await tokenGithub(env);
   if (!token) return { ok: false, erro: 'sem token do GitHub' };
 
+  const problemas: string[] = [];
   const cancelamento = await desabilitarAutoMerge(token, entrada.nodeId);
-  if (!cancelamento.ok) return cancelamento;
+  if (!cancelamento.ok) problemas.push(`falha ao cancelar auto-merge: ${cancelamento.erro}`);
 
   try {
     await publicarGate(token, entrada.repo, entrada.sha, 'failure', entrada.motivo);
   } catch (erro) {
-    return { ok: false, erro: erro instanceof Error ? erro.message : String(erro) };
+    problemas.push(
+      `falha ao publicar gate: ${erro instanceof Error ? erro.message : String(erro)}`,
+    );
   }
-  return { ok: true };
+
+  return problemas.length > 0 ? { ok: false, erro: problemas.join('; ') } : { ok: true };
 }
 
 export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<ResultadoEntrega> {
@@ -309,11 +313,9 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
    * não-aprovado no SHA (o obrigatório do ruleset impede o merge).
    */
   const encerrar = async (decisao: DecisaoEntrega, motivo: string): Promise<ResultadoEntrega> => {
-    if (!autoMerge) return { decisao, motivo, risco, checks };
-
     const problemas: string[] = [];
 
-    if (pr.node_id) {
+    if (autoMerge && pr.node_id) {
       const cancelamento = await desabilitarAutoMerge(token, pr.node_id);
       if (!cancelamento.ok) problemas.push(`falha ao cancelar auto-merge: ${cancelamento.erro}`);
     }

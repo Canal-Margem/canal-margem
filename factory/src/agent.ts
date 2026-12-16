@@ -497,6 +497,7 @@ export class JobAgent implements DurableObject {
         conteudo = JSON.stringify(editorial.veredito);
         rotulo = `agent/editorial:${editorial.veredito.status}`;
         tokens = editorial.tokens;
+        proximaEtapa = { tipo: 'executar', stage: 'deliver', esperaMs: CORRECAO_ESPERA_MS };
       } else if (tarefa.stage === 'review') {
         const revisao = await revisarPullRequest(
           this.env,
@@ -516,6 +517,9 @@ export class JobAgent implements DurableObject {
             stage: 'editorial',
             esperaMs: CORRECAO_ESPERA_MS,
           };
+        } else {
+          // Sem editorial, a Entrega segue direto para publicar o gate.
+          proximaEtapa = { tipo: 'executar', stage: 'deliver', esperaMs: CORRECAO_ESPERA_MS };
         }
       } else {
         conteudo = JSON.stringify({
