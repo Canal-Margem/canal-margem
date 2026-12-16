@@ -1248,6 +1248,55 @@ describe('webhook do GitHub', () => {
     expect(JSON.parse(String(gate?.init?.body))).toMatchObject({ conclusion: 'failure' });
   });
 
+  it('despacha retry quando a invalidação do hold falha', async () => {
+    const { banco } = bancoFalso();
+    const jobs = jobsFalso();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request) => {
+        const texto = String(url);
+        if (texto.endsWith('/graphql')) {
+          return new Response(JSON.stringify({ errors: [{ message: 'boom' }] }), {
+            headers: { 'content-type': 'application/json' },
+          });
+        }
+        return new Response('{}', {
+          status: 500,
+          headers: { 'content-type': 'application/json' },
+        });
+      }),
+    );
+
+    const corpo = JSON.stringify({
+      action: 'labeled',
+      label: { name: 'hold' },
+      repository: { full_name: 'Canal-Margem/canal-margem' },
+      pull_request: {
+        node_id: 'PR_node_12',
+        number: 12,
+        head: { sha: 'def456', ref: 'fabrica/teste' },
+      },
+    });
+    await worker.fetch(
+      pedido('/github', {
+        method: 'POST',
+        body: corpo,
+        headers: {
+          'x-github-event': 'pull_request',
+          'x-github-delivery': 'delivery-hold-2',
+          'x-hub-signature-256': await assinarGithub(segredo, corpo),
+        },
+      }),
+      ambiente(banco, {
+        GITHUB_WEBHOOK_SECRET: segredo,
+        JOBS: jobs.namespace,
+        GITHUB_TOKEN: 'x',
+      }),
+    );
+
+    expect(jobs.chamadas.some((chamada) => chamada.name.includes('#12@def456'))).toBe(true);
+  });
+
   afterEach(() => vi.unstubAllGlobals());
 
   it('dispara a implementação quando a issue recebe a label', async () => {

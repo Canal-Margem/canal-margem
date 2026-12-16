@@ -483,8 +483,12 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
     token,
     `/repos/${entrada.repo}/pulls/${entrada.pullRequest}`,
   );
+  const labelsDepois = (depois.labels ?? []).flatMap((label) => (label.name ? [label.name] : []));
   if ((depois.head?.sha ?? sha) !== sha) {
     return encerrar('aguardar_ci', 'PR mudou após habilitar o auto-merge');
+  }
+  if (labelsDepois.includes('hold')) {
+    return encerrar('aguardar_humano', 'hold adicionado durante a avaliação');
   }
 
   try {

@@ -121,6 +121,17 @@ describe('gestor de entrega', () => {
       name: 'agent/delivery',
       conclusion: 'success',
     });
+    // O gate só pode aprovar depois que o auto-merge foi habilitado.
+    const indiceEnable = chamadas.findIndex(
+      (chamada) =>
+        chamada.url.endsWith('/graphql') &&
+        (chamada.corpo ?? '').includes('enablePullRequestAutoMerge'),
+    );
+    const indiceGate = chamadas.findIndex(
+      (chamada) => chamada.metodo === 'POST' && chamada.url.endsWith('/check-runs'),
+    );
+    expect(indiceEnable).toBeGreaterThanOrEqual(0);
+    expect(indiceGate).toBeGreaterThan(indiceEnable);
   });
 
   it('não mergeia risk:high e comenta o motivo', async () => {
@@ -187,6 +198,17 @@ describe('gestor de entrega', () => {
       name: 'agent/delivery',
       conclusion: 'success',
     });
+    // O gate só pode aprovar depois que o auto-merge foi habilitado.
+    const indiceEnable = chamadas.findIndex(
+      (chamada) =>
+        chamada.url.endsWith('/graphql') &&
+        (chamada.corpo ?? '').includes('enablePullRequestAutoMerge'),
+    );
+    const indiceGate = chamadas.findIndex(
+      (chamada) => chamada.metodo === 'POST' && chamada.url.endsWith('/check-runs'),
+    );
+    expect(indiceEnable).toBeGreaterThanOrEqual(0);
+    expect(indiceGate).toBeGreaterThan(indiceEnable);
   });
 
   it('espera quando há check pendente', async () => {
@@ -235,8 +257,30 @@ describe('gestor de entrega', () => {
     expect(mutationGraphql(chamadas, 'enablePullRequestAutoMerge')).toBe(false);
   });
 
+  it('não aprova o gate quando hold aparece depois da habilitação', async () => {
+    const chamadas = mockFetch(
+      prAberto(['risk:low']),
+      [
+        { name: 'CI', status: 'completed', conclusion: 'success' },
+        { name: 'agent/review', status: 'completed', conclusion: 'success' },
+        { name: 'agent/editorial', status: 'completed', conclusion: 'success' },
+      ],
+      { prDepois: prAberto(['risk:low', 'hold'], { head: { sha: 'sha1' } }) },
+    );
+
+    const resultado = await gerirEntrega(env, {
+      repo: 'Canal-Margem/canal-margem',
+      pullRequest: 7,
+      sha: 'sha1',
+    });
+
+    expect(resultado.decisao).toBe('aguardar_humano');
+    expect(resultado.motivo).toContain('hold');
+    expect(mutationGraphql(chamadas, 'disablePullRequestAutoMerge')).toBe(true);
+  });
+
   it('bloqueia quando o GraphQL recusa o auto-merge', async () => {
-    mockFetch(
+    const chamadas = mockFetch(
       prAberto(['risk:low']),
       [
         { name: 'CI', status: 'completed', conclusion: 'success' },
@@ -253,6 +297,10 @@ describe('gestor de entrega', () => {
     });
 
     expect(resultado.decisao).toBe('bloqueado');
+    const gate = chamadas.find(
+      (chamada) => chamada.metodo === 'POST' && chamada.url.endsWith('/check-runs'),
+    );
+    expect(JSON.parse(gate?.corpo ?? '{}')).toMatchObject({ conclusion: 'failure' });
   });
 
   it('trata auto-merge já habilitado como idempotente', async () => {

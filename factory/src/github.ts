@@ -143,6 +143,18 @@ export async function tratarWebhookGithub(
         });
         if (!invalido.ok) {
           log({ event: 'auto_merge.invalidacao_falhou', pr: numero, erro: invalido.erro });
+          // Fallback durável: a Entrega reavalia o hold e tenta cancelar de
+          // novo com retry por alarme se o cancelamento continuar falhando.
+          await despacharTarefa(
+            env,
+            {
+              repo: payload.repository?.full_name ?? 'desconhecido',
+              pullRequest: numero,
+              sha: shaDoPr,
+              stage: 'deliver',
+            },
+            { duravel: true },
+          );
         }
       } else {
         // Retirar o hold deve reavaliar a Entrega, não ficar parado.
