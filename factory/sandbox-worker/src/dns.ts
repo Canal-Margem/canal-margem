@@ -32,9 +32,11 @@ export function comandoReparo(arquivo = '/etc/resolv.conf'): string[] {
   }
   const script = `set -euo pipefail
 arquivo="${arquivo}"
+if getent hosts github.com >/dev/null 2>&1; then
+  exit 0
+fi
 if grep -qw use-vc "$arquivo"; then
-  getent hosts github.com >/dev/null 2>&1
-  exit $?
+  exit 1
 fi
 backup="$(mktemp)"
 alterado=0
@@ -54,7 +56,7 @@ if getent hosts github.com >/dev/null 2>&1; then
   exit 0
 fi
 exit 1`;
-  return ['bash', '-lc', script];
+  return ['bash', '-c', script];
 }
 
 /**
@@ -96,4 +98,20 @@ export async function prepararDns(opcoes: {
       erro: erro instanceof Error ? erro.message : String(erro),
     });
   }
+}
+
+/** Serializa o preflight: chamadas concorrentes compartilham a mesma execução. */
+export function criarPreflightDns(opcoes: {
+  executar: ExecutarDns;
+  registrar?: (evento: Record<string, unknown>) => void;
+}): () => Promise<void> {
+  let emAndamento: Promise<void> | null = null;
+  return () => {
+    if (!emAndamento) {
+      emAndamento = prepararDns(opcoes).finally(() => {
+        emAndamento = null;
+      });
+    }
+    return emAndamento;
+  };
 }
