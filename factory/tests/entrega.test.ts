@@ -41,6 +41,7 @@ function mockFetch(
   const chamadas: Chamada[] = [];
   let leiturasDoPr = 0;
   let tentativasEnable = 0;
+  let enableSucesso = false;
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
@@ -61,6 +62,7 @@ function mockFetch(
         if (opcoes.enableErroUmaVez && tentativasEnable === 1) {
           return json({ errors: [{ message: opcoes.enableErroUmaVez }] });
         }
+        enableSucesso = true;
         return json({
           data: {
             enablePullRequestAutoMerge: {
@@ -74,7 +76,8 @@ function mockFetch(
         leiturasDoPr += 1;
         if (opcoes.falhaNaLeitura === leiturasDoPr) throw new TypeError('fetch failed');
         if (opcoes.prFinal && leiturasDoPr >= 4) return json(opcoes.prFinal);
-        return json(leiturasDoPr === 1 || !opcoes.prDepois ? pr : opcoes.prDepois);
+        const base = leiturasDoPr === 1 || !opcoes.prDepois ? pr : opcoes.prDepois;
+        return json(enableSucesso ? { ...base, auto_merge: { merge_method: 'squash' } } : base);
       }
       if (texto.includes('/check-runs?check_name=agent/delivery')) {
         return json({
@@ -103,6 +106,7 @@ const prAberto = (labels: string[], extra: Record<string, unknown> = {}) => ({
   state: 'open',
   merged: false,
   mergeable: true,
+  auto_merge: { merge_method: 'squash' },
   labels: labels.map((name) => ({ name })),
   head: { sha: 'sha1' },
   ...extra,

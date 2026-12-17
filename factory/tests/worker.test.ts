@@ -1396,6 +1396,12 @@ describe('webhook do GitHub', () => {
       vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
         const texto = String(url);
         chamadas.push({ url: texto, init });
+        if (texto.endsWith('/pulls/12')) {
+          return new Response(
+            JSON.stringify({ head: { sha: 'def456' }, labels: [{ name: 'hold' }] }),
+            { headers: { 'content-type': 'application/json' } },
+          );
+        }
         if (texto.endsWith('/graphql')) {
           return new Response(
             JSON.stringify({

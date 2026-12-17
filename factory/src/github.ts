@@ -8,11 +8,13 @@ import {
 } from './controls';
 import { cancelarAutoMerge, invalidarAutoMerge, marcarHold } from './entrega';
 import type { Env } from './env';
+import { tokenGithub } from './github-auth';
 import { hexParaBytes, json } from './http';
 import { notificarJobEnfileirado } from './notify';
 import { log } from './observability';
 import { despacharTarefa } from './orchestrator';
 import { STATUS_PROJETO, sincronizarCardSeguro } from './projects';
+import { apiGithub } from './reviewer';
 
 const ACOES_DE_REVISAO = new Set(['opened', 'reopened', 'synchronize', 'ready_for_review']);
 const LABEL_IMPLEMENTAR = 'pronto-para-implementar';
@@ -142,40 +144,43 @@ export async function tratarWebhookGithub(
       payload.label?.name === 'hold' &&
       payload.pull_request?.node_id
     ) {
+      const repoDoPr = payload.repository?.full_name ?? 'desconhecido';
+      const despacharEntrega = () =>
+        despacharTarefa(
+          env,
+          { repo: repoDoPr, pullRequest: numero, sha: shaDoPr, stage: 'deliver' },
+          { duravel: true },
+        );
+      const atual = await lerPrGithub(env, repoDoPr, numero);
+      if (!atual?.head?.sha) {
+        // Sem estado atual confiável, reavalia pela Entrega em vez de invalidar às cegas.
+        await despacharEntrega();
+        return json({ ok: true, hold: acao, reavaliacao: true });
+      }
+      if (shaDoPr && atual.head.sha !== shaDoPr) {
+        return json({ ok: true, ignorado: 'hold.head_mudou' });
+      }
+      const listaAtual = (atual.labels ?? []).flatMap((label) => (label.name ? [label.name] : []));
+      if (acao === 'labeled' && !listaAtual.includes('hold')) {
+        return json({ ok: true, ignorado: 'hold.label_ja_removida' });
+      }
+      if (acao === 'unlabeled' && listaAtual.includes('hold')) {
+        return json({ ok: true, ignorado: 'hold.label_ainda_presente' });
+      }
       if (acao === 'labeled') {
         const invalido = await invalidarAutoMerge(env, {
-          repo: payload.repository?.full_name ?? '',
+          repo: repoDoPr,
           nodeId: payload.pull_request.node_id,
-          sha: shaDoPr,
+          sha: atual.head.sha,
           motivo: 'hold adicionado',
         });
         if (!invalido.ok) {
           log({ event: 'auto_merge.invalidacao_falhou', pr: numero, erro: invalido.erro });
-          // Fallback durável: a Entrega reavalia o hold e tenta cancelar de
-          // novo com retry por alarme se o cancelamento continuar falhando.
-          await despacharTarefa(
-            env,
-            {
-              repo: payload.repository?.full_name ?? 'desconhecido',
-              pullRequest: numero,
-              sha: shaDoPr,
-              stage: 'deliver',
-            },
-            { duravel: true },
-          );
+          await despacharEntrega();
         }
       } else {
         // Retirar o hold deve reavaliar a Entrega, não ficar parado.
-        await despacharTarefa(
-          env,
-          {
-            repo: payload.repository?.full_name ?? 'desconhecido',
-            pullRequest: numero,
-            sha: shaDoPr,
-            stage: 'deliver',
-          },
-          { duravel: true },
-        );
+        await despacharEntrega();
       }
       return json({ ok: true, hold: acao });
     }
@@ -268,6 +273,24 @@ export async function tratarWebhookGithub(
     // Libera o delivery para retry do GitHub se o processamento falhar depois do lock.
     await env.DB.prepare('DELETE FROM events WHERE delivery = ?').bind(delivery).run();
     throw erro;
+  }
+}
+
+/** Lê o estado atual do PR (head/labels); falha devolve `null` para reavaliar. */
+async function lerPrGithub(
+  env: Env,
+  repo: string,
+  numero: number,
+): Promise<{ head?: { sha?: string }; labels?: Array<{ name?: string }> } | null> {
+  const token = await tokenGithub(env);
+  if (!token) return null;
+  try {
+    return await apiGithub<{ head?: { sha?: string }; labels?: Array<{ name?: string }> }>(
+      token,
+      `/repos/${repo}/pulls/${numero}`,
+    );
+  } catch {
+    return null;
   }
 }
 
