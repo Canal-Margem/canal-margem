@@ -262,16 +262,21 @@ export default {
       );
       if (!autorizado) return json({ error: 'nao_autorizado' }, 401);
 
-      let pedido: { repo?: string; numero?: number; tipo?: string; status?: string };
+      let pedido: Record<string, unknown>;
       try {
-        pedido = (await request.json()) as typeof pedido;
+        const bruto = (await request.json()) as unknown;
+        if (!bruto || typeof bruto !== 'object' || Array.isArray(bruto)) {
+          return json({ error: 'json_invalido' }, 400);
+        }
+        pedido = bruto as Record<string, unknown>;
       } catch {
         return json({ error: 'json_invalido' }, 400);
       }
 
-      const repo = pedido.repo?.trim();
+      const repo = typeof pedido.repo === 'string' ? pedido.repo.trim() : '';
       if (!repo) return json({ error: 'repo_obrigatorio' }, 400);
-      if (!Number.isInteger(pedido.numero) || (pedido.numero ?? 0) <= 0) {
+      const numero = pedido.numero;
+      if (typeof numero !== 'number' || !Number.isInteger(numero) || numero <= 0) {
         return json({ error: 'numero_invalido' }, 400);
       }
       const tipo = pedido.tipo ?? 'pull_request';
@@ -279,14 +284,14 @@ export default {
         return json({ error: 'tipo_invalido' }, 400);
       }
       const statusValidos = Object.values(STATUS_PROJETO) as string[];
-      if (!pedido.status || !statusValidos.includes(pedido.status)) {
+      if (typeof pedido.status !== 'string' || !statusValidos.includes(pedido.status)) {
         return json({ error: 'status_invalido' }, 400);
       }
 
       try {
         const card = await sincronizarCard(env, {
           repo,
-          numero: pedido.numero as number,
+          numero,
           tipo,
           status: pedido.status as NomeStatus,
         });

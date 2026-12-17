@@ -171,7 +171,7 @@ function cabecalhos(): Record<string, string> {
 
 /** Sincroniza o card de um PR fechado/mergeado no Projects via rota local. */
 async function sincronizarProjeto(numero: number, status: string): Promise<void> {
-  if (!tokenStatus) return;
+  if (!tokenStatus) throw new Error('STATUS_TOKEN ausente');
   const resposta = await fetch(`${origem}/projetos`, {
     method: 'POST',
     headers: cabecalhos(),
@@ -226,7 +226,10 @@ async function sincronizarFechados(
         },
       });
       if (!resposta.ok) {
-        manter.add(numero);
+        // Só erro transitório (429/5xx) merece retry; 404/401 permanente não
+        // pode prender o estado para sempre (PR apagado ou credencial inválida).
+        if (resposta.status === 429 || resposta.status >= 500) manter.add(numero);
+        else console.error(`[poll] PR #${numero} não sincronizado (HTTP ${resposta.status})`);
         continue;
       }
       const dados = (await resposta.json()) as { state?: string; merged?: boolean };
@@ -263,13 +266,24 @@ async function ciclo(): Promise<void> {
     ...hold.pedidos,
   ];
   const novos = filtrarPedidosNovos(pedidos, vistos);
+  const intervaloBatedor = opcoes.batedorHoras * 3600 * 1000;
+  const batedorDevido =
+    opcoes.batedorHoras > 0 &&
+    (opcoes.batedorAgora ||
+      !estado.ultimoBatedor ||
+      Date.now() - estado.ultimoBatedor >= intervaloBatedor);
 
   if (opcoes.seco) {
-    if (novos.length === 0) {
-      console.log(`[poll] nada novo (${pedidos.length} pedido(s) já vistos)`);
-      return;
-    }
     console.log(JSON.stringify(novos, null, 2));
+    const abertos = new Set(pulls.map((pull) => String(pull.number)));
+    const fechados = Object.keys(estado.prs ?? {}).filter((numero) => !abertos.has(numero));
+    if (fechados.length > 0) {
+      console.log(`[poll] (seco) PRs fechados seriam sincronizados: ${fechados.join(', ')}`);
+    }
+    if (batedorDevido) console.log('[poll] (seco) batedor seria despachado');
+    if (novos.length === 0 && fechados.length === 0 && !batedorDevido) {
+      console.log(`[poll] nada novo (${pedidos.length} pedido(s) já vistos)`);
+    }
     return;
   }
 
@@ -326,12 +340,6 @@ async function ciclo(): Promise<void> {
   estado.repo = opcoes.repo;
   estado.prs = novoEstadoPrs;
 
-  const intervaloBatedor = opcoes.batedorHoras * 3600 * 1000;
-  const batedorDevido =
-    opcoes.batedorHoras > 0 &&
-    (opcoes.batedorAgora ||
-      !estado.ultimoBatedor ||
-      Date.now() - estado.ultimoBatedor >= intervaloBatedor);
   if (batedorDevido) {
     try {
       await dispararBatedor();

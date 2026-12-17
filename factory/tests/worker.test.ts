@@ -723,6 +723,18 @@ describe('rota de projetos', () => {
       ambiente(banco, { STATUS_TOKEN: 'x' }),
     );
     expect(invalido.status).toBe(400);
+
+    for (const body of ['null', '[]', JSON.stringify({ repo: 1, numero: 1, status: 'Done' })]) {
+      const resposta = await worker.fetch(
+        pedido('/projetos', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', authorization: 'Bearer x' },
+          body,
+        }),
+        ambiente(banco, { STATUS_TOKEN: 'x' }),
+      );
+      expect(resposta.status).toBe(400);
+    }
   });
 
   it('sincroniza o card quando Projects está configurado', async () => {

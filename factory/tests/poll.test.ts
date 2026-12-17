@@ -81,4 +81,110 @@ describe('poller local', () => {
       fs.rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it('retenta o sync de Projects de PR fechado e remove o estado ao concluir', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fabrica-poll-'));
+    process.chdir(dir);
+    process.env.GH_TOKEN = 'ghs_teste';
+    process.env.STATUS_TOKEN = 'status';
+    process.argv = ['node', 'poll.ts', '--uma-vez', '--batedor-horas', '0'];
+    fs.mkdirSync('.wrangler', { recursive: true });
+    fs.writeFileSync(
+      '.wrangler/fabrica-poll-estado.json',
+      JSON.stringify({
+        repo: 'Canal-Margem/canal-margem',
+        prs: { '2': { hold: false, sha: 'sha1' } },
+      }),
+    );
+
+    let falhar = true;
+    const projetos: Array<{ numero?: number; status?: string }> = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+        const texto = String(url);
+        if (texto.endsWith('/issues?state=open&per_page=100')) return json([]);
+        if (texto.endsWith('/pulls?state=open&per_page=100')) return json([]);
+        if (texto.endsWith('/pulls/2')) return json({ state: 'closed', merged: true });
+        if (texto.endsWith('/projetos')) {
+          projetos.push(JSON.parse(String(init?.body)) as { numero?: number; status?: string });
+          return json({ ok: !falhar }, falhar ? 500 : 200);
+        }
+        return json({});
+      }),
+    );
+
+    try {
+      // @ts-expect-error -- query do Vite recarrega o módulo CLI para simular outro ciclo.
+      await import('../cli/poll.ts?fechado-1');
+      const estado1 = JSON.parse(
+        fs.readFileSync(path.join(dir, '.wrangler/fabrica-poll-estado.json'), 'utf8'),
+      ) as { prs: Record<string, unknown> };
+      expect(estado1.prs['2']).toBeTruthy();
+      expect(projetos).toHaveLength(1);
+
+      falhar = false;
+      // @ts-expect-error -- query do Vite recarrega o módulo CLI para simular outro ciclo.
+      await import('../cli/poll.ts?fechado-2');
+      const estado2 = JSON.parse(
+        fs.readFileSync(path.join(dir, '.wrangler/fabrica-poll-estado.json'), 'utf8'),
+      ) as { prs: Record<string, unknown> };
+      expect(estado2.prs['2']).toBeUndefined();
+      expect(projetos).toHaveLength(2);
+      expect(projetos[1]).toMatchObject({
+        repo: 'Canal-Margem/canal-margem',
+        numero: 2,
+        status: 'Done',
+      });
+    } finally {
+      process.chdir(cwdOriginal);
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('--seco sinaliza PR fechado e Batedor devido sem chamar as rotas locais', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fabrica-poll-'));
+    process.chdir(dir);
+    process.env.GH_TOKEN = 'ghs_teste';
+    process.env.STATUS_TOKEN = 'status';
+    process.argv = ['node', 'poll.ts', '--uma-vez', '--seco', '--batedor-agora'];
+    fs.mkdirSync('.wrangler', { recursive: true });
+    fs.writeFileSync(
+      '.wrangler/fabrica-poll-estado.json',
+      JSON.stringify({
+        repo: 'Canal-Margem/canal-margem',
+        prs: { '2': { hold: false, sha: 'sha1' } },
+      }),
+    );
+    const saidas: string[] = [];
+    const logOriginal = console.log;
+    console.log = (...args: unknown[]) => saidas.push(args.join(' '));
+    let localChamado = false;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request) => {
+        const texto = String(url);
+        if (texto.includes('/repos/')) {
+          if (texto.endsWith('/issues?state=open&per_page=100')) return json([]);
+          return json([]);
+        }
+        localChamado = true;
+        return json({});
+      }),
+    );
+
+    try {
+      // @ts-expect-error -- query do Vite recarrega o módulo CLI.
+      await import('../cli/poll.ts?seco-1');
+    } finally {
+      console.log = logOriginal;
+      process.chdir(cwdOriginal);
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+    expect(localChamado).toBe(false);
+    expect(saidas.some((linha) => linha.includes('batedor seria despachado'))).toBe(true);
+    expect(saidas.some((linha) => linha.includes('PRs fechados seriam sincronizados: 2'))).toBe(
+      true,
+    );
+  });
 });
