@@ -306,7 +306,7 @@ export class JobAgent implements DurableObject {
 
     const lock = await this.state.storage.get<Lock>(CHAVE_LOCK);
     const agora = Date.now();
-    if (lock && Date.parse(lock.expiresAt) > agora && lock.stageKey !== stageKey) {
+    if (lock && Date.parse(lock.expiresAt) > agora) {
       return {
         ok: false,
         bloqueado: true,

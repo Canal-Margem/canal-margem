@@ -32,6 +32,7 @@ interface OpcoesMock {
   falhaNaLeitura?: number;
   gateExistente?: boolean;
   gateConclusao?: 'success' | 'failure';
+  gateSurge?: boolean;
 }
 
 function mockFetch(
@@ -43,6 +44,7 @@ function mockFetch(
   let leiturasDoPr = 0;
   let tentativasEnable = 0;
   let enableSucesso = false;
+  let consultasGate = 0;
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
@@ -90,8 +92,10 @@ function mockFetch(
         return json(comAuto(base));
       }
       if (texto.includes('/check-runs?check_name=agent/delivery')) {
+        consultasGate += 1;
+        const existente = opcoes.gateExistente || (opcoes.gateSurge && consultasGate > 1);
         return json({
-          check_runs: opcoes.gateExistente
+          check_runs: existente
             ? [{ id: 9, name: 'agent/delivery', conclusion: opcoes.gateConclusao ?? null }]
             : [],
         });
@@ -472,7 +476,7 @@ describe('gestor de entrega', () => {
     const chamadas = mockFetch(
       prAberto(['risk:low']),
       [{ name: 'CI', status: 'in_progress', conclusion: null }],
-      { gateExistente: true, gateConclusao: 'success' },
+      { gateSurge: true, gateConclusao: 'success' },
     );
 
     const resultado = await gerirEntrega(env, {

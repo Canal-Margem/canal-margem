@@ -46,8 +46,7 @@ export type DecisaoEntrega =
   | 'ja_mergeado'
   | 'aguardar_ci'
   | 'aguardar_humano'
-  | 'bloqueado'
-  | 'ignorado';
+  | 'bloqueado';
 
 export interface EntradaEntrega {
   repo: string;
@@ -366,9 +365,6 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
   if (pr.state !== 'open') {
     return { decisao: 'bloqueado', motivo: `PR ${pr.state ?? 'desconhecido'}`, risco, checks };
   }
-  if (pr.head?.ref && !pr.head.ref.startsWith('fabrica/')) {
-    return { decisao: 'ignorado', motivo: `PR fora da fábrica (${pr.head.ref})`, risco, checks };
-  }
   let publiqueiGate = false;
   const gateInicial = await gateConclusao(token, entrada.repo, sha);
 
@@ -393,13 +389,19 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
    * não-aprovado no SHA (o obrigatório do ruleset impede o merge).
    */
   const encerrar = async (decisao: DecisaoEntrega, motivo: string): Promise<ResultadoEntrega> => {
-    if (decisao === 'aguardar_ci' && !publiqueiGate && gateInicial === 'success') {
-      return {
-        decisao: 'aguardar_ci',
-        motivo: `${motivo}; gate já aprovado por outra entrega`,
-        risco,
-        checks,
-      };
+    // Revalida o gate no momento do encerramento (não só o snapshot inicial):
+    // outra entrega pode ter aprovado o mesmo SHA enquanto esta lia checks.
+    if (decisao === 'aguardar_ci' && !publiqueiGate) {
+      const gateAtual =
+        gateInicial === 'success' ? 'success' : await gateConclusao(token, entrada.repo, sha);
+      if (gateAtual === 'success') {
+        return {
+          decisao: 'aguardar_ci',
+          motivo: `${motivo}; gate já aprovado por outra entrega`,
+          risco,
+          checks,
+        };
+      }
     }
     const problemas: string[] = [];
 

@@ -226,8 +226,7 @@ export async function tratarWebhookGithub(
 
     if (
       (acao === 'labeled' || acao === 'unlabeled') &&
-      /^risk:(?:low|medium|high)$/.test(payload.label?.name ?? '') &&
-      branchDoPr.startsWith('fabrica/')
+      /^risk:(?:low|medium|high)$/.test(payload.label?.name ?? '')
     ) {
       await despacharTarefa(
         env,
@@ -332,9 +331,6 @@ async function tratarCheckRun(env: Env, payload: PayloadGithub): Promise<Respons
   const numero = pr?.number;
   const sha = payload.check_run.head_sha ?? pr?.head?.sha;
   if (!numero || !sha) return json({ ok: true, ignorado: 'check_run.sem_pr' });
-  if (!pr?.head?.ref?.startsWith('fabrica/')) {
-    return json({ ok: true, ignorado: 'check_run.fora_da_fabrica' });
-  }
 
   await despacharTarefa(
     env,
@@ -363,9 +359,6 @@ async function tratarRevisaoPr(env: Env, payload: PayloadGithub): Promise<Respon
   const numero = payload.pull_request?.number;
   const sha = payload.pull_request?.head?.sha;
   if (!numero || !sha) return json({ ok: true, ignorado: 'review.sem_pr' });
-  if (!payload.pull_request?.head?.ref?.startsWith('fabrica/')) {
-    return json({ ok: true, ignorado: 'review.fora_da_fabrica' });
-  }
 
   await despacharTarefa(
     env,
