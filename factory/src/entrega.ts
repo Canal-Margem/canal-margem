@@ -168,9 +168,25 @@ async function desabilitarAutoMerge(
 export async function cancelarAutoMerge(
   env: Env,
   nodeId: string,
+  esperado?: { repo: string; pullRequest: number; sha: string },
 ): Promise<{ ok: boolean; erro?: string }> {
   const token = await tokenGithub(env);
   if (!token) return { ok: false, erro: 'sem token do GitHub' };
+  if (esperado) {
+    // Evento fora de ordem de um push antigo não pode desarmar o SHA novo.
+    try {
+      const pr = await apiGithub<RespostaPr>(
+        token,
+        `/repos/${esperado.repo}/pulls/${esperado.pullRequest}`,
+      );
+      if (!pr.head?.sha || pr.head.sha !== esperado.sha) return { ok: true };
+    } catch (erro) {
+      return {
+        ok: false,
+        erro: `falha ao reler PR: ${erro instanceof Error ? erro.message : String(erro)}`,
+      };
+    }
+  }
   return desabilitarAutoMerge(token, nodeId);
 }
 
@@ -552,8 +568,22 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
   ): Promise<ResultadoEntrega> => {
     const problemas: string[] = [];
 
-    const cancelamento = await desabilitarAutoMerge(token, nodeId);
-    if (!cancelamento.ok) problemas.push(`falha ao cancelar auto-merge: ${cancelamento.erro}`);
+    // Mesma proteção de `encerrar`: só desarma se o head atual ainda é o SHA
+    // avaliado; uma tentativa antiga não pode cancelar o auto-merge do SHA novo.
+    let cabeCancelar = false;
+    try {
+      const atual = await apiGithub<RespostaPr>(
+        token,
+        `/repos/${entrada.repo}/pulls/${entrada.pullRequest}`,
+      );
+      cabeCancelar = !!atual.head?.sha && atual.head.sha === sha;
+    } catch (erro) {
+      problemas.push(`falha ao reler o PR antes de cancelar auto-merge: ${mensagemErro(erro)}`);
+    }
+    if (cabeCancelar) {
+      const cancelamento = await desabilitarAutoMerge(token, nodeId);
+      if (!cancelamento.ok) problemas.push(`falha ao cancelar auto-merge: ${cancelamento.erro}`);
+    }
 
     try {
       await publicarGate(token, entrada.repo, sha, 'failure', motivo);

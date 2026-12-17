@@ -339,6 +339,36 @@ describe('gestor de entrega', () => {
     expect(mutationGraphql(chamadas, 'disablePullRequestAutoMerge')).toBe(true);
   });
 
+  it('não cancela auto-merge de SHA novo em falha ambígua de tarefa antiga', async () => {
+    const chamadas = mockFetch(
+      prAberto(['risk:low']),
+      [
+        { name: 'CI', status: 'completed', conclusion: 'success' },
+        { name: 'agent/review', status: 'completed', conclusion: 'success' },
+        { name: 'agent/editorial', status: 'completed', conclusion: 'success' },
+      ],
+      {
+        falhaNaLeitura: 3,
+        prFinal: prAberto(['risk:low'], { head: { sha: 'sha2' } }),
+      },
+    );
+
+    const resultado = await gerirEntrega(env, {
+      repo: 'Canal-Margem/canal-margem',
+      pullRequest: 7,
+      sha: 'sha1',
+    });
+
+    expect(resultado.decisao).toBe('aguardar_ci');
+    expect(mutationGraphql(chamadas, 'disablePullRequestAutoMerge')).toBe(false);
+    const gates = chamadas.filter(
+      (chamada) => chamada.url.endsWith('/check-runs') && chamada.metodo !== 'GET',
+    );
+    expect(gates.some((gate) => JSON.parse(gate.corpo ?? '{}').conclusion === 'failure')).toBe(
+      true,
+    );
+  });
+
   it('trata erro de rede ao reler o PR antes de habilitar', async () => {
     const chamadas = mockFetch(
       prAberto(['risk:low']),
