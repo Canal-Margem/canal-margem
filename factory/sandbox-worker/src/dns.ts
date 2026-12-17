@@ -27,7 +27,11 @@ const SONDA = ['getent', 'hosts', 'github.com'];
  * @param arquivo - Caminho do `resolv.conf` (configurável só para teste).
  */
 export function comandoReparo(arquivo = '/etc/resolv.conf'): string[] {
-  if (!/^\/[A-Za-z0-9._/-]+$/.test(arquivo)) {
+  if (
+    !arquivo.endsWith('/resolv.conf') ||
+    arquivo.includes('..') ||
+    !/^\/[A-Za-z0-9._/-]+$/.test(arquivo)
+  ) {
     throw new Error(`caminho de resolv.conf inválido: ${arquivo}`);
   }
   const script = `set -euo pipefail
@@ -35,13 +39,18 @@ arquivo="${arquivo}"
 if getent hosts github.com >/dev/null 2>&1; then
   exit 0
 fi
-if grep -qw use-vc "$arquivo"; then
+if grep -Eq '^[[:space:]]*options[[:space:]]+(.*[[:space:]])?use-vc([[:space:]]|$)' "$arquivo"; then
   exit 1
 fi
 backup="$(mktemp)"
 alterado=0
 limpar() {
-  if [ "$alterado" = 1 ]; then cp "$backup" "$arquivo" 2>/dev/null || true; fi
+  if [ "$alterado" = 1 ]; then
+    if ! cp "$backup" "$arquivo"; then
+      printf 'falha ao restaurar %s; backup em %s\\n' "$arquivo" "$backup" >&2
+      exit 1
+    fi
+  fi
   rm -f "$backup"
 }
 trap limpar EXIT
@@ -89,11 +98,18 @@ export async function prepararDns(opcoes: {
   executar: ExecutarDns;
   registrar?: (evento: Record<string, unknown>) => void;
 }): Promise<void> {
+  const registrar = (evento: Record<string, unknown>) => {
+    try {
+      opcoes.registrar?.(evento);
+    } catch {
+      // Logger nunca derruba o preflight best-effort.
+    }
+  };
   try {
     const resultado = await garantirDns(opcoes.executar);
-    if (resultado !== 'ok') opcoes.registrar?.({ event: 'dns.reparado', modo: resultado });
+    if (resultado !== 'ok') registrar({ event: 'dns.reparado', modo: resultado });
   } catch (erro) {
-    opcoes.registrar?.({
+    registrar({
       event: 'dns.falhou',
       erro: erro instanceof Error ? erro.message : String(erro),
     });
