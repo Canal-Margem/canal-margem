@@ -28,6 +28,8 @@ interface OpcoesMock {
   enableErroUmaVez?: string;
   cancelErro?: string;
   prDepois?: Record<string, unknown>;
+  prFinal?: Record<string, unknown>;
+  falhaNaLeitura?: number;
   gateExistente?: boolean;
 }
 
@@ -70,6 +72,8 @@ function mockFetch(
       if (texto.endsWith('/pulls/7/merge')) return json({ merged: true, message: 'ok' });
       if (texto.includes('/pulls/7')) {
         leiturasDoPr += 1;
+        if (opcoes.falhaNaLeitura === leiturasDoPr) throw new TypeError('fetch failed');
+        if (opcoes.prFinal && leiturasDoPr >= 4) return json(opcoes.prFinal);
         return json(leiturasDoPr === 1 || !opcoes.prDepois ? pr : opcoes.prDepois);
       }
       if (texto.includes('/check-runs?check_name=agent/delivery')) {
@@ -283,6 +287,109 @@ describe('gestor de entrega', () => {
     expect(resultado.decisao).toBe('aguardar_humano');
     expect(resultado.motivo).toContain('hold');
     expect(mutationGraphql(chamadas, 'disablePullRequestAutoMerge')).toBe(true);
+    const gates = chamadas.filter(
+      (chamada) => chamada.url.endsWith('/check-runs') && chamada.metodo !== 'GET',
+    );
+    expect(gates.every((gate) => JSON.parse(gate.corpo ?? '{}').conclusion === 'failure')).toBe(
+      true,
+    );
+  });
+
+  it('reprova o gate quando hold aparece depois de publicar success', async () => {
+    const chamadas = mockFetch(
+      prAberto(['risk:low']),
+      [
+        { name: 'CI', status: 'completed', conclusion: 'success' },
+        { name: 'agent/review', status: 'completed', conclusion: 'success' },
+        { name: 'agent/editorial', status: 'completed', conclusion: 'success' },
+      ],
+      { prFinal: prAberto(['risk:low', 'hold']) },
+    );
+
+    const resultado = await gerirEntrega(env, {
+      repo: 'Canal-Margem/canal-margem',
+      pullRequest: 7,
+      sha: 'sha1',
+    });
+
+    expect(resultado.decisao).toBe('aguardar_humano');
+    expect(resultado.motivo).toContain('hold');
+    expect(mutationGraphql(chamadas, 'disablePullRequestAutoMerge')).toBe(true);
+    const gates = chamadas.filter(
+      (chamada) => chamada.url.endsWith('/check-runs') && chamada.metodo !== 'GET',
+    );
+    const conclusoes = gates.map((gate) => JSON.parse(gate.corpo ?? '{}').conclusion);
+    expect(conclusoes.at(-1)).toBe('failure');
+  });
+
+  it('cancela auto-merge mesmo com o controle desligado (rollback)', async () => {
+    const envDireto = { GITHUB_TOKEN: 'ghp_x', DB: bancoFalso().banco } as unknown as Env;
+    const chamadas = mockFetch(prAberto(['risk:low', 'hold']), [
+      { name: 'CI', status: 'completed', conclusion: 'success' },
+      { name: 'agent/review', status: 'completed', conclusion: 'success' },
+    ]);
+
+    const resultado = await gerirEntrega(envDireto, {
+      repo: 'Canal-Margem/canal-margem',
+      pullRequest: 7,
+      sha: 'sha1',
+    });
+
+    expect(resultado.decisao).toBe('aguardar_humano');
+    expect(mutationGraphql(chamadas, 'disablePullRequestAutoMerge')).toBe(true);
+  });
+
+  it('trata erro de rede ao reler o PR antes de habilitar', async () => {
+    const chamadas = mockFetch(
+      prAberto(['risk:low']),
+      [
+        { name: 'CI', status: 'completed', conclusion: 'success' },
+        { name: 'agent/review', status: 'completed', conclusion: 'success' },
+        { name: 'agent/editorial', status: 'completed', conclusion: 'success' },
+      ],
+      { falhaNaLeitura: 2 },
+    );
+
+    const resultado = await gerirEntrega(env, {
+      repo: 'Canal-Margem/canal-margem',
+      pullRequest: 7,
+      sha: 'sha1',
+    });
+
+    expect(resultado.decisao).toBe('aguardar_ci');
+    const gates = chamadas.filter(
+      (chamada) => chamada.url.endsWith('/check-runs') && chamada.metodo !== 'GET',
+    );
+    expect(gates.some((gate) => JSON.parse(gate.corpo ?? '{}').conclusion === 'failure')).toBe(
+      true,
+    );
+  });
+
+  it('cancela e reprova quando a releitura após habilitar falha', async () => {
+    const chamadas = mockFetch(
+      prAberto(['risk:low']),
+      [
+        { name: 'CI', status: 'completed', conclusion: 'success' },
+        { name: 'agent/review', status: 'completed', conclusion: 'success' },
+        { name: 'agent/editorial', status: 'completed', conclusion: 'success' },
+      ],
+      { falhaNaLeitura: 3 },
+    );
+
+    const resultado = await gerirEntrega(env, {
+      repo: 'Canal-Margem/canal-margem',
+      pullRequest: 7,
+      sha: 'sha1',
+    });
+
+    expect(resultado.decisao).toBe('aguardar_ci');
+    expect(mutationGraphql(chamadas, 'disablePullRequestAutoMerge')).toBe(true);
+    const gates = chamadas.filter(
+      (chamada) => chamada.url.endsWith('/check-runs') && chamada.metodo !== 'GET',
+    );
+    expect(gates.some((gate) => JSON.parse(gate.corpo ?? '{}').conclusion === 'failure')).toBe(
+      true,
+    );
   });
 
   it('bloqueia quando o GraphQL recusa o auto-merge', async () => {

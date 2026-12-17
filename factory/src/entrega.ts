@@ -325,7 +325,9 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
   const encerrar = async (decisao: DecisaoEntrega, motivo: string): Promise<ResultadoEntrega> => {
     const problemas: string[] = [];
 
-    if (autoMerge && pr.node_id) {
+    // Cancela mesmo com o controle `auto_merge_nativo` desligado: um PR que já
+    // estava armado não pode sobreviver ao rollback/hold/check falho.
+    if (pr.node_id) {
       // Só cancela o auto-merge se o head ainda é o SHA avaliado; uma tarefa
       // antiga de outro SHA não pode desarmar o auto-merge do SHA novo.
       let headAtual: string | undefined;
@@ -367,6 +369,26 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
       };
     }
     return { decisao, motivo, risco, checks };
+  };
+
+  /** Publica gate `failure` e propaga erro de publicação no motivo (nada engolido). */
+  const publicarFalhaGate = async (
+    motivo: string,
+    decisao: DecisaoEntrega,
+  ): Promise<ResultadoEntrega> => {
+    try {
+      await publicarGate(token, entrada.repo, sha, 'failure', motivo);
+      return { decisao, motivo, risco, checks };
+    } catch (erro) {
+      return {
+        decisao,
+        motivo: `${motivo}; falha ao publicar gate failure: ${
+          erro instanceof Error ? erro.message : String(erro)
+        }`,
+        risco,
+        checks,
+      };
+    }
   };
 
   if (labels.includes('hold')) {
@@ -487,12 +509,7 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
         erro instanceof Error ? erro.message : String(erro)
       }`;
       // O gate `success` recém-publicado não pode ficar válido se o merge falhou.
-      try {
-        await publicarGate(token, entrada.repo, sha, 'failure', motivo);
-      } catch {
-        // Mantém o retry de `aguardar_ci`; a próxima Entrega reavalia o gate.
-      }
-      return { decisao: 'aguardar_ci', motivo, risco, checks };
+      return publicarFalhaGate(motivo, 'aguardar_ci');
     }
     const corpo = (await resposta.json().catch(() => ({}))) as {
       message?: string;
@@ -511,17 +528,10 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
     }
 
     const motivo = `merge recusado (${resposta.status}): ${corpo.message ?? 'sem detalhe'}`;
-    try {
-      await publicarGate(token, entrada.repo, sha, 'failure', motivo);
-    } catch {
-      // O motivo do merge já basta para o retorno; o gate será reavaliado no retry.
-    }
-    return {
-      decisao: resposta.status === 405 || resposta.status === 409 ? 'aguardar_ci' : 'bloqueado',
+    return publicarFalhaGate(
       motivo,
-      risco,
-      checks,
-    };
+      resposta.status === 405 || resposta.status === 409 ? 'aguardar_ci' : 'bloqueado',
+    );
   }
 
   if (!pr.node_id) {
@@ -529,25 +539,17 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
   }
   const nodeId = pr.node_id;
 
-  // Evita habilitar quando o head já mudou; a garantia de SHA é o gate
-  // publicado abaixo, que é por commit.
-  const atual = await apiGithub<RespostaPr>(
-    token,
-    `/repos/${entrada.repo}/pulls/${entrada.pullRequest}`,
-  );
-  if (!atual.head?.sha || atual.head.sha !== sha) {
-    return encerrar('aguardar_ci', 'PR mudou (ou SHA do head ausente) durante a avaliação');
-  }
+  const mensagemErro = (erro: unknown): string =>
+    erro instanceof Error ? erro.message : String(erro);
 
   /**
-   * Falha ao habilitar: a mutation pode ter chegado ao GitHub mesmo com erro
-   * de rede/timeout, então cancela o auto-merge e publica gate `failure`.
+   * Falha depois de o auto-merge poder estar armado (mutation ambígua ou
+   * releitura): cancela, publica gate `failure` e preserva retry se transitório.
    */
-  const falharHabilitacao = async (mensagem: string): Promise<ResultadoEntrega> => {
-    const transitorio = ERRO_TRANSITORIO.test(mensagem);
-    const motivo = transitorio
-      ? `auto-merge temporariamente indisponível: ${mensagem}`
-      : `auto-merge recusado: ${mensagem}`;
+  const falharComCancelamento = async (
+    motivo: string,
+    transitorio: boolean,
+  ): Promise<ResultadoEntrega> => {
     const problemas: string[] = [];
 
     const cancelamento = await desabilitarAutoMerge(token, nodeId);
@@ -556,9 +558,7 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
     try {
       await publicarGate(token, entrada.repo, sha, 'failure', motivo);
     } catch (falhaGate) {
-      problemas.push(
-        `falha ao publicar gate: ${falhaGate instanceof Error ? falhaGate.message : String(falhaGate)}`,
-      );
+      problemas.push(`falha ao publicar gate: ${mensagemErro(falhaGate)}`);
     }
 
     const decisao = transitorio ? 'aguardar_ci' : 'bloqueado';
@@ -570,6 +570,21 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
     };
   };
 
+  // Evita habilitar quando o head já mudou; a garantia de SHA é o gate
+  // publicado abaixo, que é por commit.
+  let atual: RespostaPr;
+  try {
+    atual = await apiGithub<RespostaPr>(
+      token,
+      `/repos/${entrada.repo}/pulls/${entrada.pullRequest}`,
+    );
+  } catch (erro) {
+    return encerrar('aguardar_ci', `falha ao reler o PR: ${mensagemErro(erro)}`);
+  }
+  if (!atual.head?.sha || atual.head.sha !== sha) {
+    return encerrar('aguardar_ci', 'PR mudou (ou SHA do head ausente) durante a avaliação');
+  }
+
   // Habilita com SQUASH. Se o GitHub disser que já está armado, confirma o
   // método; método diferente é cancelado e rearmado em SQUASH antes do gate.
   let armado = false;
@@ -578,15 +593,28 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
       await habilitarAutoMerge(token, nodeId, sha);
       armado = true;
     } catch (erro) {
-      const mensagem = erro instanceof Error ? erro.message : String(erro);
+      const mensagem = mensagemErro(erro);
       if (!/already (?:in auto[- ]merge|enabled)/i.test(mensagem)) {
-        return falharHabilitacao(mensagem);
+        const transitorio = ERRO_TRANSITORIO.test(mensagem);
+        const motivo = transitorio
+          ? `auto-merge temporariamente indisponível: ${mensagem}`
+          : `auto-merge recusado: ${mensagem}`;
+        return falharComCancelamento(motivo, transitorio);
       }
 
-      const estado = await apiGithub<RespostaPr>(
-        token,
-        `/repos/${entrada.repo}/pulls/${entrada.pullRequest}`,
-      );
+      let estado: RespostaPr;
+      try {
+        estado = await apiGithub<RespostaPr>(
+          token,
+          `/repos/${entrada.repo}/pulls/${entrada.pullRequest}`,
+        );
+      } catch (falhaLeitura) {
+        const mensagemLeitura = mensagemErro(falhaLeitura);
+        return falharComCancelamento(
+          `falha ao reler o PR após auto-merge já armado: ${mensagemLeitura}`,
+          ERRO_TRANSITORIO.test(mensagemLeitura),
+        );
+      }
       if (estado.auto_merge?.merge_method === 'squash') {
         armado = true;
         break;
@@ -609,10 +637,19 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
     return encerrar('bloqueado', 'não foi possível confirmar o auto-merge em SQUASH');
   }
 
-  const depois = await apiGithub<RespostaPr>(
-    token,
-    `/repos/${entrada.repo}/pulls/${entrada.pullRequest}`,
-  );
+  let depois: RespostaPr;
+  try {
+    depois = await apiGithub<RespostaPr>(
+      token,
+      `/repos/${entrada.repo}/pulls/${entrada.pullRequest}`,
+    );
+  } catch (erro) {
+    const mensagem = mensagemErro(erro);
+    return falharComCancelamento(
+      `falha ao reler o PR após habilitar o auto-merge: ${mensagem}`,
+      ERRO_TRANSITORIO.test(mensagem),
+    );
+  }
   const labelsDepois = (depois.labels ?? []).flatMap((label) => (label.name ? [label.name] : []));
   if (!depois.head?.sha || depois.head.sha !== sha) {
     return encerrar('aguardar_ci', 'PR mudou (ou SHA do head ausente) após habilitar o auto-merge');
@@ -631,15 +668,38 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
     );
   } catch (erro) {
     // Sem gate aprovado, o auto-merge não pode ficar habilitado.
-    const cancelamento = await desabilitarAutoMerge(token, pr.node_id);
+    const cancelamento = await desabilitarAutoMerge(token, nodeId);
     return {
       decisao: 'bloqueado',
-      motivo: `falha ao publicar gate: ${erro instanceof Error ? erro.message : String(erro)}${
+      motivo: `falha ao publicar gate: ${mensagemErro(erro)}${
         cancelamento.ok ? '' : `; falha ao cancelar auto-merge: ${cancelamento.erro}`
       }`,
       risco,
       checks,
     };
+  }
+
+  // Revalida depois do gate publicado: um `hold` ou push que chegou durante a
+  // publicação precisa reprovar/cancelar para não deixar `success` atrasado.
+  let final: RespostaPr;
+  try {
+    final = await apiGithub<RespostaPr>(
+      token,
+      `/repos/${entrada.repo}/pulls/${entrada.pullRequest}`,
+    );
+  } catch (erro) {
+    const mensagem = mensagemErro(erro);
+    return falharComCancelamento(
+      `falha ao revalidar o PR após publicar o gate: ${mensagem}`,
+      ERRO_TRANSITORIO.test(mensagem),
+    );
+  }
+  const labelsFinal = (final.labels ?? []).flatMap((label) => (label.name ? [label.name] : []));
+  if (!final.head?.sha || final.head.sha !== sha) {
+    return encerrar('aguardar_ci', 'PR mudou (ou SHA do head ausente) após publicar o gate');
+  }
+  if (labelsFinal.includes('hold')) {
+    return encerrar('aguardar_humano', 'hold apareceu durante a publicação do gate');
   }
 
   await auditar(env, {
