@@ -8,6 +8,7 @@ import { erroNoPedido, implementar, type PedidoImplementar } from './implementad
 import { executarDigest } from './metricas';
 import { log } from './observability';
 import { despacharTarefa } from './orchestrator';
+import { type NomeStatus, STATUS_PROJETO, sincronizarCard } from './projects';
 import { verificarAlvos } from './verificacao';
 
 export { JobAgent };
@@ -233,11 +234,11 @@ export default {
       const tarefa = pedido.tarefa?.trim();
       if (!tarefa) return json({ error: 'tarefa_obrigatoria' }, 400);
       if (!pedido.repo) return json({ error: 'repo_obrigatorio' }, 400);
+      const fontes = pedido.fontes === undefined ? [] : pedido.fontes;
       if (
-        !Array.isArray(pedido.fontes) ||
-        pedido.fontes.length === 0 ||
-        pedido.fontes.length > 10 ||
-        pedido.fontes.some((fonte) => typeof fonte !== 'string' || !fonte)
+        !Array.isArray(fontes) ||
+        fontes.length > 10 ||
+        fontes.some((fonte) => typeof fonte !== 'string' || !fonte)
       ) {
         return json({ error: 'fontes_invalidas' }, 400);
       }
@@ -247,9 +248,52 @@ export default {
         pullRequest: 0,
         sha: `batedor-${Date.now()}`,
         stage: 'scout',
-        fontes: pedido.fontes as string[],
+        fontes: fontes as string[],
       });
       return json({ ok: true, despacho }, 202);
+    }
+
+    if (request.method === 'POST' && url.pathname === '/projetos') {
+      if (!env.STATUS_TOKEN) return json({ error: 'nao_configurado' }, 503);
+
+      const autorizado = compararSegredo(
+        env.STATUS_TOKEN,
+        request.headers.get('authorization')?.replace(/^Bearer\s+/i, '') ?? null,
+      );
+      if (!autorizado) return json({ error: 'nao_autorizado' }, 401);
+
+      let pedido: { repo?: string; numero?: number; tipo?: string; status?: string };
+      try {
+        pedido = (await request.json()) as typeof pedido;
+      } catch {
+        return json({ error: 'json_invalido' }, 400);
+      }
+
+      const repo = pedido.repo?.trim();
+      if (!repo) return json({ error: 'repo_obrigatorio' }, 400);
+      if (!Number.isInteger(pedido.numero) || (pedido.numero ?? 0) <= 0) {
+        return json({ error: 'numero_invalido' }, 400);
+      }
+      const tipo = pedido.tipo ?? 'pull_request';
+      if (tipo !== 'pull_request' && tipo !== 'issue') {
+        return json({ error: 'tipo_invalido' }, 400);
+      }
+      const statusValidos = Object.values(STATUS_PROJETO) as string[];
+      if (!pedido.status || !statusValidos.includes(pedido.status)) {
+        return json({ error: 'status_invalido' }, 400);
+      }
+
+      try {
+        const card = await sincronizarCard(env, {
+          repo,
+          numero: pedido.numero as number,
+          tipo,
+          status: pedido.status as NomeStatus,
+        });
+        return json({ ok: true, card });
+      } catch (erro) {
+        return json({ ok: false, error: erro instanceof Error ? erro.message : String(erro) }, 502);
+      }
     }
 
     if (request.method === 'POST' && url.pathname === '/sandbox') {

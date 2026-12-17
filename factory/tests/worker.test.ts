@@ -649,13 +649,29 @@ describe('rota do batedor', () => {
     expect(resposta.status).toBe(503);
   });
 
-  it('exige fontes', async () => {
+  it('aceita rodada sem fontes para triar apenas alertas', async () => {
     const { banco } = bancoFalso();
+    const jobs = jobsFalso();
     const resposta = await worker.fetch(
       pedido('/batedor', {
         method: 'POST',
         headers: { 'content-type': 'application/json', authorization: 'Bearer x' },
         body: JSON.stringify({ tarefa: 't', repo: 'a/b' }),
+      }),
+      ambiente(banco, { STATUS_TOKEN: 'x', JOBS: jobs.namespace }),
+    );
+    expect(resposta.status).toBe(202);
+    const corpo = JSON.parse(String(jobs.chamadas[0]?.init?.body)) as { fontes?: string[] };
+    expect(corpo.fontes).toEqual([]);
+  });
+
+  it('rejeita fontes inválidas', async () => {
+    const { banco } = bancoFalso();
+    const resposta = await worker.fetch(
+      pedido('/batedor', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: 'Bearer x' },
+        body: JSON.stringify({ tarefa: 't', repo: 'a/b', fontes: [1] }),
       }),
       ambiente(banco, { STATUS_TOKEN: 'x' }),
     );
@@ -680,6 +696,119 @@ describe('rota do batedor', () => {
 
     expect(resposta.status).toBe(202);
     expect(jobs.chamadas[0]?.name).toContain('Canal-Margem/canal-margem#0@batedor-');
+  });
+});
+
+describe('rota de projetos', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('exige token e valida o pedido', async () => {
+    const { banco } = bancoFalso();
+    const semToken = await worker.fetch(
+      pedido('/projetos', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ repo: 'a/b', numero: 1, status: 'Done' }),
+      }),
+      ambiente(banco),
+    );
+    expect(semToken.status).toBe(503);
+
+    const invalido = await worker.fetch(
+      pedido('/projetos', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: 'Bearer x' },
+        body: JSON.stringify({ repo: 'a/b', numero: 1, status: 'Outro' }),
+      }),
+      ambiente(banco, { STATUS_TOKEN: 'x' }),
+    );
+    expect(invalido.status).toBe(400);
+  });
+
+  it('sincroniza o card quando Projects está configurado', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
+        const corpo = JSON.parse(String(init?.body ?? '{}')) as { query?: string };
+        const consulta = String(corpo.query ?? '');
+        if (consulta.includes('query Projeto(')) {
+          return new Response(
+            JSON.stringify({
+              data: {
+                organization: {
+                  projectV2: {
+                    id: 'proj_1',
+                    title: 'Canal Margem',
+                    fields: {
+                      nodes: [
+                        {
+                          id: 'campo_1',
+                          name: 'Status',
+                          options: [{ id: 'opt-done', name: 'Done' }],
+                        },
+                      ],
+                    },
+                  },
+                },
+              },
+            }),
+            { headers: { 'content-type': 'application/json' } },
+          );
+        }
+        if (consulta.includes('query Itens(')) {
+          return new Response(
+            JSON.stringify({
+              data: { node: { items: { nodes: [], pageInfo: { hasNextPage: false } } } },
+            }),
+            { headers: { 'content-type': 'application/json' } },
+          );
+        }
+        if (consulta.includes('query PR(')) {
+          return new Response(
+            JSON.stringify({ data: { repository: { pullRequest: { id: 'pr_1' } } } }),
+            { headers: { 'content-type': 'application/json' } },
+          );
+        }
+        if (consulta.includes('mutation Adicionar(')) {
+          return new Response(
+            JSON.stringify({ data: { addProjectV2ItemById: { item: { id: 'item_1' } } } }),
+            { headers: { 'content-type': 'application/json' } },
+          );
+        }
+        if (consulta.includes('mutation Status(')) {
+          return new Response(
+            JSON.stringify({
+              data: { updateProjectV2ItemFieldValue: { projectV2Item: { id: 'item_1' } } },
+            }),
+            { headers: { 'content-type': 'application/json' } },
+          );
+        }
+        return new Response('{}', { headers: { 'content-type': 'application/json' } });
+      }),
+    );
+    const { banco } = bancoFalso();
+    const resposta = await worker.fetch(
+      pedido('/projetos', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: 'Bearer x' },
+        body: JSON.stringify({
+          repo: 'Canal-Margem/canal-margem',
+          numero: 12,
+          tipo: 'pull_request',
+          status: 'Done',
+        }),
+      }),
+      ambiente(banco, {
+        STATUS_TOKEN: 'x',
+        GITHUB_TOKEN: 'ghp_x',
+        GITHUB_PROJECT_OWNER: 'Canal-Margem',
+        GITHUB_PROJECT_NUMBER: '1',
+      }),
+    );
+    const corpo = (await resposta.json()) as { ok?: boolean; card?: { status?: string } };
+    expect(resposta.status).toBe(200);
+    expect(corpo.ok).toBe(true);
+    expect(corpo.card?.status).toBe('Done');
   });
 });
 

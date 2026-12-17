@@ -17,9 +17,15 @@ pnpm fabrica:tarefa --prompt "Crie docs/exemplo.md com um parágrafo." --sem-val
 ```
 
 - Estado local: D1 em `.wrangler/state` (por config), segredos em `factory/.dev.vars` (gitignored).
+- `pnpm fabrica:local` aplica as migrações D1 locais (`wrangler d1 migrations apply --local`) e semeia os controles do modo autônomo (`revisao_editorial`, `triagem_automatica`, `curadoria_automatica`, `planejamento_automatico`, `implementacao_automatica` como `on` sem sobrescrever valores já existentes). O `auto_merge_nativo` nasce `off` pela migração `0006` e só deve ser ligado após aplicar o ruleset.
 - `--sem-validar` pula `pnpm install/check` no sandbox; use ao validar só o agente.
 - Despacho paralelo: `pnpm fabrica:paralela --tarefas tarefas.json --concorrencia 2`, com `tarefas.json` no formato `[{ "id": "t1", "prompt": "...", "arquivos": ["factory/src"] }]`. O limite de concorrência protege a cota e os locks por área impedem duas tarefas de editarem os mesmos arquivos.
 - Gatilho local: `pnpm fabrica:poll` lê issues e PRs abertos do GitHub com requisições condicionais (ETag) e despacha os estágios para `POST /tarefa`; `--seco` mostra o que faria e `--uma-vez` roda um ciclo. É o substituto do webhook no modo local, sem abrir porta nenhuma.
+  - Issues abertas sem label de pipeline entram em `triage` (exceto `aguardando-humano` e `hold`); as labels `para-curadoria`, `para-planejamento` e `pronto-para-implementar` seguem o pipeline.
+  - PRs abertos são revisados por SHA; quando `hold` aparece, é removido ou já existe no primeiro ciclo, a Entrega é despachada para invalidar/reavaliar o gate e o auto-merge. PRs que somem da lista aberta são consultados e sincronizados no Projects como `Done`/`Backlog` pela rota `POST /projetos`.
+  - O Batedor roda a cada 24 h (`--batedor-horas <n>`, `0` desliga; `--batedor-agora` força no ciclo). Sem fontes configuradas ele só tria alertas de Dependabot/code scanning; como as issues criadas usam a label `batedor`, entram na triagem no ciclo seguinte.
+  - Alertas de segurança usam o token do App; se ele responder 403/404, o Batedor tenta o `GITHUB_TOKEN` de `factory/.dev.vars` (o token local tem acesso aos alertas) e registra `batedor.alertas_sem_permissao` se nenhum funcionar. Em produção, conceda ao App leitura de Dependabot/code scanning ou configure o segredo `GITHUB_TOKEN`.
+  - Controles locais podem ser ajustados no D1 local (`npx wrangler d1 execute canal-margem-fabrica --local -c factory/wrangler.jsonc --command "SELECT name,value FROM controls"`).
 - O container local é Docker na sua máquina: não há start a frio da Cloudflare.
 - Ctrl+C no `fabrica:local` encerra a árvore inteira (grupo de processos).
 

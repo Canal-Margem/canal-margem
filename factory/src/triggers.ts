@@ -6,7 +6,7 @@
  */
 
 /** Estágios que podem partir de uma issue. */
-export type EstagioIssue = 'curate' | 'plan' | 'implement';
+export type EstagioIssue = 'triage' | 'curate' | 'plan' | 'implement';
 
 /** Labels do pipeline, da primeira à última etapa. */
 export const LABELS_PIPELINE = [
@@ -14,6 +14,9 @@ export const LABELS_PIPELINE = [
   'para-planejamento',
   'pronto-para-implementar',
 ] as const;
+
+/** Label de escalonamento humano: não deve ser triada de novo. */
+export const LABEL_HUMANO = 'aguardando-humano';
 
 /**
  * Escolhe o estágio pela label mais avançada presente.
@@ -29,6 +32,18 @@ export function estagioDaIssue(labels: readonly string[]): EstagioIssue | null {
   if (labels.includes('para-planejamento')) return 'plan';
   if (labels.includes('para-curadoria')) return 'curate';
   return null;
+}
+
+/**
+ * Issue aberta sem label de pipeline (nem `aguardando-humano`/`hold`) deve
+ * passar pela triagem. Cobre issues novas e as do backlog que ainda não têm
+ * classificação, inclusive as propostas pelo Batedor.
+ *
+ * @param labels - Labels atuais da issue.
+ */
+export function precisaTriagem(labels: readonly string[]): boolean {
+  if (labels.includes(LABEL_HUMANO) || labels.includes('hold')) return false;
+  return !LABELS_PIPELINE.some((label) => labels.includes(label));
 }
 
 /** Pedido de estágio enviado à rota local. */
@@ -56,13 +71,10 @@ export interface PullGatilho {
   state?: string;
   draft?: boolean;
   head?: { sha?: string };
+  labels?: Array<{ name?: string }>;
 }
 
-/**
- * Prompt do Implementador a partir da issue (mesmo texto do webhook).
- *
- * @param issue - Issue com título e corpo.
- */
+/** Prompt do Implementador a partir da issue (mesmo texto do webhook). */
 export function promptDaIssue(issue: IssueGatilho): string {
   return [
     `Implemente a issue ${issue.number}: ${issue.title ?? ''}`.trim(),
@@ -76,6 +88,9 @@ export function promptDaIssue(issue: IssueGatilho): string {
 /**
  * Monta os pedidos de estágio a partir das issues abertas.
  *
+ * Issues sem label de pipeline entram como `triage`; as que já estão no
+ * pipeline seguem para `curate`/`plan`/`implement`.
+ *
  * @param repo - `owner/repo`.
  * @param issues - Issues abertas com labels.
  */
@@ -84,22 +99,28 @@ export function pedidosDasIssues(repo: string, issues: readonly IssueGatilho[]):
 
   for (const issue of issues) {
     const labels = issue.labels.flatMap((label) => (label.name ? [label.name] : []));
+    const sha = issue.updated_at ?? `issue-${issue.number}`;
     const stage = estagioDaIssue(labels);
-    if (!stage) continue;
-    pedidos.push({
-      repo,
-      stage,
-      issue: issue.number,
-      sha: issue.updated_at ?? `issue-${issue.number}`,
-      ...(stage === 'implement' ? { prompt: promptDaIssue(issue) } : {}),
-    });
+    if (stage) {
+      pedidos.push({
+        repo,
+        stage,
+        issue: issue.number,
+        sha,
+        ...(stage === 'implement' ? { prompt: promptDaIssue(issue) } : {}),
+      });
+      continue;
+    }
+    if (precisaTriagem(labels)) {
+      pedidos.push({ repo, stage: 'triage', issue: issue.number, sha });
+    }
   }
 
   return pedidos;
 }
 
 /**
- * Monta os pedidos de revisão a partir dos PRs abertos (não rascunho).
+ * Monta pedidos de revisão a partir dos PRs abertos (não rascunho).
  *
  * @param repo - `owner/repo`.
  * @param pulls - Pull requests abertos.
@@ -113,6 +134,50 @@ export function pedidosDosPulls(repo: string, pulls: readonly PullGatilho[]): Pe
       pullRequest: pull.number,
       sha: pull.head?.sha as string,
     }));
+}
+
+/** Estado observado de um PR para detectar transições de `hold` no modo local. */
+export interface EstadoPr {
+  hold: boolean;
+  sha: string;
+}
+
+/**
+ * Dispara a Entrega quando `hold` aparece ou é removido, ou quando um PR já
+ * contém `hold` na primeira observação. Sem webhook, é isso que invalida o
+ * auto-merge/gate ao adicionar `hold` e reavalia ao remover.
+ *
+ * @param repo - `owner/repo`.
+ * @param pulls - PRs abertos coletados no ciclo.
+ * @param anteriores - Estado dos PRs no ciclo anterior.
+ */
+export function pedidosDeEntregaPorHold(
+  repo: string,
+  pulls: readonly PullGatilho[],
+  anteriores: Readonly<Record<string, EstadoPr>>,
+): { pedidos: PedidoEstagio[]; estados: Record<string, EstadoPr> } {
+  const pedidos: PedidoEstagio[] = [];
+  const estados: Record<string, EstadoPr> = {};
+
+  for (const pull of pulls) {
+    if (pull.state !== 'open' || pull.draft || !pull.head?.sha) continue;
+    const labels = (pull.labels ?? []).flatMap((label) => (label.name ? [label.name] : []));
+    const hold = labels.includes('hold');
+    const chave = String(pull.number);
+    const anterior = anteriores[chave];
+    const transicionou = anterior ? anterior.hold !== hold : hold;
+    if (transicionou) {
+      pedidos.push({
+        repo,
+        stage: 'deliver',
+        pullRequest: pull.number,
+        sha: pull.head.sha,
+      });
+    }
+    estados[chave] = { hold, sha: pull.head.sha };
+  }
+
+  return { pedidos, estados };
 }
 
 /**

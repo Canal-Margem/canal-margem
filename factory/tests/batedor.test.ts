@@ -158,6 +158,33 @@ describe('batedor técnico', () => {
     expect(fontes[1]?.texto).toContain('src/a.ts:3');
   });
 
+  it('usa o token alternativo quando o primeiro não tem permissão', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+        const texto = String(url);
+        const auth = new Headers(init?.headers).get('authorization');
+        if (texto.includes('/dependabot/alerts')) {
+          if (auth !== 'Bearer local-token') return jsonResponse({}, 403);
+          return jsonResponse([{ number: 3, security_advisory: { ghsa_id: 'GHSA-3' } }]);
+        }
+        if (texto.includes('/code-scanning/alerts')) {
+          if (auth !== 'Bearer local-token') return jsonResponse({}, 403);
+          return jsonResponse([]);
+        }
+        return jsonResponse({});
+      }),
+    );
+
+    const { listarAlertasSeguras } = await import('../src/batedor');
+    const dependabot = await listarAlertasSeguras<{ number?: number }>(
+      ['app-token', 'local-token'],
+      '/repos/a/b/dependabot/alerts',
+    );
+    expect(dependabot).toHaveLength(1);
+    expect(dependabot?.[0]?.number).toBe(3);
+  });
+
   it('degrada para vazio quando não há permissão para os alertas', async () => {
     vi.stubGlobal(
       'fetch',

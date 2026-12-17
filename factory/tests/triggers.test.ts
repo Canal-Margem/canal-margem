@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { chaveDoPedido, estagioDaIssue, pedidosDasIssues, pedidosDosPulls } from '../src/triggers';
+import {
+  chaveDoPedido,
+  estagioDaIssue,
+  pedidosDasIssues,
+  pedidosDeEntregaPorHold,
+  pedidosDosPulls,
+  precisaTriagem,
+} from '../src/triggers';
 
 describe('gatilhos locais', () => {
   it('escolhe a label mais avançada do pipeline', () => {
@@ -9,14 +16,28 @@ describe('gatilhos locais', () => {
     expect(estagioDaIssue(['bug'])).toBeNull();
   });
 
-  it('monta pedidos das issues com o SHA de atualização', () => {
+  it('identifica issues que precisam de triagem', () => {
+    expect(precisaTriagem([])).toBe(true);
+    expect(precisaTriagem(['tarefa', 'risk:low'])).toBe(true);
+    expect(precisaTriagem(['batedor'])).toBe(true);
+    expect(precisaTriagem(['para-curadoria'])).toBe(false);
+    expect(precisaTriagem(['pronto-para-implementar'])).toBe(false);
+    expect(precisaTriagem(['aguardando-humano'])).toBe(false);
+    expect(precisaTriagem(['hold'])).toBe(false);
+  });
+
+  it('monta pedidos das issues com o SHA de atualização e tria as sem pipeline', () => {
     const pedidos = pedidosDasIssues('a/b', [
       { number: 3, labels: [{ name: 'para-curadoria' }], updated_at: '2026-12-14T10:00:00Z' },
       { number: 4, labels: [{ name: 'bug' }] },
+      { number: 5, labels: [{ name: 'aguardando-humano' }] },
+      { number: 6, labels: [{ name: 'batedor' }], updated_at: '2026-12-14T12:00:00Z' },
     ]);
 
     expect(pedidos).toEqual([
       { repo: 'a/b', stage: 'curate', issue: 3, sha: '2026-12-14T10:00:00Z' },
+      { repo: 'a/b', stage: 'triage', issue: 4, sha: 'issue-4' },
+      { repo: 'a/b', stage: 'triage', issue: 6, sha: '2026-12-14T12:00:00Z' },
     ]);
   });
 
@@ -44,6 +65,49 @@ describe('gatilhos locais', () => {
     ]);
 
     expect(pedidos).toEqual([{ repo: 'a/b', stage: 'review', pullRequest: 1, sha: 'sha1' }]);
+  });
+
+  it('dispara entrega quando hold aparece, é removido ou já está no primeiro ciclo', () => {
+    const pulso = (numero: number, labels: string[]) => ({
+      number: numero,
+      state: 'open',
+      draft: false,
+      head: { sha: 'sha1' },
+      labels: labels.map((name) => ({ name })),
+    });
+
+    // Primeira observação sem hold: a revisão encadeia a Entrega, nada extra.
+    const inicial = pedidosDeEntregaPorHold('a/b', [pulso(1, ['risk:low'])], {});
+    expect(inicial.pedidos).toEqual([]);
+    expect(inicial.estados).toEqual({ '1': { hold: false, sha: 'sha1' } });
+
+    // Primeira observação com hold: precisa invalidar.
+    const comHoldInicial = pedidosDeEntregaPorHold('a/b', [pulso(2, ['hold'])], {});
+    expect(comHoldInicial.pedidos).toEqual([
+      { repo: 'a/b', stage: 'deliver', pullRequest: 2, sha: 'sha1' },
+    ]);
+
+    // hold adicionado
+    const adicionado = pedidosDeEntregaPorHold('a/b', [pulso(1, ['risk:low', 'hold'])], {
+      '1': { hold: false, sha: 'sha1' },
+    });
+    expect(adicionado.pedidos).toEqual([
+      { repo: 'a/b', stage: 'deliver', pullRequest: 1, sha: 'sha1' },
+    ]);
+
+    // hold removido
+    const removido = pedidosDeEntregaPorHold('a/b', [pulso(1, ['risk:low'])], {
+      '1': { hold: true, sha: 'sha1' },
+    });
+    expect(removido.pedidos).toEqual([
+      { repo: 'a/b', stage: 'deliver', pullRequest: 1, sha: 'sha1' },
+    ]);
+
+    // sem mudança: não repete
+    const estavel = pedidosDeEntregaPorHold('a/b', [pulso(1, ['risk:low', 'hold'])], {
+      '1': { hold: true, sha: 'sha1' },
+    });
+    expect(estavel.pedidos).toEqual([]);
   });
 
   it('gera chave estável por alvo e SHA', () => {

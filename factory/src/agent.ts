@@ -12,6 +12,7 @@ import { implementar } from './implementador';
 import type { ExecutorModelo } from './model';
 import { auditar, log } from './observability';
 import { planejarIssue } from './planner';
+import { STATUS_PROJETO, sincronizarCardSeguro } from './projects';
 import { verificarQualidade } from './qa';
 import { revisarPullRequest } from './reviewer';
 import { triarIssue } from './triador';
@@ -365,7 +366,31 @@ export class JobAgent implements DurableObject {
 
         if (estado === 'pr_aberto') {
           const pr = resultado.corpo.pr as { numero?: number } | undefined;
-          if (typeof pr?.numero === 'number') tarefa.pullRequest = pr.numero;
+          if (typeof pr?.numero === 'number') {
+            tarefa.pullRequest = pr.numero;
+            await sincronizarCardSeguro(
+              this.env,
+              {
+                repo: tarefa.repo,
+                numero: pr.numero,
+                tipo: 'pull_request',
+                status: STATUS_PROJETO.emRevisao,
+              },
+              'agent.implement',
+            );
+            if (tarefa.issue) {
+              await sincronizarCardSeguro(
+                this.env,
+                {
+                  repo: tarefa.repo,
+                  numero: tarefa.issue,
+                  tipo: 'issue',
+                  status: STATUS_PROJETO.emProgresso,
+                },
+                'agent.implement',
+              );
+            }
+          }
           proximaEtapa = { tipo: 'executar', stage: 'qa', esperaMs: CI_ESPERA_MS };
         } else if (estado === 'corrigido') {
           proximaEtapa = { tipo: 'executar', stage: 'qa', esperaMs: CI_ESPERA_MS };
@@ -397,11 +422,11 @@ export class JobAgent implements DurableObject {
         rotulo = `curadoria:${curadoria.curadoria.status}`;
         tokens = curadoria.tokens;
       } else if (tarefa.stage === 'scout') {
-        if (!tarefa.fontes || tarefa.fontes.length === 0) throw new Error('etapa scout sem fontes');
-
+        // Fontes vazias são válidas: o Batedor ainda tria os alertas de
+        // segurança e encerra sem chamar o modelo quando não há nada.
         const batedor = await bater(
           this.env,
-          { repo: tarefa.repo, fontes: tarefa.fontes },
+          { repo: tarefa.repo, fontes: tarefa.fontes ?? [] },
           this.executor,
         );
         conteudo = JSON.stringify(batedor);
@@ -418,6 +443,17 @@ export class JobAgent implements DurableObject {
         conteudo = JSON.stringify(plano.plano);
         rotulo = `plan:${plano.plano.status}`;
         tokens = plano.tokens;
+        await sincronizarCardSeguro(
+          this.env,
+          {
+            repo: tarefa.repo,
+            numero: tarefa.issue,
+            tipo: 'issue',
+            status:
+              plano.plano.status === 'pronto' ? STATUS_PROJETO.pronto : STATUS_PROJETO.bloqueado,
+          },
+          'agent.plan',
+        );
       } else if (tarefa.stage === 'qa') {
         if (!tarefa.pullRequest) throw new Error('etapa qa sem PR');
 
@@ -484,6 +520,42 @@ export class JobAgent implements DurableObject {
         conteudo = JSON.stringify(entrega);
         rotulo = `entrega:${entrega.decisao}`;
 
+        if (entrega.decisao === 'mergeado' || entrega.decisao === 'ja_mergeado') {
+          await sincronizarCardSeguro(
+            this.env,
+            {
+              repo: tarefa.repo,
+              numero: tarefa.pullRequest,
+              tipo: 'pull_request',
+              status: STATUS_PROJETO.concluido,
+            },
+            'agent.deliver',
+          );
+          if (tarefa.issue) {
+            await sincronizarCardSeguro(
+              this.env,
+              {
+                repo: tarefa.repo,
+                numero: tarefa.issue,
+                tipo: 'issue',
+                status: STATUS_PROJETO.concluido,
+              },
+              'agent.deliver',
+            );
+          }
+        } else if (entrega.decisao === 'aguardar_humano') {
+          await sincronizarCardSeguro(
+            this.env,
+            {
+              repo: tarefa.repo,
+              numero: tarefa.pullRequest,
+              tipo: 'pull_request',
+              status: STATUS_PROJETO.bloqueado,
+            },
+            'agent.deliver',
+          );
+        }
+
         if (entrega.decisao === 'aguardar_ci') throw new AguardandoCi(entrega.motivo);
         if (entrega.decisao === 'aguardar_humano') proximaEtapa = { tipo: 'escalar' };
         if (entrega.decisao === 'bloqueado')
@@ -509,6 +581,16 @@ export class JobAgent implements DurableObject {
         await this.env.DB.prepare('UPDATE jobs SET verdict = ?, updated_at = ? WHERE id = ?')
           .bind(revisao.veredito.status, new Date().toISOString(), tarefa.id)
           .run();
+        await sincronizarCardSeguro(
+          this.env,
+          {
+            repo: tarefa.repo,
+            numero: tarefa.pullRequest,
+            tipo: 'pull_request',
+            status: STATUS_PROJETO.emRevisao,
+          },
+          'agent.review',
+        );
 
         if ((await lerControle(this.env, CONTROLE_EDITORIAL)) === 'on') {
           proximaEtapa = {

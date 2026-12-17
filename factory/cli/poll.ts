@@ -3,27 +3,34 @@
  *
  * Lê issues e PRs abertos do GitHub com requisições condicionais (ETag) e
  * despacha os estágios correspondentes para a rota local `/tarefa`, com
- * concorrência limitada. É o gatilho do modo local: sem túnel, sem webhook,
- * só tráfego de saída.
+ * concorrência limitada. Cobre o que o webhook faria no modo remoto: triagem de
+ * issues abertas, revisão de PRs, transições de `hold`, encerramento/sync de
+ * Projects e o Batedor periódico.
+ *
+ * É o gatilho do modo local: sem túnel, sem webhook, só tráfego de saída.
  *
  * @example
  * pnpm fabrica:poll --uma-vez --seco
  * pnpm fabrica:poll --intervalo 60
+ * pnpm fabrica:poll --uma-vez --batedor-agora
  */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { executarComLimite } from '../src/paralelo.ts';
 import {
   chaveDoPedido,
+  type EstadoPr,
   type IssueGatilho,
   type PedidoEstagio,
   type PullGatilho,
   pedidosDasIssues,
+  pedidosDeEntregaPorHold,
   pedidosDosPulls,
 } from '../src/triggers.ts';
 
 const API = 'https://api.github.com';
 const CACHE = '.wrangler/fabrica-poll-cache.json';
+const ESTADO = '.wrangler/fabrica-poll-estado.json';
 
 const AJUDA = `Uso: pnpm fabrica:poll [opções]
 
@@ -33,6 +40,8 @@ const AJUDA = `Uso: pnpm fabrica:poll [opções]
   --url <url>           endpoint local (padrão http://127.0.0.1:8787/tarefa)
   --uma-vez             roda um ciclo e sai
   --seco                só mostra o que seria despachado
+  --batedor-horas <n>   intervalo do Batedor em horas (padrão 24; 0 desliga)
+  --batedor-agora       dispara o Batedor neste ciclo
   -h, --help            esta ajuda`;
 
 const opcoes = {
@@ -42,6 +51,8 @@ const opcoes = {
   url: 'http://127.0.0.1:8787/tarefa',
   umaVez: false,
   seco: false,
+  batedorHoras: 24,
+  batedorAgora: false,
 };
 
 const args = process.argv.slice(2);
@@ -63,6 +74,8 @@ for (let indice = 0; indice < args.length; indice += 1) {
   else if (arg === '--url') opcoes.url = valor();
   else if (arg === '--uma-vez') opcoes.umaVez = true;
   else if (arg === '--seco') opcoes.seco = true;
+  else if (arg === '--batedor-horas') opcoes.batedorHoras = Number(valor());
+  else if (arg === '--batedor-agora') opcoes.batedorAgora = true;
   else if (arg === '--help' || arg === '-h') {
     console.log(AJUDA);
     process.exit(0);
@@ -70,6 +83,11 @@ for (let indice = 0; indice < args.length; indice += 1) {
     console.error(`opção desconhecida: ${arg}\n\n${AJUDA}`);
     process.exit(1);
   }
+}
+
+if (!Number.isFinite(opcoes.batedorHoras) || opcoes.batedorHoras < 0) {
+  console.error('--batedor-horas precisa ser um número >= 0');
+  process.exit(1);
 }
 
 /** Lê uma variável do ambiente ou de `factory/.dev.vars`. */
@@ -99,6 +117,26 @@ const cache: Record<string, { etag: string; corpo: unknown }> = fs.existsSync(CA
   ? (JSON.parse(fs.readFileSync(CACHE, 'utf8')) as typeof cache)
   : {};
 
+interface EstadoPoll {
+  repo?: string;
+  prs?: Record<string, EstadoPr>;
+  ultimoBatedor?: number;
+}
+
+function lerEstado(): EstadoPoll {
+  if (!fs.existsSync(ESTADO)) return {};
+  try {
+    const dados = JSON.parse(fs.readFileSync(ESTADO, 'utf8')) as EstadoPoll;
+    if (dados.repo && dados.repo !== opcoes.repo) return {};
+    return dados;
+  } catch {
+    return {};
+  }
+}
+
+const estado: EstadoPoll = lerEstado();
+const origem = new URL(opcoes.url).origin;
+
 /** GET condicional: 304 reaproveita o corpo guardado e não gasta rate limit. */
 async function buscar<T>(caminho: string): Promise<T> {
   const guardado = cache[caminho];
@@ -122,18 +160,95 @@ async function buscar<T>(caminho: string): Promise<T> {
 
 const vistos = new Set<string>();
 
+function cabecalhos(): Record<string, string> {
+  return {
+    authorization: `Bearer ${tokenStatus}`,
+    'content-type': 'application/json',
+  };
+}
+
+/** Sincroniza o card de um PR fechado/mergeado no Projects via rota local. */
+async function sincronizarProjeto(numero: number, status: string): Promise<void> {
+  if (!tokenStatus) return;
+  const resposta = await fetch(`${origem}/projetos`, {
+    method: 'POST',
+    headers: cabecalhos(),
+    body: JSON.stringify({
+      repo: opcoes.repo,
+      numero,
+      tipo: 'pull_request',
+      status,
+    }),
+  });
+  if (!resposta.ok) throw new Error(`projetos ${numero}: ${resposta.status}`);
+}
+
+/** Dispara o Batedor (alertas de segurança + fontes configuradas). */
+async function dispararBatedor(): Promise<void> {
+  const fontes = (lerVariavel('BATEDOR_FONTES') ?? '')
+    .split(',')
+    .map((fonte) => fonte.trim())
+    .filter(Boolean)
+    .slice(0, 10);
+  const resposta = await fetch(`${origem}/batedor`, {
+    method: 'POST',
+    headers: cabecalhos(),
+    body: JSON.stringify({
+      tarefa: `batedor-${Date.now()}`,
+      repo: opcoes.repo,
+      fontes,
+    }),
+  });
+  if (!resposta.ok) {
+    throw new Error(`batedor: ${resposta.status}`);
+  }
+  estado.ultimoBatedor = Date.now();
+  console.log(`[poll] batedor despachado (${fontes.length} fonte(s))`);
+}
+
+async function sincronizarFechados(
+  anteriores: Readonly<Record<string, EstadoPr>>,
+  pulls: readonly PullGatilho[],
+): Promise<void> {
+  const atuais = new Set(pulls.map((pull) => String(pull.number)));
+  for (const numero of Object.keys(anteriores)) {
+    if (atuais.has(numero)) continue;
+    try {
+      const resposta = await fetch(`${API}/repos/${opcoes.repo}/pulls/${numero}`, {
+        headers: {
+          authorization: `Bearer ${tokenGithub}`,
+          accept: 'application/vnd.github+json',
+          'user-agent': 'canal-margem-fabrica',
+        },
+      });
+      if (!resposta.ok) continue;
+      const dados = (await resposta.json()) as { state?: string; merged?: boolean };
+      if (dados.state !== 'closed') continue;
+      const status = dados.merged ? 'Done' : 'Backlog';
+      await sincronizarProjeto(Number(numero), status);
+      console.log(`[poll] PR #${numero} fechado sincronizado como ${status}`);
+    } catch (erro) {
+      console.error(
+        `[poll] falha ao sincronizar PR #${numero}: ${erro instanceof Error ? erro.message : String(erro)}`,
+      );
+    }
+  }
+}
+
 async function ciclo(): Promise<void> {
   const issues = await buscar<Array<IssueGatilho & { pull_request?: unknown }>>(
     `/repos/${opcoes.repo}/issues?state=open&per_page=100`,
   );
   const pulls = await buscar<PullGatilho[]>(`/repos/${opcoes.repo}/pulls?state=open&per_page=100`);
 
+  const hold = pedidosDeEntregaPorHold(opcoes.repo, pulls, estado.prs ?? {});
   const pedidos: PedidoEstagio[] = [
     ...pedidosDasIssues(
       opcoes.repo,
       issues.filter((issue) => !issue.pull_request),
     ),
     ...pedidosDosPulls(opcoes.repo, pulls),
+    ...hold.pedidos,
   ];
   const novos = pedidos.filter((pedido) => {
     const chave = chaveDoPedido(pedido);
@@ -142,42 +257,67 @@ async function ciclo(): Promise<void> {
     return true;
   });
 
-  if (novos.length === 0) {
-    console.log(`[poll] nada novo (${pedidos.length} pedido(s) já vistos)`);
-    return;
-  }
-
   if (opcoes.seco) {
+    if (novos.length === 0) {
+      console.log(`[poll] nada novo (${pedidos.length} pedido(s) já vistos)`);
+      return;
+    }
     console.log(JSON.stringify(novos, null, 2));
     return;
   }
 
-  const resultados = await executarComLimite(novos, opcoes.concorrencia, async (pedido) => {
-    const resposta = await fetch(opcoes.url, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${tokenStatus}`, 'content-type': 'application/json' },
-      body: JSON.stringify(pedido),
+  if (novos.length > 0) {
+    const resultados = await executarComLimite(novos, opcoes.concorrencia, async (pedido) => {
+      const resposta = await fetch(opcoes.url, {
+        method: 'POST',
+        headers: cabecalhos(),
+        body: JSON.stringify(pedido),
+      });
+      const dados = (await resposta.json().catch(() => ({}))) as {
+        despacho?: { resposta?: { state?: string }; motivo?: string };
+      };
+      return {
+        status: resposta.status,
+        estado: dados.despacho?.resposta?.state ?? dados.despacho?.motivo ?? null,
+      };
     });
-    const dados = (await resposta.json().catch(() => ({}))) as {
-      despacho?: { resposta?: { state?: string }; motivo?: string };
-    };
-    return {
-      status: resposta.status,
-      estado: dados.despacho?.resposta?.state ?? dados.despacho?.motivo ?? null,
-    };
-  });
 
-  console.log(
-    JSON.stringify(
-      resultados.map((resultado) => ({
-        pedido: chaveDoPedido(resultado.item),
-        ...resultado.resultado,
-        ...(resultado.erro ? { erro: resultado.erro } : {}),
-      })),
-      null,
-      2,
-    ),
-  );
+    console.log(
+      JSON.stringify(
+        resultados.map((resultado) => ({
+          pedido: chaveDoPedido(resultado.item),
+          ...resultado.resultado,
+          ...(resultado.erro ? { erro: resultado.erro } : {}),
+        })),
+        null,
+        2,
+      ),
+    );
+  } else {
+    console.log(`[poll] nada novo (${pedidos.length} pedido(s) já vistos)`);
+  }
+
+  const anteriores = estado.prs ?? {};
+  await sincronizarFechados(anteriores, pulls);
+  estado.repo = opcoes.repo;
+  estado.prs = hold.estados;
+
+  const intervaloBatedor = opcoes.batedorHoras * 3600 * 1000;
+  const batedorDevido =
+    opcoes.batedorHoras > 0 &&
+    (opcoes.batedorAgora ||
+      !estado.ultimoBatedor ||
+      Date.now() - estado.ultimoBatedor >= intervaloBatedor);
+  if (batedorDevido) {
+    try {
+      await dispararBatedor();
+    } catch (erro) {
+      console.error(
+        `[poll] falha ao disparar o batedor: ${erro instanceof Error ? erro.message : String(erro)}`,
+      );
+    }
+  }
+  fs.writeFileSync(ESTADO, JSON.stringify(estado));
 }
 
 fs.mkdirSync('.wrangler', { recursive: true });

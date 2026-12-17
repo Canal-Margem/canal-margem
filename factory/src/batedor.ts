@@ -292,24 +292,48 @@ interface AlertaCodeScanning {
 }
 
 /**
+ * Lista alertas tentando os tokens em ordem; só ausência de permissão
+ * (403/404) passa para o próximo token. Sem nenhum autorizado, degrada para
+ * `null`; erro de rede ou 5xx derruba a rodada para o retry não passar em
+ * silêncio.
+ */
+export async function listarAlertasSeguras<T>(
+  tokens: readonly string[],
+  caminho: string,
+): Promise<T[] | null> {
+  for (const token of tokens) {
+    try {
+      return await listarAlertas<T>(token, caminho);
+    } catch (erro) {
+      if (!semPermissao(erro)) throw erro;
+    }
+  }
+  return null;
+}
+
+/**
  * Lê os alertas abertos de Dependabot e de code scanning como fontes.
  *
- * Só a ausência de permissão (403/404) degrada para lista vazia; erro de rede
- * ou 5xx derruba a rodada para o retry não passar em silêncio.
+ * Tenta o token do App e, se ele não tiver permissão, o `GITHUB_TOKEN`
+ * alternativo (no modo local, o token do responsável em `.dev.vars` cobre os
+ * alertas sem esperar mudança de permissão do App). Sem nenhum autorizado,
+ * degrada para lista vazia.
  */
 export async function coletarAlertasSeguranca(env: Env, repo: string): Promise<FonteColetada[]> {
   const token = await tokenGithub(env);
   if (!token) return [];
+  const alternativo = env.GITHUB_TOKEN;
+  const tokens = [token, ...(alternativo && alternativo !== token ? [alternativo] : [])];
 
   const fontes: FonteColetada[] = [];
 
-  const dependabot = await listarAlertas<AlertaDependabot>(
-    token,
+  const dependabot = await listarAlertasSeguras<AlertaDependabot>(
+    tokens,
     `/repos/${repo}/dependabot/alerts`,
-  ).catch((erro) => {
-    if (semPermissao(erro)) return null;
-    throw erro;
-  });
+  );
+  if (dependabot === null) {
+    log({ event: 'batedor.alertas_sem_permissao', repo, tipo: 'dependabot' });
+  }
 
   for (const alerta of dependabot ?? []) {
     fontes.push({
@@ -325,13 +349,13 @@ export async function coletarAlertasSeguranca(env: Env, repo: string): Promise<F
     });
   }
 
-  const codeScanning = await listarAlertas<AlertaCodeScanning>(
-    token,
+  const codeScanning = await listarAlertasSeguras<AlertaCodeScanning>(
+    tokens,
     `/repos/${repo}/code-scanning/alerts`,
-  ).catch((erro) => {
-    if (semPermissao(erro)) return null;
-    throw erro;
-  });
+  );
+  if (codeScanning === null) {
+    log({ event: 'batedor.alertas_sem_permissao', repo, tipo: 'code-scanning' });
+  }
 
   for (const alerta of Array.isArray(codeScanning) ? codeScanning : []) {
     const local = alerta.most_recent_instance?.location;

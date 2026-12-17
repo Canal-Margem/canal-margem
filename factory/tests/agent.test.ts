@@ -598,6 +598,42 @@ describe('Durable Object da tarefa', () => {
     expect(dados.state).toBe('concluida');
   });
 
+  it('conclui o Batedor sem fontes quando não há alertas', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request) => {
+        const texto = String(url);
+        if (texto.includes('/dependabot/alerts') || texto.includes('/code-scanning/alerts')) {
+          return new Response('[]', { headers: { 'content-type': 'application/json' } });
+        }
+        return new Response('{}', { headers: { 'content-type': 'application/json' } });
+      }),
+    );
+    const estado = estadoDoFalso();
+    const banco = bancoFalso();
+    let chamouModelo = false;
+    const agente = new JobAgent(
+      estado.state,
+      { DB: banco.banco, GITHUB_TOKEN: 'ghs_teste' } as unknown as Env,
+      {
+        executor: {
+          async executar() {
+            chamouModelo = true;
+            return { texto: 'SEM_ACHADOS', tokens: 0, minutos: 0 };
+          },
+        },
+      },
+    );
+
+    const resposta = await agente.fetch(
+      pedidoTarefa({ ...tarefa, stage: 'scout', pullRequest: 0 }),
+    );
+    const dados = (await resposta.json()) as { state?: string };
+
+    expect(dados.state).toBe('concluida');
+    expect(chamouModelo).toBe(false);
+  });
+
   it('escala quando a suíte de evals reprova', async () => {
     const estado = estadoDoFalso();
     const banco = bancoFalso();
