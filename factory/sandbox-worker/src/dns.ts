@@ -18,15 +18,18 @@ export type ExecutarDns = (argv: string[]) => Promise<ResultadoDns>;
 const SONDA = ['getent', 'hosts', 'github.com'];
 
 /**
- * Comando transacional que força DNS TCP (`use-vc`) e confirma a resolução.
+ * Comando que força DNS TCP (`use-vc`) e confirma a resolução.
  *
- * Se `github.com` já resolve, mantém o arquivo como está. Caso contrário,
+ * Quando `github.com` já resolve, mantém o arquivo como está. Caso contrário,
  * guarda o conteúdo original em um arquivo temporário único, acrescenta a
- * opção, testa de novo e restaura o original se a sonda continuar falhando.
+ * opção, testa de novo e restaura o original em falha ou sinal tratado.
  *
  * @param arquivo - Caminho do `resolv.conf` (configurável só para teste).
  */
 export function comandoReparo(arquivo = '/etc/resolv.conf'): string[] {
+  if (!/^\/[A-Za-z0-9._/-]+$/.test(arquivo)) {
+    throw new Error(`caminho de resolv.conf inválido: ${arquivo}`);
+  }
   const script = `set -euo pipefail
 arquivo="${arquivo}"
 if grep -qw use-vc "$arquivo"; then
@@ -34,13 +37,22 @@ if grep -qw use-vc "$arquivo"; then
   exit $?
 fi
 backup="$(mktemp)"
-trap 'rm -f "$backup"' EXIT
+alterado=0
+limpar() {
+  if [ "$alterado" = 1 ]; then cp "$backup" "$arquivo" 2>/dev/null || true; fi
+  rm -f "$backup"
+}
+trap limpar EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
 cp "$arquivo" "$backup"
+alterado=1
 printf "\\noptions use-vc\\n" >> "$arquivo"
 if getent hosts github.com >/dev/null 2>&1; then
+  alterado=0
   exit 0
 fi
-cp "$backup" "$arquivo"
 exit 1`;
   return ['bash', '-lc', script];
 }
@@ -48,9 +60,8 @@ exit 1`;
 /**
  * Garante que `github.com` resolve dentro do container.
  *
- * Quando a sonda falha, tenta forçar TCP (`use-vc`) de forma transacional:
- * se a resolução não for confirmada, restaura o `resolv.conf` original e
- * lança erro.
+ * Quando a sonda falha, tenta forçar TCP (`use-vc`); se a resolução não for
+ * confirmada, o comando restaura o `resolv.conf` original e o erro é lançado.
  *
  * @param executar - Executor de comandos do container.
  * @returns `ok` quando já resolvia; `reparado` quando precisou e confirmou.
@@ -63,4 +74,26 @@ export async function garantirDns(executar: ExecutarDns): Promise<'ok' | 'repara
   if (reparo.exitCode === 0) return 'reparado';
 
   throw new Error('github.com continua sem resolver no container');
+}
+
+/**
+ * Preflight de DNS best-effort para o sandbox.
+ *
+ * Falha do executor ou do reparo é registrada e não derruba clone/agente/push:
+ * em rede normal um erro de sonda não pode parar a operação, e em rede com DNS
+ * bloqueado o próprio comando Git reporta o erro real.
+ */
+export async function prepararDns(opcoes: {
+  executar: ExecutarDns;
+  registrar?: (evento: Record<string, unknown>) => void;
+}): Promise<void> {
+  try {
+    const resultado = await garantirDns(opcoes.executar);
+    if (resultado !== 'ok') opcoes.registrar?.({ event: 'dns.reparado', modo: resultado });
+  } catch (erro) {
+    opcoes.registrar?.({
+      event: 'dns.falhou',
+      erro: erro instanceof Error ? erro.message : String(erro),
+    });
+  }
 }

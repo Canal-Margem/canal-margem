@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { comandoReparo, garantirDns } from '../sandbox-worker/src/dns';
+import { comandoReparo, garantirDns, prepararDns } from '../sandbox-worker/src/dns';
 
 const tempDirs: string[] = [];
 
@@ -94,5 +94,29 @@ describe('DNS do sandbox', () => {
     const resultado = executar(ajustado);
     expect(resultado.status).toBe(1);
     expect(fs.readFileSync(resolv, 'utf8')).toBe('nameserver 10.0.0.2\n');
+  });
+
+  it('rejeita caminho arbitrário no comando de reparo', () => {
+    expect(() => comandoReparo('/etc/resolv.conf; rm -rf /')).toThrow('inválido');
+  });
+
+  it('não derruba a operação quando a sonda falha ou o executor rejeita', async () => {
+    const eventos: Array<Record<string, unknown>> = [];
+    const executar = vi.fn(async () => {
+      throw new Error('execução falhou');
+    });
+
+    await expect(
+      prepararDns({ executar, registrar: (e) => eventos.push(e) }),
+    ).resolves.toBeUndefined();
+    expect(eventos[0]).toMatchObject({ event: 'dns.falhou', erro: 'execução falhou' });
+
+    const reparado: Array<Record<string, unknown>> = [];
+    const executor = vi
+      .fn()
+      .mockResolvedValueOnce({ exitCode: 2 })
+      .mockResolvedValueOnce({ exitCode: 0 });
+    await prepararDns({ executar: executor, registrar: (e) => reparado.push(e) });
+    expect(reparado).toEqual([{ event: 'dns.reparado', modo: 'reparado' }]);
   });
 });

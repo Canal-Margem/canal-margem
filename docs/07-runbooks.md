@@ -25,7 +25,7 @@ pnpm fabrica:tarefa --prompt "Crie docs/exemplo.md com um parágrafo." --sem-val
 
 ### DNS dos containers em rede restrita
 
-Se a rede bloquear DNS UDP de saída, o container do sandbox não resolve nomes e o clone falha com `Could not resolve host`. Antes de clone, agente e push, o sandbox sonda `github.com`; quando a resolução falha, acrescenta `options use-vc` ao `/etc/resolv.conf` do container de forma idempotente e transacional (restaura o arquivo original se a nova sonda falhar). Em rede normal, nada muda. Não há nameserver nem encaminhador local para configurar.
+Se a rede bloquear DNS UDP de saída, o container do sandbox não resolve nomes e o clone falha com `Could not resolve host`. Antes de clone, agente e push, o sandbox sonda `github.com`; quando a resolução falha, acrescenta `options use-vc` ao `/etc/resolv.conf` do container de forma idempotente e restaura o arquivo original se a nova sonda falhar ou o comando receber sinal tratado. O preflight é serializado no Durable Object do sandbox e, se a sonda não puder rodar, apenas registra o erro e deixa a operação seguir. Em rede normal, nada muda. Não há nameserver nem encaminhador local para configurar.
 
 ## Desligamento dos recursos externos (só depois de validar o local)
 

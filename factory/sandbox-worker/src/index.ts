@@ -1,6 +1,6 @@
 import { DurableObject, WorkerEntrypoint } from 'cloudflare:workers';
 import { montarConfigAgente } from './config';
-import { garantirDns } from './dns';
+import { prepararDns as prepararDnsSandbox } from './dns';
 import {
   erroNoAgente,
   erroNoClone,
@@ -496,14 +496,24 @@ export class Sandbox extends DurableObject<Env> {
     await this.ctx.storage.setAlarm(Date.now() + TEMPO_HEARTBEAT_MS);
   }
 
+  private dnsEmAndamento: Promise<void> | null = null;
+
   /**
    * Em algumas redes o DNS UDP do container é bloqueado. Se `github.com` não
-   * resolver, força TCP (`use-vc`) no `resolv.conf` de forma transacional;
-   * quando já resolve, nada muda.
+   * resolver, força TCP (`use-vc`) no `resolv.conf` e reverte se a nova sonda
+   * falhar. Serializa o preflight no Durable Object para não duplicar o reparo
+   * em clone/agente/push concorrentes.
    */
   private async prepararDns(): Promise<void> {
-    const resultado = await garantirDns((argv) => this.exec(argv, '/workspace', {}));
-    if (resultado !== 'ok') this.registrar({ event: 'dns.reparado', modo: resultado });
+    if (!this.dnsEmAndamento) {
+      this.dnsEmAndamento = prepararDnsSandbox({
+        executar: (argv) => this.exec(argv, '/workspace', {}),
+        registrar: (evento) => this.registrar(evento),
+      }).finally(() => {
+        this.dnsEmAndamento = null;
+      });
+    }
+    await this.dnsEmAndamento;
   }
 
   private async iniciar(): Promise<void> {
