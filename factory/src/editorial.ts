@@ -8,6 +8,7 @@ import {
   type ContextoPr,
   coletarContexto,
   type EntradaRevisao,
+  esperarChecks,
   interpretarVeredito,
   type VereditoRevisao,
 } from './reviewer';
@@ -203,6 +204,7 @@ export async function revisarEditorial(
   entrada: EntradaRevisao,
   executor: ExecutorModelo,
 ): Promise<ResultadoEditorial> {
+  await esperarChecks(env, entrada);
   const contexto = await coletarContexto(env, entrada);
   const token = await tokenGithub(env);
   if (!token) throw new Error('sem token do GitHub');

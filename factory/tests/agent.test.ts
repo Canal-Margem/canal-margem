@@ -93,6 +93,21 @@ describe('Durable Object da tarefa', () => {
     );
   });
 
+  it('reexecuta a etapa quando a rodada avança', async () => {
+    const { agente, estado } = criarAgente();
+
+    await agente.fetch(pedidoTarefa(tarefa));
+    expect(await estado.storage.get('stage:echo:abc123:0')).toBeTruthy();
+
+    const mesma = (await (await agente.fetch(pedidoTarefa(tarefa))).json()) as {
+      idempotente?: boolean;
+    };
+    expect(mesma.idempotente).toBe(true);
+
+    await agente.fetch(pedidoTarefa({ ...tarefa, rodada: 1 }));
+    expect(await estado.storage.get('stage:echo:abc123:1')).toBeTruthy();
+  });
+
   it('respeita o kill switch', async () => {
     const { agente, r2 } = criarAgente({ controles: new Map([['kill_switch', 'on']]) });
 
@@ -125,6 +140,21 @@ describe('Durable Object da tarefa', () => {
     expect(final.state).toBe('concluida');
     expect(estado.alarme()).toBeNull();
     expect(r2.objetos.size).toBe(1);
+  });
+
+  it('espera o CI antes de revisar o PR', async () => {
+    githubQa([{ name: 'test', status: 'in_progress', conclusion: null }]);
+    const estado = estadoDoFalso();
+    const agente = new JobAgent(estado.state, {
+      DB: bancoFalso().banco,
+      GITHUB_TOKEN: 'ghs_teste',
+    } as unknown as Env);
+
+    await agente.fetch(pedidoTarefa({ ...tarefa, stage: 'review' }));
+    const final = (await estado.storage.get('task')) as { state: string };
+
+    expect(final.state).toBe('aguardando_ci');
+    expect(estado.alarme()).not.toBeNull();
   });
 
   it('bloqueia depois do limite de tentativas', async () => {
