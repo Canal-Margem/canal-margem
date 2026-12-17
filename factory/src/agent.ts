@@ -289,7 +289,8 @@ export class JobAgent implements DurableObject {
     const stageKey = `${tarefa.stage}:${tarefa.sha}:${tarefa.rodada}`;
     const chaveEtapa = `stage:${stageKey}`;
     const etapa = await this.state.storage.get<Etapa>(chaveEtapa);
-    if (etapa?.status === 'done') {
+    // A Entrega reavalia o PR a cada despacho (hold/check/review sem novo SHA).
+    if (etapa?.status === 'done' && tarefa.stage !== 'deliver') {
       return {
         ok: true,
         idempotente: true,

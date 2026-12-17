@@ -36,8 +36,9 @@ export function estagioDaIssue(labels: readonly string[]): EstagioIssue | null {
 
 /**
  * Issue aberta sem label de pipeline (nem `aguardando-humano`/`hold`) deve
- * passar pela triagem. Cobre issues novas e as do backlog que ainda não têm
- * classificação, inclusive as propostas pelo Batedor.
+ * passar pela triagem. O Triador sempre termina aplicando `para-curadoria` ou
+ * `aguardando-humano`, então uma triagem concluída não volta ao estágio; só
+ * falha antes de aplicar a label permanece elegível para retry.
  *
  * @param labels - Labels atuais da issue.
  */

@@ -182,7 +182,11 @@ async function sincronizarProjeto(numero: number, status: string): Promise<void>
       status,
     }),
   });
-  if (!resposta.ok) throw new Error(`projetos ${numero}: ${resposta.status}`);
+  if (!resposta.ok) {
+    const erro = new Error(`projetos ${numero}: ${resposta.status}`) as Error & { status?: number };
+    erro.status = resposta.status;
+    throw erro;
+  }
 }
 
 /** Dispara o Batedor (alertas de segurança + fontes configuradas). */
@@ -226,10 +230,13 @@ async function sincronizarFechados(
         },
       });
       if (!resposta.ok) {
-        // Só erro transitório (429/5xx) merece retry; 404/401 permanente não
-        // pode prender o estado para sempre (PR apagado ou credencial inválida).
-        if (resposta.status === 429 || resposta.status >= 500) manter.add(numero);
-        else console.error(`[poll] PR #${numero} não sincronizado (HTTP ${resposta.status})`);
+        // 403 pode ser rate limit; 429/5xx são transitórios. Demais 4xx são
+        // permanentes e não podem prender o estado para sempre.
+        if (resposta.status === 403 || resposta.status === 429 || resposta.status >= 500) {
+          manter.add(numero);
+        } else {
+          console.error(`[poll] PR #${numero} não sincronizado (HTTP ${resposta.status})`);
+        }
         continue;
       }
       const dados = (await resposta.json()) as { state?: string; merged?: boolean };
@@ -241,7 +248,10 @@ async function sincronizarFechados(
       await sincronizarProjeto(Number(numero), status);
       console.log(`[poll] PR #${numero} fechado sincronizado como ${status}`);
     } catch (erro) {
-      manter.add(numero);
+      const status = (erro as { status?: number }).status;
+      if (status === 403 || status === 429 || (status !== undefined && status >= 500)) {
+        manter.add(numero);
+      }
       console.error(
         `[poll] falha ao sincronizar PR #${numero}: ${erro instanceof Error ? erro.message : String(erro)}`,
       );

@@ -27,6 +27,7 @@ describe('gatilhos locais', () => {
     expect(precisaTriagem(['pronto-para-implementar'])).toBe(false);
     expect(precisaTriagem(['aguardando-humano'])).toBe(false);
     expect(precisaTriagem(['hold'])).toBe(false);
+    expect(precisaTriagem(['aguardando-humano'])).toBe(false);
   });
 
   it('monta pedidos das issues com o SHA de atualização e tria as sem pipeline', () => {

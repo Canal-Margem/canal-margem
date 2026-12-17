@@ -142,6 +142,45 @@ describe('poller local', () => {
     }
   });
 
+  it('descarta o estado do PR fechado quando /projetos responde 404', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fabrica-poll-'));
+    process.chdir(dir);
+    process.env.GH_TOKEN = 'ghs_teste';
+    process.env.STATUS_TOKEN = 'status';
+    process.argv = ['node', 'poll.ts', '--uma-vez', '--batedor-horas', '0'];
+    fs.mkdirSync('.wrangler', { recursive: true });
+    fs.writeFileSync(
+      '.wrangler/fabrica-poll-estado.json',
+      JSON.stringify({
+        repo: 'Canal-Margem/canal-margem',
+        prs: { '2': { hold: false, sha: 'sha1' } },
+      }),
+    );
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request) => {
+        const texto = String(url);
+        if (texto.endsWith('/issues?state=open&per_page=100')) return json([]);
+        if (texto.endsWith('/pulls?state=open&per_page=100')) return json([]);
+        if (texto.endsWith('/pulls/2')) return json({ state: 'closed', merged: false });
+        if (texto.endsWith('/projetos')) return json({ error: 'nao_encontrado' }, 404);
+        return json({});
+      }),
+    );
+
+    try {
+      // @ts-expect-error -- query do Vite recarrega o módulo CLI.
+      await import('../cli/poll.ts?fechado-404');
+      const estado = JSON.parse(
+        fs.readFileSync(path.join(dir, '.wrangler/fabrica-poll-estado.json'), 'utf8'),
+      ) as { prs: Record<string, unknown> };
+      expect(estado.prs['2']).toBeUndefined();
+    } finally {
+      process.chdir(cwdOriginal);
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('--seco sinaliza PR fechado e Batedor devido sem chamar as rotas locais', async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fabrica-poll-'));
     process.chdir(dir);

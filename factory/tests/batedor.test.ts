@@ -185,6 +185,34 @@ describe('batedor técnico', () => {
     expect(dependabot?.[0]?.number).toBe(3);
   });
 
+  it('cai para GITHUB_TOKEN quando o token do App lança', async () => {
+    const auths: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+        if (String(url).includes('/alerts')) {
+          auths.push(new Headers(init?.headers).get('authorization') ?? '');
+          return jsonResponse([]);
+        }
+        return jsonResponse({ errors: [] }, 500);
+      }),
+    );
+
+    const fontes = await coletarAlertasSeguranca(
+      {
+        GITHUB_APP_ID: '1',
+        GITHUB_APP_PRIVATE_KEY: 'chave-invalida',
+        GITHUB_INSTALLATION_ID: '1',
+        GITHUB_TOKEN: 'local-token',
+      } as unknown as Env,
+      'a/b',
+    );
+
+    expect(fontes).toEqual([]);
+    expect(auths.length).toBeGreaterThan(0);
+    expect(auths.every((auth) => auth === 'Bearer local-token')).toBe(true);
+  });
+
   it('degrada para vazio quando não há permissão para os alertas', async () => {
     vi.stubGlobal(
       'fetch',

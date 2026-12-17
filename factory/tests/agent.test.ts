@@ -108,6 +108,39 @@ describe('Durable Object da tarefa', () => {
     expect(await estado.storage.get('stage:echo:abc123:1')).toBeTruthy();
   });
 
+  it('reexecuta deliver no mesmo SHA (hold/check podem mudar sem commit)', async () => {
+    let leiturasPr = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request) => {
+        const texto = String(url);
+        if (texto.endsWith('/pulls/1')) {
+          leiturasPr += 1;
+          return new Response(JSON.stringify({ merged: true, state: 'closed' }), {
+            headers: { 'content-type': 'application/json' },
+          });
+        }
+        return new Response(JSON.stringify({ check_runs: [] }), {
+          headers: { 'content-type': 'application/json' },
+        });
+      }),
+    );
+    const estado = estadoDoFalso();
+    const agente = new JobAgent(estado.state, {
+      DB: bancoFalso().banco,
+      GITHUB_TOKEN: 'ghs_teste',
+    } as unknown as Env);
+
+    await agente.fetch(pedidoTarefa({ ...tarefa, stage: 'deliver' }));
+    const segunda = (await (
+      await agente.fetch(pedidoTarefa({ ...tarefa, stage: 'deliver' }))
+    ).json()) as { state?: string; idempotente?: boolean };
+
+    expect(segunda.state).toBe('concluida');
+    expect(segunda.idempotente).not.toBe(true);
+    expect(leiturasPr).toBe(2);
+  });
+
   it('respeita o kill switch', async () => {
     const { agente, r2 } = criarAgente({ controles: new Map([['kill_switch', 'on']]) });
 
