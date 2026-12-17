@@ -62,6 +62,7 @@ interface RespostaPr {
   state?: string;
   merged?: boolean;
   mergeable?: boolean | null;
+  mergeable_state?: string;
   labels?: Array<{ name?: string }>;
   head?: { sha?: string };
   auto_merge?: { merge_method?: string } | null;
@@ -325,8 +326,26 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
     const problemas: string[] = [];
 
     if (autoMerge && pr.node_id) {
-      const cancelamento = await desabilitarAutoMerge(token, pr.node_id);
-      if (!cancelamento.ok) problemas.push(`falha ao cancelar auto-merge: ${cancelamento.erro}`);
+      // Só cancela o auto-merge se o head ainda é o SHA avaliado; uma tarefa
+      // antiga de outro SHA não pode desarmar o auto-merge do SHA novo.
+      let headAtual: string | undefined;
+      try {
+        const atual = await apiGithub<RespostaPr>(
+          token,
+          `/repos/${entrada.repo}/pulls/${entrada.pullRequest}`,
+        );
+        headAtual = atual.head?.sha;
+      } catch (erro) {
+        problemas.push(
+          `falha ao reler o PR antes de cancelar auto-merge: ${
+            erro instanceof Error ? erro.message : String(erro)
+          }`,
+        );
+      }
+      if (headAtual === sha) {
+        const cancelamento = await desabilitarAutoMerge(token, pr.node_id);
+        if (!cancelamento.ok) problemas.push(`falha ao cancelar auto-merge: ${cancelamento.erro}`);
+      }
     }
 
     try {
@@ -417,6 +436,15 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
   if (pr.mergeable === false) {
     return encerrar('aguardar_humano', 'PR com conflito');
   }
+  if (pr.mergeable_state === 'behind') {
+    await comentar(
+      token,
+      entrada.repo,
+      entrada.pullRequest,
+      `${MARCADOR}\n## Entrega da fábrica\n\nO PR está atrás da \`main\` e o ruleset exige checks estritos; atualize a branch antes do merge.`,
+    );
+    return encerrar('aguardar_humano', 'PR atrás da main (strict required checks)');
+  }
 
   if (!autoMerge) {
     // O gate também vale no merge direto: com o ruleset aplicado, a Entrega
@@ -455,12 +483,16 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
         },
       );
     } catch (erro) {
-      return {
-        decisao: 'aguardar_ci',
-        motivo: `merge temporariamente indisponível: ${erro instanceof Error ? erro.message : String(erro)}`,
-        risco,
-        checks,
-      };
+      const motivo = `merge temporariamente indisponível: ${
+        erro instanceof Error ? erro.message : String(erro)
+      }`;
+      // O gate `success` recém-publicado não pode ficar válido se o merge falhou.
+      try {
+        await publicarGate(token, entrada.repo, sha, 'failure', motivo);
+      } catch {
+        // Mantém o retry de `aguardar_ci`; a próxima Entrega reavalia o gate.
+      }
+      return { decisao: 'aguardar_ci', motivo, risco, checks };
     }
     const corpo = (await resposta.json().catch(() => ({}))) as {
       message?: string;

@@ -586,6 +586,101 @@ describe('gestor de entrega', () => {
     expect(indiceMerge).toBeGreaterThan(indiceGate);
   });
 
+  it('publica gate failure quando o merge direto falha por rede', async () => {
+    const envDireto = { GITHUB_TOKEN: 'ghp_x', DB: bancoFalso().banco } as unknown as Env;
+    const chamadas: Chamada[] = [];
+    let leituras = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+        const texto = String(url);
+        const corpo = init?.body ? String(init.body) : undefined;
+        chamadas.push({ metodo: init?.method ?? 'GET', url: texto, corpo });
+        if (texto.includes('/check-runs?check_name=agent/delivery')) {
+          return json({ check_runs: [] });
+        }
+        if (texto.includes('/check-runs') && init?.method === 'POST') return json({ id: 5 }, 201);
+        if (texto.includes('/check-runs')) {
+          return json({
+            check_runs: [
+              { name: 'CI', status: 'completed', conclusion: 'success' },
+              { name: 'agent/review', status: 'completed', conclusion: 'success' },
+            ],
+          });
+        }
+        if (texto.includes('/pulls/7/merge')) throw new TypeError('fetch failed');
+        if (texto.includes('/pulls/7')) {
+          leituras += 1;
+          return json({
+            node_id: 'PR_node_7',
+            state: 'open',
+            merged: false,
+            mergeable: true,
+            labels: [{ name: 'risk:low' }],
+            head: { sha: 'sha1' },
+          });
+        }
+        return json([]);
+      }),
+    );
+
+    const resultado = await gerirEntrega(envDireto, {
+      repo: 'Canal-Margem/canal-margem',
+      pullRequest: 7,
+      sha: 'sha1',
+    });
+
+    expect(resultado.decisao).toBe('aguardar_ci');
+    expect(leituras).toBeGreaterThan(0);
+    const gates = chamadas.filter(
+      (chamada) => chamada.metodo === 'POST' && chamada.url.endsWith('/check-runs'),
+    );
+    expect(gates.some((gate) => JSON.parse(gate.corpo ?? '{}').conclusion === 'failure')).toBe(
+      true,
+    );
+  });
+
+  it('não cancela auto-merge de outro SHA em tarefa antiga', async () => {
+    const chamadas = mockFetch(
+      prAberto(['risk:low', 'hold']),
+      [
+        { name: 'CI', status: 'completed', conclusion: 'success' },
+        { name: 'agent/review', status: 'completed', conclusion: 'success' },
+        { name: 'agent/editorial', status: 'completed', conclusion: 'success' },
+      ],
+      { prDepois: prAberto(['risk:low', 'hold'], { head: { sha: 'sha2' } }) },
+    );
+
+    const resultado = await gerirEntrega(env, {
+      repo: 'Canal-Margem/canal-margem',
+      pullRequest: 7,
+      sha: 'sha1',
+    });
+
+    // O SHA avaliado na primeira leitura é sha1; antes do encerrar o head já
+    // mudou para sha2, então a tarefa antiga não pode cancelar o auto-merge.
+    expect(resultado.decisao).toBe('aguardar_humano');
+    expect(mutationGraphql(chamadas, 'disablePullRequestAutoMerge')).toBe(false);
+  });
+
+  it('escala PR atrás da main sem armar auto-merge', async () => {
+    const chamadas = mockFetch(prAberto(['risk:low'], { mergeable_state: 'behind' }), [
+      { name: 'CI', status: 'completed', conclusion: 'success' },
+      { name: 'agent/review', status: 'completed', conclusion: 'success' },
+      { name: 'agent/editorial', status: 'completed', conclusion: 'success' },
+    ]);
+
+    const resultado = await gerirEntrega(env, {
+      repo: 'Canal-Margem/canal-margem',
+      pullRequest: 7,
+      sha: 'sha1',
+    });
+
+    expect(resultado.decisao).toBe('aguardar_humano');
+    expect(resultado.motivo).toContain('atrás da main');
+    expect(mutationGraphql(chamadas, 'enablePullRequestAutoMerge')).toBe(false);
+  });
+
   it('cancela o auto-merge em falha ambígua da habilitação', async () => {
     const chamadas = mockFetch(
       prAberto(['risk:low']),
