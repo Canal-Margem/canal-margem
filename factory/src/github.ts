@@ -153,7 +153,6 @@ export async function tratarWebhookGithub(
         );
       const atual = await lerPrGithub(env, repoDoPr, numero);
       if (!atual?.head?.sha) {
-        // Sem estado atual confiável, reavalia pela Entrega em vez de invalidar às cegas.
         await despacharEntrega();
         return json({ ok: true, hold: acao, reavaliacao: true });
       }
@@ -179,7 +178,6 @@ export async function tratarWebhookGithub(
           await despacharEntrega();
         }
       } else {
-        // Retirar o hold deve reavaliar a Entrega, não ficar parado.
         await despacharEntrega();
       }
       return json({ ok: true, hold: acao });
@@ -190,20 +188,12 @@ export async function tratarWebhookGithub(
       payload.pull_request?.node_id &&
       branchDoPr.startsWith('fabrica/')
     ) {
-      // Push novo invalida a avaliação anterior: o auto-merge não pode
-      // mergear um SHA que ainda não passou pelos gates. Só cancela se o head
-      // atual ainda é o SHA deste evento; evento atrasado de push antigo não
-      // desarma o SHA novo. O review→editorial→deliver disparado abaixo rearma
-      // o auto-merge depois dos gates do SHA novo.
       const cancelamento = await cancelarAutoMerge(env, payload.pull_request.node_id, {
         repo: payload.repository?.full_name ?? 'desconhecido',
         pullRequest: numero,
         sha: shaDoPr,
       });
       if (!cancelamento.ok) {
-        // Fail-closed em camadas: `hold` força a Entrega a cancelar de novo e
-        // o SHA novo ainda precisa da própria revisão aprovada. Se até o hold
-        // falhar, uma Entrega durável retenta o cancelamento por alarme.
         const hold = await marcarHold(env, payload.repository?.full_name ?? '', numero);
         log({
           event: 'auto_merge.cancelamento_falhou',
@@ -311,25 +301,18 @@ async function lerPrGithub(
   }
 }
 
-/**
- * Check concluído com sucesso (reexecução de CI, por exemplo): reavalia a
- * Entrega para atualizar o gate `agent/delivery` que tinha ficado `failure`.
- * Checks da própria fábrica são ignorados para evitar laço.
- */
 async function tratarCheckRun(env: Env, payload: PayloadGithub): Promise<Response> {
   if (payload.action !== 'completed') {
     return json({ ok: true, ignorado: `check_run.${payload.action ?? 'desconhecido'}` });
   }
-  if (payload.check_run?.conclusion !== 'success') {
-    return json({ ok: true, ignorado: 'check_run.sem_sucesso' });
-  }
-  const nome = payload.check_run.name ?? '';
+  const check = payload.check_run;
+  const nome = check?.name ?? '';
   if (!nome || nome.startsWith('agent/')) {
     return json({ ok: true, ignorado: 'check_da_fabrica' });
   }
-  const pr = payload.check_run.pull_requests?.[0];
+  const pr = check?.pull_requests?.[0];
   const numero = pr?.number;
-  const sha = payload.check_run.head_sha ?? pr?.head?.sha;
+  const sha = check?.head_sha ?? pr?.head?.sha;
   if (!numero || !sha) return json({ ok: true, ignorado: 'check_run.sem_pr' });
 
   await despacharTarefa(
@@ -345,15 +328,16 @@ async function tratarCheckRun(env: Env, payload: PayloadGithub): Promise<Respons
   return json({ ok: true, entrega: 'check_run', pr: numero }, 202);
 }
 
-/**
- * Review submetida (aprovação humana posterior): reavalia a Entrega para
- * destravar o gate quando a condição humana for atendida.
- */
 async function tratarRevisaoPr(env: Env, payload: PayloadGithub): Promise<Response> {
-  if (payload.action !== 'submitted') {
-    return json({ ok: true, ignorado: `pull_request_review.${payload.action ?? 'desconhecido'}` });
+  const acao = payload.action ?? 'desconhecida';
+  if (acao !== 'submitted' && acao !== 'dismissed') {
+    return json({ ok: true, ignorado: `pull_request_review.${acao}` });
   }
-  if (payload.review?.state !== 'approved') {
+  if (
+    acao === 'submitted' &&
+    payload.review?.state !== 'approved' &&
+    payload.review?.state !== 'changes_requested'
+  ) {
     return json({ ok: true, ignorado: `review.${payload.review?.state ?? 'sem_estado'}` });
   }
   const numero = payload.pull_request?.number;

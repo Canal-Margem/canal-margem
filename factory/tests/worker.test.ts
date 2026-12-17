@@ -1288,6 +1288,30 @@ describe('webhook do GitHub', () => {
     expect(aprovada.status).toBe(202);
     expect(jobs.chamadas).toHaveLength(2);
 
+    await enviar(banco, extras, 'pull_request_review', 'delivery-filtro-5', {
+      action: 'submitted',
+      review: { state: 'changes_requested' },
+      pull_request: { number: 12, head: { sha: 'abc123', ref: 'fabrica/teste' } },
+      repository: { full_name: 'Canal-Margem/canal-margem' },
+    });
+    await enviar(banco, extras, 'pull_request_review', 'delivery-filtro-6', {
+      action: 'dismissed',
+      review: { state: 'dismissed' },
+      pull_request: { number: 12, head: { sha: 'abc123', ref: 'fabrica/teste' } },
+      repository: { full_name: 'Canal-Margem/canal-margem' },
+    });
+    await enviar(banco, extras, 'check_run', 'delivery-filtro-7', {
+      action: 'completed',
+      check_run: {
+        name: 'CI',
+        conclusion: 'failure',
+        head_sha: 'abc123',
+        pull_requests: [{ number: 12, head: { sha: 'abc123', ref: 'humano/x' } }],
+      },
+      repository: { full_name: 'Canal-Margem/canal-margem' },
+    });
+    expect(jobs.chamadas).toHaveLength(5);
+
     const resposta = await enviar(banco, extras, 'pull_request', 'delivery-filtro-3', {
       action: 'labeled',
       label: { name: 'risk:low' },
@@ -1299,7 +1323,7 @@ describe('webhook do GitHub', () => {
       },
     });
     expect(resposta.status).toBe(202);
-    expect(jobs.chamadas).toHaveLength(3);
+    expect(jobs.chamadas).toHaveLength(6);
   });
 
   it('invalida a entrega quando hold é adicionado', async () => {

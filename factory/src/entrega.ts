@@ -168,7 +168,6 @@ async function desabilitarAutoMerge(
     return { ok: true };
   } catch (erro) {
     const mensagem = erro instanceof Error ? erro.message : String(erro);
-    // Já não habilitado não é erro: a operação é idempotente.
     if (/not (?:in|enabled)|no auto[- ]merge|already disabled/i.test(mensagem)) {
       return { ok: true };
     }
@@ -185,7 +184,6 @@ export async function cancelarAutoMerge(
   const token = await tokenGithub(env);
   if (!token) return { ok: false, erro: 'sem token do GitHub' };
   if (esperado) {
-    // Evento fora de ordem de um push antigo não pode desarmar o SHA novo.
     try {
       const pr = await apiGithub<RespostaPr>(
         token,
@@ -328,12 +326,28 @@ async function revisaoHumanaAprovada(
   token: string,
   repo: string,
   pullRequest: number,
+  sha: string,
 ): Promise<boolean> {
-  const reviews = await apiGithub<
-    Array<{ state?: string; user?: { login?: string; type?: string } }>
-  >(token, `/repos/${repo}/pulls/${pullRequest}/reviews?per_page=100`);
-  const humanas = reviews.filter((review) => review.user?.type !== 'Bot' && review.user?.login);
-  return humanas.at(-1)?.state === 'APPROVED';
+  const estadoPorAutor = new Map<string, string>();
+  for (let pagina = 1; pagina <= 10; pagina += 1) {
+    const reviews = await apiGithub<
+      Array<{ state?: string; commit_id?: string; user?: { login?: string; type?: string } }>
+    >(token, `/repos/${repo}/pulls/${pullRequest}/reviews?per_page=100&page=${pagina}`);
+    for (const review of reviews) {
+      const login = review.user?.login;
+      if (!login || review.user?.type === 'Bot' || review.commit_id !== sha) continue;
+      if (
+        review.state === 'APPROVED' ||
+        review.state === 'CHANGES_REQUESTED' ||
+        review.state === 'DISMISSED'
+      ) {
+        estadoPorAutor.set(login, review.state);
+      }
+    }
+    if (reviews.length < 100) break;
+  }
+  const estados = [...estadoPorAutor.values()];
+  return estados.includes('APPROVED') && !estados.includes('CHANGES_REQUESTED');
 }
 
 export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<ResultadoEntrega> {
@@ -345,7 +359,6 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
 async function gerirEntregaInterna(env: Env, entrada: EntradaEntrega): Promise<ResultadoEntrega> {
   const token = await tokenGithub(env);
   if (!token) throw new Error('sem token do GitHub');
-  // O auto-merge nativo só é armado depois do ruleset exigir o gate.
   const autoMerge = (await lerControle(env, 'auto_merge_nativo')) === 'on';
 
   const pr = await apiGithub<RespostaPr>(
@@ -414,7 +427,6 @@ async function gerirEntregaInterna(env: Env, entrada: EntradaEntrega): Promise<R
     (pr.labels ?? []).some((label) => label.name === 'hold');
 
   const encerrar = async (decisao: DecisaoEntrega, motivo: string): Promise<ResultadoEntrega> => {
-    // Revalida o gate no encerramento: outra entrega pode ter aprovado o SHA.
     if (decisao === 'aguardar_ci' && !publiqueiGate) {
       let gateAtual: 'success' | 'failure' | null = gateInicial;
       if (gateAtual !== 'success') {
@@ -440,9 +452,7 @@ async function gerirEntregaInterna(env: Env, entrada: EntradaEntrega): Promise<R
     }
     const problemas: string[] = [];
 
-    // Cancela mesmo com `auto_merge_nativo` desligado (rollback/hold/check falho).
     if (pr.node_id) {
-      // Fail-closed: cancela em falha/head ausente; só não cancela SHA novo conhecido.
       let cabeCancelar = true;
       const leitura = await lerPr();
       if (leitura.ok) {
@@ -547,7 +557,7 @@ async function gerirEntregaInterna(env: Env, entrada: EntradaEntrega): Promise<R
       let aprovado = false;
       if (decisao === 'negar') {
         try {
-          aprovado = await revisaoHumanaAprovada(token, entrada.repo, entrada.pullRequest);
+          aprovado = await revisaoHumanaAprovada(token, entrada.repo, entrada.pullRequest, sha);
         } catch (erro) {
           return encerrar('aguardar_ci', `falha ao ler revisões: ${mensagemErro(erro)}`);
         }
