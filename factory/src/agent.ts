@@ -520,14 +520,20 @@ export class JobAgent implements DurableObject {
         conteudo = JSON.stringify(entrega);
         rotulo = `entrega:${entrega.decisao}`;
 
-        if (entrega.decisao === 'mergeado' || entrega.decisao === 'ja_mergeado') {
+        const statusCard =
+          entrega.decisao === 'mergeado' || entrega.decisao === 'ja_mergeado'
+            ? STATUS_PROJETO.concluido
+            : entrega.decisao === 'aguardar_humano' || entrega.decisao === 'bloqueado'
+              ? STATUS_PROJETO.bloqueado
+              : null;
+        if (statusCard) {
           await sincronizarCardSeguro(
             this.env,
             {
               repo: tarefa.repo,
               numero: tarefa.pullRequest,
               tipo: 'pull_request',
-              status: STATUS_PROJETO.concluido,
+              status: statusCard,
             },
             'agent.deliver',
           );
@@ -538,22 +544,11 @@ export class JobAgent implements DurableObject {
                 repo: tarefa.repo,
                 numero: tarefa.issue,
                 tipo: 'issue',
-                status: STATUS_PROJETO.concluido,
+                status: statusCard,
               },
               'agent.deliver',
             );
           }
-        } else if (entrega.decisao === 'aguardar_humano') {
-          await sincronizarCardSeguro(
-            this.env,
-            {
-              repo: tarefa.repo,
-              numero: tarefa.pullRequest,
-              tipo: 'pull_request',
-              status: STATUS_PROJETO.bloqueado,
-            },
-            'agent.deliver',
-          );
         }
 
         if (entrega.decisao === 'aguardar_ci') throw new AguardandoCi(entrega.motivo);

@@ -20,6 +20,7 @@ import { executarComLimite } from '../src/paralelo.ts';
 import {
   chaveDoPedido,
   type EstadoPr,
+  filtrarPedidosNovos,
   type IssueGatilho,
   type PedidoEstagio,
   type PullGatilho,
@@ -206,11 +207,13 @@ async function dispararBatedor(): Promise<void> {
   console.log(`[poll] batedor despachado (${fontes.length} fonte(s))`);
 }
 
+/** Sincroniza PRs que fecharam; devolve os números que devem continuar no estado para retry. */
 async function sincronizarFechados(
   anteriores: Readonly<Record<string, EstadoPr>>,
   pulls: readonly PullGatilho[],
-): Promise<void> {
+): Promise<Set<string>> {
   const atuais = new Set(pulls.map((pull) => String(pull.number)));
+  const manter = new Set<string>();
   for (const numero of Object.keys(anteriores)) {
     if (atuais.has(numero)) continue;
     try {
@@ -221,18 +224,26 @@ async function sincronizarFechados(
           'user-agent': 'canal-margem-fabrica',
         },
       });
-      if (!resposta.ok) continue;
+      if (!resposta.ok) {
+        manter.add(numero);
+        continue;
+      }
       const dados = (await resposta.json()) as { state?: string; merged?: boolean };
-      if (dados.state !== 'closed') continue;
+      if (dados.state !== 'closed') {
+        manter.add(numero);
+        continue;
+      }
       const status = dados.merged ? 'Done' : 'Backlog';
       await sincronizarProjeto(Number(numero), status);
       console.log(`[poll] PR #${numero} fechado sincronizado como ${status}`);
     } catch (erro) {
+      manter.add(numero);
       console.error(
         `[poll] falha ao sincronizar PR #${numero}: ${erro instanceof Error ? erro.message : String(erro)}`,
       );
     }
   }
+  return manter;
 }
 
 async function ciclo(): Promise<void> {
@@ -250,12 +261,7 @@ async function ciclo(): Promise<void> {
     ...pedidosDosPulls(opcoes.repo, pulls),
     ...hold.pedidos,
   ];
-  const novos = pedidos.filter((pedido) => {
-    const chave = chaveDoPedido(pedido);
-    if (vistos.has(chave)) return false;
-    vistos.add(chave);
-    return true;
-  });
+  const novos = filtrarPedidosNovos(pedidos, vistos);
 
   if (opcoes.seco) {
     if (novos.length === 0) {
@@ -266,6 +272,7 @@ async function ciclo(): Promise<void> {
     return;
   }
 
+  const sucessoPorPedido = new Map<PedidoEstagio, boolean>();
   if (novos.length > 0) {
     const resultados = await executarComLimite(novos, opcoes.concorrencia, async (pedido) => {
       const resposta = await fetch(opcoes.url, {
@@ -276,11 +283,15 @@ async function ciclo(): Promise<void> {
       const dados = (await resposta.json().catch(() => ({}))) as {
         despacho?: { resposta?: { state?: string }; motivo?: string };
       };
+      if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
       return {
         status: resposta.status,
         estado: dados.despacho?.resposta?.state ?? dados.despacho?.motivo ?? null,
       };
     });
+    for (const resultado of resultados) {
+      sucessoPorPedido.set(resultado.item, resultado.erro === undefined);
+    }
 
     console.log(
       JSON.stringify(
@@ -298,9 +309,22 @@ async function ciclo(): Promise<void> {
   }
 
   const anteriores = estado.prs ?? {};
-  await sincronizarFechados(anteriores, pulls);
+  const fechadosMantidos = await sincronizarFechados(anteriores, pulls);
+  const novoEstadoPrs: Record<string, EstadoPr> = {};
+  for (const [chave, atual] of Object.entries(hold.estados)) {
+    const pedidoHold = hold.pedidos.find((pedido) => pedido.pullRequest === Number(chave));
+    const falhou = pedidoHold ? sucessoPorPedido.get(pedidoHold) === false : false;
+    const anterior = anteriores[chave];
+    // Falha no despacho da transição de hold não avança o estado: o próximo
+    // ciclo tenta de novo; demais PRs abertos refletem o estado atual.
+    novoEstadoPrs[chave] = falhou && anterior ? anterior : atual;
+  }
+  for (const chave of fechadosMantidos) {
+    const anterior = anteriores[chave];
+    if (anterior) novoEstadoPrs[chave] = anterior;
+  }
   estado.repo = opcoes.repo;
-  estado.prs = hold.estados;
+  estado.prs = novoEstadoPrs;
 
   const intervaloBatedor = opcoes.batedorHoras * 3600 * 1000;
   const batedorDevido =
@@ -311,6 +335,7 @@ async function ciclo(): Promise<void> {
   if (batedorDevido) {
     try {
       await dispararBatedor();
+      opcoes.batedorAgora = false;
     } catch (erro) {
       console.error(
         `[poll] falha ao disparar o batedor: ${erro instanceof Error ? erro.message : String(erro)}`,

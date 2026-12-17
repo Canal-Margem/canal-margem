@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   chaveDoPedido,
   estagioDaIssue,
+  filtrarPedidosNovos,
   pedidosDasIssues,
   pedidosDeEntregaPorHold,
   pedidosDosPulls,
@@ -108,6 +109,27 @@ describe('gatilhos locais', () => {
       '1': { hold: true, sha: 'sha1' },
     });
     expect(estavel.pedidos).toEqual([]);
+  });
+
+  it('não descarta transições de hold no mesmo SHA pelo filtro de vistos', () => {
+    const vistos = new Set<string>();
+    const pedido = {
+      repo: 'a/b',
+      stage: 'deliver',
+      pullRequest: 1,
+      sha: 'sha1',
+    };
+    expect(filtrarPedidosNovos([pedido], vistos)).toHaveLength(1);
+    expect(filtrarPedidosNovos([pedido], vistos)).toHaveLength(1);
+
+    const review = {
+      repo: 'a/b',
+      stage: 'review',
+      pullRequest: 1,
+      sha: 'sha1',
+    };
+    expect(filtrarPedidosNovos([review], vistos)).toHaveLength(1);
+    expect(filtrarPedidosNovos([review], vistos)).toHaveLength(0);
   });
 
   it('gera chave estável por alvo e SHA', () => {

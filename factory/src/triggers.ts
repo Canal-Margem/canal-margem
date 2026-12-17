@@ -181,6 +181,27 @@ export function pedidosDeEntregaPorHold(
 }
 
 /**
+ * Filtra pedidos já vistos no processo. `deliver` não é deduplicado por SHA:
+ * adicionar e remover `hold` sem novo commit gera duas transições com o mesmo
+ * SHA, e o estado por PR já garante uma transição por mudança real.
+ *
+ * @param pedidos - Pedidos do ciclo.
+ * @param vistos - Chaves já despachadas neste processo (mutado).
+ */
+export function filtrarPedidosNovos(
+  pedidos: readonly PedidoEstagio[],
+  vistos: Set<string>,
+): PedidoEstagio[] {
+  return pedidos.filter((pedido) => {
+    if (pedido.stage === 'deliver') return true;
+    const chave = chaveDoPedido(pedido);
+    if (vistos.has(chave)) return false;
+    vistos.add(chave);
+    return true;
+  });
+}
+
+/**
  * Chave estável de deduplicação de um pedido.
  *
  * @param pedido - Pedido de estágio.
