@@ -1,5 +1,41 @@
-import { describe, expect, it, vi } from 'vitest';
-import { comandoNameserver, garantirDns } from '../sandbox-worker/src/dns';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { comandoReparo, garantirDns } from '../sandbox-worker/src/dns';
+
+const tempDirs: string[] = [];
+
+afterEach(() => {
+  for (const dir of tempDirs.splice(0)) fs.rmSync(dir, { recursive: true, force: true });
+});
+
+function cenario(opcoes: { resolveComUseVc: boolean }) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dns-sandbox-'));
+  tempDirs.push(dir);
+  const resolv = path.join(dir, 'resolv.conf');
+  fs.writeFileSync(resolv, 'nameserver 10.0.0.2\n');
+  const getent = path.join(dir, 'getent');
+  fs.writeFileSync(
+    getent,
+    `#!/usr/bin/env bash
+${opcoes.resolveComUseVc ? 'grep -qw use-vc "$RESOLV_TESTE" && exit 0' : 'exit 1'}
+exit 1
+`,
+    { mode: 0o755 },
+  );
+  const executar = (argv: string[]) =>
+    spawnSync(argv[0] as string, argv.slice(1), {
+      env: {
+        ...process.env,
+        PATH: `${dir}:${process.env.PATH ?? ''}`,
+        RESOLV_TESTE: resolv,
+      },
+      encoding: 'utf8',
+    });
+  return { dir, resolv, executar };
+}
 
 describe('DNS do sandbox', () => {
   it('não altera o resolv.conf quando github.com já resolve', async () => {
@@ -14,69 +50,49 @@ describe('DNS do sandbox', () => {
     const executar = vi
       .fn()
       .mockResolvedValueOnce({ exitCode: 2 })
-      .mockResolvedValueOnce({ exitCode: 0 })
       .mockResolvedValueOnce({ exitCode: 0 });
 
     await expect(garantirDns(executar)).resolves.toBe('reparado');
-    expect(executar).toHaveBeenCalledTimes(3);
-
+    expect(executar).toHaveBeenCalledTimes(2);
     const comando = (executar.mock.calls[1]?.[0] ?? []).join(' ');
     expect(comando).toContain('use-vc');
     expect(comando).toContain('/etc/resolv.conf');
-    // Idempotência: não duplica a opção se ela já estiver no arquivo.
-    expect(comando).toContain('grep -q use-vc');
   });
 
-  it('falha quando o TCP não resolve e não há fallback', async () => {
+  it('falha quando o reparo TCP não confirma a resolução', async () => {
     const executar = vi
       .fn()
       .mockResolvedValueOnce({ exitCode: 2 })
-      .mockResolvedValueOnce({ exitCode: 0 })
-      .mockResolvedValueOnce({ exitCode: 2 });
+      .mockResolvedValueOnce({ exitCode: 1 });
 
     await expect(garantirDns(executar)).rejects.toThrow('continua sem resolver');
   });
 
-  it('usa o nameserver de fallback e confirma a resolução', async () => {
-    const executar = vi
-      .fn()
-      .mockResolvedValueOnce({ exitCode: 2 })
-      .mockResolvedValueOnce({ exitCode: 1 })
-      .mockResolvedValueOnce({ exitCode: 0 })
-      .mockResolvedValueOnce({ exitCode: 0 });
-
-    await expect(garantirDns(executar, '172.17.0.1')).resolves.toBe('fallback');
-    expect(executar).toHaveBeenCalledTimes(4);
-
-    const comando = (executar.mock.calls[2]?.[0] ?? []).join('\n');
-    expect(comando).toContain('nameserver 172.17.0.1');
-    expect(comando).toContain('/etc/resolv.conf');
-  });
-
-  it('rejeita nameserver de fallback inválido antes de executar', async () => {
-    const executar = vi
-      .fn()
-      .mockResolvedValueOnce({ exitCode: 2 })
-      .mockResolvedValueOnce({ exitCode: 1 });
-
-    await expect(garantirDns(executar, 'dns.example.com; rm -rf /')).rejects.toThrow('inválido');
-    expect(executar).toHaveBeenCalledTimes(2);
-  });
-
-  it('falha quando o nameserver de fallback não pode ser escrito', async () => {
-    const executar = vi
-      .fn()
-      .mockResolvedValueOnce({ exitCode: 2 })
-      .mockResolvedValueOnce({ exitCode: 1 })
-      .mockResolvedValueOnce({ exitCode: 1 });
-
-    await expect(garantirDns(executar, '172.17.0.1')).rejects.toThrow(
-      'não consegui configurar o nameserver',
+  it('executa o comando real, acrescenta use-vc e é idempotente', () => {
+    const { resolv, executar } = cenario({ resolveComUseVc: true });
+    const ajustado = comandoReparo(resolv).map((parte) =>
+      parte.replaceAll('/etc/resolv.conf', resolv),
     );
+
+    const primeira = executar(ajustado);
+    expect(primeira.status).toBe(0);
+    const conteudo = fs.readFileSync(resolv, 'utf8');
+    expect(conteudo).toContain('use-vc');
+    expect(conteudo).toContain('nameserver 10.0.0.2');
+
+    const segunda = executar(ajustado);
+    expect(segunda.status).toBe(0);
+    expect(fs.readFileSync(resolv, 'utf8').match(/use-vc/g)).toHaveLength(1);
   });
 
-  it('monta o comando do nameserver de forma idempotente', () => {
-    const comando = comandoNameserver('172.17.0.1').join(' ');
-    expect(comando).toContain('grep -q "^nameserver 172.17.0.1$"');
+  it('restaura o resolv.conf original quando a sonda continua falhando', () => {
+    const { resolv, executar } = cenario({ resolveComUseVc: false });
+    const ajustado = comandoReparo(resolv).map((parte) =>
+      parte.replaceAll('/etc/resolv.conf', resolv),
+    );
+
+    const resultado = executar(ajustado);
+    expect(resultado.status).toBe(1);
+    expect(fs.readFileSync(resolv, 'utf8')).toBe('nameserver 10.0.0.2\n');
   });
 });

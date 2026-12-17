@@ -498,11 +498,11 @@ export class Sandbox extends DurableObject<Env> {
 
   /**
    * Em algumas redes o DNS UDP do container é bloqueado. Se `github.com` não
-   * resolver, força TCP (`use-vc`) no `resolv.conf`; quando já resolve, nada muda.
+   * resolver, força TCP (`use-vc`) no `resolv.conf` de forma transacional;
+   * quando já resolve, nada muda.
    */
   private async prepararDns(): Promise<void> {
-    const nameserver = typeof this.env.SANDBOX_DNS === 'string' ? this.env.SANDBOX_DNS : undefined;
-    const resultado = await garantirDns((argv) => this.exec(argv, '/workspace', {}), nameserver);
+    const resultado = await garantirDns((argv) => this.exec(argv, '/workspace', {}));
     if (resultado !== 'ok') this.registrar({ event: 'dns.reparado', modo: resultado });
   }
 

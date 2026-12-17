@@ -3,7 +3,8 @@
  *
  * Fica fora do `index.ts` para ser testado sem carregar as classes de Durable
  * Object e Container. A integração com o `Sandbox` depende do runtime de
- * Workers; os testes cobrem a lógica com o executor injetado.
+ * Workers; os testes cobrem a lógica com o executor injetado e o comando
+ * shell contra um arquivo temporário.
  */
 
 /** Resultado mínimo de um comando executado no container. */
@@ -15,66 +16,51 @@ export interface ResultadoDns {
 export type ExecutarDns = (argv: string[]) => Promise<ResultadoDns>;
 
 const SONDA = ['getent', 'hosts', 'github.com'];
-const FORCAR_TCP = [
-  'bash',
-  '-lc',
-  'grep -q use-vc /etc/resolv.conf || printf "options use-vc\\n" >> /etc/resolv.conf',
-];
-const ENDERECO_VALIDO = /^[0-9a-fA-F.:]+$/;
 
 /**
- * Comando que coloca um nameserver no topo do `resolv.conf`, sem duplicar.
+ * Comando transacional que força DNS TCP (`use-vc`) e confirma a resolução.
  *
- * @param nameserver - Endereço do servidor DNS de fallback.
+ * Se `github.com` já resolve, mantém o arquivo como está. Caso contrário,
+ * guarda o conteúdo original em um arquivo temporário único, acrescenta a
+ * opção, testa de novo e restaura o original se a sonda continuar falhando.
+ *
+ * @param arquivo - Caminho do `resolv.conf` (configurável só para teste).
  */
-export function comandoNameserver(nameserver: string): string[] {
-  return [
-    'bash',
-    '-lc',
-    [
-      `grep -q "^nameserver ${nameserver}$" /etc/resolv.conf && exit 0`,
-      'cp /etc/resolv.conf /tmp/resolv.fabrica',
-      `printf "nameserver ${nameserver}\\n" > /etc/resolv.conf`,
-      'cat /tmp/resolv.fabrica >> /etc/resolv.conf',
-    ].join('\n'),
-  ];
+export function comandoReparo(arquivo = '/etc/resolv.conf'): string[] {
+  const script = `set -euo pipefail
+arquivo="${arquivo}"
+if grep -qw use-vc "$arquivo"; then
+  getent hosts github.com >/dev/null 2>&1
+  exit $?
+fi
+backup="$(mktemp)"
+trap 'rm -f "$backup"' EXIT
+cp "$arquivo" "$backup"
+printf "\\noptions use-vc\\n" >> "$arquivo"
+if getent hosts github.com >/dev/null 2>&1; then
+  exit 0
+fi
+cp "$backup" "$arquivo"
+exit 1`;
+  return ['bash', '-lc', script];
 }
 
 /**
  * Garante que `github.com` resolve dentro do container.
  *
- * Tenta, nesta ordem: forçar TCP (`use-vc`), útil quando só o DNS UDP é
- * bloqueado; e usar o nameserver de fallback, para redes em que a porta 53
- * externa é bloqueada mas há um encaminhador local. Cada tentativa só é
- * aceita depois de uma nova sonda confirmar a resolução.
+ * Quando a sonda falha, tenta forçar TCP (`use-vc`) de forma transacional:
+ * se a resolução não for confirmada, restaura o `resolv.conf` original e
+ * lança erro.
  *
  * @param executar - Executor de comandos do container.
- * @param nameserverFallback - Servidor DNS alcançável pelo container, se houver.
- * @returns `ok` quando já resolvia; o modo que reparou, quando precisou.
+ * @returns `ok` quando já resolvia; `reparado` quando precisou e confirmou.
  */
-export async function garantirDns(
-  executar: ExecutarDns,
-  nameserverFallback?: string,
-): Promise<'ok' | 'reparado' | 'fallback'> {
+export async function garantirDns(executar: ExecutarDns): Promise<'ok' | 'reparado'> {
   const sonda = await executar(SONDA);
   if (sonda.exitCode === 0) return 'ok';
 
-  const tcp = await executar(FORCAR_TCP);
-  if (tcp.exitCode === 0 && (await executar(SONDA)).exitCode === 0) return 'reparado';
-
-  if (nameserverFallback) {
-    if (!ENDERECO_VALIDO.test(nameserverFallback)) {
-      throw new Error(`nameserver de fallback inválido: ${nameserverFallback}`);
-    }
-
-    const escrito = await executar(comandoNameserver(nameserverFallback));
-    if (escrito.exitCode !== 0) {
-      throw new Error(
-        `não consegui configurar o nameserver ${nameserverFallback} (exit ${escrito.exitCode})`,
-      );
-    }
-    if ((await executar(SONDA)).exitCode === 0) return 'fallback';
-  }
+  const reparo = await executar(comandoReparo());
+  if (reparo.exitCode === 0) return 'reparado';
 
   throw new Error('github.com continua sem resolver no container');
 }

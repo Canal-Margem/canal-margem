@@ -25,16 +25,7 @@ pnpm fabrica:tarefa --prompt "Crie docs/exemplo.md com um parágrafo." --sem-val
 
 ### DNS dos containers em rede restrita
 
-Se a rede bloquear DNS UDP de saída, o container do sandbox não resolve nomes. O reparo do sandbox tenta forçar TCP e, depois, um nameserver de fallback (`SANDBOX_DNS`). Para subir um encaminhador local no gateway do Docker, usando o `systemd-resolved` do host:
-
-```bash
-docker run -d --name margem-dns-local --network host \
-  -v "$PWD/scripts/dns-local.mjs:/dns.mjs:ro" node:22-alpine \
-  node /dns.mjs 172.17.0.1:53 127.0.0.53:53
-printf 'SANDBOX_DNS=172.17.0.1\n' > factory/sandbox-worker/.dev.vars
-```
-
-O `margem-dns-local` é descartável (`docker rm -f margem-dns-local`). Em rede normal, não defina `SANDBOX_DNS`: o sandbox resolve direto.
+Se a rede bloquear DNS UDP de saída, o container do sandbox não resolve nomes e o clone falha com `Could not resolve host`. Antes de clone, agente e push, o sandbox sonda `github.com`; quando a resolução falha, acrescenta `options use-vc` ao `/etc/resolv.conf` do container de forma idempotente e transacional (restaura o arquivo original se a nova sonda falhar). Em rede normal, nada muda. Não há nameserver nem encaminhador local para configurar.
 
 ## Desligamento dos recursos externos (só depois de validar o local)
 
