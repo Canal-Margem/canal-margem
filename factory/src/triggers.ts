@@ -242,3 +242,8 @@ export function chaveDoPedido(pedido: PedidoEstagio): string {
   const alvo = pedido.issue ? `issue-${pedido.issue}` : `pr-${pedido.pullRequest}`;
   return `${pedido.repo}:${pedido.stage}:${alvo}:${pedido.sha}`;
 }
+
+/** Remove o pedido falho de `vistos` para que o próximo ciclo o despache de novo. */
+export function esquecerPedidoFalho(pedido: PedidoEstagio, vistos: Set<string>): void {
+  if (pedido.stage !== 'deliver') vistos.delete(chaveDoPedido(pedido));
+}

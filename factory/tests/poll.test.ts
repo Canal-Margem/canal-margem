@@ -108,7 +108,8 @@ describe('poller local', () => {
         if (texto.endsWith('/pulls/2')) return json({ state: 'closed', merged: true });
         if (texto.endsWith('/projetos')) {
           projetos.push(JSON.parse(String(init?.body)) as { numero?: number; status?: string });
-          return json({ ok: !falhar }, falhar ? 500 : 200);
+          if (falhar) throw new TypeError('fetch failed');
+          return json({ ok: true });
         }
         return json({});
       }),

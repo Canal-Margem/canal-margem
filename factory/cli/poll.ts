@@ -20,6 +20,7 @@ import { executarComLimite } from '../src/paralelo.ts';
 import {
   chaveDoPedido,
   type EstadoPr,
+  esquecerPedidoFalho,
   estadosAposCiclo,
   filtrarPedidosNovos,
   type IssueGatilho,
@@ -249,7 +250,7 @@ async function sincronizarFechados(
       console.log(`[poll] PR #${numero} fechado sincronizado como ${status}`);
     } catch (erro) {
       const status = (erro as { status?: number }).status;
-      if (status === 403 || status === 429 || (status !== undefined && status >= 500)) {
+      if (status === undefined || status === 403 || status === 429 || status >= 500) {
         manter.add(numero);
       }
       console.error(
@@ -306,16 +307,29 @@ async function ciclo(): Promise<void> {
         body: JSON.stringify(pedido),
       });
       const dados = (await resposta.json().catch(() => ({}))) as {
-        despacho?: { resposta?: { state?: string }; motivo?: string };
+        despacho?: {
+          aceito?: boolean;
+          motivo?: string;
+          resposta?: { state?: string; bloqueado?: boolean; pausado?: boolean };
+        };
       };
       if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
-      return {
-        status: resposta.status,
-        estado: dados.despacho?.resposta?.state ?? dados.despacho?.motivo ?? null,
-      };
+      const despacho = dados.despacho;
+      const estado = despacho?.resposta?.state ?? despacho?.motivo ?? null;
+      if (despacho?.aceito === false) {
+        const resultadoNormal =
+          estado === 'aguardando_humano' ||
+          estado === 'aguardando_ci' ||
+          estado === 'aguardando_retry' ||
+          estado === 'concluida';
+        if (!resultadoNormal) throw new Error(`despacho recusado: ${estado ?? 'sem estado'}`);
+      }
+      return { status: resposta.status, estado };
     });
     for (const resultado of resultados) {
-      sucessoPorPedido.set(resultado.item, resultado.erro === undefined);
+      const sucesso = resultado.erro === undefined;
+      sucessoPorPedido.set(resultado.item, sucesso);
+      if (!sucesso) esquecerPedidoFalho(resultado.item, vistos);
     }
 
     console.log(

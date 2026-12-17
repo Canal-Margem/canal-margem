@@ -737,6 +737,36 @@ describe('rota de projetos', () => {
     }
   });
 
+  it('propaga 404 do upstream no /projetos em vez de devolver 502', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response('{}', { status: 404, headers: { 'content-type': 'application/json' } }),
+      ),
+    );
+    const { banco } = bancoFalso();
+    const resposta = await worker.fetch(
+      pedido('/projetos', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: 'Bearer x' },
+        body: JSON.stringify({
+          repo: 'Canal-Margem/canal-margem',
+          numero: 12,
+          tipo: 'pull_request',
+          status: 'Done',
+        }),
+      }),
+      ambiente(banco, {
+        STATUS_TOKEN: 'x',
+        GITHUB_TOKEN: 'ghp_x',
+        GITHUB_PROJECT_OWNER: 'Canal-Margem',
+        GITHUB_PROJECT_NUMBER: '1',
+      }),
+    );
+    expect(resposta.status).toBe(404);
+  });
+
   it('sincroniza o card quando Projects está configurado', async () => {
     vi.stubGlobal(
       'fetch',

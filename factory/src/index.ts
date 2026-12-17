@@ -297,7 +297,15 @@ export default {
         });
         return json({ ok: true, card });
       } catch (erro) {
-        return json({ ok: false, error: erro instanceof Error ? erro.message : String(erro) }, 502);
+        const mensagem = erro instanceof Error ? erro.message : String(erro);
+        const statusErro = Number(mensagem.match(/graphql respondeu (\d{3})/)?.[1] ?? 0);
+        const http =
+          statusErro >= 400 && statusErro < 500
+            ? statusErro
+            : mensagem.includes('não encontrado')
+              ? 404
+              : 502;
+        return json({ ok: false, error: mensagem }, http);
       }
     }
 

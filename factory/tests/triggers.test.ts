@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   chaveDoPedido,
+  esquecerPedidoFalho,
   estadosAposCiclo,
   estagioDaIssue,
   filtrarPedidosNovos,
@@ -164,6 +165,15 @@ describe('gatilhos locais', () => {
     };
     expect(filtrarPedidosNovos([review], vistos)).toHaveLength(1);
     expect(filtrarPedidosNovos([review], vistos)).toHaveLength(0);
+  });
+
+  it('esquece triagem falha para redespachar no próximo ciclo', () => {
+    const vistos = new Set<string>();
+    const pedido = { repo: 'a/b', stage: 'triage', issue: 5, sha: 'iso' };
+    expect(filtrarPedidosNovos([pedido], vistos)).toHaveLength(1);
+    expect(filtrarPedidosNovos([pedido], vistos)).toHaveLength(0);
+    esquecerPedidoFalho(pedido, vistos);
+    expect(filtrarPedidosNovos([pedido], vistos)).toHaveLength(1);
   });
 
   it('gera chave estável por alvo e SHA', () => {
