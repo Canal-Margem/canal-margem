@@ -329,13 +329,21 @@ async function revisaoHumanaAprovada(
   sha: string,
 ): Promise<boolean> {
   const estadoPorAutor = new Map<string, string>();
-  for (let pagina = 1; pagina <= 10; pagina += 1) {
+  const permissoes = new Set(['OWNER', 'MEMBER', 'COLLABORATOR']);
+  let paginasCompletas = true;
+  for (let pagina = 1; pagina <= 20; pagina += 1) {
     const reviews = await apiGithub<
-      Array<{ state?: string; commit_id?: string; user?: { login?: string; type?: string } }>
+      Array<{
+        state?: string;
+        commit_id?: string;
+        author_association?: string;
+        user?: { login?: string; type?: string };
+      }>
     >(token, `/repos/${repo}/pulls/${pullRequest}/reviews?per_page=100&page=${pagina}`);
     for (const review of reviews) {
       const login = review.user?.login;
       if (!login || review.user?.type === 'Bot' || review.commit_id !== sha) continue;
+      if (!permissoes.has(review.author_association ?? '')) continue;
       if (
         review.state === 'APPROVED' ||
         review.state === 'CHANGES_REQUESTED' ||
@@ -344,8 +352,12 @@ async function revisaoHumanaAprovada(
         estadoPorAutor.set(login, review.state);
       }
     }
-    if (reviews.length < 100) break;
+    if (reviews.length < 100) {
+      paginasCompletas = false;
+      break;
+    }
   }
+  if (paginasCompletas) return false;
   const estados = [...estadoPorAutor.values()];
   return estados.includes('APPROVED') && !estados.includes('CHANGES_REQUESTED');
 }
@@ -398,16 +410,12 @@ async function gerirEntregaInterna(env: Env, entrada: EntradaEntrega): Promise<R
     return { decisao: 'bloqueado', motivo: `PR ${pr.state ?? 'desconhecido'}`, risco, checks };
   }
   let publiqueiGate = false;
-  let gateInicial: 'success' | 'failure' | null;
+  let gateInicial: 'success' | 'failure' | null = null;
+  let falhaGateInicial: string | null = null;
   try {
     gateInicial = await gateConclusao(token, entrada.repo, sha);
   } catch (erro) {
-    return {
-      decisao: 'aguardar_ci',
-      motivo: `não foi possível ler o gate do GitHub: ${mensagemErro(erro)}`,
-      risco,
-      checks,
-    };
+    falhaGateInicial = mensagemErro(erro);
   }
 
   const lerPr = async (): Promise<{ ok: true; pr: RespostaPr } | { ok: false; erro: string }> => {
@@ -427,18 +435,15 @@ async function gerirEntregaInterna(env: Env, entrada: EntradaEntrega): Promise<R
     (pr.labels ?? []).some((label) => label.name === 'hold');
 
   const encerrar = async (decisao: DecisaoEntrega, motivo: string): Promise<ResultadoEntrega> => {
+    const problemas: string[] = [];
     if (decisao === 'aguardar_ci' && !publiqueiGate) {
       let gateAtual: 'success' | 'failure' | null = gateInicial;
+      if (falhaGateInicial) problemas.push(`falha ao ler gate inicial: ${falhaGateInicial}`);
       if (gateAtual !== 'success') {
         try {
           gateAtual = await gateConclusao(token, entrada.repo, sha);
         } catch (erro) {
-          return {
-            decisao: 'aguardar_ci',
-            motivo: `${motivo}; falha ao reler gate: ${mensagemErro(erro)}`,
-            risco,
-            checks,
-          };
+          problemas.push(`falha ao reler gate: ${mensagemErro(erro)}`);
         }
       }
       if (gateAtual === 'success') {
@@ -450,7 +455,6 @@ async function gerirEntregaInterna(env: Env, entrada: EntradaEntrega): Promise<R
         };
       }
     }
-    const problemas: string[] = [];
 
     if (pr.node_id) {
       let cabeCancelar = true;
@@ -778,6 +782,12 @@ async function gerirEntregaInterna(env: Env, entrada: EntradaEntrega): Promise<R
         return falharComCancelamento(
           `falha ao reler o PR após auto-merge já armado: ${leituraEstado.erro}`,
           ERRO_TRANSITORIO.test(leituraEstado.erro),
+        );
+      }
+      if (!leituraEstado.pr.head?.sha || leituraEstado.pr.head.sha !== sha) {
+        return encerrar(
+          'aguardar_ci',
+          'PR mudou (ou SHA do head ausente) após auto-merge já armado',
         );
       }
       if (leituraEstado.pr.auto_merge?.merge_method === 'squash') {

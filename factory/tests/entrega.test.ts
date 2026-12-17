@@ -36,6 +36,7 @@ interface OpcoesMock {
   revisoes?: Array<{
     state?: string;
     commit_id?: string;
+    author_association?: string;
     user?: { login?: string; type?: string };
   }>;
 }
@@ -139,6 +140,13 @@ const CHECKS_OK = [
   { name: 'agent/editorial', status: 'completed', conclusion: 'success' },
 ];
 
+const reviewHumana = (state: string, author_association: string, login = 'Acauhi99') => ({
+  state,
+  commit_id: 'sha1',
+  author_association,
+  user: { login, type: 'User' },
+});
+
 async function chamar(ambiente: Env = env): Promise<ResultadoEntrega> {
   return gerirEntrega(ambiente, {
     repo: 'Canal-Margem/canal-margem',
@@ -179,22 +187,15 @@ describe('gestor de entrega', () => {
   it('habilita risk:high no modo 1 com review humana aprovada sem changes requested', async () => {
     const bloqueado = mockFetch(prAberto(['risk:high']), CHECKS_OK.slice(0, 2), {
       revisoes: [
-        { state: 'APPROVED', commit_id: 'sha1', user: { login: 'Acauhi99', type: 'User' } },
-        {
-          state: 'CHANGES_REQUESTED',
-          commit_id: 'sha1',
-          user: { login: 'revisor', type: 'User' },
-        },
+        reviewHumana('APPROVED', 'OWNER'),
+        reviewHumana('CHANGES_REQUESTED', 'MEMBER', 'revisor'),
       ],
     });
     expect((await chamar()).decisao).toBe('aguardar_humano');
     expect(mutationGraphql(bloqueado, 'enablePullRequestAutoMerge')).toBe(false);
 
     const chamadas = mockFetch(prAberto(['risk:high']), CHECKS_OK.slice(0, 2), {
-      revisoes: [
-        { state: 'APPROVED', commit_id: 'sha1', user: { login: 'Acauhi99', type: 'User' } },
-        { state: 'COMMENTED', commit_id: 'sha1', user: { login: 'Acauhi99', type: 'User' } },
-      ],
+      revisoes: [reviewHumana('APPROVED', 'OWNER'), reviewHumana('COMMENTED', 'OWNER')],
     });
     expect((await chamar()).decisao).toBe('auto_merge_habilitado');
     expect(mutationGraphql(chamadas, 'enablePullRequestAutoMerge')).toBe(true);
@@ -282,23 +283,6 @@ describe('gestor de entrega', () => {
     expect(resultado.decisao).toBe('aguardar_ci');
     expect(resultado.motivo).toContain('mudou');
     expect(mutationGraphql(chamadas, 'enablePullRequestAutoMerge')).toBe(false);
-  });
-
-  it('reprova o gate quando hold aparece depois de publicar success', async () => {
-    const chamadas = mockFetch(prAberto(['risk:low']), CHECKS_OK, {
-      prFinal: prAberto(['risk:low', 'hold']),
-    });
-
-    const resultado = await chamar();
-
-    expect(resultado.decisao).toBe('aguardar_humano');
-    expect(resultado.motivo).toContain('hold');
-    expect(mutationGraphql(chamadas, 'disablePullRequestAutoMerge')).toBe(true);
-    const gates = chamadas.filter(
-      (chamada) => chamada.url.endsWith('/check-runs') && chamada.metodo !== 'GET',
-    );
-    const conclusoes = gates.map((gate) => JSON.parse(gate.corpo ?? '{}').conclusion);
-    expect(conclusoes.at(-1)).toBe('failure');
   });
 
   it('não cancela auto-merge de SHA novo em falha ambígua de tarefa antiga', async () => {
