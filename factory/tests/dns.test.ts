@@ -99,7 +99,7 @@ describe('DNS do sandbox', () => {
     expect(conteudo).toContain('nameserver 10.0.0.2');
 
     const segunda = executar(ajustado);
-    expect(segunda.status).toBe(0);
+    expect(segunda.status).toBe(3);
     expect(fs.readFileSync(resolv, 'utf8').match(/use-vc/g)).toHaveLength(1);
   });
 
@@ -122,8 +122,22 @@ describe('DNS do sandbox', () => {
       parte.replaceAll('/etc/resolv.conf', resolv),
     );
 
-    expect(executar(ajustado).status).toBe(0);
+    expect(executar(ajustado).status).toBe(3);
     expect(fs.readFileSync(resolv, 'utf8')).toBe('nameserver 10.0.0.2\n');
+  });
+
+  it('trata sonda interna que já resolve como ok e preserva stderr na falha', async () => {
+    const concorrente = vi
+      .fn()
+      .mockResolvedValueOnce({ exitCode: 2 })
+      .mockResolvedValueOnce({ exitCode: 3 });
+    await expect(garantirDns(concorrente)).resolves.toBe('ok');
+
+    const falha = vi
+      .fn()
+      .mockResolvedValueOnce({ exitCode: 2 })
+      .mockResolvedValueOnce({ exitCode: 1, stderr: 'backup em /tmp/x\n' });
+    await expect(garantirDns(falha)).rejects.toThrow('backup em /tmp/x');
   });
 
   it('restaura o resolv.conf original quando a sonda continua falhando', () => {

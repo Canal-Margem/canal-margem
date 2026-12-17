@@ -10,6 +10,7 @@
 /** Resultado mínimo de um comando executado no container. */
 export interface ResultadoDns {
   exitCode: number;
+  stderr?: string;
 }
 
 /** Executa um comando no container e devolve o código de saída. */
@@ -37,7 +38,7 @@ export function comandoReparo(arquivo = '/etc/resolv.conf'): string[] {
   const script = `set -euo pipefail
 arquivo="${arquivo}"
 if timeout 10 getent hosts github.com >/dev/null 2>&1; then
-  exit 0
+  exit 3
 fi
 if grep -Eq '^[[:space:]]*options[[:space:]]+(.*[[:space:]])?use-vc([[:space:]]|$)' "$arquivo"; then
   exit 1
@@ -88,9 +89,11 @@ export async function garantirDns(executar: ExecutarDns): Promise<'ok' | 'repara
   if (sonda.exitCode === 0) return 'ok';
 
   const reparo = await executar(comandoReparo());
+  if (reparo.exitCode === 3) return 'ok';
   if (reparo.exitCode === 0) return 'reparado';
 
-  throw new Error('github.com continua sem resolver no container');
+  const detalhe = reparo.stderr?.trim();
+  throw new Error(`github.com continua sem resolver no container${detalhe ? `: ${detalhe}` : ''}`);
 }
 
 /**
