@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   chaveDoPedido,
+  estadosAposCiclo,
   estagioDaIssue,
   filtrarPedidosNovos,
+  type PedidoEstagio,
   pedidosDasIssues,
   pedidosDeEntregaPorHold,
   pedidosDosPulls,
@@ -109,6 +111,37 @@ describe('gatilhos locais', () => {
       '1': { hold: true, sha: 'sha1' },
     });
     expect(estavel.pedidos).toEqual([]);
+  });
+
+  it('não avança estado quando a transição de hold falha, inclusive na primeira observação', () => {
+    const pullComHold = {
+      number: 2,
+      state: 'open',
+      draft: false,
+      head: { sha: 'sha1' },
+      labels: [{ name: 'hold' }],
+    };
+    const primeiro = pedidosDeEntregaPorHold('a/b', [pullComHold], {});
+    const pedido = primeiro.pedidos[0] as PedidoEstagio;
+    expect(pedido).toMatchObject({ stage: 'deliver', pullRequest: 2, sha: 'sha1' });
+
+    // Falha na primeira observação: nada é gravado, então o ciclo seguinte
+    // enxerga a transição de novo.
+    const estados = estadosAposCiclo({}, primeiro.estados, primeiro.pedidos, () => true);
+    expect(estados).toEqual({});
+    const segundo = pedidosDeEntregaPorHold('a/b', [pullComHold], estados);
+    expect(segundo.pedidos).toEqual([pedido]);
+
+    // Sucesso grava o estado atual e encerra a transição.
+    const gravado = estadosAposCiclo({}, primeiro.estados, primeiro.pedidos, () => false);
+    expect(gravado).toEqual({ '2': { hold: true, sha: 'sha1' } });
+    expect(pedidosDeEntregaPorHold('a/b', [pullComHold], gravado).pedidos).toEqual([]);
+
+    // Falha numa transição com estado anterior preserva o estado anterior.
+    const anterior = { '2': { hold: false, sha: 'sha1' } };
+    expect(
+      estadosAposCiclo(anterior, { '2': { hold: true, sha: 'sha1' } }, [pedido], () => true),
+    ).toEqual(anterior);
   });
 
   it('não descarta transições de hold no mesmo SHA pelo filtro de vistos', () => {

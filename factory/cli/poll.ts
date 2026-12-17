@@ -20,6 +20,7 @@ import { executarComLimite } from '../src/paralelo.ts';
 import {
   chaveDoPedido,
   type EstadoPr,
+  estadosAposCiclo,
   filtrarPedidosNovos,
   type IssueGatilho,
   type PedidoEstagio,
@@ -310,15 +311,14 @@ async function ciclo(): Promise<void> {
 
   const anteriores = estado.prs ?? {};
   const fechadosMantidos = await sincronizarFechados(anteriores, pulls);
-  const novoEstadoPrs: Record<string, EstadoPr> = {};
-  for (const [chave, atual] of Object.entries(hold.estados)) {
-    const pedidoHold = hold.pedidos.find((pedido) => pedido.pullRequest === Number(chave));
-    const falhou = pedidoHold ? sucessoPorPedido.get(pedidoHold) === false : false;
-    const anterior = anteriores[chave];
-    // Falha no despacho da transição de hold não avança o estado: o próximo
-    // ciclo tenta de novo; demais PRs abertos refletem o estado atual.
-    novoEstadoPrs[chave] = falhou && anterior ? anterior : atual;
-  }
+  // Falha no despacho da transição de hold não avança o estado (inclusive na
+  // primeira observação): o próximo ciclo tenta de novo.
+  const novoEstadoPrs = estadosAposCiclo(
+    anteriores,
+    hold.estados,
+    hold.pedidos,
+    (pedido) => sucessoPorPedido.get(pedido) === false,
+  );
   for (const chave of fechadosMantidos) {
     const anterior = anteriores[chave];
     if (anterior) novoEstadoPrs[chave] = anterior;

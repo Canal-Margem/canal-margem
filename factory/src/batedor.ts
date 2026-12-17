@@ -320,10 +320,12 @@ export async function listarAlertasSeguras<T>(
  * degrada para lista vazia.
  */
 export async function coletarAlertasSeguranca(env: Env, repo: string): Promise<FonteColetada[]> {
-  const token = await tokenGithub(env);
-  if (!token) return [];
-  const alternativo = env.GITHUB_TOKEN;
-  const tokens = [token, ...(alternativo && alternativo !== token ? [alternativo] : [])];
+  const tokens = [
+    ...new Set(
+      [await tokenGithub(env), env.GITHUB_TOKEN].filter((token): token is string => Boolean(token)),
+    ),
+  ];
+  if (tokens.length === 0) return [];
 
   const fontes: FonteColetada[] = [];
 

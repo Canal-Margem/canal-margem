@@ -181,6 +181,37 @@ export function pedidosDeEntregaPorHold(
 }
 
 /**
+ * Avança o estado por PR depois do ciclo, sem perder transições que falharam.
+ *
+ * Se o despacho da transição de `hold` falhou, mantém o estado anterior; na
+ * primeira observação (sem estado anterior), omite a chave para que o próximo
+ * ciclo detecte a transição de novo. Sem falha, grava o estado atual.
+ *
+ * @param anteriores - Estado persistido do ciclo anterior.
+ * @param estados - Estado observado neste ciclo.
+ * @param pedidos - Pedidos de `deliver` gerados pelas transições deste ciclo.
+ * @param falhou - Indica se o despacho de um pedido falhou.
+ */
+export function estadosAposCiclo(
+  anteriores: Readonly<Record<string, EstadoPr>>,
+  estados: Readonly<Record<string, EstadoPr>>,
+  pedidos: readonly PedidoEstagio[],
+  falhou: (pedido: PedidoEstagio) => boolean,
+): Record<string, EstadoPr> {
+  const proximos: Record<string, EstadoPr> = {};
+  for (const [chave, atual] of Object.entries(estados)) {
+    const pedido = pedidos.find((item) => item.pullRequest === Number(chave));
+    if (pedido && falhou(pedido)) {
+      const anterior = anteriores[chave];
+      if (anterior) proximos[chave] = anterior;
+      continue;
+    }
+    proximos[chave] = atual;
+  }
+  return proximos;
+}
+
+/**
  * Filtra pedidos já vistos no processo. `deliver` não é deduplicado por SHA:
  * adicionar e remover `hold` sem novo commit gera duas transições com o mesmo
  * SHA, e o estado por PR já garante uma transição por mudança real.
