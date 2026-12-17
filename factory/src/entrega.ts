@@ -9,11 +9,8 @@ import { apiGithub } from './reviewer';
 /**
  * Gestor de Entrega da fábrica.
  *
- * Executa a política de merge: com `risk:low`/`risk:medium` e checks verdes,
- * habilita o auto-merge nativo do GitHub (squash), que mergeia quando os
- * checks obrigatórios do ruleset passarem. `risk:high`, check vermelho,
- * revisão pendente, conflito ou `hold` escalam para humano com motivo.
- * Nunca usa `--admin` nem força nada.
+ * Executa a política de merge: auto-merge squash quando o gate e os checks
+ * obrigatórios passarem; o resto escala para humano com motivo. Nunca usa `--admin`.
  */
 
 const API_GITHUB = 'https://api.github.com';
@@ -229,13 +226,6 @@ export async function marcarHold(
   }
 }
 
-/**
- * Publica o gate da Entrega no SHA avaliado.
- *
- * É o check obrigatório do ruleset: um SHA novo só pode mergear depois que a
- * Entrega o avaliar e publicar `success`. Assim o auto-merge nativo fica
- * preso ao SHA mesmo sem operação atômica.
- */
 async function publicarGate(
   token: string,
   repo: string,
@@ -254,9 +244,10 @@ async function publicarGate(
     `${API_GITHUB}/repos/${repo}/commits/${sha}/check-runs?check_name=${CHECK_ENTREGA}&per_page=100`,
     { headers: cabecalhos },
   );
-  const dados = consulta.ok
-    ? ((await consulta.json()) as { check_runs?: Array<{ id?: number; name?: string }> })
-    : { check_runs: [] };
+  if (!consulta.ok) throw new Error(`consulta check ${CHECK_ENTREGA}: ${consulta.status}`);
+  const dados = (await consulta.json()) as {
+    check_runs?: Array<{ id?: number; name?: string }>;
+  };
   const existente = (dados.check_runs ?? []).find((check) => check.name === CHECK_ENTREGA);
 
   const saida = {
@@ -281,23 +272,19 @@ async function publicarGate(
   if (!resposta.ok) throw new Error(`check ${CHECK_ENTREGA}: ${resposta.status}`);
 }
 
-/** Conclusão atual do gate no SHA, ou null se ausente/ilegível. */
+/** Conclusão atual do gate no SHA, ou null se ausente; erro propaga para retry. */
 async function gateConclusao(
   token: string,
   repo: string,
   sha: string,
 ): Promise<'success' | 'failure' | null> {
-  try {
-    const dados = await apiGithub<{
-      check_runs?: Array<{ name?: string; conclusion?: string | null }>;
-    }>(token, `/repos/${repo}/commits/${sha}/check-runs?check_name=${CHECK_ENTREGA}&per_page=100`);
-    const atual = (dados.check_runs ?? []).find((check) => check.name === CHECK_ENTREGA);
-    return atual?.conclusion === 'success' || atual?.conclusion === 'failure'
-      ? atual.conclusion
-      : null;
-  } catch {
-    return null;
-  }
+  const dados = await apiGithub<{
+    check_runs?: Array<{ name?: string; conclusion?: string | null }>;
+  }>(token, `/repos/${repo}/commits/${sha}/check-runs?check_name=${CHECK_ENTREGA}&per_page=100`);
+  const atual = (dados.check_runs ?? []).find((check) => check.name === CHECK_ENTREGA);
+  return atual?.conclusion === 'success' || atual?.conclusion === 'failure'
+    ? atual.conclusion
+    : null;
 }
 
 /** Invalida a Entrega de um PR: cancela auto-merge e reprova o gate do SHA. */
@@ -323,7 +310,39 @@ export async function invalidarAutoMerge(
   return problemas.length > 0 ? { ok: false, erro: problemas.join('; ') } : { ok: true };
 }
 
+const FILAS_ENTREGA = new Map<string, Promise<unknown>>();
+
+/** Serializa entregas concorrentes do mesmo PR/SHA no isolate do Worker. */
+async function comFilaEntrega<T>(chave: string, tarefa: () => Promise<T>): Promise<T> {
+  const anterior = FILAS_ENTREGA.get(chave) ?? Promise.resolve();
+  const atual = anterior.catch(() => undefined).then(tarefa);
+  FILAS_ENTREGA.set(chave, atual);
+  try {
+    return await atual;
+  } finally {
+    if (FILAS_ENTREGA.get(chave) === atual) FILAS_ENTREGA.delete(chave);
+  }
+}
+
+async function revisaoHumanaAprovada(
+  token: string,
+  repo: string,
+  pullRequest: number,
+): Promise<boolean> {
+  const reviews = await apiGithub<
+    Array<{ state?: string; user?: { login?: string; type?: string } }>
+  >(token, `/repos/${repo}/pulls/${pullRequest}/reviews?per_page=100`);
+  const humanas = reviews.filter((review) => review.user?.type !== 'Bot' && review.user?.login);
+  return humanas.at(-1)?.state === 'APPROVED';
+}
+
 export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<ResultadoEntrega> {
+  return comFilaEntrega(`${entrada.repo}#${entrada.pullRequest}@${entrada.sha}`, () =>
+    gerirEntregaInterna(env, entrada),
+  );
+}
+
+async function gerirEntregaInterna(env: Env, entrada: EntradaEntrega): Promise<ResultadoEntrega> {
   const token = await tokenGithub(env);
   if (!token) throw new Error('sem token do GitHub');
   // O auto-merge nativo só é armado depois do ruleset exigir o gate.
@@ -366,7 +385,17 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
     return { decisao: 'bloqueado', motivo: `PR ${pr.state ?? 'desconhecido'}`, risco, checks };
   }
   let publiqueiGate = false;
-  const gateInicial = await gateConclusao(token, entrada.repo, sha);
+  let gateInicial: 'success' | 'failure' | null;
+  try {
+    gateInicial = await gateConclusao(token, entrada.repo, sha);
+  } catch (erro) {
+    return {
+      decisao: 'aguardar_ci',
+      motivo: `não foi possível ler o gate do GitHub: ${mensagemErro(erro)}`,
+      risco,
+      checks,
+    };
+  }
 
   const lerPr = async (): Promise<{ ok: true; pr: RespostaPr } | { ok: false; erro: string }> => {
     try {
@@ -384,16 +413,22 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
   const temHold = (pr: RespostaPr): boolean =>
     (pr.labels ?? []).some((label) => label.name === 'hold');
 
-  /**
-   * Encerra sem habilitar: cancela qualquer auto-merge ativo e publica um gate
-   * não-aprovado no SHA (o obrigatório do ruleset impede o merge).
-   */
   const encerrar = async (decisao: DecisaoEntrega, motivo: string): Promise<ResultadoEntrega> => {
-    // Revalida o gate no momento do encerramento (não só o snapshot inicial):
-    // outra entrega pode ter aprovado o mesmo SHA enquanto esta lia checks.
+    // Revalida o gate no encerramento: outra entrega pode ter aprovado o SHA.
     if (decisao === 'aguardar_ci' && !publiqueiGate) {
-      const gateAtual =
-        gateInicial === 'success' ? 'success' : await gateConclusao(token, entrada.repo, sha);
+      let gateAtual: 'success' | 'failure' | null = gateInicial;
+      if (gateAtual !== 'success') {
+        try {
+          gateAtual = await gateConclusao(token, entrada.repo, sha);
+        } catch (erro) {
+          return {
+            decisao: 'aguardar_ci',
+            motivo: `${motivo}; falha ao reler gate: ${mensagemErro(erro)}`,
+            risco,
+            checks,
+          };
+        }
+      }
       if (gateAtual === 'success') {
         return {
           decisao: 'aguardar_ci',
@@ -405,11 +440,9 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
     }
     const problemas: string[] = [];
 
-    // Cancela mesmo com o controle `auto_merge_nativo` desligado: um PR que já
-    // estava armado não pode sobreviver ao rollback/hold/check falho.
+    // Cancela mesmo com `auto_merge_nativo` desligado (rollback/hold/check falho).
     if (pr.node_id) {
-      // Fail-closed: só não cancela quando a releitura prova que o head é outro
-      // SHA (tarefa antiga não pode desarmar o SHA novo); falha ou head ausente cancela.
+      // Fail-closed: cancela em falha/head ausente; só não cancela SHA novo conhecido.
       let cabeCancelar = true;
       const leitura = await lerPr();
       if (leitura.ok) {
@@ -430,8 +463,6 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
     }
 
     if (problemas.length > 0) {
-      // Falha de limpeza exige retry: devolve `aguardar_ci` para o alarme
-      // reavaliar em vez de seguir como se a invalidação tivesse concluído.
       return {
         decisao: 'aguardar_ci',
         motivo: `${motivo}; ${problemas.join('; ')}`,
@@ -442,7 +473,6 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
     return { decisao, motivo, risco, checks };
   };
 
-  /** Publica gate `failure` e propaga erro de publicação no motivo (nada engolido). */
   const publicarFalhaGate = async (
     motivo: string,
     decisao: DecisaoEntrega,
@@ -514,13 +544,23 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
   if (risco === 'risk:high') {
     const decisao = await decidirAcao(env, 'merge_high');
     if (decisao !== 'executar') {
-      await comentar(
-        token,
-        entrada.repo,
-        entrada.pullRequest,
-        `${MARCADOR}\n## Entrega da fábrica\n\n\`risk:high\`: o merge segue a política vigente e precisa de aprovação humana.`,
-      );
-      return encerrar('aguardar_humano', 'risk:high exige aprovação');
+      let aprovado = false;
+      if (decisao === 'negar') {
+        try {
+          aprovado = await revisaoHumanaAprovada(token, entrada.repo, entrada.pullRequest);
+        } catch (erro) {
+          return encerrar('aguardar_ci', `falha ao ler revisões: ${mensagemErro(erro)}`);
+        }
+      }
+      if (!aprovado) {
+        await comentar(
+          token,
+          entrada.repo,
+          entrada.pullRequest,
+          `${MARCADOR}\n## Entrega da fábrica\n\n\`risk:high\`: o merge precisa de aprovação humana (review \`APPROVED\`) ou modo de autonomia ≥ 2.`,
+        );
+        return encerrar('aguardar_humano', 'risk:high exige aprovação');
+      }
     }
   }
 
@@ -538,9 +578,6 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
   }
 
   if (!autoMerge) {
-    // O gate também vale no merge direto: com o ruleset aplicado, a Entrega
-    // precisa publicá-lo antes do REST, e desligar o auto-merge nativo não
-    // trava PRs (rollback seguro).
     const antes = await lerPr();
     if (!antes.ok) {
       const transitorio = ERRO_TRANSITORIO.test(antes.erro);
@@ -603,7 +640,6 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
       );
     } catch (erro) {
       const motivo = `merge temporariamente indisponível: ${mensagemErro(erro)}`;
-      // O gate `success` recém-publicado não pode ficar válido se o merge falhou.
       return publicarFalhaGate(motivo, 'aguardar_ci');
     }
     const corpo = (await resposta.json().catch(() => ({}))) as {
@@ -634,7 +670,6 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
   }
   const nodeId = pr.node_id;
 
-  /** Falha após publicar gate/armar auto-merge: cancela, reprova e preserva retry. */
   const falharComCancelamento = async (
     motivo: string,
     transitorio: boolean,
@@ -666,7 +701,6 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
     };
   };
 
-  // Evita operar quando o head já mudou ou há hold antes de qualquer efeito.
   const atual = await lerPr();
   if (!atual.ok) return encerrar('aguardar_ci', `falha ao reler o PR: ${atual.erro}`);
   if (!atual.pr.head?.sha || atual.pr.head.sha !== sha) {
@@ -674,7 +708,6 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
   }
   if (temHold(atual.pr)) return encerrar('aguardar_humano', 'hold ativo');
 
-  // Auto-merge já armado não pode sobreviver ao gate `success` (merge imediato).
   if (atual.pr.auto_merge) {
     const cancelamento = await desabilitarAutoMerge(token, nodeId);
     if (!cancelamento.ok) {
@@ -682,7 +715,6 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
     }
   }
 
-  // Publica o gate antes de armar o auto-merge; hold/push no intervalo são revalidados.
   try {
     await publicarGate(
       token,
@@ -716,7 +748,6 @@ export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<R
     return encerrar('aguardar_humano', 'hold apareceu durante a publicação do gate');
   }
 
-  // Habilita em SQUASH; método diferente é cancelado e rearmado.
   let armado = false;
   for (let tentativa = 0; tentativa < 2 && !armado; tentativa += 1) {
     try {

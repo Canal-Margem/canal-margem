@@ -37,6 +37,7 @@ gh api repos/Canal-Margem/canal-margem/rulesets/28819958 \
 
 Ordem de rollout:
 
+0. Confira os eventos do App `canal-margem-fabrica`: `gh api /apps/canal-margem-fabrica --jq .events` precisa incluir `check_run` e `pull_request_review` além de `pull_request` (ative-os nas configurações do App se faltarem; sem eles a Entrega não reavalia o gate após CI/review).
 1. Confirme e habilite o auto-merge nativo do repositório:
    `gh api repos/Canal-Margem/canal-margem --jq .allow_auto_merge`
    Se responder `false`: `gh api -X PATCH repos/Canal-Margem/canal-margem -F allow_auto_merge=true` (use o login de quem executa em `updated_by` nos comandos SQL abaixo).
@@ -46,7 +47,7 @@ Ordem de rollout:
    `npx wrangler d1 execute canal-margem-fabrica --remote --config factory/wrangler.jsonc --command "UPDATE controls SET value='on', updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'), updated_by='responsavel' WHERE name='auto_merge_nativo'"`
 5. Confirme que um PR recebe o check `agent/delivery` e que `allow_auto_merge` continua habilitado (`gh api repos/Canal-Margem/canal-margem --jq .allow_auto_merge`).
 
-Rollback do controle: desligar `auto_merge_nativo` (`value='off'`) volta ao merge direto com o gate, sem travar PRs nem exigir desativar o ruleset. Depois de aplicado, todo PR (inclusive humano) precisa do gate aprovado pela Entrega para mergear; não há `bypass_actors` configurado (`bypass_actors: []`), então uma emergência exige um admin editar ou desativar o ruleset. PRs humanos precisam de label `risk:*` e revisões de agente aprovadas para receber o gate.
+Rollback do controle: desligar `auto_merge_nativo` (`value='off'`) volta ao merge direto com o gate, sem travar PRs nem exigir desativar o ruleset. Depois de aplicado, todo PR (inclusive humano) precisa do gate aprovado pela Entrega para mergear; não há `bypass_actors` configurado (`bypass_actors: []`), então uma emergência exige um admin editar ou desativar o ruleset. PRs humanos precisam de label `risk:*` e revisões de agente aprovadas para receber o gate. Em `risk:high` no modo 1, uma review humana `APPROVED` no PR destrava a Entrega (o evento `pull_request_review` reavalia o gate); sem ela o gate fica `failure`.
 
 ## Desligamento dos recursos externos (só depois de validar o local)
 
