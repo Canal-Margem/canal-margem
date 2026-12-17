@@ -49,7 +49,7 @@ interface PayloadGithub {
     name?: string;
     conclusion?: string | null;
     head_sha?: string;
-    pull_requests?: Array<{ number?: number; head?: { sha?: string } }>;
+    pull_requests?: Array<{ number?: number; head?: { sha?: string; ref?: string } }>;
   };
   review?: { state?: string };
 }
@@ -224,6 +224,24 @@ export async function tratarWebhookGithub(
       }
     }
 
+    if (
+      (acao === 'labeled' || acao === 'unlabeled') &&
+      /^risk:(?:low|medium|high)$/.test(payload.label?.name ?? '') &&
+      branchDoPr.startsWith('fabrica/')
+    ) {
+      await despacharTarefa(
+        env,
+        {
+          repo: payload.repository?.full_name ?? 'desconhecido',
+          pullRequest: numero,
+          sha: shaDoPr,
+          stage: 'deliver',
+        },
+        { duravel: true },
+      );
+      return json({ ok: true, entrega: `label.${acao}`, pr: numero }, 202);
+    }
+
     if (!ACOES_DE_REVISAO.has(acao)) return json({ ok: true, ignorado: `pull_request.${acao}` });
 
     const job = await enfileirarJob(env, {
@@ -314,6 +332,9 @@ async function tratarCheckRun(env: Env, payload: PayloadGithub): Promise<Respons
   const numero = pr?.number;
   const sha = payload.check_run.head_sha ?? pr?.head?.sha;
   if (!numero || !sha) return json({ ok: true, ignorado: 'check_run.sem_pr' });
+  if (!pr?.head?.ref?.startsWith('fabrica/')) {
+    return json({ ok: true, ignorado: 'check_run.fora_da_fabrica' });
+  }
 
   await despacharTarefa(
     env,
@@ -336,9 +357,15 @@ async function tratarRevisaoPr(env: Env, payload: PayloadGithub): Promise<Respon
   if (payload.action !== 'submitted') {
     return json({ ok: true, ignorado: `pull_request_review.${payload.action ?? 'desconhecido'}` });
   }
+  if (payload.review?.state !== 'approved') {
+    return json({ ok: true, ignorado: `review.${payload.review?.state ?? 'sem_estado'}` });
+  }
   const numero = payload.pull_request?.number;
   const sha = payload.pull_request?.head?.sha;
   if (!numero || !sha) return json({ ok: true, ignorado: 'review.sem_pr' });
+  if (!payload.pull_request?.head?.ref?.startsWith('fabrica/')) {
+    return json({ ok: true, ignorado: 'review.fora_da_fabrica' });
+  }
 
   await despacharTarefa(
     env,

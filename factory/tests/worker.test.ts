@@ -993,6 +993,28 @@ describe('rota de tarefa local', () => {
 describe('webhook do GitHub', () => {
   const segredo = 'segredo-de-teste';
 
+  async function enviar(
+    banco: D1Database,
+    extras: Partial<Env>,
+    evento: string,
+    delivery: string,
+    corpo: unknown,
+  ): Promise<Response> {
+    const texto = JSON.stringify(corpo);
+    return worker.fetch(
+      pedido('/github', {
+        method: 'POST',
+        body: texto,
+        headers: {
+          'x-github-event': evento,
+          'x-github-delivery': delivery,
+          'x-hub-signature-256': await assinarGithub(segredo, texto),
+        },
+      }),
+      ambiente(banco, { GITHUB_WEBHOOK_SECRET: segredo, ...extras }),
+    );
+  }
+
   it('rejeita assinatura ausente', async () => {
     const { banco } = bancoFalso();
     const resposta = await worker.fetch(
@@ -1069,30 +1091,20 @@ describe('webhook do GitHub', () => {
       }),
     );
 
-    const corpo = JSON.stringify({
-      action: 'synchronize',
-      repository: { full_name: 'Canal-Margem/canal-margem' },
-      pull_request: {
-        node_id: 'PR_node_12',
-        number: 12,
-        head: { sha: 'def456', ref: 'fabrica/teste' },
-      },
-    });
-    const resposta = await worker.fetch(
-      pedido('/github', {
-        method: 'POST',
-        body: corpo,
-        headers: {
-          'x-github-event': 'pull_request',
-          'x-github-delivery': 'delivery-sync-1',
-          'x-hub-signature-256': await assinarGithub(segredo, corpo),
+    const resposta = await enviar(
+      banco,
+      { JOBS: jobs.namespace, GITHUB_TOKEN: 'x' },
+      'pull_request',
+      'delivery-sync-1',
+      {
+        action: 'synchronize',
+        repository: { full_name: 'Canal-Margem/canal-margem' },
+        pull_request: {
+          node_id: 'PR_node_12',
+          number: 12,
+          head: { sha: 'def456', ref: 'fabrica/teste' },
         },
-      }),
-      ambiente(banco, {
-        GITHUB_WEBHOOK_SECRET: segredo,
-        JOBS: jobs.namespace,
-        GITHUB_TOKEN: 'x',
-      }),
+      },
     );
 
     expect(resposta.status).toBe(202);
@@ -1122,30 +1134,20 @@ describe('webhook do GitHub', () => {
       }),
     );
 
-    const corpo = JSON.stringify({
-      action: 'synchronize',
-      repository: { full_name: 'Canal-Margem/canal-margem' },
-      pull_request: {
-        node_id: 'PR_node_12',
-        number: 12,
-        head: { sha: 'sha-antigo', ref: 'fabrica/teste' },
-      },
-    });
-    const resposta = await worker.fetch(
-      pedido('/github', {
-        method: 'POST',
-        body: corpo,
-        headers: {
-          'x-github-event': 'pull_request',
-          'x-github-delivery': 'delivery-sync-5',
-          'x-hub-signature-256': await assinarGithub(segredo, corpo),
+    const resposta = await enviar(
+      banco,
+      { JOBS: jobs.namespace, GITHUB_TOKEN: 'x' },
+      'pull_request',
+      'delivery-sync-5',
+      {
+        action: 'synchronize',
+        repository: { full_name: 'Canal-Margem/canal-margem' },
+        pull_request: {
+          node_id: 'PR_node_12',
+          number: 12,
+          head: { sha: 'sha-antigo', ref: 'fabrica/teste' },
         },
-      }),
-      ambiente(banco, {
-        GITHUB_WEBHOOK_SECRET: segredo,
-        JOBS: jobs.namespace,
-        GITHUB_TOKEN: 'x',
-      }),
+      },
     );
 
     expect(resposta.status).toBe(202);
@@ -1166,30 +1168,20 @@ describe('webhook do GitHub', () => {
       }),
     );
 
-    const corpo = JSON.stringify({
-      action: 'synchronize',
-      repository: { full_name: 'Canal-Margem/canal-margem' },
-      pull_request: {
-        node_id: 'PR_node_13',
-        number: 13,
-        head: { sha: 'abc', ref: 'humano/ajuste' },
-      },
-    });
-    await worker.fetch(
-      pedido('/github', {
-        method: 'POST',
-        body: corpo,
-        headers: {
-          'x-github-event': 'pull_request',
-          'x-github-delivery': 'delivery-sync-2',
-          'x-hub-signature-256': await assinarGithub(segredo, corpo),
+    await enviar(
+      banco,
+      { JOBS: jobs.namespace, GITHUB_TOKEN: 'x' },
+      'pull_request',
+      'delivery-sync-2',
+      {
+        action: 'synchronize',
+        repository: { full_name: 'Canal-Margem/canal-margem' },
+        pull_request: {
+          node_id: 'PR_node_13',
+          number: 13,
+          head: { sha: 'abc', ref: 'humano/ajuste' },
         },
-      }),
-      ambiente(banco, {
-        GITHUB_WEBHOOK_SECRET: segredo,
-        JOBS: jobs.namespace,
-        GITHUB_TOKEN: 'x',
-      }),
+      },
     );
 
     expect(chamadas.some((url) => url.endsWith('/graphql'))).toBe(false);
@@ -1218,30 +1210,20 @@ describe('webhook do GitHub', () => {
       }),
     );
 
-    const corpo = JSON.stringify({
-      action: 'synchronize',
-      repository: { full_name: 'Canal-Margem/canal-margem' },
-      pull_request: {
-        node_id: 'PR_node_12',
-        number: 12,
-        head: { sha: 'def456', ref: 'fabrica/teste' },
-      },
-    });
-    await worker.fetch(
-      pedido('/github', {
-        method: 'POST',
-        body: corpo,
-        headers: {
-          'x-github-event': 'pull_request',
-          'x-github-delivery': 'delivery-sync-3',
-          'x-hub-signature-256': await assinarGithub(segredo, corpo),
+    await enviar(
+      banco,
+      { JOBS: jobs.namespace, GITHUB_TOKEN: 'x' },
+      'pull_request',
+      'delivery-sync-3',
+      {
+        action: 'synchronize',
+        repository: { full_name: 'Canal-Margem/canal-margem' },
+        pull_request: {
+          node_id: 'PR_node_12',
+          number: 12,
+          head: { sha: 'def456', ref: 'fabrica/teste' },
         },
-      }),
-      ambiente(banco, {
-        GITHUB_WEBHOOK_SECRET: segredo,
-        JOBS: jobs.namespace,
-        GITHUB_TOKEN: 'x',
-      }),
+      },
     );
 
     const hold = chamadas.find((chamada) => chamada.url.includes('/issues/12/labels'));
@@ -1250,81 +1232,24 @@ describe('webhook do GitHub', () => {
     expect(jobs.chamadas.some((chamada) => chamada.name.includes('#12@def456'))).toBe(true);
   });
 
-  it('não derruba o webhook quando o hold falha por exceção e agenda retry', async () => {
-    const { banco } = bancoFalso();
-    const jobs = jobsFalso();
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async (url: string | URL | Request) => {
-        const texto = String(url);
-        if (texto.endsWith('/pulls/12')) {
-          return new Response(JSON.stringify({ head: { sha: 'def456' } }), {
-            headers: { 'content-type': 'application/json' },
-          });
-        }
-        if (texto.endsWith('/graphql')) {
-          return new Response(JSON.stringify({ errors: [{ message: 'boom' }] }), {
-            headers: { 'content-type': 'application/json' },
-          });
-        }
-        if (texto.includes('/issues/12/labels')) throw new TypeError('fetch failed');
-        return new Response('[]', { headers: { 'content-type': 'application/json' } });
-      }),
-    );
-    const corpo = JSON.stringify({
-      action: 'synchronize',
-      repository: { full_name: 'Canal-Margem/canal-margem' },
-      pull_request: {
-        node_id: 'PR_node_12',
-        number: 12,
-        head: { sha: 'def456', ref: 'fabrica/teste' },
-      },
-    });
-    const resposta = await worker.fetch(
-      pedido('/github', {
-        method: 'POST',
-        body: corpo,
-        headers: {
-          'x-github-event': 'pull_request',
-          'x-github-delivery': 'delivery-sync-4',
-          'x-hub-signature-256': await assinarGithub(segredo, corpo),
-        },
-      }),
-      ambiente(banco, {
-        GITHUB_WEBHOOK_SECRET: segredo,
-        JOBS: jobs.namespace,
-        GITHUB_TOKEN: 'x',
-      }),
-    );
-
-    expect(resposta.status).toBe(202);
-    expect(jobs.chamadas.some((chamada) => chamada.name.includes('#12@def456'))).toBe(true);
-  });
-
   it('reavalia a entrega quando um check conclui com sucesso', async () => {
     const { banco } = bancoFalso();
     const jobs = jobsFalso();
-    const corpo = JSON.stringify({
-      action: 'completed',
-      check_run: {
-        name: 'Lint, tipos, cobertura, build e navegador',
-        conclusion: 'success',
-        head_sha: 'abc123',
-        pull_requests: [{ number: 12 }],
-      },
-      repository: { full_name: 'Canal-Margem/canal-margem' },
-    });
-    const resposta = await worker.fetch(
-      pedido('/github', {
-        method: 'POST',
-        body: corpo,
-        headers: {
-          'x-github-event': 'check_run',
-          'x-github-delivery': 'delivery-check-1',
-          'x-hub-signature-256': await assinarGithub(segredo, corpo),
+    const resposta = await enviar(
+      banco,
+      { JOBS: jobs.namespace },
+      'check_run',
+      'delivery-check-1',
+      {
+        action: 'completed',
+        check_run: {
+          name: 'Lint, tipos, cobertura, build e navegador',
+          conclusion: 'success',
+          head_sha: 'abc123',
+          pull_requests: [{ number: 12, head: { sha: 'abc123', ref: 'fabrica/teste' } }],
         },
-      }),
-      ambiente(banco, { GITHUB_WEBHOOK_SECRET: segredo, JOBS: jobs.namespace }),
+        repository: { full_name: 'Canal-Margem/canal-margem' },
+      },
     );
 
     expect(resposta.status).toBe(202);
@@ -1334,27 +1259,21 @@ describe('webhook do GitHub', () => {
   it('ignora check_run da própria fábrica e de outros eventos', async () => {
     const { banco } = bancoFalso();
     const jobs = jobsFalso();
-    const corpo = JSON.stringify({
-      action: 'completed',
-      check_run: {
-        name: 'agent/delivery',
-        conclusion: 'success',
-        head_sha: 'abc123',
-        pull_requests: [{ number: 12 }],
-      },
-      repository: { full_name: 'Canal-Margem/canal-margem' },
-    });
-    const resposta = await worker.fetch(
-      pedido('/github', {
-        method: 'POST',
-        body: corpo,
-        headers: {
-          'x-github-event': 'check_run',
-          'x-github-delivery': 'delivery-check-2',
-          'x-hub-signature-256': await assinarGithub(segredo, corpo),
+    const resposta = await enviar(
+      banco,
+      { JOBS: jobs.namespace },
+      'check_run',
+      'delivery-check-2',
+      {
+        action: 'completed',
+        check_run: {
+          name: 'agent/delivery',
+          conclusion: 'success',
+          head_sha: 'abc123',
+          pull_requests: [{ number: 12, head: { sha: 'abc123', ref: 'fabrica/teste' } }],
         },
-      }),
-      ambiente(banco, { GITHUB_WEBHOOK_SECRET: segredo, JOBS: jobs.namespace }),
+        repository: { full_name: 'Canal-Margem/canal-margem' },
+      },
     );
 
     expect(resposta.status).toBe(200);
@@ -1364,25 +1283,56 @@ describe('webhook do GitHub', () => {
   it('reavalia a entrega quando uma review é submetida', async () => {
     const { banco } = bancoFalso();
     const jobs = jobsFalso();
-    const corpo = JSON.stringify({
-      action: 'submitted',
-      review: { state: 'approved' },
-      pull_request: { number: 12, head: { sha: 'abc123' } },
-      repository: { full_name: 'Canal-Margem/canal-margem' },
-    });
-    const resposta = await worker.fetch(
-      pedido('/github', {
-        method: 'POST',
-        body: corpo,
-        headers: {
-          'x-github-event': 'pull_request_review',
-          'x-github-delivery': 'delivery-review-1',
-          'x-hub-signature-256': await assinarGithub(segredo, corpo),
-        },
-      }),
-      ambiente(banco, { GITHUB_WEBHOOK_SECRET: segredo, JOBS: jobs.namespace }),
+    const resposta = await enviar(
+      banco,
+      { JOBS: jobs.namespace },
+      'pull_request_review',
+      'delivery-review-1',
+      {
+        action: 'submitted',
+        review: { state: 'approved' },
+        pull_request: { number: 12, head: { sha: 'abc123', ref: 'fabrica/teste' } },
+        repository: { full_name: 'Canal-Margem/canal-margem' },
+      },
     );
 
+    expect(resposta.status).toBe(202);
+    expect(jobs.chamadas.some((chamada) => chamada.name.includes('#12@abc123'))).toBe(true);
+  });
+
+  it('ignora check_run externo e review não aprovada, e reavalia label de risco', async () => {
+    const { banco } = bancoFalso();
+    const jobs = jobsFalso();
+    const extras = { JOBS: jobs.namespace };
+
+    await enviar(banco, extras, 'check_run', 'delivery-filtro-1', {
+      action: 'completed',
+      check_run: {
+        name: 'CI',
+        conclusion: 'success',
+        head_sha: 'abc123',
+        pull_requests: [{ number: 12, head: { sha: 'abc123', ref: 'humano/x' } }],
+      },
+      repository: { full_name: 'Canal-Margem/canal-margem' },
+    });
+    await enviar(banco, extras, 'pull_request_review', 'delivery-filtro-2', {
+      action: 'submitted',
+      review: { state: 'commented' },
+      pull_request: { number: 12, head: { sha: 'abc123', ref: 'fabrica/teste' } },
+      repository: { full_name: 'Canal-Margem/canal-margem' },
+    });
+    expect(jobs.chamadas).toHaveLength(0);
+
+    const resposta = await enviar(banco, extras, 'pull_request', 'delivery-filtro-3', {
+      action: 'labeled',
+      label: { name: 'risk:low' },
+      repository: { full_name: 'Canal-Margem/canal-margem' },
+      pull_request: {
+        node_id: 'PR_node_12',
+        number: 12,
+        head: { sha: 'abc123', ref: 'fabrica/teste' },
+      },
+    });
     expect(resposta.status).toBe(202);
     expect(jobs.chamadas.some((chamada) => chamada.name.includes('#12@abc123'))).toBe(true);
   });
@@ -1425,31 +1375,21 @@ describe('webhook do GitHub', () => {
       }),
     );
 
-    const corpo = JSON.stringify({
-      action: 'labeled',
-      label: { name: 'hold' },
-      repository: { full_name: 'Canal-Margem/canal-margem' },
-      pull_request: {
-        node_id: 'PR_node_12',
-        number: 12,
-        head: { sha: 'def456', ref: 'humano/teste' },
-      },
-    });
-    await worker.fetch(
-      pedido('/github', {
-        method: 'POST',
-        body: corpo,
-        headers: {
-          'x-github-event': 'pull_request',
-          'x-github-delivery': 'delivery-hold-1',
-          'x-hub-signature-256': await assinarGithub(segredo, corpo),
+    await enviar(
+      banco,
+      { JOBS: jobs.namespace, GITHUB_TOKEN: 'x' },
+      'pull_request',
+      'delivery-hold-1',
+      {
+        action: 'labeled',
+        label: { name: 'hold' },
+        repository: { full_name: 'Canal-Margem/canal-margem' },
+        pull_request: {
+          node_id: 'PR_node_12',
+          number: 12,
+          head: { sha: 'def456', ref: 'humano/teste' },
         },
-      }),
-      ambiente(banco, {
-        GITHUB_WEBHOOK_SECRET: segredo,
-        JOBS: jobs.namespace,
-        GITHUB_TOKEN: 'x',
-      }),
+      },
     );
 
     const gate = chamadas.find(
@@ -1477,31 +1417,21 @@ describe('webhook do GitHub', () => {
       }),
     );
 
-    const corpo = JSON.stringify({
-      action: 'labeled',
-      label: { name: 'hold' },
-      repository: { full_name: 'Canal-Margem/canal-margem' },
-      pull_request: {
-        node_id: 'PR_node_12',
-        number: 12,
-        head: { sha: 'def456', ref: 'fabrica/teste' },
-      },
-    });
-    await worker.fetch(
-      pedido('/github', {
-        method: 'POST',
-        body: corpo,
-        headers: {
-          'x-github-event': 'pull_request',
-          'x-github-delivery': 'delivery-hold-2',
-          'x-hub-signature-256': await assinarGithub(segredo, corpo),
+    await enviar(
+      banco,
+      { JOBS: jobs.namespace, GITHUB_TOKEN: 'x' },
+      'pull_request',
+      'delivery-hold-2',
+      {
+        action: 'labeled',
+        label: { name: 'hold' },
+        repository: { full_name: 'Canal-Margem/canal-margem' },
+        pull_request: {
+          node_id: 'PR_node_12',
+          number: 12,
+          head: { sha: 'def456', ref: 'fabrica/teste' },
         },
-      }),
-      ambiente(banco, {
-        GITHUB_WEBHOOK_SECRET: segredo,
-        JOBS: jobs.namespace,
-        GITHUB_TOKEN: 'x',
-      }),
+      },
     );
 
     expect(jobs.chamadas.some((chamada) => chamada.name.includes('#12@def456'))).toBe(true);

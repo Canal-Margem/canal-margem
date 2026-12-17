@@ -553,16 +553,13 @@ describe('Durable Object da tarefa', () => {
     expect(final.state).toBe('aguardando_retry');
   });
 
-  it('encadeia a entrega quando a revisão editorial está desligada', async () => {
+  it('encadeia a entrega sem editorial e depois do editorial aprovado', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
         const texto = String(url);
-        if (texto.includes('/files')) {
-          return new Response(JSON.stringify([]), {
-            headers: { 'content-type': 'application/json' },
-          });
-        }
+        if (texto.includes('/files'))
+          return new Response('[]', { headers: { 'content-type': 'application/json' } });
         if (texto.endsWith('/pulls/1')) {
           return new Response(
             JSON.stringify({
@@ -578,100 +575,37 @@ describe('Durable Object da tarefa', () => {
             { headers: { 'content-type': 'application/json' } },
           );
         }
-        if (texto.includes('/check-runs') && init?.method === 'POST') {
-          return new Response('{"id":1}', { headers: { 'content-type': 'application/json' } });
-        }
         if (texto.includes('/check-runs')) {
-          return new Response('{"check_runs":[]}', {
+          return new Response(init?.method === 'POST' ? '{"id":1}' : '{"check_runs":[]}', {
             headers: { 'content-type': 'application/json' },
           });
         }
-        if (texto.includes('/comments') && (!init?.method || init.method === 'GET')) {
-          return new Response('[]', { headers: { 'content-type': 'application/json' } });
-        }
-        return new Response('{}', { headers: { 'content-type': 'application/json' } });
+        return new Response('[]', { headers: { 'content-type': 'application/json' } });
       }),
     );
-
-    const estado = estadoDoFalso();
-    const banco = bancoFalso({ controles: new Map([['revisao_editorial', 'off']]) });
-    const agente = new JobAgent(
-      estado.state,
-      { DB: banco.banco, GITHUB_TOKEN: 'ghs_teste' } as unknown as Env,
-      {
-        executor: {
-          async executar() {
-            return { texto: 'STATUS: aprovado\nRESUMO: ok', tokens: 1, minutos: 0 };
+    const executar = async (stage: string, editorial?: string) => {
+      const estado = estadoDoFalso();
+      const banco = bancoFalso({
+        controles: editorial ? new Map([['revisao_editorial', editorial]]) : undefined,
+      });
+      const agente = new JobAgent(
+        estado.state,
+        { DB: banco.banco, GITHUB_TOKEN: 'ghs_teste' } as unknown as Env,
+        {
+          executor: {
+            async executar() {
+              return { texto: 'STATUS: aprovado\nRESUMO: ok', tokens: 1, minutos: 0 };
+            },
           },
         },
-      },
-    );
+      );
+      await agente.fetch(pedidoTarefa({ ...tarefa, stage }));
+      return (await estado.storage.get('task')) as { stage: string; state: string };
+    };
 
-    await agente.fetch(pedidoTarefa({ ...tarefa, stage: 'review' }));
-    const final = (await estado.storage.get('task')) as { stage: string };
-
-    expect(final.stage).toBe('deliver');
-  });
-
-  it('encadeia a entrega depois do editorial aprovado', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
-        const texto = String(url);
-        if (texto.includes('/files')) {
-          return new Response(JSON.stringify([]), {
-            headers: { 'content-type': 'application/json' },
-          });
-        }
-        if (texto.endsWith('/pulls/1')) {
-          return new Response(
-            JSON.stringify({
-              title: 'T',
-              body: 'B',
-              user: { login: 'x' },
-              labels: [],
-              changed_files: 0,
-              additions: 0,
-              deletions: 0,
-              base: { sha: 'base1' },
-            }),
-            { headers: { 'content-type': 'application/json' } },
-          );
-        }
-        if (texto.includes('/check-runs') && init?.method === 'POST') {
-          return new Response('{"id":1}', { headers: { 'content-type': 'application/json' } });
-        }
-        if (texto.includes('/check-runs')) {
-          return new Response('{"check_runs":[]}', {
-            headers: { 'content-type': 'application/json' },
-          });
-        }
-        if (texto.includes('/comments') && (!init?.method || init.method === 'GET')) {
-          return new Response('[]', { headers: { 'content-type': 'application/json' } });
-        }
-        return new Response('{}', { headers: { 'content-type': 'application/json' } });
-      }),
-    );
-
-    const estado = estadoDoFalso();
-    const banco = bancoFalso();
-    const agente = new JobAgent(
-      estado.state,
-      { DB: banco.banco, GITHUB_TOKEN: 'ghs_teste' } as unknown as Env,
-      {
-        executor: {
-          async executar() {
-            return { texto: 'STATUS: aprovado\nRESUMO: ok', tokens: 1, minutos: 0 };
-          },
-        },
-      },
-    );
-
-    await agente.fetch(pedidoTarefa({ ...tarefa, stage: 'editorial' }));
-    const final = (await estado.storage.get('task')) as { stage: string; state: string };
-
-    expect(final.stage).toBe('deliver');
-    expect(final.state).toBe('aguardando_retry');
+    expect((await executar('review', 'off')).stage).toBe('deliver');
+    const editorial = await executar('editorial');
+    expect(editorial).toMatchObject({ stage: 'deliver', state: 'aguardando_retry' });
   });
 
   it('executa o Batedor na etapa scout', async () => {
