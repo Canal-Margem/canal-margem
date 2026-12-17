@@ -15,7 +15,7 @@ export interface ResultadoDns {
 /** Executa um comando no container e devolve o código de saída. */
 export type ExecutarDns = (argv: string[]) => Promise<ResultadoDns>;
 
-const SONDA = ['getent', 'hosts', 'github.com'];
+const SONDA = ['timeout', '10', 'getent', 'hosts', 'github.com'];
 
 /**
  * Comando que força DNS TCP (`use-vc`) e confirma a resolução.
@@ -36,13 +36,14 @@ export function comandoReparo(arquivo = '/etc/resolv.conf'): string[] {
   }
   const script = `set -euo pipefail
 arquivo="${arquivo}"
-if getent hosts github.com >/dev/null 2>&1; then
+if timeout 10 getent hosts github.com >/dev/null 2>&1; then
   exit 0
 fi
 if grep -Eq '^[[:space:]]*options[[:space:]]+(.*[[:space:]])?use-vc([[:space:]]|$)' "$arquivo"; then
   exit 1
 fi
 backup="$(mktemp)"
+novo="$(mktemp)"
 alterado=0
 limpar() {
   if [ "$alterado" = 1 ]; then
@@ -51,7 +52,7 @@ limpar() {
       exit 1
     fi
   fi
-  rm -f "$backup"
+  rm -f "$backup" "$novo"
 }
 trap limpar EXIT
 trap 'exit 130' INT
@@ -59,8 +60,13 @@ trap 'exit 143' TERM
 trap 'exit 129' HUP
 cp "$arquivo" "$backup"
 alterado=1
-printf "\\noptions use-vc\\n" >> "$arquivo"
-if getent hosts github.com >/dev/null 2>&1; then
+awk -v tem=0 '
+  /^[[:space:]]*options[[:space:]]/ && tem == 0 { print $0 " use-vc"; tem = 1; next }
+  { print }
+  END { if (tem == 0) print "options use-vc" }
+' "$arquivo" > "$novo"
+cp "$novo" "$arquivo"
+if timeout 10 getent hosts github.com >/dev/null 2>&1; then
   alterado=0
   exit 0
 fi

@@ -37,6 +37,9 @@ exit 1
 `,
     { mode: 0o755 },
   );
+  fs.writeFileSync(path.join(dir, 'timeout'), '#!/usr/bin/env bash\nshift\nexec "$@"\n', {
+    mode: 0o755,
+  });
   const marcador = path.join(dir, 'getent-chamado');
   const executar = (argv: string[]) =>
     spawnSync(argv[0] as string, argv.slice(1), {
@@ -57,7 +60,7 @@ describe('DNS do sandbox', () => {
 
     await expect(garantirDns(executar)).resolves.toBe('ok');
     expect(executar).toHaveBeenCalledTimes(1);
-    expect(executar).toHaveBeenCalledWith(['getent', 'hosts', 'github.com']);
+    expect(executar).toHaveBeenCalledWith(['timeout', '10', 'getent', 'hosts', 'github.com']);
   });
 
   it('força TCP e confirma a resolução quando ela falha', async () => {
@@ -98,6 +101,19 @@ describe('DNS do sandbox', () => {
     const segunda = executar(ajustado);
     expect(segunda.status).toBe(0);
     expect(fs.readFileSync(resolv, 'utf8').match(/use-vc/g)).toHaveLength(1);
+  });
+
+  it('acrescenta use-vc na linha options existente sem duplicar a diretiva', () => {
+    const { resolv, executar } = cenario({ resolveComUseVc: true });
+    fs.writeFileSync(resolv, 'nameserver 10.0.0.2\noptions timeout:2 attempts:2\n');
+    const ajustado = comandoReparo(resolv).map((parte) =>
+      parte.replaceAll('/etc/resolv.conf', resolv),
+    );
+
+    expect(executar(ajustado).status).toBe(0);
+    const conteudo = fs.readFileSync(resolv, 'utf8');
+    expect(conteudo).toContain('options timeout:2 attempts:2 use-vc');
+    expect(conteudo).not.toContain('\noptions use-vc');
   });
 
   it('revalida a resolução dentro do script antes de alterar o arquivo', () => {
@@ -171,13 +187,18 @@ exit 1
     while (!fs.existsSync(pronto) && Date.now() < limite) {
       await new Promise((resolve) => setTimeout(resolve, 20));
     }
+    expect(fs.existsSync(pronto)).toBe(true);
+    expect(fs.readFileSync(resolv, 'utf8')).toContain('options use-vc');
     process.kill(-(filho.pid as number), 'SIGTERM');
     await new Promise((resolve) => filho.once('close', resolve));
     expect(fs.readFileSync(resolv, 'utf8')).toBe('nameserver 10.0.0.2\n');
   });
 
   it('isola erro do registrador e não rejeita o preflight', async () => {
-    const executar = vi.fn(async () => ({ exitCode: 0 }));
+    const executar = vi
+      .fn()
+      .mockResolvedValueOnce({ exitCode: 2 })
+      .mockResolvedValueOnce({ exitCode: 0 });
     await expect(
       prepararDns({
         executar,
@@ -186,6 +207,7 @@ exit 1
         },
       }),
     ).resolves.toBeUndefined();
+    expect(executar).toHaveBeenCalledTimes(2);
   });
 
   it('não derruba a operação quando a sonda falha ou o executor rejeita', async () => {
