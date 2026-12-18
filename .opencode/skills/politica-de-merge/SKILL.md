@@ -18,8 +18,9 @@ Todas precisam valer, sempre:
 1. O SHA revisado é o SHA atual do PR.
 2. `Lint, tipos, cobertura, build e navegador` verde.
 3. `Política de PR` verde, com template e checklist binário completos.
-4. `agent/review` verde no SHA atual; `agent/editorial` verde quando o diff tocar conteúdo
-   ou páginas editoriais.
+4. `agent/review` verde no SHA atual (quando publicado; enquanto não existir, revisão
+   independente registrada por comentário no SHA revisado); `agent/editorial` verde quando
+   o diff tocar conteúdo ou páginas editoriais.
 5. Nenhuma conversa não resolvida.
 6. Sem conflito com a `main`.
 7. Branch atualizada, quando o ruleset exigir.
