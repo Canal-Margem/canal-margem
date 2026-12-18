@@ -128,6 +128,30 @@ describe('política de PR', () => {
     expect(saida).toContain('**SIM:**');
   });
 
+  it('recusa checklist fabricado com 8 itens SIM fora do template', () => {
+    const fabricado = Array.from(
+      { length: 8 },
+      (_, indice) => `- [x] **SIM:** item inventado ${indice + 1}`,
+    ).join('\n');
+    const corpo = corpoPadrao().replace(checklist(), fabricado);
+    const { status, saida } = executar(evento({ body: corpo }));
+
+    expect(status).toBe(1);
+    expect(saida).toContain('diverge do template');
+  });
+
+  it('aceita PR do Renovate com label de risco e sem template', () => {
+    const { status } = executar(
+      evento({
+        user: { login: 'renovate[bot]' },
+        body: 'Atualiza dependências.',
+        labels: [{ name: 'risk:high' }],
+      }),
+    );
+
+    expect(status).toBe(0);
+  });
+
   it('exige template também do bot da fábrica', () => {
     const { status, saida } = executar(
       evento({ user: { login: 'canal-margem-fabrica[bot]' }, body: 'Abre o PR.' }),

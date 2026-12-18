@@ -6,6 +6,7 @@
  * Roda na CI a partir do payload do evento e da lista de arquivos alterados, sem rede e
  * sem permissão de escrita.
  */
+import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { arquivosComRisco, labelAtende, riscoMinimo } from './lib/pr-risk.mjs';
 
@@ -117,6 +118,15 @@ export function lerChecklist(corpo) {
   return itens;
 }
 
+/** Textos canônicos dos 8 itens do template versionado do repositório. */
+export function itensDoTemplate() {
+  const template = readFileSync(
+    new URL('../.github/pull_request_template.md', import.meta.url),
+    'utf8',
+  );
+  return lerChecklist(template).map((item) => item.texto);
+}
+
 const evento = await carregarEvento();
 const pr = evento?.pull_request;
 
@@ -169,9 +179,11 @@ if (botDependencia) {
   }
 
   const checklist = lerChecklist(corpo);
-  if (checklist.length < CHECKLIST_MINIMO) {
+  const esperados = itensDoTemplate();
+  const minimoItens = Math.max(CHECKLIST_MINIMO, esperados.length);
+  if (checklist.length < minimoItens) {
     erro(
-      `Checklist binário com ${checklist.length} item(ns); o template exige pelo menos ${CHECKLIST_MINIMO}.`,
+      `Checklist binário com ${checklist.length} item(ns); o template exige pelo menos ${minimoItens}.`,
     );
   } else {
     const abertos = checklist.filter((item) => !item.marcado);
@@ -181,6 +193,18 @@ if (botDependencia) {
     const semSim = checklist.filter((item) => !/^\*\*SIM:\*\*/i.test(item.texto));
     if (semSim.length > 0) {
       erro('Cada item do checklist binário precisa começar com "**SIM:**".');
+    }
+    const textos = new Set(checklist.map((item) => item.texto));
+    const faltantes = esperados.filter((texto) => !textos.has(texto));
+    if (faltantes.length > 0) {
+      erro(
+        `Checklist binário diverge do template: faltam ${faltantes.length} item(ns) canônico(s).`,
+      );
+    }
+    const esperadoSet = new Set(esperados);
+    const inesperados = checklist.filter((item) => !esperadoSet.has(item.texto));
+    if (inesperados.length > 0) {
+      erro(`Checklist binário contém ${inesperados.length} item(ns) fora do template.`);
     }
   }
 
