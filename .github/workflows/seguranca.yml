@@ -27,4 +27,6 @@ jobs:
       runs-on: "ubuntu-24.04"
       # Code scanning é gratuito em repositório público; o CodeQL default setup já está ativo.
       upload-sarif: true
-      fail-on-vuln: true
+      # PR informa o scan sem bloquear por vulnerabilidade preexistente do lockfile;
+      # o agendamento semanal continua fail-closed.
+      fail-on-vuln: ${{ github.event_name != 'pull_request' }}
