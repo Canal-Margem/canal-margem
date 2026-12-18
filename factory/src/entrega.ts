@@ -3,8 +3,9 @@ import type { Env } from './env';
 import { tokenGithub } from './github-auth';
 import { auditar, log } from './observability';
 import { type CheckQa, CONCLUSAO_FALHA } from './qa';
+import { contarReverts24h } from './revert';
 import { apiGithub } from './reviewer';
-import { riscoEfetivo } from './risco';
+import { moduloDoCaminho, riscoEfetivo } from './risco';
 
 /**
  * Gestor de Entrega da fábrica.
@@ -367,7 +368,32 @@ async function gerirEntregaInterna(env: Env, entrada: EntradaEntrega): Promise<R
       checks: [],
     };
   }
-  const { risco, ambiguo } = riscoDoPr(arquivosPr, labels);
+  const classificacao = riscoDoPr(arquivosPr, labels);
+  const { ambiguo } = classificacao;
+  let { risco } = classificacao;
+
+  // Freio dinâmico: 2+ reverts em 24h no mesmo módulo elevam o módulo a risco alto.
+  if (risco !== 'risk:high') {
+    const modulos = new Set(arquivosPr.map(moduloDoCaminho));
+    for (const modulo of modulos) {
+      try {
+        if ((await contarReverts24h(env, entrada.repo, modulo)) >= 2) {
+          risco = 'risk:high';
+          log({ event: 'entrega.freio_dinamico', repo: entrada.repo, modulo });
+          break;
+        }
+      } catch {
+        // Controle de segurança falha fechado: sem histórico de reverts, não mergeia.
+        log({ event: 'entrega.freio_indisponivel', level: 'warn', repo: entrada.repo, modulo });
+        return {
+          decisao: 'aguardar_ci',
+          motivo: 'não foi possível ler o freio dinâmico de reverts',
+          risco,
+          checks: [],
+        };
+      }
+    }
+  }
 
   let checksBrutos: CheckBruto[];
   try {
