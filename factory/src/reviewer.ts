@@ -490,6 +490,28 @@ export function montarComentario(veredito: VereditoRevisao, sha: string): string
   ].join('\n');
 }
 
+async function preencherChecklistAprovada(
+  env: Env,
+  entrada: EntradaRevisao,
+  corpo: string | undefined,
+): Promise<void> {
+  if (!corpo || !/-\s*\[ \]\s*\*\*SIM:\*\*/i.test(corpo)) return;
+  const token = await tokenGithub(env);
+  if (!token) throw new Error('sem token do GitHub');
+  const atualizado = corpo.replace(/-\s*\[ \]\s*(\*\*SIM:\*\*)/gi, '- [x] $1');
+  const resposta = await fetch(`${API_GITHUB}/repos/${entrada.repo}/pulls/${entrada.pullRequest}`, {
+    method: 'PATCH',
+    headers: {
+      authorization: `Bearer ${token}`,
+      accept: 'application/vnd.github+json',
+      'content-type': 'application/json',
+      'user-agent': 'canal-margem-fabrica',
+    },
+    body: JSON.stringify({ body: atualizado }),
+  });
+  if (!resposta.ok) throw new Error(`marcar checklist do PR: ${resposta.status}`);
+}
+
 export async function publicarRevisao(
   env: Env,
   entrada: EntradaRevisao,
@@ -664,6 +686,9 @@ export async function revisarPullRequest(
   const veredito = combinarVereditos(parciais);
 
   await publicarRevisao(env, entrada, veredito);
+  if (veredito.status === 'aprovado') {
+    await preencherChecklistAprovada(env, entrada, contexto.corpo);
+  }
   await auditar(env, {
     actor: 'revisor-codigo',
     action: 'review.publicada',

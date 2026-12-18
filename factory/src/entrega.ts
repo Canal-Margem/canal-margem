@@ -66,6 +66,7 @@ interface RespostaPr {
   labels?: Array<{ name?: string }>;
   head?: { sha?: string; ref?: string };
   auto_merge?: { merge_method?: string } | null;
+  body?: string | null;
 }
 
 /** Falha transitória do GraphQL/REST: vale reagendar em vez de bloquear. */
@@ -464,6 +465,10 @@ async function gerirEntregaInterna(env: Env, entrada: EntradaEntrega): Promise<R
 
   if (labels.includes('hold')) {
     return encerrar('aguardar_humano', 'hold ativo');
+  }
+
+  if (typeof pr.body === 'string' && /-\s*\[ \]\s*\*\*SIM:\*\*/i.test(pr.body)) {
+    return encerrar('aguardar_humano', 'checklist binário ainda tem item pendente');
   }
 
   const pendentes = checks.filter((check) => check.status !== 'completed');
