@@ -233,7 +233,7 @@ function corpoDoPr(
     '',
     '## Checklist Binário Obrigatório (Todos devem ser [x] SIM para liberar Auto-Merge)',
     '',
-    ...CHECKLIST_PR.map((item) => `- [x] **SIM:** ${item}`),
+    ...CHECKLIST_PR.map((item) => `- [ ] **SIM:** ${item}`),
   ].join('\n');
 }
 
