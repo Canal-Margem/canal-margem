@@ -16,7 +16,7 @@ evidência e o caminho. A revisão julga a solução, não só se “funciona”
   evidências do PR. Nunca receba o histórico de raciocínio do agente autor.
 - Quem implementa não aprova o próprio PR. No risco médio/alto, use sessões/perspectivas
   separadas; no risco alto, use consenso com modelo de outra família (primário DeepSeek V4.1
-  Flash + revisor cruzado Kimi K3 via OpenCode Go).
+  Flash 1214 + revisor cruzado Muse Ember 1.1 via OpenCode Go).
 - Se você for o autor do diff, pare: peça revisão independente.
 
 ## Antes de julgar

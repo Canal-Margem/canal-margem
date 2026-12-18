@@ -66,7 +66,7 @@ Use [`revisao-pr`](../.opencode/skills/revisao-pr/SKILL.md).
 - **Postura adversarial:** assuma que o diff contém defeitos reais e encontre-os.
 - **Votação:** risco baixo = 1 revisor; médio = 2 revisores independentes com focos
   distintos; alto = consenso estrito com um revisor de outra família de modelo (primário
-  DeepSeek V4.1 Flash; cruzado Kimi K3 via OpenCode Go). Se o modelo cruzado não estiver
+  DeepSeek V4.1 Flash 1214; cruzado Muse Ember 1.1 via OpenCode Go). Se o modelo cruzado não estiver
   disponível, o alto risco fica bloqueado (fail-closed).
 - **Filtro de estilo:** comentário puramente estético é proibido; pertence ao linter.
 - **Severidade:** `BLOCKER`, `HIGH`, `MEDIUM`, `LOW`. Só LOW não bloqueia.
@@ -144,7 +144,7 @@ plano de rollback e checklist binário todos SIM.
   `Actions: read`, `Contents: write` e `Pull requests: write`; o evento é `workflow_run`.
   `GITHUB_TOKEN` não serve porque PR criado por ele exige aprovação humana para rodar
   workflows.
-- **Revisão cruzada:** DeepSeek V4.1 Flash (primário) + Kimi K3 (cruzado) via OpenCode Go,
+- **Revisão cruzada:** DeepSeek V4.1 Flash 1214 (primário) + Muse Ember 1.1 (cruzado) via OpenCode Go,
   compartilhando a mesma chave e allowance. Modelo cruzado indisponível = alto risco
   bloqueado.
 - **Feature flag:** build-time via Astro + expand/contract; sem flag de runtime.

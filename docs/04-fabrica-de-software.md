@@ -14,7 +14,7 @@ produto e exceções. O plano, as etapas e as pendências estão em
 | Tema                | Decisão                                                                                |
 | ------------------- | -------------------------------------------------------------------------------------- |
 | Repositório         | Público, no plano GitHub Free                                                          |
-| Runtime dos agentes | OpenCode Go com DeepSeek V4.1 Flash em modo `high`                                     |
+| Runtime dos agentes | OpenCode Go com DeepSeek V4.1 Flash 1214 em modo `high`                                |
 | Implementação       | Agentes na Cloudflare; sandbox para shell, git, testes e build                         |
 | Infra remota        | Cloudflare Workers Paid: Worker, Durable Objects, D1, R2, Workflows, Containers e Cron |
 | Merge               | Automático por padrão; `risk:high` pelo agente autorizado pela política                |
@@ -209,7 +209,7 @@ Exigências por nível:
   (lógica vs. contratos/bordas) + arena documentada em bug complexo/performance + plano de
   revert descrito/testado no PR.
 - **Alto:** tudo do médio + consenso estrito com revisor de outra família de modelo
-  (DeepSeek V4.1 Flash + Kimi K3 via OpenCode Go; indisponibilidade bloqueia) + feature
+  (DeepSeek V4.1 Flash 1214 + Muse Ember 1.1 via OpenCode Go; indisponibilidade bloqueia) + feature
   flag de build/expand-contract quando a mudança for comportamental, ou justificativa
   explícita em governança/CI + invalidação total por commit + smoke pós-merge com
   auto-revert.
