@@ -104,8 +104,8 @@ elegíveis para auto-merge**, com exigências proporcionais:
 **Trava especial de auto-modificação:** ao editar arquivos que controlam o comportamento dos
 próprios agentes (`AGENTS.md`, `CLAUDE.md`, `REVIEW.md`, skills) ou pipelines de CI, nunca
 afrouxar regra de segurança, remover check obrigatório ou desativar auto-revert sem
-instrução explícita do responsável no prompt original. Testes de invariantes no CI cobram
-essa trava.
+instrução explícita do responsável no prompt original. A revisão independente e os gates de
+governança cobram essa trava.
 
 ## Rede de segurança pós-merge
 

@@ -258,7 +258,7 @@ O ruleset da `main` não exige aprovação humana e o ambiente `production` não
 obrigatório. O merge é automatizado por risco; a release publicada continua sendo o gate
 humano do deploy. A compensação é o gate de CI, a revisão independente registrada no SHA
 (contexto limpo, severidade, arena, verificação empírica, limite de 3 rodadas), os testes
-de invariantes de governança e o deploy separado do merge. Quando entrar um segundo
+de governança e o deploy separado do merge. Quando entrar um segundo
 mantenedor, a configuração passa a exigir 1 aprovação, `require_last_push_approval` e
 `prevent_self_review` no `production`.
 
