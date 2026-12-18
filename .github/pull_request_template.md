@@ -1,24 +1,31 @@
-## Resumo
+## Resumo Executivo (Para Auditoria Rápida do Fundador)
 
-<!-- O que muda e por quê. Uma ou duas frases. -->
+- **Objetivo:** <!-- 1-2 frases do que mudou e por quê -->
+- **Causa Raiz e Contexto Histórico (`how` & `why`):** <!-- O que causava o problema e por que o código antigo era assim -->
+- **Classificação Automática de Risco:** <!-- risk:low | risk:medium | risk:high --> — **Motivo:** <!-- arquivos/fluxos tocados -->
 
-## Validação
+## Decisão Técnica (`arena`)
 
-<!-- Comandos rodados e o resultado. Marque o que passou. -->
+- **Abordagem Escolhida:** <!-- descrição objetiva; "N/A - risco baixo trivial" quando for o caso -->
+- **Alternativas Descartadas:** <!-- por que as opções B e C não foram usadas -->
 
-- [ ] `pnpm check`
-- [ ] `pnpm test:coverage`
-- [ ] `pnpm build`
-- [ ] `pnpm audit:public`
-- [ ] `pnpm test:e2e` (quando afeta páginas)
+## Evidências Empíricas de Verificação
 
-## Riscos
+- **Verification Skill / Comando Executado:** `<!-- comando exato para reproduzir e validar -->`
+- **Resultado Antes vs. Depois:** <!-- logs, métricas de tempo/CPU, saída E2E ou captura de tela -->
 
-<!-- O que pode quebrar, o que ficou fora do escopo, o que precisa de atenção na revisão. -->
+## Plano de Rollback Imediato
 
-## Checklist
+- **Feature Flag Associada:** <!-- nome da flag ou N/A -->
+- **Comando/Procedimento de Revert:** `git revert <commit>` — **Impacto em banco/estado ao reverter:** <!-- Nenhum / Compatível -->
 
-- [ ] Commits em Conventional Commits, sem coautor nem atribuição
-- [ ] Nenhum segredo, token ou dado privado no diff
-- [ ] Documentação e conteúdo afetados foram atualizados
-- [ ] Risco avaliado: `low`, `medium` ou `high`
+## Checklist Binário Obrigatório (Todos devem ser [x] SIM para liberar Auto-Merge)
+
+- [ ] **SIM:** Ataquei a premissa inicial e confirmei no código real que esta mudança resolve a causa raiz e não apenas o sintoma?
+- [ ] **SIM:** Consultei o histórico Git (`why`) para garantir que não estou reintroduzindo um bug antigo?
+- [ ] **SIM:** Criei ou executei uma verificação empírica do fluxo real (além de unit tests mockados) e ela passou?
+- [ ] **SIM:** Build, Typecheck, Linter e Security Scan rodaram sem nenhum erro ou warning novo?
+- [ ] **SIM:** Todas as regras específicas listadas no `REVIEW.md` deste repositório foram conferidas item a item?
+- [ ] **SIM:** Um subagente revisor independente (com contexto limpo e em no máximo 3 rodadas) aprovou o diff sem achados BLOCKER/HIGH/MEDIUM abertos?
+- [ ] **SIM:** Se classificado como risco alto, a mudança é retrocompatível no estado/banco e está isolada por Feature Flag ou Smoke Test pós-merge?
+- [ ] **SIM:** Este PR é atômico e pode ser revertido em 1 minuto sem corromper dados?

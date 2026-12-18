@@ -2,6 +2,7 @@
 
 > **Status:** proposta de arquitetura e implantação. Este documento planeja; não implanta.
 > **Data:** 2026-12-07.
+> **Atualização (2026-12-17):** o protocolo operacional vigente de investigação, verificação empírica, revisão adversarial, auto-merge para todos os riscos e contenção pós-merge está em [Playbook operacional](08-playbook-operacional.md); as regras binárias recorrentes estão em [REVIEW.md](../REVIEW.md). Onde este plano divergir sobre aprovação humana de `risk:high`, vale o playbook.
 > **Base:** investigação do repositório `canal-margem` nesta data e documentação oficial citada ao final.
 > **Mudança de direção:** a implementação deixa de ser o fluxo principal no terminal do mantenedor e passa a ser executada por agentes na Cloudflare. O `README.md`, o `docs/04-fabrica-de-software.md`, o `AGENTS.md` e o `opencode.jsonc` ainda descrevem o modelo anterior e precisam ser atualizados quando a mudança for aprovada.
 > **Decisão de 2026-12-14 (execução local):** até o fluxo de implementação e as skills dos agentes estarem validados, a fábrica roda **localmente** (`pnpm fabrica:local` + `pnpm fabrica:tarefa`), com D1 local e o sandbox em Docker na máquina do responsável. A arquitetura em Workers/Containers na Cloudflare fica suspensa como ambiente de execução (o desenho não é descartado), e o site continua publicado na Cloudflare. Depois da validação, decide-se onde o ciclo roda externamente. O checklist de desligamento dos recursos externos está em [Runbooks](07-runbooks.md).

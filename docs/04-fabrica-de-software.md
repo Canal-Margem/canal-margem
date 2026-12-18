@@ -177,9 +177,12 @@ resultado real dos checks e o conteúdo do diff; não aceita o relato do impleme
 
 ## Política de merge
 
-O padrão é **auto-merge**. A exceção é `risk:high`. O risco é calculado por regra sobre
-os caminhos e o tamanho do diff; o label do agente pode subir o risco, nunca derrubar. O
-que a regra não souber classificar vira `high`.
+Todas as categorias de risco são elegíveis para **auto-merge**, sem gate humano obrigatório
+no merge. O critério é proporcional ao risco, calculado por regra determinística sobre os
+arquivos e o tamanho do diff; a label do agente pode subir o risco, nunca derrubar. O que a
+regra não souber classificar vira `high`. O protocolo completo está em
+[Playbook operacional](08-playbook-operacional.md) e as regras binárias recorrentes em
+[REVIEW.md](../REVIEW.md).
 
 O cálculo executável está em `scripts/lib/pr-risk.mjs` e roda no check `Política de PR`:
 a label precisa ser igual ou maior que o risco mínimo dos caminhos alterados. A tabela
@@ -187,16 +190,29 @@ abaixo é a referência; caminho não reconhecido é `high`.
 
 | Categoria                         | Caminhos ou condição                                                                                                                                                                       | Risco |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- |
-| Documentação, testes, comentários | `docs/**`, `tests/**`, `*.md`                                                                                                                                                              | baixo |
+| Documentação, testes, comentários | `docs/**`, `tests/**`, `*.md` (exceto governança protegida)                                                                                                                                | baixo |
 | Código isolado                    | `src/components/**`, `src/styles/**`, `src/lib/**`                                                                                                                                         | médio |
 | Conteúdo editorial                | `src/content/**`, `src/pages/**`; mínimo alto enquanto `agent/editorial` não for publicado                                                                                                 | alto  |
 | Sinalização editorial             | afirmação factual sem fonte, número, citação, alegação jurídica, financeira ou de saúde                                                                                                    | alto  |
 | SEO e estrutura                   | `Seo.astro`, `BaseLayout.astro`, `src/layouts/**`, `src/components/layout/**`, `src/lib/seo*`, `src/lib/seo/**`, `astro.config.mjs`, `robots.txt`, `public/**`, redirects, mudança de slug | alto  |
-| Infra e CI                        | `.github/**`, `wrangler.jsonc`, `scripts/**`                                                                                                                                               | alto  |
-| Configuração de agentes           | `AGENTS.md`, `opencode.jsonc`, `.opencode/**`, `.agents/**`                                                                                                                                | alto  |
+| Infra e CI                        | `.github/**`, `wrangler.jsonc`, `scripts/**`, `factory/**`                                                                                                                                 | alto  |
+| Configuração de agentes           | `AGENTS.md`, `CLAUDE.md`, `REVIEW.md`, `opencode.jsonc`, `.opencode/**`, `.agents/**`                                                                                                      | alto  |
 | Dependências                      | `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`                                                                                                                                    | alto  |
 | Diff grande                       | mais de 300 linhas ou 15 arquivos                                                                                                                                                          | alto  |
 | Não classificado                  | regra não reconheceu                                                                                                                                                                       | alto  |
+
+Exigências por nível:
+
+- **Baixo:** CI verde, 1 revisor independente sem achado `BLOCKER`/`HIGH`/`MEDIUM`,
+  security scan sem achado aberto, checklist binário 100% SIM.
+- **Médio:** tudo do baixo + verificação empírica do fluxo real + 2 revisores independentes
+  (lógica vs. contratos/bordas) + arena documentada em bug complexo/performance + plano de
+  revert descrito/testado no PR.
+- **Alto:** tudo do médio + consenso estrito com revisor de outra família de modelo
+  (DeepSeek V4.1 Flash + Kimi K3 via OpenCode Go; indisponibilidade bloqueia) + feature
+  flag de build/expand-contract quando a mudança for comportamental, ou justificativa
+  explícita em governança/CI + invalidação total por commit + smoke pós-merge com
+  auto-revert.
 
 Quando o `agent/editorial` estiver publicado e verde, o risco mínimo de conteúdo editorial
 pode cair para `medium`; o cálculo automático só fará essa redução quando puder verificar o
@@ -208,16 +224,18 @@ tamanho separada.
 
 Fluxo:
 
-1. Confere SHA revisado, checks verdes, conversas resolvidas e ausência de conflito.
-2. Calcula o risco.
-3. `high`: mensagem no Discord com **Aprovar**, **Segurar** e **Rejeitar**. Só cargos
-   autorizados clicam.
-4. `low` e `medium`: habilita auto-merge, faz squash, apaga a branch, fecha a issue,
-   atualiza o Projects e notifica.
-5. Commit novo depois da revisão invalida o check e reinicia o ciclo.
+1. Confere SHA revisado, checks verdes, conversas resolvidas, revisão sem achados abertos e
+   ausência de conflito.
+2. Calcula o risco pelos arquivos; a label só pode subir.
+3. Todas as faixas: habilita auto-merge, faz squash, apaga a branch, fecha a issue,
+   atualiza o Projects e notifica, após comprovar as exigências do nível.
+4. Commit novo depois da revisão invalida o check e reinicia o ciclo.
+5. CI/smoke da `main` vermelho dispara PR de revert exato pelo GitHub App, priorizado, sem
+   bypass do ruleset; 2 reverts em 24h no mesmo módulo elevam o módulo a risco alto.
 
-Não existe janela de veto. Os freios humanos são o label `hold`, o comando
-`/segurar <pr>` antes dos checks fecharem e o kill switch `/pausar`.
+Não existe janela de veto nem aprovação humana obrigatória para risco alto. Os freios são
+o label `hold`, o comando `/segurar <pr>` antes dos checks fecharem, o kill switch
+`/pausar` e a revisão independente com limite de 3 rodadas.
 
 ### Checks obrigatórios
 
@@ -236,11 +254,13 @@ existirem.
 
 ### Revisão e produção no modo solo
 
-Enquanto houver um único mantenedor, o ruleset da `main` não exige aprovação e o ambiente
-`production` não tem revisor obrigatório: a release publicada é o gate humano do deploy.
-A compensação é o gate de CI, a revisão registrada no SHA e o deploy separado do merge.
-Quando entrar um segundo mantenedor, a configuração passa a exigir 1 aprovação,
-`require_last_push_approval` e `prevent_self_review` no `production`.
+O ruleset da `main` não exige aprovação humana e o ambiente `production` não tem revisor
+obrigatório. O merge é automatizado por risco; a release publicada continua sendo o gate
+humano do deploy. A compensação é o gate de CI, a revisão independente registrada no SHA
+(contexto limpo, severidade, arena, verificação empírica, limite de 3 rodadas), os testes
+de invariantes de governança e o deploy separado do merge. Quando entrar um segundo
+mantenedor, a configuração passa a exigir 1 aprovação, `require_last_push_approval` e
+`prevent_self_review` no `production`.
 
 ### Segurança do repositório
 
@@ -348,14 +368,17 @@ por SHA, empacotada no Worker: um PR não pode alterar o próprio revisor.
 
 ### Skills
 
-| Skill                      | Uso                                                                  |
-| -------------------------- | -------------------------------------------------------------------- |
-| `revisao-pr`               | rubrica de correção, escopo, testes, segurança, SEO e acessibilidade |
-| `politica-de-merge`        | matriz de risco, checks exigidos e o que exige humano                |
-| `decomposicao-backlog`     | formato de issue, critérios de aceite e dependências                 |
-| `editorial-margem`         | tom, fontes, fact-check e limites de autonomia editorial             |
-| `revisao-paginas-publicas` | padrão de página pública, com links internos e design system         |
-| `limpeza-pos-merge`        | limpeza de branches e worktrees locais já incorporados à `main`      |
+| Skill                      | Uso                                                                           |
+| -------------------------- | ----------------------------------------------------------------------------- |
+| `investigacao-how-why`     | causa raiz no código real + arqueologia Git antes de editar                   |
+| `verificacao-empirica`     | reprodução antes/depois, fluxo real e evidência para o PR                     |
+| `arena-solucoes`           | três abordagens comparadas em bug não trivial, performance e risco médio/alto |
+| `revisao-pr`               | rubrica adversarial, severidade, votação, `REVIEW.md`, SEO e acessibilidade   |
+| `politica-de-merge`        | matriz de risco, exigências proporcionais, auto-merge e rede pós-merge        |
+| `decomposicao-backlog`     | formato de issue, critérios de aceite e dependências                          |
+| `editorial-margem`         | tom, fontes, fact-check e limites de autonomia editorial                      |
+| `revisao-paginas-publicas` | padrão de página pública, com links internos e design system                  |
+| `limpeza-pos-merge`        | limpeza de branches e worktrees locais já incorporados à `main`               |
 
 ### Autonomia e autorização
 
@@ -367,9 +390,10 @@ publicado, exclusão de trabalho não mergeado, acesso a segredo, ação de admi
 organização, check vermelho ou conflito.
 
 O objetivo é a fábrica autônoma. O contrato não substitui os gates: o risco por caminho, o
-ruleset e os checks continuam valendo. A aprovação humana de `risk:high` no ruleset será
-removida quando `agent/review` estiver publicado e verde; até lá, ela permanece. Quando o
-Worker publicar `agent/review` e `agent/editorial`, eles entram no mesmo fluxo.
+ruleset, os checks e as exigências proporcionais continuam valendo. `risk:high` também é
+auto-merge quando cumpre consenso cruzado, isolamento e smoke pós-merge. `agent/review` e
+`agent/editorial` entram no mesmo fluxo quando publicados; enquanto um deles não existir,
+a revisão correspondente é registrada por comentário no SHA revisado.
 
 ## Operação
 

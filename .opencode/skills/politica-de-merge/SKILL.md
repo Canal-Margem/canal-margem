@@ -1,13 +1,15 @@
 ---
 
 name: Política de merge
-description: Calcula o risco de um PR por regra determinística, decide entre auto-merge e aprovação humana, e executa o merge com idempotência e auditoria.
+description: Calcula o risco determinístico por caminho, exige as verificações proporcionais ao risco e executa auto-merge com idempotência e auditoria.
 ---
 
 # Política de merge
 
-O padrão é auto-merge. A exceção é `risk:high`. O risco é calculado por regra; o label do
-agente pode subir, nunca derrubar. Sem classificação, o risco é alto.
+Todas as categorias de risco são elegíveis para auto-merge, desde que cumpram as exigências
+automáticas proporcionais ao risco. Não há gate humano obrigatório no merge. O risco é
+calculado por regra sobre os arquivos e o tamanho do diff; a label do agente pode subir o
+risco, nunca derrubar. Caminho não reconhecido é alto.
 
 ## Pré-condições
 
@@ -15,14 +17,24 @@ Todas precisam valer, sempre:
 
 1. O SHA revisado é o SHA atual do PR.
 2. `Lint, tipos, cobertura, build e navegador` verde.
-3. `Política de PR` verde.
-4. `agent/review` verde, quando publicado; enquanto não existir, revisão manual registrada
-   no SHA revisado.
+3. `Política de PR` verde, com template e checklist binário completos.
+4. `agent/review` verde no SHA atual; `agent/editorial` verde quando o diff tocar conteúdo
+   ou páginas editoriais.
 5. Nenhuma conversa não resolvida.
 6. Sem conflito com a `main`.
 7. Branch atualizada, quando o ruleset exigir.
+8. Sem `hold` e com kill switch da fábrica desligado.
 
-Faltando qualquer uma, não mergeie.
+Faltando qualquer uma, não mergeie. Commit novo invalida checks e aprovações do SHA
+anterior.
+
+## Exigências por risco
+
+| Nível     | Exigências antes do auto-merge                                                                                                                                                                                             | Exigências depois do merge                                                      |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| **Baixo** | CI verde, 1 revisor independente sem achados BLOCKER/HIGH/MEDIUM, security scan sem achado aberto, checklist binário 100% SIM                                                                                              | CI da `main` verde; falha dispara revert PR prioritário                         |
+| **Médio** | Tudo do baixo + verificação empírica do fluxo real documentada + 2 revisores independentes com focos distintos + arena documentada se bug complexo/performance + plano de revert                                           | CI da `main` verde; reversão registrada e freio dinâmico por módulo             |
+| **Alto**  | Tudo do médio + consenso estrito com revisor de outra família de modelo + flag de build/expand-contract quando a mudança for comportamental (ou justificativa explícita para governança/CI) + invalidação total por commit | Smoke pós-merge no CI da `main`; falha abre revert PR e dispara circuit breaker |
 
 ## Cálculo de risco
 
@@ -32,12 +44,12 @@ alto.
 
 | Condição                                                                                                                                                                       | Risco |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- |
-| Apenas `docs/**`, `tests/**`, `*.md`                                                                                                                                           | baixo |
+| Apenas `docs/**`, `tests/**`, `*.md` (exceto arquivos de governança protegidos)                                                                                                | baixo |
 | `src/components/**`, `src/styles/**`, `src/lib/**`, sem SEO nem layout                                                                                                         | médio |
 | `src/content/**` ou `src/pages/**`; mínimo alto enquanto `agent/editorial` não for publicado                                                                                   | alto  |
 | `Seo.astro`, `BaseLayout.astro`, `src/layouts/**`, `src/components/layout/**`, `src/lib/seo*`, `src/lib/seo/**`, `astro.config.mjs`, `robots.txt`, `public/**`, redirect, slug | alto  |
-| `.github/**`, `wrangler.jsonc`, `scripts/**`                                                                                                                                   | alto  |
-| `AGENTS.md`, `opencode.jsonc`, `.opencode/**`, `.agents/**`                                                                                                                    | alto  |
+| `.github/**`, `wrangler.jsonc`, `scripts/**`, `factory/**`                                                                                                                     | alto  |
+| `AGENTS.md`, `CLAUDE.md`, `REVIEW.md`, `opencode.jsonc`, `.opencode/**`, `.agents/**`                                                                                          | alto  |
 | `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`                                                                                                                        | alto  |
 | Mais de 300 linhas ou 15 arquivos                                                                                                                                              | alto  |
 | Caminho não reconhecido                                                                                                                                                        | alto  |
@@ -51,19 +63,21 @@ mudança de URL publicada.
 
 ## Execução
 
-- **Alto**: publique no `#aprovacoes` com Aprovar, Segurar e Rejeitar. Só cargos
-  autorizados decidem. Registre no D1 e comente no PR. Sem aprovação, nada.
-- **Baixo e médio**: habilite auto-merge com squash. Se alguém aplicar `hold` ou usar
-  `/segurar`, cancele o auto-merge e aguarde.
+- **Baixo, médio e alto**: habilite auto-merge com squash quando todas as exigências do
+  nível estiverem comprovadas. A Entrega calcula o risco pelos arquivos, publica o gate
+  `agent/delivery` no SHA e usa auto-merge nativo quando disponível.
+- Se alguém aplicar `hold` ou usar `/segurar`, cancele o auto-merge e aguarde.
 - Após o merge: apague a branch, feche a issue, atualize o Projects e notifique o `#feed`.
 
-## Depois do merge
+## Rede pós-merge
 
-Commit novo não entra na `main` por push direto. Publicação em produção exige aprovação no
-ambiente `production`, separada do merge.
-
-No ambiente local, a limpeza de branches e worktrees já incorporados à `main` segue a
-skill `limpeza-pos-merge`.
+- CI da `main` vermelho gera um PR de revert exato pelo GitHub App, sem bypass do ruleset,
+  priorizado na fila de revisão/entrega. O revert também passa pelos checks e pelo
+  revisor; se o CI global estiver indisponível, o PR fica com `hold` e alerta.
+- Dois ou mais reverts em 24 horas no mesmo módulo elevam o módulo a risco alto
+  temporariamente até a causa virar regra em `REVIEW.md` e teste de regressão.
+- Publicação em produção continua sendo release autorizada (`site-*`/`fabrica-*`),
+  separada do merge.
 
 ## Limites
 

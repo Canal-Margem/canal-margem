@@ -24,10 +24,12 @@
 - [Plano da fábrica autônoma](05-plano-fabrica-autonoma.md): diagnóstico, agentes, orquestração, infraestrutura, fluxos, implantação e ativação. Em 2026-12-14 a execução da fábrica passou para o modo local até validação.
 - [ADR de arquitetura editorial](06-arquitetura-editorial.md): nós, arestas, funil, uniformidade, validação e backlog derivado.
 - [Runbooks operacionais](07-runbooks.md): deploy e rollback, kill switch, pausa/retomada, rotação de tokens, restauração de D1/R2 e resposta a incidente.
+- [Playbook operacional](08-playbook-operacional.md): fases de investigação/verificação/arena, revisão adversarial, auto-merge por risco, auto-revert e memória evolutiva.
 - [Manual de marca](brand/MARGEM_Manual_Marca_Conteudo_Site.md): identidade visual, linguagem e vídeos sociais.
 
 ## Referências operacionais
 
 - [AGENTS.md](../AGENTS.md): instruções permanentes, SEO, autonomia e autorização.
+- [REVIEW.md](../REVIEW.md): regras binárias de revisão, severidade e regressões históricas.
 - [CONTRIBUTING.md](../CONTRIBUTING.md): contribuição e Conventional Commits.
 - [Skill de revisão de páginas públicas](../.agents/skills/revisao-paginas-publicas/SKILL.md): checklist de páginas públicas.
