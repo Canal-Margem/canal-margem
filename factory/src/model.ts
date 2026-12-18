@@ -9,7 +9,7 @@ import type { Env } from './env';
  */
 
 export const MODELO_PADRAO = 'opencode-go/deepseek-v4.1-flash';
-export const MODELO_REVISOR_CRUZADO = 'opencode-go/kimi-k3';
+export const MODELO_REVISOR_CRUZADO = 'opencode-go/muse-ember-1.1';
 
 export interface ResultadoModelo {
   texto: string;
