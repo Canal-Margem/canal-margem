@@ -6,11 +6,16 @@ import {
   CONTROLE_TRIAGEM,
   lerControle,
 } from './controls';
+import { cancelarAutoMerge, invalidarAutoMerge, marcarHold } from './entrega';
 import type { Env } from './env';
+import { tokenGithub } from './github-auth';
 import { hexParaBytes, json } from './http';
 import { notificarJobEnfileirado } from './notify';
+import { log } from './observability';
 import { despacharTarefa } from './orchestrator';
 import { STATUS_PROJETO, sincronizarCardSeguro } from './projects';
+import { registrarMergeRevert, tratarWorkflowRun } from './revert';
+import { apiGithub } from './reviewer';
 
 const ACOES_DE_REVISAO = new Set(['opened', 'reopened', 'synchronize', 'ready_for_review']);
 const LABEL_IMPLEMENTAR = 'pronto-para-implementar';
@@ -26,7 +31,12 @@ const LABELS_DE_PIPELINE = new Set([
 interface PayloadGithub {
   action?: string;
   repository?: { full_name?: string };
-  pull_request?: { number?: number; merged?: boolean; head?: { sha?: string } };
+  pull_request?: {
+    node_id?: string;
+    number?: number;
+    merged?: boolean;
+    head?: { sha?: string; ref?: string };
+  };
   issue?: {
     number?: number;
     title?: string;
@@ -36,6 +46,19 @@ interface PayloadGithub {
     pull_request?: unknown;
   };
   label?: { name?: string };
+  check_run?: {
+    name?: string;
+    conclusion?: string | null;
+    head_sha?: string;
+    pull_requests?: Array<{ number?: number; head?: { sha?: string; ref?: string } }>;
+  };
+  review?: { state?: string };
+  workflow_run?: {
+    name?: string;
+    conclusion?: string | null;
+    head_branch?: string;
+    head_sha?: string;
+  };
 }
 
 /**
@@ -93,6 +116,9 @@ export async function tratarWebhookGithub(
 
   try {
     if (tipo === 'issues') return await tratarIssue(env, payload, ctx);
+    if (tipo === 'check_run') return await tratarCheckRun(env, payload);
+    if (tipo === 'pull_request_review') return await tratarRevisaoPr(env, payload);
+    if (tipo === 'workflow_run') return await tratarWorkflowRun(env, payload);
     if (tipo !== 'pull_request') return json({ ok: true, ignorado: tipo });
 
     const numero = payload.pull_request?.number;
@@ -115,7 +141,110 @@ export async function tratarWebhookGithub(
         },
         'pull_request.closed',
       );
+      if (payload.pull_request?.merged && payload.pull_request.head?.ref?.startsWith('revert/')) {
+        await registrarMergeRevert(
+          env,
+          payload.repository?.full_name ?? 'desconhecido',
+          numero,
+          payload.pull_request.head.ref,
+        );
+      }
       return json({ ok: true, projeto: status });
+    }
+
+    const branchDoPr = payload.pull_request?.head?.ref ?? '';
+    const shaDoPr = payload.pull_request?.head?.sha ?? '';
+
+    if (
+      (acao === 'labeled' || acao === 'unlabeled') &&
+      payload.label?.name === 'hold' &&
+      payload.pull_request?.node_id
+    ) {
+      const repoDoPr = payload.repository?.full_name ?? 'desconhecido';
+      const despacharEntrega = () =>
+        despacharTarefa(
+          env,
+          { repo: repoDoPr, pullRequest: numero, sha: shaDoPr, stage: 'deliver' },
+          { duravel: true },
+        );
+      const atual = await lerPrGithub(env, repoDoPr, numero);
+      if (!atual?.head?.sha) {
+        await despacharEntrega();
+        return json({ ok: true, hold: acao, reavaliacao: true });
+      }
+      if (shaDoPr && atual.head.sha !== shaDoPr) {
+        return json({ ok: true, ignorado: 'hold.head_mudou' });
+      }
+      const listaAtual = (atual.labels ?? []).flatMap((label) => (label.name ? [label.name] : []));
+      if (acao === 'labeled' && !listaAtual.includes('hold')) {
+        return json({ ok: true, ignorado: 'hold.label_ja_removida' });
+      }
+      if (acao === 'unlabeled' && listaAtual.includes('hold')) {
+        return json({ ok: true, ignorado: 'hold.label_ainda_presente' });
+      }
+      if (acao === 'labeled') {
+        const invalido = await invalidarAutoMerge(env, {
+          repo: repoDoPr,
+          nodeId: payload.pull_request.node_id,
+          sha: atual.head.sha,
+          motivo: 'hold adicionado',
+        });
+        if (!invalido.ok) {
+          log({ event: 'auto_merge.invalidacao_falhou', pr: numero, erro: invalido.erro });
+          await despacharEntrega();
+        }
+      } else {
+        await despacharEntrega();
+      }
+      return json({ ok: true, hold: acao });
+    }
+
+    if (
+      acao === 'synchronize' &&
+      payload.pull_request?.node_id &&
+      branchDoPr.startsWith('fabrica/')
+    ) {
+      const cancelamento = await cancelarAutoMerge(env, payload.pull_request.node_id, {
+        repo: payload.repository?.full_name ?? 'desconhecido',
+        pullRequest: numero,
+        sha: shaDoPr,
+      });
+      if (!cancelamento.ok) {
+        const hold = await marcarHold(env, payload.repository?.full_name ?? '', numero);
+        log({
+          event: 'auto_merge.cancelamento_falhou',
+          pr: numero,
+          erro: cancelamento.erro,
+          hold: hold.ok,
+        });
+        await despacharTarefa(
+          env,
+          {
+            repo: payload.repository?.full_name ?? 'desconhecido',
+            pullRequest: numero,
+            sha: shaDoPr,
+            stage: 'deliver',
+          },
+          { duravel: true },
+        );
+      }
+    }
+
+    if (
+      (acao === 'labeled' || acao === 'unlabeled') &&
+      /^risk:(?:low|medium|high)$/.test(payload.label?.name ?? '')
+    ) {
+      await despacharTarefa(
+        env,
+        {
+          repo: payload.repository?.full_name ?? 'desconhecido',
+          pullRequest: numero,
+          sha: shaDoPr,
+          stage: 'deliver',
+        },
+        { duravel: true },
+      );
+      return json({ ok: true, entrega: `label.${acao}`, pr: numero }, 202);
     }
 
     if (!ACOES_DE_REVISAO.has(acao)) return json({ ok: true, ignorado: `pull_request.${acao}` });
@@ -168,6 +297,80 @@ export async function tratarWebhookGithub(
     await env.DB.prepare('DELETE FROM events WHERE delivery = ?').bind(delivery).run();
     throw erro;
   }
+}
+
+/** Lê o estado atual do PR (head/labels); falha devolve `null` para reavaliar. */
+async function lerPrGithub(
+  env: Env,
+  repo: string,
+  numero: number,
+): Promise<{ head?: { sha?: string }; labels?: Array<{ name?: string }> } | null> {
+  const token = await tokenGithub(env);
+  if (!token) return null;
+  try {
+    return await apiGithub<{ head?: { sha?: string }; labels?: Array<{ name?: string }> }>(
+      token,
+      `/repos/${repo}/pulls/${numero}`,
+    );
+  } catch {
+    return null;
+  }
+}
+
+async function tratarCheckRun(env: Env, payload: PayloadGithub): Promise<Response> {
+  if (payload.action !== 'completed') {
+    return json({ ok: true, ignorado: `check_run.${payload.action ?? 'desconhecido'}` });
+  }
+  const check = payload.check_run;
+  const nome = check?.name ?? '';
+  if (!nome || nome.startsWith('agent/')) {
+    return json({ ok: true, ignorado: 'check_da_fabrica' });
+  }
+  const pr = check?.pull_requests?.[0];
+  const numero = pr?.number;
+  const sha = check?.head_sha ?? pr?.head?.sha;
+  if (!numero || !sha) return json({ ok: true, ignorado: 'check_run.sem_pr' });
+
+  await despacharTarefa(
+    env,
+    {
+      repo: payload.repository?.full_name ?? 'desconhecido',
+      pullRequest: numero,
+      sha,
+      stage: 'deliver',
+    },
+    { duravel: true },
+  );
+  return json({ ok: true, entrega: 'check_run', pr: numero }, 202);
+}
+
+async function tratarRevisaoPr(env: Env, payload: PayloadGithub): Promise<Response> {
+  const acao = payload.action ?? 'desconhecida';
+  if (acao !== 'submitted' && acao !== 'dismissed') {
+    return json({ ok: true, ignorado: `pull_request_review.${acao}` });
+  }
+  if (
+    acao === 'submitted' &&
+    payload.review?.state !== 'approved' &&
+    payload.review?.state !== 'changes_requested'
+  ) {
+    return json({ ok: true, ignorado: `review.${payload.review?.state ?? 'sem_estado'}` });
+  }
+  const numero = payload.pull_request?.number;
+  const sha = payload.pull_request?.head?.sha;
+  if (!numero || !sha) return json({ ok: true, ignorado: 'review.sem_pr' });
+
+  await despacharTarefa(
+    env,
+    {
+      repo: payload.repository?.full_name ?? 'desconhecido',
+      pullRequest: numero,
+      sha,
+      stage: 'deliver',
+    },
+    { duravel: true },
+  );
+  return json({ ok: true, entrega: 'review', pr: numero }, 202);
 }
 
 /**

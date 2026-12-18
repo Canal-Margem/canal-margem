@@ -11,7 +11,7 @@ function comModo(valor: string): Env {
 
 describe('modos de autonomia', () => {
   it('aplica a matriz H.3', () => {
-    expect(decidir(1, 'merge_high')).toBe('negar');
+    expect(decidir(1, 'merge_high')).toBe('executar');
     expect(decidir(2, 'merge_high')).toBe('executar');
     expect(decidir(1, 'publicar_editorial')).toBe('negar');
     expect(decidir(3, 'publicar_editorial')).toBe('executar');

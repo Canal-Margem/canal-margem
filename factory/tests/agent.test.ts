@@ -553,6 +553,61 @@ describe('Durable Object da tarefa', () => {
     expect(final.state).toBe('aguardando_retry');
   });
 
+  it('encadeia a entrega sem editorial e depois do editorial aprovado', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+        const texto = String(url);
+        if (texto.includes('/files'))
+          return new Response('[]', { headers: { 'content-type': 'application/json' } });
+        if (texto.endsWith('/pulls/1')) {
+          return new Response(
+            JSON.stringify({
+              title: 'T',
+              body: 'B',
+              user: { login: 'x' },
+              labels: [],
+              changed_files: 0,
+              additions: 0,
+              deletions: 0,
+              base: { sha: 'base1' },
+            }),
+            { headers: { 'content-type': 'application/json' } },
+          );
+        }
+        if (texto.includes('/check-runs')) {
+          return new Response(init?.method === 'POST' ? '{"id":1}' : '{"check_runs":[]}', {
+            headers: { 'content-type': 'application/json' },
+          });
+        }
+        return new Response('[]', { headers: { 'content-type': 'application/json' } });
+      }),
+    );
+    const executar = async (stage: string, editorial?: string) => {
+      const estado = estadoDoFalso();
+      const banco = bancoFalso({
+        controles: editorial ? new Map([['revisao_editorial', editorial]]) : undefined,
+      });
+      const agente = new JobAgent(
+        estado.state,
+        { DB: banco.banco, GITHUB_TOKEN: 'ghs_teste' } as unknown as Env,
+        {
+          executor: {
+            async executar() {
+              return { texto: 'STATUS: aprovado\nRESUMO: ok', tokens: 1, minutos: 0 };
+            },
+          },
+        },
+      );
+      await agente.fetch(pedidoTarefa({ ...tarefa, stage }));
+      return (await estado.storage.get('task')) as { stage: string; state: string };
+    };
+
+    expect((await executar('review', 'off')).stage).toBe('deliver');
+    const editorial = await executar('editorial');
+    expect(editorial).toMatchObject({ stage: 'deliver', state: 'aguardando_retry' });
+  });
+
   it('executa o Batedor na etapa scout', async () => {
     vi.stubGlobal(
       'fetch',
