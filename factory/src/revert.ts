@@ -168,10 +168,22 @@ export async function criarRevert(env: Env, repo: string, sha: string): Promise<
     return { acao: 'ignorado', motivo: 'PR de revert já existe', branch };
   }
 
-  const commit = await github<{ tree?: { sha?: string }; parents?: Array<{ sha?: string }> }>(
-    token,
-    `/repos/${repo}/git/commits/${sha}`,
-  );
+  const commit = await github<{
+    message?: string;
+    tree?: { sha?: string };
+    parents?: Array<{ sha?: string }>;
+  }>(token, `/repos/${repo}/git/commits/${sha}`);
+  if (/^revert\b/i.test(commit.dados?.message ?? '')) {
+    const motivo =
+      'commit já é um revert; aborta para não entrar em loop revert-do-revert e escalar alerta';
+    await auditar(env, {
+      actor: 'circuito',
+      action: 'revert.ignorado',
+      target: `${repo}@${sha}`,
+      detail: motivo,
+    });
+    return { acao: 'ignorado', motivo };
+  }
   const pai = commit.dados?.parents?.[0]?.sha;
   if (!commit.ok || !pai || (commit.dados?.parents?.length ?? 0) !== 1) {
     const motivo = 'commit não tem um único pai; revert automático exige squash merge simples';

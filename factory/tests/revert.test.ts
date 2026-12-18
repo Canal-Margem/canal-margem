@@ -84,6 +84,30 @@ describe('auto-revert pós-merge', () => {
     expect(resultado.motivo).toContain('main avançou');
   });
 
+  it('não entra em loop revert-do-revert quando o commit já é revert', async () => {
+    const env = { GITHUB_TOKEN: 'ghp_x', DB: bancoFalso().banco } as unknown as Env;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request) => {
+        const texto = String(url);
+        if (texto.endsWith('/git/ref/heads/main')) return json({ object: { sha: SHA } });
+        if (texto.includes('/git/ref/heads/revert/')) return json({}, 404);
+        if (texto.endsWith(`/git/commits/${SHA}`)) {
+          return json({
+            message: `revert: desfaz abc\n\nEste reverte "feat: algo".`,
+            tree: { sha: 'tree' },
+            parents: [{ sha: 'pai' }],
+          });
+        }
+        return json({}, 404);
+      }),
+    );
+
+    const resultado = await criarRevert(env, 'Canal-Margem/canal-margem', SHA);
+    expect(resultado.acao).toBe('ignorado');
+    expect(resultado.motivo).toContain('loop');
+  });
+
   it('ignora workflow_run que não é falha na main', async () => {
     const env = { GITHUB_TOKEN: 'ghp_x', DB: bancoFalso().banco } as unknown as Env;
     const resposta = await tratarWorkflowRun(env, {
