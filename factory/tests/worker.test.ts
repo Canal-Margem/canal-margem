@@ -1001,6 +1001,7 @@ describe('webhook do GitHub', () => {
     evento: string,
     delivery: string,
     corpo: unknown,
+    contexto?: ExecutionContext,
   ): Promise<Response> {
     const texto = JSON.stringify(corpo);
     return worker.fetch(
@@ -1014,6 +1015,7 @@ describe('webhook do GitHub', () => {
         },
       }),
       ambiente(banco, { GITHUB_WEBHOOK_SECRET: segredo, ...extras }),
+      contexto,
     );
   }
 
@@ -1100,6 +1102,61 @@ describe('webhook do GitHub', () => {
     expect(jobs.chamadas).toHaveLength(2);
     expect(jobs.chamadas.every((nome) => nome.includes('#118@sha118'))).toBe(true);
 
+    const tarefa = (await estado.storage.get('task')) as { stage?: string; state?: string };
+    expect(tarefa.stage).toBe('review');
+    expect(tarefa.state).toBe('recebida');
+    expect(await estado.storage.get('deliver_pendente')).toBe(true);
+  });
+
+  it('preserva review com opened + labeled concorrentes via waitUntil', async () => {
+    const { banco } = bancoFalso({
+      controles: new Map([['revisao_automatica', 'on']]),
+    });
+    const estado = estadoDoFalso();
+    const agente = new JobAgent(estado.state, { DB: banco } as unknown as Env);
+    const jobs = namespaceFalso(agente);
+    const extras = { JOBS: jobs.namespace };
+    const promessas: Promise<unknown>[] = [];
+    const contexto = {
+      waitUntil: (promessa: Promise<unknown>) => {
+        promessas.push(promessa);
+      },
+    } as unknown as ExecutionContext;
+
+    const respostas = await Promise.all([
+      enviar(
+        banco,
+        extras,
+        'pull_request',
+        'opened-concorrente',
+        {
+          action: 'opened',
+          repository: { full_name: 'Canal-Margem/canal-margem' },
+          pull_request: { number: 120, head: { sha: 'sha120' } },
+        },
+        contexto,
+      ),
+      enviar(
+        banco,
+        extras,
+        'pull_request',
+        'labeled-concorrente',
+        {
+          action: 'labeled',
+          label: { name: 'risk:high' },
+          repository: { full_name: 'Canal-Margem/canal-margem' },
+          pull_request: {
+            node_id: 'PR_node_120',
+            number: 120,
+            head: { sha: 'sha120', ref: 'fix/teste' },
+          },
+        },
+        contexto,
+      ),
+    ]);
+    await Promise.all(promessas);
+
+    expect(respostas.every((resposta) => resposta.status === 202)).toBe(true);
     const tarefa = (await estado.storage.get('task')) as { stage?: string; state?: string };
     expect(tarefa.stage).toBe('review');
     expect(tarefa.state).toBe('recebida');

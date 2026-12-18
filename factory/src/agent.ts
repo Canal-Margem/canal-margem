@@ -104,6 +104,8 @@ interface ProximaEtapa {
 
 const CHAVE_TAREFA = 'task';
 const CHAVE_LOCK = 'lock';
+const CHAVE_DELIVER_PENDENTE = 'deliver_pendente';
+const CHAVE_REVIEW_PENDENTE = 'review_pendente';
 const MAX_TENTATIVAS = 3;
 const DURACAO_LOCK_MS = 60_000;
 const BACKOFF_MS = [5_000, 30_000, 120_000];
@@ -112,20 +114,18 @@ const MAX_ESPERAS_CI = 12;
 const CI_ESPERA_MS = 5 * 60_000;
 const CORRECAO_ESPERA_MS = 2_000;
 
-const ESTADOS_PENDENTES = new Set<EstadoTarefa>([
+const ESTADOS_AUTOMATICOS = new Set<EstadoTarefa>([
   'recebida',
   'em_execucao',
   'aguardando_retry',
   'aguardando_ci',
-  'aguardando_humano',
-  'pausada',
 ]);
-const ESTAGIOS_COM_CONTINUACAO = new Set(['review', 'editorial', 'qa', 'implement']);
+const ESTAGIOS_COM_DELIVER_PENDENTE = new Set(['review', 'editorial', 'qa', 'implement']);
 
-function devePreservarEtapaPendente(tarefa: Tarefa, proximoEstagio: string): boolean {
-  if (tarefa.stage === proximoEstagio) return false;
-  if (!ESTADOS_PENDENTES.has(tarefa.state)) return false;
-  return ESTAGIOS_COM_CONTINUACAO.has(tarefa.stage);
+function deveAdiarDeliver(tarefa: Tarefa, proximoEstagio: string): boolean {
+  if (proximoEstagio !== 'deliver' || tarefa.stage === 'deliver') return false;
+  if (!ESTADOS_AUTOMATICOS.has(tarefa.state)) return false;
+  return ESTAGIOS_COM_DELIVER_PENDENTE.has(tarefa.stage);
 }
 
 function ehObjeto(valor: unknown): valor is Record<string, unknown> {
@@ -253,8 +253,43 @@ export class JobAgent implements DurableObject {
   private async enfileirar(valor: unknown): Promise<RespostaTarefa> {
     const entrada = lerEntradaTarefa(valor);
     const existente = await this.lerTarefa();
-    if (existente && devePreservarEtapaPendente(existente, entrada.stage)) {
-      return { ok: true, state: existente.state, idempotente: true, motivo: 'etapa_pendente' };
+    if (existente?.state === 'pausada') {
+      return { ok: false, pausado: true, state: 'pausada', motivo: 'tarefa_pausada' };
+    }
+
+    if (existente && entrada.stage === existente.stage && existente.state === 'em_execucao') {
+      return { ok: true, state: existente.state, idempotente: true, motivo: 'em_execucao' };
+    }
+
+    if (existente && existente.state === 'em_execucao' && entrada.stage !== 'deliver') {
+      if (entrada.stage === 'review' && existente.stage === 'deliver') {
+        await this.state.storage.put(CHAVE_REVIEW_PENDENTE, true);
+        return {
+          ok: true,
+          state: existente.state,
+          idempotente: true,
+          motivo: 'review_agendado',
+        };
+      }
+      return {
+        ok: false,
+        bloqueado: true,
+        state: existente.state,
+        motivo: 'em_execucao',
+      };
+    }
+
+    if (existente && deveAdiarDeliver(existente, entrada.stage)) {
+      await this.state.storage.put(CHAVE_DELIVER_PENDENTE, true);
+      if (existente.state !== 'em_execucao' && (await this.state.storage.getAlarm()) === null) {
+        await this.state.storage.setAlarm(Date.now() + 500);
+      }
+      return {
+        ok: true,
+        state: existente.state,
+        idempotente: true,
+        motivo: 'deliver_agendado',
+      };
     }
 
     const tarefa = await this.preparar(valor);
@@ -269,6 +304,9 @@ export class JobAgent implements DurableObject {
     const entrada = lerEntradaTarefa(valor);
     const agora = new Date().toISOString();
     const existente = await this.lerTarefa();
+    if (entrada.stage === 'deliver') {
+      await this.state.storage.delete(CHAVE_DELIVER_PENDENTE);
+    }
     const tarefa: Tarefa = existente ?? {
       id: entrada.id,
       repo: entrada.repo,
@@ -608,12 +646,20 @@ export class JobAgent implements DurableObject {
       });
       await this.avisarDiscord(tarefa, artefato?.key ?? rotulo);
 
-      await this.state.storage.put<Etapa>(chaveEtapa, {
-        status: 'done',
-        attempt: tarefa.attempt,
-        finishedAt: new Date().toISOString(),
-        artifactKey: artefato?.key ?? null,
-      });
+      const reviewPendente =
+        (await this.state.storage.get<boolean>(CHAVE_REVIEW_PENDENTE)) === true;
+      const deliverPendente =
+        (await this.state.storage.get<boolean>(CHAVE_DELIVER_PENDENTE)) === true;
+      if (tarefa.stage === 'deliver' && reviewPendente) {
+        await this.state.storage.delete(chaveEtapa);
+      } else {
+        await this.state.storage.put<Etapa>(chaveEtapa, {
+          status: 'done',
+          attempt: tarefa.attempt,
+          finishedAt: new Date().toISOString(),
+          artifactKey: artefato?.key ?? null,
+        });
+      }
       await this.state.storage.delete(CHAVE_LOCK);
       await this.state.storage.deleteAlarm();
 
@@ -630,6 +676,26 @@ export class JobAgent implements DurableObject {
         stage: tarefa.stage,
         artifact: artefato?.key ?? null,
       });
+
+      if (reviewPendente) {
+        proximaEtapa = {
+          tipo: 'executar',
+          stage: 'review',
+          esperaMs: CORRECAO_ESPERA_MS,
+        };
+        await this.state.storage.delete(CHAVE_REVIEW_PENDENTE);
+      } else if (deliverPendente) {
+        if (proximaEtapa?.tipo === 'escalar' || !proximaEtapa) {
+          proximaEtapa = {
+            tipo: 'executar',
+            stage: 'deliver',
+            esperaMs: CORRECAO_ESPERA_MS,
+          };
+        }
+        if (proximaEtapa.stage === 'deliver') {
+          await this.state.storage.delete(CHAVE_DELIVER_PENDENTE);
+        }
+      }
 
       if (proximaEtapa?.tipo === 'escalar') {
         tarefa.state = 'aguardando_humano';
@@ -676,6 +742,7 @@ export class JobAgent implements DurableObject {
           tarefa.nextAlarmAt = null;
           await this.state.storage.deleteAlarm();
           await this.avisarAprovacao(tarefa);
+          await this.drenarPendencia(tarefa);
         } else {
           tarefa.state = 'aguardando_ci';
           tarefa.nextAlarmAt = new Date(Date.now() + CI_ESPERA_MS).toISOString();
@@ -692,6 +759,7 @@ export class JobAgent implements DurableObject {
       }
 
       const mensagem = erro instanceof Error ? erro.message : String(erro);
+      const estagioQueFalhou = tarefa.stage;
       tarefa.attempt += 1;
       tarefa.lastError = mensagem;
       tarefa.updatedAt = new Date().toISOString();
@@ -713,6 +781,7 @@ export class JobAgent implements DurableObject {
         await this.state.storage.setAlarm(Date.now() + espera);
       }
 
+      await this.drenarPendencia(tarefa);
       await this.salvar(tarefa);
       await this.env.DB.prepare(
         "UPDATE runs SET state = 'failed', finished_at = ?, error = ? WHERE id = ?",
@@ -729,7 +798,7 @@ export class JobAgent implements DurableObject {
         event: 'stage.falhou',
         level: 'warn',
         task: tarefa.id,
-        stage: tarefa.stage,
+        stage: estagioQueFalhou,
         attempt: tarefa.attempt,
         erro: mensagem,
       });
@@ -824,6 +893,27 @@ export class JobAgent implements DurableObject {
 
   private async salvar(tarefa: Tarefa): Promise<void> {
     await this.state.storage.put(CHAVE_TAREFA, tarefa);
+  }
+
+  /** Retoma uma etapa pendente quando o estágio atual termina sem agendar continuação. */
+  private async drenarPendencia(tarefa: Tarefa): Promise<void> {
+    if (tarefa.state !== 'aguardando_humano' && tarefa.state !== 'bloqueada') return;
+    const reviewPendente = (await this.state.storage.get<boolean>(CHAVE_REVIEW_PENDENTE)) === true;
+    const deliverPendente =
+      (await this.state.storage.get<boolean>(CHAVE_DELIVER_PENDENTE)) === true;
+    if (!reviewPendente && !deliverPendente) return;
+
+    if (reviewPendente) {
+      await this.state.storage.delete(CHAVE_REVIEW_PENDENTE);
+      tarefa.stage = 'review';
+    } else {
+      await this.state.storage.delete(CHAVE_DELIVER_PENDENTE);
+      tarefa.stage = 'deliver';
+    }
+    tarefa.state = 'aguardando_retry';
+    tarefa.attempt = 0;
+    tarefa.nextAlarmAt = new Date(Date.now() + CORRECAO_ESPERA_MS).toISOString();
+    await this.state.storage.setAlarm(Date.now() + CORRECAO_ESPERA_MS);
   }
 
   private async pausar(): Promise<void> {
