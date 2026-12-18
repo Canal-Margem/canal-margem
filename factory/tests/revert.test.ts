@@ -182,7 +182,10 @@ describe('auto-revert pós-merge', () => {
 
   it('conta revert por módulo somente no merge do PR de revert', async () => {
     const banco = bancoFalso({
-      primeiro: { detail: JSON.stringify({ modulos: ['factory/src'] }) },
+      primeiro: {
+        action: 'revert.criado',
+        detail: JSON.stringify({ modulos: ['factory/src'] }),
+      },
     });
     const env = { DB: banco.banco } as unknown as Env;
     const resultado = await registrarMergeRevert(

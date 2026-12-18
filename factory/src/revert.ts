@@ -18,6 +18,7 @@ export interface PayloadWorkflowRun {
   repository?: { full_name?: string };
   workflow_run?: {
     name?: string;
+    event?: string;
     conclusion?: string | null;
     head_branch?: string;
     head_sha?: string;
@@ -144,22 +145,23 @@ export async function registrarMergeRevert(
 ): Promise<{ registrado: boolean; modulos: string[] }> {
   if (!branch.startsWith('revert/')) return { registrado: false, modulos: [] };
   const linha = await env.DB.prepare(
-    `SELECT detail FROM audit
-     WHERE action = 'revert.criado' AND target = ?
+    `SELECT action, detail FROM audit
+     WHERE target = ? AND action IN ('revert.mergeado', 'revert.criado')
      ORDER BY id DESC LIMIT 1`,
   )
     .bind(`${repo}#${pullRequest}`)
-    .first<{ detail?: string }>();
+    .first<{ action?: string; detail?: string }>();
+  if (linha?.action !== 'revert.criado') return { registrado: false, modulos: [] };
   let modulos: string[] = [];
   try {
-    const detalhe = JSON.parse(linha?.detail ?? '{}') as { modulos?: unknown };
+    const detalhe = JSON.parse(linha.detail ?? '{}') as { modulos?: unknown };
     if (Array.isArray(detalhe.modulos)) {
       modulos = detalhe.modulos.filter((item): item is string => typeof item === 'string');
     }
   } catch {
     modulos = [];
   }
-  if (modulos.length === 0) modulos = ['(raiz)'];
+  if (modulos.length === 0) return { registrado: false, modulos: [] };
   const agora = new Date();
   for (const modulo of modulos) {
     const anteriores = await contarReverts24h(env, repo, modulo, agora);
@@ -183,6 +185,12 @@ export async function registrarMergeRevert(
       log({ event: 'circuito.risco_alto', repo, modulo, reverts: anteriores + 1 });
     }
   }
+  await auditar(env, {
+    actor: 'circuito',
+    action: 'revert.mergeado',
+    target: `${repo}#${pullRequest}`,
+    detail: `branch=${branch};modulos=${modulos.join(',')}`,
+  });
   log({ event: 'revert.mergeado', repo, pr: pullRequest, modulos });
   return { registrado: true, modulos };
 }
@@ -195,7 +203,8 @@ export async function tratarWorkflowRun(env: Env, payload: PayloadWorkflowRun): 
     run?.conclusion !== 'failure' ||
     run?.head_branch !== 'main' ||
     !run?.head_sha ||
-    !repo
+    !repo ||
+    (run?.event && run.event !== 'push')
   ) {
     return json({ ok: true, ignorado: 'workflow_run.fora_da_main' });
   }
@@ -239,6 +248,7 @@ export async function criarRevert(env: Env, repo: string, sha: string): Promise<
     tree?: { sha?: string };
     parents?: Array<{ sha?: string }>;
   }>(token, `/repos/${repo}/git/commits/${sha}`);
+  if (!commit.ok) throw new Error(`ler commit do revert: ${commit.status}`);
   if (/^revert\b/i.test(commit.dados?.message ?? '')) {
     const motivo =
       'commit já é um revert; aborta para não entrar em loop revert-do-revert e escalar alerta';
@@ -273,6 +283,7 @@ export async function criarRevert(env: Env, repo: string, sha: string): Promise<
     token,
     `/repos/${repo}/commits/${sha}`,
   );
+  if (!arquivos.ok) throw new Error(`ler arquivos do commit: ${arquivos.status}`);
   const modulos = [
     ...new Set(
       (arquivos.dados?.files ?? [])
@@ -316,9 +327,13 @@ export async function criarRevert(env: Env, repo: string, sha: string): Promise<
     body: { labels: ['risk:high'] },
   });
   if (!label.ok) {
+    await github(token, `/repos/${repo}/pulls/${numero}`, {
+      method: 'PATCH',
+      body: { state: 'closed' },
+    }).catch(() => undefined);
     await alertar(
       env,
-      `PR de revert #${numero} em \`${repo}\` foi criado sem label risk:high (status ${label.status}); revisar manualmente.`,
+      `PR de revert #${numero} em \`${repo}\` foi fechado porque o label risk:high falhou (status ${label.status}).`,
     );
     throw new Error(`aplicar label risk:high no revert: ${label.status}`);
   }
