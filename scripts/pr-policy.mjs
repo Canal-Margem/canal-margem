@@ -1,7 +1,7 @@
 /**
- * Valida a política de pull request: título em Conventional Commits, corpo com as seções
- * do template, ausência de atribuição de agente, tamanho dentro do limite e risco mínimo
- * por caminho.
+ * Valida a política de pull request: título em Conventional Commits, template
+ * obrigatório do playbook, checklist binário todo SIM, ausência de atribuição de
+ * agente, tamanho dentro do limite e risco mínimo por caminho.
  *
  * Roda na CI a partir do payload do evento e da lista de arquivos alterados, sem rede e
  * sem permissão de escrita.
@@ -25,8 +25,16 @@ const TIPOS = [
 
 const TITULO = new RegExp(`^(${TIPOS.join('|')})(\\([a-z0-9-]+\\))?!?: \\S.{2,}$`);
 const ATRIBUICAO = /(co-authored-by:|generated with \[?(claude|chatgpt|codex|opencode)|🤖)/i;
-const SECOES = ['## Resumo', '## Validação', '## Riscos'];
+const SECOES = [
+  '## Resumo Executivo',
+  '## Decisão Técnica',
+  '## Evidências Empíricas',
+  '## Plano de Rollback',
+  '## Checklist Binário',
+];
 const RISCOS = new Set(['risk:low', 'risk:medium', 'risk:high']);
+const BOTS_DEPENDENCIA = new Set(['dependabot[bot]', 'renovate[bot]']);
+const CHECKLIST_MINIMO = 8;
 
 const LIMITE_ARQUIVOS = 60;
 const LIMITE_LINHAS = 2000;
@@ -82,7 +90,8 @@ async function carregarLinhas() {
     for (const linha of conteudo.split('\n')) {
       const [adicoes, remocoes, arquivo] = linha.split('\t');
       if (!arquivo) continue;
-      const total = (Number.parseInt(adicoes ?? '') || 0) + (Number.parseInt(remocoes ?? '') || 0);
+      const total =
+        (Number.parseInt(adicoes ?? '', 10) || 0) + (Number.parseInt(remocoes ?? '', 10) || 0);
       if (ARQUIVOS_GERADOS.some((padrao) => padrao.test(arquivo))) ignoradas += total;
       else linhas += total;
     }
@@ -90,6 +99,22 @@ async function carregarLinhas() {
   } catch {
     return null;
   }
+}
+
+/** Lê os itens do checklist binário obrigatório. */
+export function lerChecklist(corpo) {
+  const linhas = corpo.split('\n');
+  const inicio = linhas.findIndex((linha) => /^##\s+Checklist Binário/i.test(linha.trim()));
+  if (inicio < 0) return [];
+  const itens = [];
+  for (const linha of linhas.slice(inicio + 1)) {
+    if (/^##\s+/.test(linha.trim())) break;
+    const encontrado = linha.match(/^\s*-\s*\[( |x|X)\]\s*(.*)$/);
+    if (encontrado) {
+      itens.push({ marcado: encontrado[1].toLowerCase() === 'x', texto: encontrado[2].trim() });
+    }
+  }
+  return itens;
 }
 
 const evento = await carregarEvento();
@@ -103,7 +128,7 @@ if (!pr) {
 const titulo = pr.title ?? '';
 const corpo = pr.body ?? '';
 const autor = pr.user?.login ?? '';
-const bot = autor.endsWith('[bot]');
+const botDependencia = BOTS_DEPENDENCIA.has(autor);
 
 if (!TITULO.test(titulo)) {
   erro(
@@ -129,8 +154,8 @@ if (!arquivos) {
   console.log('Sem lista de arquivos; risco por caminho não validado.');
 }
 
-if (bot) {
-  console.log(`Autor ${autor} é bot; seções e tamanho não são exigidos.`);
+if (botDependencia) {
+  console.log(`Autor ${autor} é bot de dependências; template e tamanho não são exigidos.`);
 } else {
   const minusculo = corpo.toLowerCase();
   for (const secao of SECOES) {
@@ -143,7 +168,23 @@ if (bot) {
     erro('Corpo do PR curto demais; explique o que muda, como validou e o risco.');
   }
 
-  const arquivos = pr.changed_files ?? 0;
+  const checklist = lerChecklist(corpo);
+  if (checklist.length < CHECKLIST_MINIMO) {
+    erro(
+      `Checklist binário com ${checklist.length} item(ns); o template exige pelo menos ${CHECKLIST_MINIMO}.`,
+    );
+  } else {
+    const abertos = checklist.filter((item) => !item.marcado);
+    if (abertos.length > 0) {
+      erro(`Checklist binário tem ${abertos.length} item(ns) não marcado(s) como SIM.`);
+    }
+    const semSim = checklist.filter((item) => !/^\*\*SIM:\*\*/i.test(item.texto));
+    if (semSim.length > 0) {
+      erro('Cada item do checklist binário precisa começar com "**SIM:**".');
+    }
+  }
+
+  const arquivosAlterados = pr.changed_files ?? 0;
   const linhas = estatisticas?.linhas ?? (pr.additions ?? 0) + (pr.deletions ?? 0);
   if (estatisticas && estatisticas.ignoradas > 0) {
     console.log(
@@ -151,16 +192,16 @@ if (bot) {
     );
   }
 
-  if (arquivos > LIMITE_ARQUIVOS) {
-    erro(`${arquivos} arquivos alterados; o limite é ${LIMITE_ARQUIVOS}. Divida o PR.`);
+  if (arquivosAlterados > LIMITE_ARQUIVOS) {
+    erro(`${arquivosAlterados} arquivos alterados; o limite é ${LIMITE_ARQUIVOS}. Divida o PR.`);
   }
   if (linhas > LIMITE_LINHAS) {
     erro(`${linhas} linhas alteradas; o limite é ${LIMITE_LINHAS}. Divida o PR.`);
   }
-  if (arquivos > RISCO_ALTO_ARQUIVOS || linhas > RISCO_ALTO_LINHAS) {
+  if (arquivosAlterados > RISCO_ALTO_ARQUIVOS || linhas > RISCO_ALTO_LINHAS) {
     if (!riscos.includes('risk:high')) {
       erro(
-        `Diff grande (${arquivos} arquivos, ${linhas} linhas): exige a label risk:high e aprovação humana.`,
+        `Diff grande (${arquivosAlterados} arquivos, ${linhas} linhas): exige a label risk:high.`,
       );
     }
   }

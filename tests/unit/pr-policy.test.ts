@@ -25,11 +25,42 @@ type Payload = {
   };
 };
 
+const ITENS = [
+  'Ataquei a premissa inicial e confirmei no código real que esta mudança resolve a causa raiz e não apenas o sintoma?',
+  'Consultei o histórico Git (`why`) para garantir que não estou reintroduzindo um bug antigo?',
+  'Criei ou executei uma verificação empírica do fluxo real (além de unit tests mockados) e ela passou?',
+  'Build, Typecheck, Linter e Security Scan rodaram sem nenhum erro ou warning novo?',
+  'Todas as regras específicas listadas no `REVIEW.md` deste repositório foram conferidas item a item?',
+  'Um subagente revisor independente (com contexto limpo e em no máximo 3 rodadas) aprovou o diff sem achados BLOCKER/HIGH/MEDIUM abertos?',
+  'Se classificado como risco alto, a mudança é retrocompatível no estado/banco e está isolada por Feature Flag ou Smoke Test pós-merge?',
+  'Este PR é atômico e pode ser revertido em 1 minuto sem corromper dados?',
+];
+
+function checklist(marcado = true) {
+  return ITENS.map((item) => `- [${marcado ? 'x' : ' '}] **SIM:** ${item}`).join('\n');
+}
+
+function corpoPadrao() {
+  return [
+    '## Resumo Executivo (Para Auditoria Rápida do Fundador)',
+    '- **Objetivo:** ajusta a política de PR.',
+    '- **Classificação Automática de Risco:** risk:low.',
+    '## Decisão Técnica (`arena`)',
+    '- **Abordagem Escolhida:** atualizar o script.',
+    '## Evidências Empíricas de Verificação',
+    '- **Verification Skill / Comando Executado:** `pnpm test:unit`',
+    '## Plano de Rollback Imediato',
+    '- **Comando/Procedimento de Revert:** `git revert <commit>`.',
+    '## Checklist Binário Obrigatório (Todos devem ser [x] SIM para liberar Auto-Merge)',
+    checklist(),
+  ].join('\n\n');
+}
+
 function evento(ajustes: Partial<Payload['pull_request']> = {}): Payload {
   return {
     pull_request: {
       title: 'chore(ci): valida política de PR',
-      body: '## Resumo\n\nAjusta a política.\n\n## Validação\n\n- [x] pnpm test:unit\n\n## Riscos\n\nBaixo.',
+      body: corpoPadrao(),
       user: { login: 'Acauhi99' },
       labels: [{ name: 'risk:low' }],
       changed_files: 1,
@@ -71,6 +102,39 @@ describe('política de PR', () => {
 
     expect(status).toBe(1);
     expect(saida).toContain('precisa de exatamente uma label de risco');
+  });
+
+  it('exige as seções do template do playbook', () => {
+    const { status, saida } = executar(evento({ body: '## Resumo\n\nCorpo curto.' }));
+
+    expect(status).toBe(1);
+    expect(saida).toContain('Resumo Executivo');
+    expect(saida).toContain('Checklist Binário');
+  });
+
+  it('recusa checklist binário com item não marcado', () => {
+    const corpo = corpoPadrao().replace('- [x] **SIM:**', '- [ ] **SIM:**');
+    const { status, saida } = executar(evento({ body: corpo }));
+
+    expect(status).toBe(1);
+    expect(saida).toContain('não marcado');
+  });
+
+  it('recusa checklist sem itens SIM', () => {
+    const corpo = corpoPadrao().replace('**SIM:**', '**TALVEZ:**');
+    const { status, saida } = executar(evento({ body: corpo }));
+
+    expect(status).toBe(1);
+    expect(saida).toContain('**SIM:**');
+  });
+
+  it('exige template também do bot da fábrica', () => {
+    const { status, saida } = executar(
+      evento({ user: { login: 'canal-margem-fabrica[bot]' }, body: 'Abre o PR.' }),
+    );
+
+    expect(status).toBe(1);
+    expect(saida).toContain('Resumo Executivo');
   });
 
   it('aceita PR do Dependabot rotulado como risk:high', () => {
