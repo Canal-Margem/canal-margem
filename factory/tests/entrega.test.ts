@@ -33,6 +33,7 @@ interface OpcoesMock {
   gateExistente?: boolean;
   gateConclusao?: 'success' | 'failure';
   gateSurge?: boolean;
+  arquivos?: string[];
   revisoes?: Array<{
     state?: string;
     commit_id?: string;
@@ -89,6 +90,9 @@ function mockFetch(
       }
       if (texto.endsWith('/pulls/7/merge')) return json({ merged: true, message: 'ok' });
       if (texto.includes('/pulls/7/reviews')) return json(opcoes.revisoes ?? []);
+      if (texto.includes('/pulls/7/files')) {
+        return json((opcoes.arquivos ?? ['docs/guia.md']).map((filename) => ({ filename })));
+      }
       if (texto.includes('/pulls/7')) {
         leiturasDoPr += 1;
         if (opcoes.falhaNaLeitura === leiturasDoPr) throw new TypeError('fetch failed');
@@ -184,33 +188,46 @@ describe('gestor de entrega', () => {
     expect(indiceGate).toBeLessThan(indiceEnable);
   });
 
-  it('habilita risk:high no modo 1 com review humana aprovada sem changes requested', async () => {
-    const bloqueado = mockFetch(prAberto(['risk:high']), CHECKS_OK.slice(0, 2), {
+  it('habilita risk:high sem gate humano com checks verdes', async () => {
+    const chamadas = mockFetch(prAberto(['risk:high']), CHECKS_OK, {
       revisoes: [
         reviewHumana('APPROVED', 'OWNER'),
         reviewHumana('CHANGES_REQUESTED', 'MEMBER', 'revisor'),
       ],
     });
-    expect((await chamar()).decisao).toBe('aguardar_humano');
-    expect(mutationGraphql(bloqueado, 'enablePullRequestAutoMerge')).toBe(false);
-
-    const chamadas = mockFetch(prAberto(['risk:high']), CHECKS_OK.slice(0, 2), {
-      revisoes: [reviewHumana('APPROVED', 'OWNER'), reviewHumana('COMMENTED', 'OWNER')],
-    });
-    expect((await chamar()).decisao).toBe('auto_merge_habilitado');
-    expect(mutationGraphql(chamadas, 'enablePullRequestAutoMerge')).toBe(true);
-  });
-
-  it('não mergeia risk:high e comenta o motivo', async () => {
-    const chamadas = mockFetch(prAberto(['risk:high']), CHECKS_OK);
 
     const resultado = await chamar();
 
-    expect(resultado.decisao).toBe('aguardar_humano');
-    expect(mutationGraphql(chamadas, 'enablePullRequestAutoMerge')).toBe(false);
-    expect(
-      chamadas.some((chamada) => chamada.metodo === 'POST' && chamada.url.includes('/comments')),
-    ).toBe(true);
+    expect(resultado.decisao).toBe('auto_merge_habilitado');
+    expect(mutationGraphql(chamadas, 'enablePullRequestAutoMerge')).toBe(true);
+  });
+
+  it('classifica risco pelos caminhos do PR e não só pela label', async () => {
+    const chamadas = mockFetch(prAberto(['risk:low']), CHECKS_OK, {
+      arquivos: ['factory/src/entrega.ts'],
+    });
+
+    const resultado = await chamar();
+
+    expect(resultado.risco).toBe('risk:high');
+    expect(resultado.decisao).toBe('auto_merge_habilitado');
+    expect(mutationGraphql(chamadas, 'enablePullRequestAutoMerge')).toBe(true);
+  });
+
+  it('eleva módulo com 2+ reverts em 24h para risco alto', async () => {
+    const envFreio = {
+      GITHUB_TOKEN: 'ghp_x',
+      DB: bancoFalso({
+        controles: new Map([['auto_merge_nativo', 'on']]),
+        primeiro: { total: 2 },
+      }).banco,
+    } as unknown as Env;
+    mockFetch(prAberto(['risk:low']), CHECKS_OK);
+
+    const resultado = await chamar(envFreio);
+
+    expect(resultado.risco).toBe('risk:high');
+    expect(resultado.decisao).toBe('auto_merge_habilitado');
   });
 
   it('escala quando um check falha', async () => {
@@ -361,7 +378,7 @@ describe('gestor de entrega', () => {
     expect(JSON.parse(gate?.corpo ?? '{}')).toMatchObject({ conclusion: 'failure' });
   });
 
-  it('preserva gate success de entrega concorrente quando vê check pendente', async () => {
+  it('invalida gate success quando um check volta a ficar pendente', async () => {
     const chamadas = mockFetch(
       prAberto(['risk:low']),
       [{ name: 'CI', status: 'in_progress', conclusion: null }],
@@ -371,14 +388,13 @@ describe('gestor de entrega', () => {
     const resultado = await chamar();
 
     expect(resultado.decisao).toBe('aguardar_ci');
-    expect(mutationGraphql(chamadas, 'disablePullRequestAutoMerge')).toBe(false);
-    expect(
-      chamadas.some(
-        (chamada) =>
-          chamada.metodo === 'PATCH' ||
-          (chamada.url.endsWith('/check-runs') && chamada.metodo === 'POST'),
-      ),
-    ).toBe(false);
+    expect(mutationGraphql(chamadas, 'disablePullRequestAutoMerge')).toBe(true);
+    const gate = chamadas.find(
+      (chamada) =>
+        (chamada.metodo === 'POST' || chamada.metodo === 'PATCH') &&
+        chamada.url.includes('/check-runs'),
+    );
+    expect(JSON.parse(gate?.corpo ?? '{}')).toMatchObject({ conclusion: 'failure' });
   });
 
   it('reagenda em falha de rede do fetch e em 429', async () => {
@@ -419,6 +435,7 @@ describe('gestor de entrega', () => {
       vi.fn(async (url: string | URL | Request) => {
         const texto = String(url);
         if (texto.includes('/check-runs')) return json({ erro: 'falhou' }, 500);
+        if (texto.includes('/pulls/7/files')) return json([{ filename: 'docs/guia.md' }]);
         if (texto.includes('/pulls/7')) return json(prAberto(['risk:low']));
         return json({});
       }),
@@ -465,6 +482,7 @@ describe('gestor de entrega', () => {
             check_runs: CHECKS_OK.slice(0, 2),
           });
         }
+        if (texto.includes('/pulls/7/files')) return json([{ filename: 'docs/guia.md' }]);
         if (texto.includes('/pulls/7')) return json(prAberto(['risk:low']));
         return json({});
       }),
@@ -522,6 +540,7 @@ describe('gestor de entrega', () => {
           });
         }
         if (texto.includes('/pulls/7/merge')) throw new TypeError('fetch failed');
+        if (texto.includes('/pulls/7/files')) return json([{ filename: 'docs/guia.md' }]);
         if (texto.includes('/pulls/7')) {
           leituras += 1;
           return json({

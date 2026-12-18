@@ -105,6 +105,15 @@ pnpm exec wrangler rollback
 
 Depois, repita a verificação (`/health` e `/verificacao?fresco=1`). Se o problema for de dados (migração), o rollback de código não basta: ver “Restaurar D1/R2”. Releases são imutáveis; registre o incidente no Discord e abra issue com o que aconteceu.
 
+## Rede pós-merge e auto-revert
+
+- A CI roda em `push` na `main`. Falha nesse workflow é recebida pelo GitHub App em `workflow_run` (permissão `Actions: read`).
+- O Worker cria um PR prioritário `revert/<sha>` com `git revert` exato do commit mergeado, sem bypass do ruleset. O revert passa por revisão/entrega e auto-merge nativo como qualquer PR.
+- Se o CI global estiver indisponível e o revert não puder mergear, o PR fica aguardando intervenção humana e alerta; não há push direto nem `--admin`. Commit que já é revert não gera novo revert (evita loop), registra auditoria e dispara alerta no webhook de alertas.
+- Reverts são registrados no D1 (`audit`). Dois ou mais reverts em 24 horas no mesmo módulo elevam o módulo temporariamente a risco alto até a causa virar regra em `REVIEW.md` e teste de regressão.
+- Revisão cruzada no risco alto: revisor primário DeepSeek V4.1 Flash 1214 e revisor cruzado Muse Ember 1.1, ambos pelo OpenCode Go com a mesma `OPENCODE_API_KEY`. Se o modelo cruzado não estiver habilitado na workspace, o risco alto fica bloqueado (fail-closed).
+- Operação manual: criar branch a partir da `main`, `git revert <sha>`, abrir PR com o template completo e label `risk:*` real, citando o incidente e o teste de regressão.
+
 ## Kill switch (parar novas execuções)
 
 Via Discord (com cargo admin): `/pausar`. Ou direto no D1:
