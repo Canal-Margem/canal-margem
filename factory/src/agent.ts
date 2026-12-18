@@ -112,6 +112,22 @@ const MAX_ESPERAS_CI = 12;
 const CI_ESPERA_MS = 5 * 60_000;
 const CORRECAO_ESPERA_MS = 2_000;
 
+const ESTADOS_PENDENTES = new Set<EstadoTarefa>([
+  'recebida',
+  'em_execucao',
+  'aguardando_retry',
+  'aguardando_ci',
+  'aguardando_humano',
+  'pausada',
+]);
+const ESTAGIOS_COM_CONTINUACAO = new Set(['review', 'editorial', 'qa', 'implement']);
+
+function devePreservarEtapaPendente(tarefa: Tarefa, proximoEstagio: string): boolean {
+  if (tarefa.stage === proximoEstagio) return false;
+  if (!ESTADOS_PENDENTES.has(tarefa.state)) return false;
+  return ESTAGIOS_COM_CONTINUACAO.has(tarefa.stage);
+}
+
 function ehObjeto(valor: unknown): valor is Record<string, unknown> {
   return typeof valor === 'object' && valor !== null && !Array.isArray(valor);
 }
@@ -235,6 +251,12 @@ export class JobAgent implements DurableObject {
    * É o caminho do webhook: o trabalho sobrevive ao fim do contexto HTTP.
    */
   private async enfileirar(valor: unknown): Promise<RespostaTarefa> {
+    const entrada = lerEntradaTarefa(valor);
+    const existente = await this.lerTarefa();
+    if (existente && devePreservarEtapaPendente(existente, entrada.stage)) {
+      return { ok: true, state: existente.state, idempotente: true, motivo: 'etapa_pendente' };
+    }
+
     const tarefa = await this.preparar(valor);
     tarefa.state = 'recebida';
     tarefa.updatedAt = new Date().toISOString();

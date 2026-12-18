@@ -695,6 +695,45 @@ describe('Durable Object da tarefa', () => {
     expect(final.state).toBe('concluida');
   });
 
+  it('preserva review pendente quando deliver é enfileirado no mesmo DO', async () => {
+    const { agente, estado } = criarAgente();
+    const enfileirar = (stage: string) =>
+      agente.fetch(
+        new Request('https://job/enqueue', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ ...tarefa, stage }),
+        }),
+      );
+
+    await enfileirar('review');
+    await enfileirar('deliver');
+
+    const final = (await estado.storage.get('task')) as { stage: string; state: string };
+    expect(final.stage).toBe('review');
+    expect(final.state).toBe('recebida');
+    expect(estado.alarme()).not.toBeNull();
+  });
+
+  it('substitui echo pendente por deliver no mesmo DO', async () => {
+    const { agente, estado } = criarAgente();
+    const enfileirar = (stage: string) =>
+      agente.fetch(
+        new Request('https://job/enqueue', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ ...tarefa, stage }),
+        }),
+      );
+
+    await enfileirar('echo');
+    await enfileirar('deliver');
+
+    const final = (await estado.storage.get('task')) as { stage: string; state: string };
+    expect(final.stage).toBe('deliver');
+    expect(final.state).toBe('recebida');
+  });
+
   it('corrige na mesma branch sem abrir outro PR', async () => {
     const chamadas: Array<{ caminho: string; corpo: Record<string, unknown> }> = [];
     const sandbox = {

@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { JobAgent } from '../src/agent';
 import type { Env } from '../src/env';
 import worker from '../src/index';
 import { limparCacheVerificacao } from '../src/verificacao';
+import { estadoDoFalso, namespaceFalso } from './helpers/fakes';
 
 interface OpcoesBanco {
   changes?: number;
@@ -1066,6 +1068,41 @@ describe('webhook do GitHub', () => {
     expect(chamadas.some((chamada) => chamada.sql.includes('INSERT INTO jobs'))).toBe(true);
     expect(jobs.chamadas).toHaveLength(1);
     expect(jobs.chamadas[0]?.name).toContain('Canal-Margem/canal-margem#12@abc123');
+  });
+
+  it('não deixa deliver sobrescrever review pendente em opened + labeled no mesmo SHA', async () => {
+    const { banco } = bancoFalso({
+      controles: new Map([['revisao_automatica', 'on']]),
+    });
+    const estado = estadoDoFalso();
+    const agente = new JobAgent(estado.state, { DB: banco } as unknown as Env);
+    const jobs = namespaceFalso(agente);
+    const extras = { JOBS: jobs.namespace };
+
+    const aberto = await enviar(banco, extras, 'pull_request', 'opened-118', {
+      action: 'opened',
+      repository: { full_name: 'Canal-Margem/canal-margem' },
+      pull_request: { number: 118, head: { sha: 'sha118' } },
+    });
+    expect(aberto.status).toBe(202);
+
+    const rotulado = await enviar(banco, extras, 'pull_request', 'labeled-118', {
+      action: 'labeled',
+      label: { name: 'risk:high' },
+      repository: { full_name: 'Canal-Margem/canal-margem' },
+      pull_request: {
+        node_id: 'PR_node_118',
+        number: 118,
+        head: { sha: 'sha118', ref: 'fix/mermaid-markdown-validation' },
+      },
+    });
+    expect(rotulado.status).toBe(202);
+    expect(jobs.chamadas).toHaveLength(2);
+    expect(jobs.chamadas.every((nome) => nome.includes('#118@sha118'))).toBe(true);
+
+    const tarefa = (await estado.storage.get('task')) as { stage?: string; state?: string };
+    expect(tarefa.stage).toBe('review');
+    expect(tarefa.state).toBe('recebida');
   });
 
   it('cancela o auto-merge quando o PR recebe push novo', async () => {
