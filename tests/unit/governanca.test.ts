@@ -57,8 +57,8 @@ describe('invariantes de governança', () => {
     const playbook = ler('docs/08-playbook-operacional.md');
     expect(playbook).toContain('Auto-revert');
     expect(playbook).toContain('2+ reverts automáticos em 24h');
-    expect(playbook).toContain('DeepSeek V4.1 Flash');
-    expect(playbook).toContain('Kimi K3');
+    expect(playbook).toContain('DeepSeek V4.1 Flash 1214');
+    expect(playbook).toContain('Muse Ember 1.1');
     expect(playbook).toContain('release autorizada');
   });
 
