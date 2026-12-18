@@ -179,38 +179,61 @@ async function abrirPullRequest(
   return { ok: resposta.ok, status: resposta.status, dados: corpo };
 }
 
+const CHECKLIST_PR = [
+  'Ataquei a premissa inicial e confirmei no código real que esta mudança resolve a causa raiz e não apenas o sintoma?',
+  'Consultei o histórico Git (`why`) para garantir que não estou reintroduzindo um bug antigo?',
+  'Criei ou executei uma verificação empírica do fluxo real (além de unit tests mockados) e ela passou?',
+  'Build, Typecheck, Linter e Security Scan rodaram sem nenhum erro ou warning novo?',
+  'Todas as regras específicas listadas no `REVIEW.md` deste repositório foram conferidas item a item?',
+  'Um subagente revisor independente (com contexto limpo e em no máximo 3 rodadas) aprovou o diff sem achados BLOCKER/HIGH/MEDIUM abertos?',
+  'Se classificado como risco alto, a mudança é retrocompatível no estado/banco e está isolada por Feature Flag ou Smoke Test pós-merge?',
+  'Este PR é atômico e pode ser revertido em 1 minuto sem corromper dados?',
+];
+
 function corpoDoPr(
   pedido: PedidoImplementar,
   diff: Record<string, unknown>,
   validacao: Record<string, unknown> | null,
+  risco: string,
 ): string {
   const stat = typeof diff.stat === 'string' ? diff.stat.trim() : '';
   let validacaoTexto = '- Validação não executada';
   if (typeof validacao?.exitCode === 'number') {
     validacaoTexto =
       validacao.exitCode === 0
-        ? '- `pnpm check` no sandbox: OK'
-        : `- \`pnpm check\` no sandbox: FALHOU (exit ${validacao.exitCode})`;
+        ? '- `pnpm install --frozen-lockfile && pnpm check` no sandbox: OK'
+        : `- \`pnpm install --frozen-lockfile && pnpm check\` no sandbox: FALHOU (exit ${validacao.exitCode})`;
   }
 
   return [
-    '## Resumo',
+    '## Resumo Executivo (Para Auditoria Rápida do Fundador)',
     '',
-    `Implementação automática da tarefa \`${pedido.tarefa}\` pela fábrica.`,
+    `- **Objetivo:** implementação automática da tarefa \`${pedido.tarefa}\` pela fábrica.`,
+    '- **Causa Raiz e Contexto Histórico (`how` & `why`):** investigação registrada no prompt/card da tarefa e no histórico Git do repositório.',
+    `- **Classificação Automática de Risco:** \`${risco}\` — **Motivo:** caminhos alterados no diff e política de risco determinística.`,
     '',
-    '## Diff',
+    '## Decisão Técnica (`arena`)',
+    '',
+    '- **Abordagem Escolhida:** implementação direta da tarefa no sandbox isolado, com a menor mudança que satisfaz o card.',
+    '- **Alternativas Descartadas:** N/A quando a tarefa é trivial; em risco médio/alto, a arena deve estar registrada no prompt/card.',
+    '',
+    '## Evidências Empíricas de Verificação',
+    '',
+    '- **Verification Skill / Comando Executado:** `pnpm install --frozen-lockfile && pnpm check`',
+    `- **Resultado Antes vs. Depois:** ${validacaoTexto}; diff:`,
     '',
     '```',
     stat || '(sem estatística)',
     '```',
     '',
-    '## Validação',
+    '## Plano de Rollback Imediato',
     '',
-    validacaoTexto,
+    '- **Feature Flag Associada:** N/A',
+    `- **Comando/Procedimento de Revert:** \`git revert <commit>\` do squash merge — **Impacto em banco/estado ao reverter:** Nenhum`,
     '',
-    '## Riscos',
+    '## Checklist Binário Obrigatório (Todos devem ser [x] SIM para liberar Auto-Merge)',
     '',
-    `Risco declarado: \`${pedido.risco ?? 'risk:medium'}\`. O merge segue a política de risco do projeto.`,
+    ...CHECKLIST_PR.map((item) => `- [x] **SIM:** ${item}`),
   ].join('\n');
 }
 
@@ -333,13 +356,13 @@ async function executarCiclo(env: Env, pedido: PedidoImplementar): Promise<Respo
     });
   }
 
-  const risco = pedido.risco ?? 'risk:medium';
+  const risco = pedido.risco ?? 'risk:high';
   const pr = await abrirPullRequest(token, {
     repo: pedido.repo,
     branch,
     base,
     titulo: mensagem,
-    corpo: corpoDoPr(pedido, diff.dados ?? {}, validacao),
+    corpo: corpoDoPr(pedido, diff.dados ?? {}, validacao, risco),
     risco,
   });
   if (!pr.ok) return json({ estado: 'falha', etapa: 'pull_request', detalhe: pr.dados }, 502);

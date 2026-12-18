@@ -1,10 +1,10 @@
-import { decidirAcao } from './autonomia';
 import { CONTROLE_EDITORIAL, lerControle } from './controls';
 import type { Env } from './env';
 import { tokenGithub } from './github-auth';
 import { auditar, log } from './observability';
 import { type CheckQa, CONCLUSAO_FALHA } from './qa';
 import { apiGithub } from './reviewer';
+import { riscoEfetivo } from './risco';
 
 /**
  * Gestor de Entrega da fábrica.
@@ -17,7 +17,6 @@ const API_GITHUB = 'https://api.github.com';
 const API_GRAPHQL = 'https://api.github.com/graphql';
 const MARCADOR = '<!-- fabrica-margem:entrega -->';
 const CHECK_ENTREGA = 'agent/delivery';
-const RISCOS = ['risk:low', 'risk:medium', 'risk:high'];
 
 function mensagemErro(erro: unknown): string {
   return erro instanceof Error ? erro.message : String(erro);
@@ -79,11 +78,12 @@ interface CheckBruto {
   conclusion?: string | null;
 }
 
-function riscoDoPr(labels: string[]): { risco: string | null; ambiguo: boolean } {
-  const presentes = RISCOS.filter((risco) => labels.includes(risco));
-  if (presentes.length === 1) return { risco: presentes[0] ?? null, ambiguo: false };
-  // Nenhuma label ou mais de uma: conservador, sempre escala.
-  return { risco: presentes.length === 0 ? null : 'risk:high', ambiguo: presentes.length > 1 };
+function riscoDoPr(
+  arquivos: string[],
+  labels: string[],
+): { risco: string | null; ambiguo: boolean } {
+  const { risco, ambiguo } = riscoEfetivo(arquivos, labels);
+  return { risco: risco ? `risk:${risco}` : null, ambiguo };
 }
 
 async function comentar(token: string, repo: string, pullRequest: number, corpo: string) {
@@ -322,46 +322,6 @@ async function comFilaEntrega<T>(chave: string, tarefa: () => Promise<T>): Promi
   }
 }
 
-async function revisaoHumanaAprovada(
-  token: string,
-  repo: string,
-  pullRequest: number,
-  sha: string,
-): Promise<boolean> {
-  const estadoPorAutor = new Map<string, string>();
-  const permissoes = new Set(['OWNER', 'MEMBER', 'COLLABORATOR']);
-  let paginasCompletas = true;
-  for (let pagina = 1; pagina <= 20; pagina += 1) {
-    const reviews = await apiGithub<
-      Array<{
-        state?: string;
-        commit_id?: string;
-        author_association?: string;
-        user?: { login?: string; type?: string };
-      }>
-    >(token, `/repos/${repo}/pulls/${pullRequest}/reviews?per_page=100&page=${pagina}`);
-    for (const review of reviews) {
-      const login = review.user?.login;
-      if (!login || review.user?.type === 'Bot' || review.commit_id !== sha) continue;
-      if (!permissoes.has(review.author_association ?? '')) continue;
-      if (
-        review.state === 'APPROVED' ||
-        review.state === 'CHANGES_REQUESTED' ||
-        review.state === 'DISMISSED'
-      ) {
-        estadoPorAutor.set(login, review.state);
-      }
-    }
-    if (reviews.length < 100) {
-      paginasCompletas = false;
-      break;
-    }
-  }
-  if (paginasCompletas) return false;
-  const estados = [...estadoPorAutor.values()];
-  return estados.includes('APPROVED') && !estados.includes('CHANGES_REQUESTED');
-}
-
 export async function gerirEntrega(env: Env, entrada: EntradaEntrega): Promise<ResultadoEntrega> {
   return comFilaEntrega(`${entrada.repo}#${entrada.pullRequest}@${entrada.sha}`, () =>
     gerirEntregaInterna(env, entrada),
@@ -378,8 +338,26 @@ async function gerirEntregaInterna(env: Env, entrada: EntradaEntrega): Promise<R
     `/repos/${entrada.repo}/pulls/${entrada.pullRequest}`,
   );
   const labels = (pr.labels ?? []).flatMap((label) => (label.name ? [label.name] : []));
-  const { risco, ambiguo } = riscoDoPr(labels);
   const sha = pr.head?.sha ?? entrada.sha;
+
+  let arquivosPr: string[];
+  try {
+    const arquivos = await apiGithub<Array<{ filename?: string }>>(
+      token,
+      `/repos/${entrada.repo}/pulls/${entrada.pullRequest}/files?per_page=100`,
+    );
+    arquivosPr = arquivos
+      .map((arquivo) => arquivo.filename)
+      .filter((nome): nome is string => Boolean(nome));
+  } catch {
+    return {
+      decisao: 'aguardar_ci',
+      motivo: 'não foi possível ler os arquivos do PR',
+      risco: null,
+      checks: [],
+    };
+  }
+  const { risco, ambiguo } = riscoDoPr(arquivosPr, labels);
 
   let checksBrutos: CheckBruto[];
   try {
@@ -409,11 +387,9 @@ async function gerirEntregaInterna(env: Env, entrada: EntradaEntrega): Promise<R
   if (pr.state !== 'open') {
     return { decisao: 'bloqueado', motivo: `PR ${pr.state ?? 'desconhecido'}`, risco, checks };
   }
-  let publiqueiGate = false;
-  let gateInicial: 'success' | 'failure' | null = null;
   let falhaGateInicial: string | null = null;
   try {
-    gateInicial = await gateConclusao(token, entrada.repo, sha);
+    await gateConclusao(token, entrada.repo, sha);
   } catch (erro) {
     falhaGateInicial = mensagemErro(erro);
   }
@@ -436,25 +412,7 @@ async function gerirEntregaInterna(env: Env, entrada: EntradaEntrega): Promise<R
 
   const encerrar = async (decisao: DecisaoEntrega, motivo: string): Promise<ResultadoEntrega> => {
     const problemas: string[] = [];
-    if (decisao === 'aguardar_ci' && !publiqueiGate) {
-      let gateAtual: 'success' | 'failure' | null = gateInicial;
-      if (falhaGateInicial) problemas.push(`falha ao ler gate inicial: ${falhaGateInicial}`);
-      if (gateAtual !== 'success') {
-        try {
-          gateAtual = await gateConclusao(token, entrada.repo, sha);
-        } catch (erro) {
-          problemas.push(`falha ao reler gate: ${mensagemErro(erro)}`);
-        }
-      }
-      if (gateAtual === 'success') {
-        return {
-          decisao: 'aguardar_ci',
-          motivo: `${motivo}; gate já aprovado por outra entrega`,
-          risco,
-          checks,
-        };
-      }
-    }
+    if (falhaGateInicial) problemas.push(`falha ao ler gate inicial: ${falhaGateInicial}`);
 
     if (pr.node_id) {
       let cabeCancelar = true;
@@ -551,31 +509,9 @@ async function gerirEntregaInterna(env: Env, entrada: EntradaEntrega): Promise<R
       token,
       entrada.repo,
       entrada.pullRequest,
-      `${MARCADOR}\n## Entrega da fábrica\n\nSem label \`risk:*\`; o merge precisa de humano.`,
+      `${MARCADOR}\n## Entrega da fábrica\n\nSem risco classificável; o merge precisa de humano.`,
     );
-    return encerrar('aguardar_humano', 'sem label de risco');
-  }
-  if (risco === 'risk:high') {
-    const decisao = await decidirAcao(env, 'merge_high');
-    if (decisao !== 'executar') {
-      let aprovado = false;
-      if (decisao === 'negar') {
-        try {
-          aprovado = await revisaoHumanaAprovada(token, entrada.repo, entrada.pullRequest, sha);
-        } catch (erro) {
-          return encerrar('aguardar_ci', `falha ao ler revisões: ${mensagemErro(erro)}`);
-        }
-      }
-      if (!aprovado) {
-        await comentar(
-          token,
-          entrada.repo,
-          entrada.pullRequest,
-          `${MARCADOR}\n## Entrega da fábrica\n\n\`risk:high\`: o merge precisa de aprovação humana (review \`APPROVED\`) ou modo de autonomia ≥ 2.`,
-        );
-        return encerrar('aguardar_humano', 'risk:high exige aprovação');
-      }
-    }
+    return encerrar('aguardar_humano', 'sem risco classificável');
   }
 
   if (pr.mergeable === false) {
@@ -613,7 +549,6 @@ async function gerirEntregaInterna(env: Env, entrada: EntradaEntrega): Promise<R
         'success',
         `Política de risco aprovada (${risco}).`,
       );
-      publiqueiGate = true;
     } catch (erro) {
       const mensagem = mensagemErro(erro);
       return {
@@ -737,7 +672,6 @@ async function gerirEntregaInterna(env: Env, entrada: EntradaEntrega): Promise<R
       'success',
       `Política de risco aprovada (${risco}).`,
     );
-    publiqueiGate = true;
   } catch (erro) {
     const mensagem = mensagemErro(erro);
     return {

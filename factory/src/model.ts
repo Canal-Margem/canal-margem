@@ -9,6 +9,7 @@ import type { Env } from './env';
  */
 
 export const MODELO_PADRAO = 'opencode-go/deepseek-v4.1-flash';
+export const MODELO_REVISOR_CRUZADO = 'opencode-go/kimi-k3';
 
 export interface ResultadoModelo {
   texto: string;
@@ -17,41 +18,45 @@ export interface ResultadoModelo {
 }
 
 export interface ExecutorModelo {
-  executar(prompt: string): Promise<ResultadoModelo>;
+  executar(prompt: string, opcoes?: { modelo?: string }): Promise<ResultadoModelo>;
 }
 
 export function criarExecutorOpenCode(env: Env, storage: DurableObjectStorage): ExecutorModelo {
-  let host: Promise<OpenCodeWorkerd.Interface> | null = null;
+  const hosts = new Map<string, Promise<OpenCodeWorkerd.Interface>>();
 
-  const abrir = (): Promise<OpenCodeWorkerd.Interface> => {
-    host ??= OpenCodeWorkerd.create({
-      storage,
-      config: {
-        model: MODELO_PADRAO,
-        default_agent: 'revisor',
-        agents: {
-          revisor: {
-            description: 'Revisor da fábrica: responde em texto, sem executar ferramentas',
-            mode: 'primary',
-            steps: 4,
-            permissions: [{ action: 'tool.use', resource: '*', effect: 'deny' }],
+  const abrir = (modelo: string): Promise<OpenCodeWorkerd.Interface> => {
+    let host = hosts.get(modelo);
+    if (!host) {
+      host = OpenCodeWorkerd.create({
+        storage,
+        config: {
+          model: modelo,
+          default_agent: 'revisor',
+          agents: {
+            revisor: {
+              description: 'Revisor da fábrica: responde em texto, sem executar ferramentas',
+              mode: 'primary',
+              steps: 4,
+              permissions: [{ action: 'tool.use', resource: '*', effect: 'deny' }],
+            },
           },
+          ...(env.OPENCODE_API_KEY
+            ? {
+                providers: {
+                  'opencode-go': { settings: { apiKey: env.OPENCODE_API_KEY } },
+                },
+              }
+            : {}),
         },
-        ...(env.OPENCODE_API_KEY
-          ? {
-              providers: {
-                'opencode-go': { settings: { apiKey: env.OPENCODE_API_KEY } },
-              },
-            }
-          : {}),
-      },
-    });
+      });
+      hosts.set(modelo, host);
+    }
     return host;
   };
 
   return {
-    async executar(prompt) {
-      const opencode = await abrir();
+    async executar(prompt, opcoes) {
+      const opencode = await abrir(opcoes?.modelo ?? MODELO_PADRAO);
       let ultimo: ResultadoModelo = { texto: '', tokens: 0, minutos: 0 };
 
       // Resposta vazia acontece de forma intermitente; tenta de novo antes de falhar.

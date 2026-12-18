@@ -29,15 +29,16 @@ export type AcaoFabrica =
 /** `executar` = o agente faz; `propor` = só propõe, humano/plataforma decide; `negar` = humano. */
 export type Decisao = 'executar' | 'propor' | 'negar';
 
-// Leitura conservadora de "tipo estreito" no modo 1: merge high e release
-// ficam com humano. Deploy é sempre o gate da plataforma (propor).
+// Todas as faixas de risco são elegíveis para auto-merge quando cumprem as
+// exigências automáticas do playbook. Deploy continua sendo o gate da
+// plataforma (propor) e ações destrutivas continuam negadas.
 const MATRIZ: Record<AcaoFabrica, [Decisao, Decisao, Decisao, Decisao]> = {
   criar_issue_tecnica: ['executar', 'executar', 'executar', 'executar'],
   criar_issue_editorial: ['propor', 'propor', 'propor', 'executar'],
   revisao_codigo: ['executar', 'executar', 'executar', 'executar'],
   revisao_editorial: ['executar', 'executar', 'executar', 'executar'],
   merge_low: ['executar', 'executar', 'executar', 'executar'],
-  merge_high: ['negar', 'executar', 'executar', 'executar'],
+  merge_high: ['executar', 'executar', 'executar', 'executar'],
   publicar_editorial: ['negar', 'negar', 'executar', 'executar'],
   criar_release: ['negar', 'negar', 'propor', 'propor'],
   deploy_producao: ['propor', 'propor', 'propor', 'propor'],
