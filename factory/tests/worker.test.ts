@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { JobAgent } from '../src/agent';
 import type { Env } from '../src/env';
 import worker from '../src/index';
 import { limparCacheVerificacao } from '../src/verificacao';
+import { estadoDoFalso, namespaceFalso } from './helpers/fakes';
 
 interface OpcoesBanco {
   changes?: number;
@@ -999,6 +1001,7 @@ describe('webhook do GitHub', () => {
     evento: string,
     delivery: string,
     corpo: unknown,
+    contexto?: ExecutionContext,
   ): Promise<Response> {
     const texto = JSON.stringify(corpo);
     return worker.fetch(
@@ -1012,6 +1015,7 @@ describe('webhook do GitHub', () => {
         },
       }),
       ambiente(banco, { GITHUB_WEBHOOK_SECRET: segredo, ...extras }),
+      contexto,
     );
   }
 
@@ -1066,6 +1070,96 @@ describe('webhook do GitHub', () => {
     expect(chamadas.some((chamada) => chamada.sql.includes('INSERT INTO jobs'))).toBe(true);
     expect(jobs.chamadas).toHaveLength(1);
     expect(jobs.chamadas[0]?.name).toContain('Canal-Margem/canal-margem#12@abc123');
+  });
+
+  it('não deixa deliver sobrescrever review pendente em opened + labeled no mesmo SHA', async () => {
+    const { banco } = bancoFalso({
+      controles: new Map([['revisao_automatica', 'on']]),
+    });
+    const estado = estadoDoFalso();
+    const agente = new JobAgent(estado.state, { DB: banco } as unknown as Env);
+    const jobs = namespaceFalso(agente);
+    const extras = { JOBS: jobs.namespace };
+
+    const aberto = await enviar(banco, extras, 'pull_request', 'opened-118', {
+      action: 'opened',
+      repository: { full_name: 'Canal-Margem/canal-margem' },
+      pull_request: { number: 118, head: { sha: 'sha118' } },
+    });
+    expect(aberto.status).toBe(202);
+
+    const rotulado = await enviar(banco, extras, 'pull_request', 'labeled-118', {
+      action: 'labeled',
+      label: { name: 'risk:high' },
+      repository: { full_name: 'Canal-Margem/canal-margem' },
+      pull_request: {
+        node_id: 'PR_node_118',
+        number: 118,
+        head: { sha: 'sha118', ref: 'fix/mermaid-markdown-validation' },
+      },
+    });
+    expect(rotulado.status).toBe(202);
+    expect(jobs.chamadas).toHaveLength(2);
+    expect(jobs.chamadas.every((nome) => nome.includes('#118@sha118'))).toBe(true);
+
+    const tarefa = (await estado.storage.get('task')) as { stage?: string; state?: string };
+    expect(tarefa.stage).toBe('review');
+    expect(tarefa.state).toBe('recebida');
+    expect(await estado.storage.get('deliver_pendente')).toBe(true);
+  });
+
+  it('preserva review com opened + labeled concorrentes via waitUntil', async () => {
+    const { banco } = bancoFalso({
+      controles: new Map([['revisao_automatica', 'on']]),
+    });
+    const estado = estadoDoFalso();
+    const agente = new JobAgent(estado.state, { DB: banco } as unknown as Env);
+    const jobs = namespaceFalso(agente);
+    const extras = { JOBS: jobs.namespace };
+    const promessas: Promise<unknown>[] = [];
+    const contexto = {
+      waitUntil: (promessa: Promise<unknown>) => {
+        promessas.push(promessa);
+      },
+    } as unknown as ExecutionContext;
+
+    const respostas = await Promise.all([
+      enviar(
+        banco,
+        extras,
+        'pull_request',
+        'opened-concorrente',
+        {
+          action: 'opened',
+          repository: { full_name: 'Canal-Margem/canal-margem' },
+          pull_request: { number: 120, head: { sha: 'sha120' } },
+        },
+        contexto,
+      ),
+      enviar(
+        banco,
+        extras,
+        'pull_request',
+        'labeled-concorrente',
+        {
+          action: 'labeled',
+          label: { name: 'risk:high' },
+          repository: { full_name: 'Canal-Margem/canal-margem' },
+          pull_request: {
+            node_id: 'PR_node_120',
+            number: 120,
+            head: { sha: 'sha120', ref: 'fix/teste' },
+          },
+        },
+        contexto,
+      ),
+    ]);
+    await Promise.all(promessas);
+
+    expect(respostas.every((resposta) => resposta.status === 202)).toBe(true);
+    const tarefa = (await estado.storage.get('task')) as { stage?: string; state?: string };
+    expect(tarefa.stage).toBe('review');
+    expect(tarefa.state).toBe('recebida');
   });
 
   it('cancela o auto-merge quando o PR recebe push novo', async () => {
@@ -1229,7 +1323,12 @@ describe('webhook do GitHub', () => {
     const hold = chamadas.find((chamada) => chamada.url.includes('/issues/12/labels'));
     expect(String(hold?.init?.body)).toContain('hold');
     // Mesmo com o hold, agenda Entrega durável para retentar o cancelamento.
-    expect(jobs.chamadas.some((chamada) => chamada.name.includes('#12@def456'))).toBe(true);
+    const entrega = jobs.chamadas.find((chamada) => chamada.name.includes('#12@def456'));
+    expect(entrega).toBeTruthy();
+    expect(JSON.parse(String(entrega?.init?.body))).toMatchObject({
+      stage: 'deliver',
+      seguranca: true,
+    });
   });
 
   it('ignora check_run da própria fábrica e de outros eventos', async () => {
@@ -1387,13 +1486,19 @@ describe('webhook do GitHub', () => {
     expect(JSON.parse(String(gate?.init?.body))).toMatchObject({ conclusion: 'failure' });
   });
 
-  it('despacha retry quando a invalidação do hold falha', async () => {
+  it('enfileira deliver durável quando a invalidação do hold falha', async () => {
     const { banco } = bancoFalso();
     const jobs = jobsFalso();
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: string | URL | Request) => {
         const texto = String(url);
+        if (texto.endsWith('/pulls/12')) {
+          return new Response(
+            JSON.stringify({ head: { sha: 'def456' }, labels: [{ name: 'hold' }] }),
+            { headers: { 'content-type': 'application/json' } },
+          );
+        }
         if (texto.endsWith('/graphql')) {
           return new Response(JSON.stringify({ errors: [{ message: 'boom' }] }), {
             headers: { 'content-type': 'application/json' },
@@ -1406,7 +1511,7 @@ describe('webhook do GitHub', () => {
       }),
     );
 
-    await enviar(
+    const resposta = await enviar(
       banco,
       { JOBS: jobs.namespace, GITHUB_TOKEN: 'x' },
       'pull_request',
@@ -1423,7 +1528,49 @@ describe('webhook do GitHub', () => {
       },
     );
 
-    expect(jobs.chamadas.some((chamada) => chamada.name.includes('#12@def456'))).toBe(true);
+    expect(resposta.status).toBe(200);
+    const entrega = jobs.chamadas.find((chamada) => chamada.name.includes('#12@def456'));
+    expect(entrega).toBeTruthy();
+    expect(JSON.parse(String(entrega?.init?.body))).toMatchObject({
+      stage: 'deliver',
+      seguranca: true,
+      motivoSeguranca: 'hold adicionado ao PR',
+    });
+  });
+
+  it('aciona invalidação segura ao adicionar hold mesmo sem ler o PR', async () => {
+    const { banco } = bancoFalso();
+    const jobs = jobsFalso();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('{}', { status: 500 })),
+    );
+
+    const resposta = await enviar(
+      banco,
+      { JOBS: jobs.namespace, GITHUB_TOKEN: 'x' },
+      'pull_request',
+      'delivery-hold-leitura',
+      {
+        action: 'labeled',
+        label: { name: 'hold' },
+        repository: { full_name: 'Canal-Margem/canal-margem' },
+        pull_request: {
+          node_id: 'PR_node_12',
+          number: 12,
+          head: { sha: 'def456', ref: 'fabrica/teste' },
+        },
+      },
+    );
+
+    expect(resposta.status).toBe(200);
+    const entrega = jobs.chamadas.find((chamada) => chamada.name.includes('#12@def456'));
+    expect(entrega).toBeTruthy();
+    expect(JSON.parse(String(entrega?.init?.body))).toMatchObject({
+      stage: 'deliver',
+      seguranca: true,
+      motivoSeguranca: 'hold adicionado ao PR',
+    });
   });
 
   afterEach(() => vi.unstubAllGlobals());

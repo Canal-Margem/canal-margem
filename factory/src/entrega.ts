@@ -310,6 +310,38 @@ export async function invalidarAutoMerge(
   return problemas.length > 0 ? { ok: false, erro: problemas.join('; ') } : { ok: true };
 }
 
+/**
+ * Retenta a invalidação de um PR ainda com `hold` no SHA avaliado, sem
+ * executar a etapa de entrega nem depender da fila de estágios.
+ */
+export async function invalidarAutoMergeSeHold(
+  env: Env,
+  entrada: { repo: string; pullRequest: number; sha: string; motivo: string },
+): Promise<{ ok: boolean; erro?: string }> {
+  const token = await tokenGithub(env);
+  if (!token) return { ok: false, erro: 'sem token do GitHub' };
+
+  try {
+    const pr = await apiGithub<RespostaPr>(
+      token,
+      `/repos/${entrada.repo}/pulls/${entrada.pullRequest}`,
+    );
+    if (pr.state === 'closed' || pr.merged) return { ok: true };
+    if (!pr.head?.sha) return { ok: false, erro: 'head do PR ausente' };
+    const labels = (pr.labels ?? []).flatMap((label) => (label.name ? [label.name] : []));
+    if (!labels.includes('hold')) return { ok: true };
+    if (!pr.node_id) return { ok: false, erro: 'node_id do PR ausente' };
+    return await invalidarAutoMerge(env, {
+      repo: entrada.repo,
+      nodeId: pr.node_id,
+      sha: pr.head.sha,
+      motivo: entrada.motivo,
+    });
+  } catch (erro) {
+    return { ok: false, erro: mensagemErro(erro) };
+  }
+}
+
 const FILAS_ENTREGA = new Map<string, Promise<unknown>>();
 
 /** Serializa entregas concorrentes do mesmo PR/SHA no isolate do Worker. */
