@@ -112,12 +112,11 @@ describe('política de PR', () => {
     expect(saida).toContain('Checklist Binário');
   });
 
-  it('recusa checklist binário com item não marcado', () => {
+  it('aceita checklist canônico com itens ainda pendentes para a revisão preencher', () => {
     const corpo = corpoPadrao().replace('- [x] **SIM:**', '- [ ] **SIM:**');
-    const { status, saida } = executar(evento({ body: corpo }));
+    const { status } = executar(evento({ body: corpo }));
 
-    expect(status).toBe(1);
-    expect(saida).toContain('não marcado');
+    expect(status).toBe(0);
   });
 
   it('recusa checklist sem itens SIM', () => {

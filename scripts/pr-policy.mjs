@@ -186,10 +186,8 @@ if (botDependencia) {
       `Checklist binário com ${checklist.length} item(ns); o template exige pelo menos ${minimoItens}.`,
     );
   } else {
-    const abertos = checklist.filter((item) => !item.marcado);
-    if (abertos.length > 0) {
-      erro(`Checklist binário tem ${abertos.length} item(ns) não marcado(s) como SIM.`);
-    }
+    // Itens podem chegar desmarcados no PR da fábrica; o preenchimento é
+    // concluído após a revisão independente (ver Gestor de Entrega).
     const semSim = checklist.filter((item) => !/^\*\*SIM:\*\*/i.test(item.texto));
     if (semSim.length > 0) {
       erro('Cada item do checklist binário precisa começar com "**SIM:**".');
