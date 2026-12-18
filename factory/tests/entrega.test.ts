@@ -214,6 +214,22 @@ describe('gestor de entrega', () => {
     expect(mutationGraphql(chamadas, 'enablePullRequestAutoMerge')).toBe(true);
   });
 
+  it('eleva módulo com 2+ reverts em 24h para risco alto', async () => {
+    const envFreio = {
+      GITHUB_TOKEN: 'ghp_x',
+      DB: bancoFalso({
+        controles: new Map([['auto_merge_nativo', 'on']]),
+        primeiro: { total: 2 },
+      }).banco,
+    } as unknown as Env;
+    mockFetch(prAberto(['risk:low']), CHECKS_OK);
+
+    const resultado = await chamar(envFreio);
+
+    expect(resultado.risco).toBe('risk:high');
+    expect(resultado.decisao).toBe('auto_merge_habilitado');
+  });
+
   it('escala quando um check falha', async () => {
     mockFetch(prAberto(['risk:low']), [{ name: 'CI', status: 'completed', conclusion: 'failure' }]);
 
