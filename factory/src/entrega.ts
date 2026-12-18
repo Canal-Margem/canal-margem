@@ -326,14 +326,15 @@ export async function invalidarAutoMergeSeHold(
       token,
       `/repos/${entrada.repo}/pulls/${entrada.pullRequest}`,
     );
-    if (!pr.head?.sha || pr.head.sha !== entrada.sha) return { ok: true };
+    if (pr.state === 'closed' || pr.merged) return { ok: true };
+    if (!pr.head?.sha) return { ok: false, erro: 'head do PR ausente' };
     const labels = (pr.labels ?? []).flatMap((label) => (label.name ? [label.name] : []));
     if (!labels.includes('hold')) return { ok: true };
     if (!pr.node_id) return { ok: false, erro: 'node_id do PR ausente' };
     return await invalidarAutoMerge(env, {
       repo: entrada.repo,
       nodeId: pr.node_id,
-      sha: entrada.sha,
+      sha: pr.head.sha,
       motivo: entrada.motivo,
     });
   } catch (erro) {

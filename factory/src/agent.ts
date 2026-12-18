@@ -300,9 +300,15 @@ export class JobAgent implements DurableObject {
           erro: resultado.erro,
         });
       }
+      const atualizada = await this.state.storage.get<InvalidacaoSeguranca>(
+        CHAVE_INVALIDACAO_SEGURANCA,
+      );
       await this.state.storage.delete(CHAVE_INVALIDACAO_SEGURANCA);
-      if (seguranca.alarmeTarefa !== null && seguranca.alarmeTarefa > Date.now()) {
-        await this.state.storage.setAlarm(seguranca.alarmeTarefa);
+      const tarefaPos = await this.lerTarefa();
+      if (tarefaPos && this.estaExecutandoLocalmente(tarefaPos)) return;
+      const alarmeTarefa = atualizada?.alarmeTarefa ?? seguranca.alarmeTarefa;
+      if (alarmeTarefa !== null && alarmeTarefa > Date.now()) {
+        await this.state.storage.setAlarm(alarmeTarefa);
         return;
       }
       await this.state.storage.deleteAlarm();
@@ -311,7 +317,42 @@ export class JobAgent implements DurableObject {
     const tarefa = await this.lerTarefa();
     const estados = new Set(['recebida', 'aguardando_retry', 'aguardando_ci', 'em_execucao']);
     if (!tarefa || !estados.has(tarefa.state)) return;
+    if (this.estaExecutandoLocalmente(tarefa)) return;
     await this.executar(tarefa);
+  }
+
+  private async agendarAlarmeTarefa(quando: number): Promise<void> {
+    const seguranca = await this.state.storage.get<InvalidacaoSeguranca>(
+      CHAVE_INVALIDACAO_SEGURANCA,
+    );
+    if (seguranca) {
+      await this.state.storage.put<InvalidacaoSeguranca>(CHAVE_INVALIDACAO_SEGURANCA, {
+        ...seguranca,
+        alarmeTarefa: quando,
+      });
+      if ((await this.state.storage.getAlarm()) === null) {
+        await this.state.storage.setAlarm(Date.now() + 500);
+      }
+      return;
+    }
+    await this.state.storage.setAlarm(quando);
+  }
+
+  private async limparAlarmeTarefa(): Promise<void> {
+    const seguranca = await this.state.storage.get<InvalidacaoSeguranca>(
+      CHAVE_INVALIDACAO_SEGURANCA,
+    );
+    if (seguranca) {
+      await this.state.storage.put<InvalidacaoSeguranca>(CHAVE_INVALIDACAO_SEGURANCA, {
+        ...seguranca,
+        alarmeTarefa: null,
+      });
+      if ((await this.state.storage.getAlarm()) === null) {
+        await this.state.storage.setAlarm(Date.now() + 500);
+      }
+      return;
+    }
+    await this.state.storage.deleteAlarm();
   }
 
   private async receber(valor: unknown): Promise<RespostaTarefa> {
@@ -377,7 +418,7 @@ export class JobAgent implements DurableObject {
 
     if (existente?.state === 'em_execucao') {
       if (!this.estaExecutandoLocalmente(existente)) {
-        await this.state.storage.setAlarm(Date.now() + 500);
+        await this.agendarAlarmeTarefa(Date.now() + 500);
       }
       if (entrada.stage === existente.stage && entrada.stage !== 'deliver') {
         return { ok: true, state: existente.state, idempotente: true, motivo: 'em_execucao' };
@@ -425,7 +466,7 @@ export class JobAgent implements DurableObject {
           existente.nextAlarmAt = null;
           existente.updatedAt = new Date().toISOString();
           await this.salvar(existente);
-          await this.state.storage.setAlarm(Date.now() + 500);
+          await this.agendarAlarmeTarefa(Date.now() + 500);
           return { ok: true, state: 'recebida', motivo: `${entrada.stage}_reaberto` };
         }
         await this.state.storage.put(
@@ -450,7 +491,7 @@ export class JobAgent implements DurableObject {
     if (existente && deveAdiarReview(existente, entrada.stage)) {
       await this.state.storage.put(CHAVE_REVIEW_PENDENTE, true);
       if ((await this.state.storage.getAlarm()) === null) {
-        await this.state.storage.setAlarm(Date.now() + 500);
+        await this.agendarAlarmeTarefa(Date.now() + 500);
       }
       return {
         ok: true,
@@ -463,7 +504,7 @@ export class JobAgent implements DurableObject {
     if (existente && deveAdiarDeliver(existente, entrada.stage)) {
       await this.state.storage.put(CHAVE_DELIVER_PENDENTE, true);
       if ((await this.state.storage.getAlarm()) === null) {
-        await this.state.storage.setAlarm(Date.now() + 500);
+        await this.agendarAlarmeTarefa(Date.now() + 500);
       }
       return {
         ok: true,
@@ -481,7 +522,7 @@ export class JobAgent implements DurableObject {
     tarefa.state = 'recebida';
     tarefa.updatedAt = new Date().toISOString();
     await this.salvar(tarefa);
-    await this.state.storage.setAlarm(Date.now() + 500);
+    await this.agendarAlarmeTarefa(Date.now() + 500);
     return { ok: true, state: 'recebida' };
   }
 
@@ -583,7 +624,7 @@ export class JobAgent implements DurableObject {
         tarefa.updatedAt = new Date().toISOString();
         tarefa.nextAlarmAt = new Date(Date.now() + espera).toISOString();
         await this.salvar(tarefa);
-        await this.state.storage.setAlarm(Date.now() + espera);
+        await this.agendarAlarmeTarefa(Date.now() + espera);
         return {
           ok: false,
           state: tarefa.state,
@@ -613,7 +654,7 @@ export class JobAgent implements DurableObject {
       tarefa.updatedAt = new Date().toISOString();
       tarefa.nextAlarmAt = new Date(Date.now() + espera).toISOString();
       await this.salvar(tarefa);
-      await this.state.storage.setAlarm(Date.now() + espera);
+      await this.agendarAlarmeTarefa(Date.now() + espera);
       return {
         ok: false,
         state: tarefa.state,
@@ -930,7 +971,7 @@ export class JobAgent implements DurableObject {
         });
       }
       await this.state.storage.delete(CHAVE_LOCK);
-      await this.state.storage.deleteAlarm();
+      await this.limparAlarmeTarefa();
 
       tarefa.state = 'concluida';
       tarefa.attempt = 0;
@@ -988,7 +1029,7 @@ export class JobAgent implements DurableObject {
         tarefa.nextAlarmAt = new Date(Date.now() + espera).toISOString();
         tarefa.updatedAt = new Date().toISOString();
         await this.salvar(tarefa);
-        await this.state.storage.setAlarm(Date.now() + espera);
+        await this.agendarAlarmeTarefa(Date.now() + espera);
         return {
           ok: false,
           state: tarefa.state,
@@ -1012,12 +1053,12 @@ export class JobAgent implements DurableObject {
         if (tarefa.esperasCi >= MAX_ESPERAS_CI) {
           tarefa.state = 'aguardando_humano';
           tarefa.nextAlarmAt = null;
-          await this.state.storage.deleteAlarm();
+          await this.limparAlarmeTarefa();
           await this.avisarAprovacao(tarefa);
         } else {
           tarefa.state = 'aguardando_ci';
           tarefa.nextAlarmAt = new Date(Date.now() + CI_ESPERA_MS).toISOString();
-          await this.state.storage.setAlarm(Date.now() + CI_ESPERA_MS);
+          await this.agendarAlarmeTarefa(Date.now() + CI_ESPERA_MS);
         }
         await this.salvar(tarefa);
         await this.env.DB.prepare('DELETE FROM runs WHERE id = ?').bind(runId).run();
@@ -1039,17 +1080,17 @@ export class JobAgent implements DurableObject {
       if (erro instanceof OrcamentoExcedido) {
         tarefa.state = 'aguardando_humano';
         tarefa.nextAlarmAt = null;
-        await this.state.storage.deleteAlarm();
+        await this.limparAlarmeTarefa();
         await this.avisarAprovacao(tarefa);
       } else if (tarefa.attempt >= MAX_TENTATIVAS) {
         tarefa.state = 'bloqueada';
         tarefa.nextAlarmAt = null;
-        await this.state.storage.deleteAlarm();
+        await this.limparAlarmeTarefa();
       } else {
         tarefa.state = 'aguardando_retry';
         const espera = BACKOFF_MS[Math.min(tarefa.attempt - 1, BACKOFF_MS.length - 1)] ?? 5_000;
         tarefa.nextAlarmAt = new Date(Date.now() + espera).toISOString();
-        await this.state.storage.setAlarm(Date.now() + espera);
+        await this.agendarAlarmeTarefa(Date.now() + espera);
       }
 
       await this.salvar(tarefa);
@@ -1171,7 +1212,7 @@ export class JobAgent implements DurableObject {
     tarefa.state = 'pausada';
     tarefa.updatedAt = new Date().toISOString();
     await this.salvar(tarefa);
-    await this.state.storage.deleteAlarm();
+    await this.limparAlarmeTarefa();
   }
 
   private async retomar(): Promise<RespostaTarefa> {

@@ -1538,6 +1538,41 @@ describe('webhook do GitHub', () => {
     });
   });
 
+  it('aciona invalidação segura ao adicionar hold mesmo sem ler o PR', async () => {
+    const { banco } = bancoFalso();
+    const jobs = jobsFalso();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('{}', { status: 500 })),
+    );
+
+    const resposta = await enviar(
+      banco,
+      { JOBS: jobs.namespace, GITHUB_TOKEN: 'x' },
+      'pull_request',
+      'delivery-hold-leitura',
+      {
+        action: 'labeled',
+        label: { name: 'hold' },
+        repository: { full_name: 'Canal-Margem/canal-margem' },
+        pull_request: {
+          node_id: 'PR_node_12',
+          number: 12,
+          head: { sha: 'def456', ref: 'fabrica/teste' },
+        },
+      },
+    );
+
+    expect(resposta.status).toBe(200);
+    const entrega = jobs.chamadas.find((chamada) => chamada.name.includes('#12@def456'));
+    expect(entrega).toBeTruthy();
+    expect(JSON.parse(String(entrega?.init?.body))).toMatchObject({
+      stage: 'deliver',
+      seguranca: true,
+      motivoSeguranca: 'hold adicionado ao PR',
+    });
+  });
+
   afterEach(() => vi.unstubAllGlobals());
 
   it('dispara a implementação quando a issue recebe a label', async () => {

@@ -169,7 +169,9 @@ export async function tratarWebhookGithub(
         );
       const atual = await lerPrGithub(env, repoDoPr, numero);
       if (!atual?.head?.sha) {
-        await despacharEntrega();
+        await despacharEntrega(
+          acao === 'labeled' ? { seguranca: true, motivoSeguranca: 'hold adicionado ao PR' } : {},
+        );
         return json({ ok: true, hold: acao, reavaliacao: true });
       }
       if (shaDoPr && atual.head.sha !== shaDoPr) {

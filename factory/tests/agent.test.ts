@@ -57,7 +57,9 @@ function githubQa(
   );
 }
 
-function githubPadrao(opcoes: { hold?: boolean; falharInvalidez?: boolean } = {}) {
+function githubPadrao(
+  opcoes: { hold?: boolean; falharInvalidez?: boolean; headSha?: string } = {},
+) {
   const chamadas: Array<{ url: string; init?: RequestInit }> = [];
   vi.stubGlobal(
     'fetch',
@@ -77,7 +79,7 @@ function githubPadrao(opcoes: { hold?: boolean; falharInvalidez?: boolean } = {}
           merged: false,
           mergeable: true,
           mergeable_state: 'clean',
-          head: { sha: 'abc123' },
+          head: { sha: opcoes.headSha ?? 'abc123' },
           labels: opcoes.hold ? [{ name: 'hold' }] : [],
           body: '',
           title: 'T',
@@ -1348,6 +1350,58 @@ describe('Durable Object da tarefa', () => {
     expect(estado.alarme()).not.toBeNull();
   });
 
+  it('não duplica etapa ativa quando o alarme de segurança dispara durante a execução', async () => {
+    githubPadrao({ hold: true });
+    let chamadasExecutor = 0;
+    let iniciou!: () => void;
+    const primeiroInicio = new Promise<void>((resolver) => {
+      iniciou = resolver;
+    });
+    let liberar!: () => void;
+    const bloqueio = new Promise<void>((resolver) => {
+      liberar = resolver;
+    });
+    const estado = estadoDoFalso();
+    const banco = bancoFalso();
+    const agente = new JobAgent(
+      estado.state,
+      { DB: banco.banco, GITHUB_TOKEN: 'ghs_teste' } as unknown as Env,
+      {
+        executor: {
+          async executar() {
+            chamadasExecutor += 1;
+            if (chamadasExecutor === 1) iniciou();
+            await bloqueio;
+            return { texto: 'STATUS: aprovado\nRESUMO: ok', tokens: 1, minutos: 0 };
+          },
+        },
+      },
+    );
+
+    const execucao = agente.fetch(pedidoTarefa({ ...tarefa, stage: 'review' }));
+    await primeiroInicio;
+    await agente.fetch(
+      new Request('https://job/enqueue', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          ...tarefa,
+          stage: 'deliver',
+          seguranca: true,
+          motivoSeguranca: 'hold adicionado ao PR',
+        }),
+      }),
+    );
+
+    await agente.alarm();
+    expect(chamadasExecutor).toBe(1);
+    expect(await estado.storage.get('invalidacao_seguranca')).toBeUndefined();
+
+    liberar();
+    await execucao;
+    expect(chamadasExecutor).toBe(2);
+  });
+
   it('recupera tarefa em_execucao órfã quando chega novo evento', async () => {
     const { agente, estado } = criarAgente();
     await estado.storage.put('task', {
@@ -1533,6 +1587,124 @@ describe('Durable Object da tarefa', () => {
     expect(seguranca.tentativa).toBe(1);
     expect(estado.alarme()).not.toBeNull();
     expect(estado.alarme()).not.toBe(alarmeInicial);
+  });
+
+  it('invalida hold no head atual quando o PR muda durante o retry', async () => {
+    const chamadas = githubPadrao({ hold: true, headSha: 'novo-sha' });
+    const estado = estadoDoFalso();
+    const banco = bancoFalso();
+    const agente = new JobAgent(estado.state, {
+      DB: banco.banco,
+      GITHUB_TOKEN: 'ghs_teste',
+    } as unknown as Env);
+    await estado.storage.put('task', { ...tarefa, stage: 'deliver', state: 'pausada' });
+
+    await agente.fetch(
+      new Request('https://job/enqueue', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          ...tarefa,
+          stage: 'deliver',
+          seguranca: true,
+          motivoSeguranca: 'hold adicionado ao PR',
+        }),
+      }),
+    );
+    await agente.alarm();
+
+    expect(chamadas.some((chamada) => chamada.url.endsWith('/graphql'))).toBe(true);
+    const gate = chamadas.find(
+      (chamada) => chamada.url.endsWith('/check-runs') && chamada.init?.method === 'POST',
+    );
+    expect(JSON.parse(String(gate?.init?.body))).toMatchObject({
+      head_sha: 'novo-sha',
+      conclusion: 'failure',
+    });
+  });
+
+  it('mantém alarme de invalidação segura ao pausar a tarefa', async () => {
+    const chamadas = githubPadrao({ hold: true });
+    const estado = estadoDoFalso();
+    const banco = bancoFalso();
+    const agente = new JobAgent(estado.state, {
+      DB: banco.banco,
+      GITHUB_TOKEN: 'ghs_teste',
+    } as unknown as Env);
+    await estado.storage.put('task', { ...tarefa, stage: 'review', state: 'recebida' });
+
+    await agente.fetch(
+      new Request('https://job/enqueue', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          ...tarefa,
+          stage: 'deliver',
+          seguranca: true,
+          motivoSeguranca: 'hold adicionado ao PR',
+        }),
+      }),
+    );
+    await agente.fetch(new Request('https://job/pause', { method: 'POST' }));
+    expect(estado.alarme()).not.toBeNull();
+    expect(await estado.storage.get('invalidacao_seguranca')).toBeTruthy();
+
+    await agente.alarm();
+    const final = (await estado.storage.get('task')) as { state: string };
+    expect(final.state).toBe('pausada');
+    expect(await estado.storage.get('invalidacao_seguranca')).toBeUndefined();
+    expect(estado.alarme()).toBeNull();
+    expect(chamadas.some((chamada) => chamada.url.endsWith('/graphql'))).toBe(true);
+  });
+
+  it('não restaura alarme antigo depois que a tarefa reagenda enquanto há segurança pendente', async () => {
+    githubPadrao();
+    const estado = estadoDoFalso();
+    const banco = bancoFalso();
+    const agente = new JobAgent(
+      estado.state,
+      { DB: banco.banco, GITHUB_TOKEN: 'ghs_teste' } as unknown as Env,
+      {
+        executor: {
+          async executar() {
+            return { texto: 'STATUS: aprovado\nRESUMO: ok', tokens: 1, minutos: 0 };
+          },
+        },
+      },
+    );
+    await estado.storage.put('task', {
+      ...tarefa,
+      stage: 'review',
+      state: 'aguardando_ci',
+      nextAlarmAt: new Date(Date.now() + 300_000).toISOString(),
+    });
+    await estado.storage.setAlarm(Date.now() + 300_000);
+    const alarmeAntigo = estado.alarme();
+
+    await agente.fetch(
+      new Request('https://job/enqueue', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          ...tarefa,
+          stage: 'deliver',
+          seguranca: true,
+          motivoSeguranca: 'hold adicionado ao PR',
+        }),
+      }),
+    );
+    await agente.fetch(
+      new Request('https://job/enqueue', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ ...tarefa, stage: 'review' }),
+      }),
+    );
+    await agente.alarm();
+
+    const alarmeDepois = estado.alarme();
+    expect(alarmeDepois).not.toBeNull();
+    expect(alarmeDepois).toBeLessThan(alarmeAntigo ?? 0);
   });
 
   it('substitui echo pendente por deliver no mesmo DO', async () => {
