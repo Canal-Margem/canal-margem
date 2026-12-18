@@ -1707,6 +1707,94 @@ describe('Durable Object da tarefa', () => {
     expect(alarmeDepois).toBeLessThan(alarmeAntigo ?? 0);
   });
 
+  it('preserva alarme reagendado quando o retry da invalidação falha', async () => {
+    let liberar!: () => void;
+    const bloqueio = new Promise<void>((resolver) => {
+      liberar = resolver;
+    });
+    let sinalizar!: () => void;
+    const fetchIniciado = new Promise<void>((resolver) => {
+      sinalizar = resolver;
+    });
+    let chamadasPr = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request) => {
+        const texto = String(url);
+        if (texto.endsWith('/pulls/1')) {
+          chamadasPr += 1;
+          if (chamadasPr === 1) {
+            sinalizar();
+            await bloqueio;
+            return new Response('{}', { status: 500 });
+          }
+          return new Response(
+            JSON.stringify({
+              state: 'open',
+              merged: false,
+              head: { sha: 'abc123' },
+              labels: [],
+            }),
+            { headers: { 'content-type': 'application/json' } },
+          );
+        }
+        return new Response('{}', { headers: { 'content-type': 'application/json' } });
+      }),
+    );
+    const estado = estadoDoFalso();
+    const banco = bancoFalso();
+    const agente = new JobAgent(estado.state, {
+      DB: banco.banco,
+      GITHUB_TOKEN: 'ghs_teste',
+    } as unknown as Env);
+    await estado.storage.put('task', {
+      ...tarefa,
+      stage: 'review',
+      state: 'aguardando_ci',
+      nextAlarmAt: new Date(Date.now() + 300_000).toISOString(),
+    });
+    await estado.storage.setAlarm(Date.now() + 300_000);
+    const alarmeAntigo = estado.alarme() ?? 0;
+
+    await agente.fetch(
+      new Request('https://job/enqueue', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          ...tarefa,
+          stage: 'deliver',
+          seguranca: true,
+          motivoSeguranca: 'hold adicionado ao PR',
+        }),
+      }),
+    );
+    const alarmeSeguranca = agente.alarm();
+    await fetchIniciado;
+    await agente.fetch(
+      new Request('https://job/enqueue', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ ...tarefa, stage: 'review' }),
+      }),
+    );
+    liberar();
+    await alarmeSeguranca;
+
+    const seguranca = (await estado.storage.get('invalidacao_seguranca')) as {
+      alarmeTarefa?: number;
+      tentativa?: number;
+    };
+    expect(seguranca.tentativa).toBe(1);
+    expect(seguranca.alarmeTarefa).toBeLessThan(alarmeAntigo);
+    expect(seguranca.alarmeTarefa).toBeGreaterThan(Date.now() - 5_000);
+
+    await agente.alarm();
+    const alarmeDepois = estado.alarme();
+    expect(alarmeDepois).not.toBeNull();
+    expect(alarmeDepois).toBeLessThan(alarmeAntigo);
+    expect(await estado.storage.get('invalidacao_seguranca')).toBeUndefined();
+  });
+
   it('substitui echo pendente por deliver no mesmo DO', async () => {
     const { agente, estado } = criarAgente();
     const enfileirar = (stage: string) =>

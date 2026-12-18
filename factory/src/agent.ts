@@ -276,10 +276,14 @@ export class JobAgent implements DurableObject {
         erro: erro instanceof Error ? erro.message : String(erro),
       }));
       if (!resultado.ok) {
-        const tentativa = seguranca.tentativa + 1;
+        const atual = await this.state.storage.get<InvalidacaoSeguranca>(
+          CHAVE_INVALIDACAO_SEGURANCA,
+        );
+        const base = atual ?? seguranca;
+        const tentativa = base.tentativa + 1;
         if (tentativa < MAX_TENTATIVAS) {
           await this.state.storage.put<InvalidacaoSeguranca>(CHAVE_INVALIDACAO_SEGURANCA, {
-            ...seguranca,
+            ...base,
             tentativa,
           });
           const espera = BACKOFF_MS[Math.min(tentativa - 1, BACKOFF_MS.length - 1)] ?? 5_000;
@@ -287,7 +291,7 @@ export class JobAgent implements DurableObject {
           log({
             event: 'seguranca.invalidacao_falhou',
             level: 'warn',
-            pr: seguranca.pullRequest,
+            pr: base.pullRequest,
             tentativa,
             erro: resultado.erro,
           });
@@ -306,7 +310,7 @@ export class JobAgent implements DurableObject {
       await this.state.storage.delete(CHAVE_INVALIDACAO_SEGURANCA);
       const tarefaPos = await this.lerTarefa();
       if (tarefaPos && this.estaExecutandoLocalmente(tarefaPos)) return;
-      const alarmeTarefa = atualizada?.alarmeTarefa ?? seguranca.alarmeTarefa;
+      const alarmeTarefa = atualizada ? atualizada.alarmeTarefa : seguranca.alarmeTarefa;
       if (alarmeTarefa !== null && alarmeTarefa > Date.now()) {
         await this.state.storage.setAlarm(alarmeTarefa);
         return;
