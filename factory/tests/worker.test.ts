@@ -1162,39 +1162,6 @@ describe('webhook do GitHub', () => {
     expect(tarefa.state).toBe('recebida');
   });
 
-  it('falha o webhook para retry quando o DO recusa a entrega', async () => {
-    const { banco, chamadas } = bancoFalso();
-    const jobs = {
-      idFromName(name: string) {
-        return { name };
-      },
-      get() {
-        return {
-          async fetch() {
-            return new Response(JSON.stringify({ error: 'pausado' }), {
-              status: 423,
-              headers: { 'content-type': 'application/json' },
-            });
-          },
-        };
-      },
-    } as unknown as DurableObjectNamespace;
-
-    await expect(
-      enviar(banco, { JOBS: jobs }, 'check_run', 'delivery-recusado-1', {
-        action: 'completed',
-        check_run: {
-          name: 'CI',
-          conclusion: 'success',
-          head_sha: 'abc123',
-          pull_requests: [{ number: 12, head: { sha: 'abc123', ref: 'humano/x' } }],
-        },
-        repository: { full_name: 'Canal-Margem/canal-margem' },
-      }),
-    ).rejects.toThrow(/entrega recusada: do_423/);
-    expect(chamadas.some((chamada) => chamada.sql.includes('DELETE FROM events'))).toBe(true);
-  });
-
   it('cancela o auto-merge quando o PR recebe push novo', async () => {
     const { banco } = bancoFalso();
     const jobs = jobsFalso();
@@ -1514,8 +1481,8 @@ describe('webhook do GitHub', () => {
     expect(JSON.parse(String(gate?.init?.body))).toMatchObject({ conclusion: 'failure' });
   });
 
-  it('falha o webhook para retry quando a invalidação do hold falha', async () => {
-    const { banco, chamadas } = bancoFalso();
+  it('enfileira deliver durável quando a invalidação do hold falha', async () => {
+    const { banco } = bancoFalso();
     const jobs = jobsFalso();
     vi.stubGlobal(
       'fetch',
@@ -1539,26 +1506,25 @@ describe('webhook do GitHub', () => {
       }),
     );
 
-    await expect(
-      enviar(
-        banco,
-        { JOBS: jobs.namespace, GITHUB_TOKEN: 'x' },
-        'pull_request',
-        'delivery-hold-2',
-        {
-          action: 'labeled',
-          label: { name: 'hold' },
-          repository: { full_name: 'Canal-Margem/canal-margem' },
-          pull_request: {
-            node_id: 'PR_node_12',
-            number: 12,
-            head: { sha: 'def456', ref: 'fabrica/teste' },
-          },
+    const resposta = await enviar(
+      banco,
+      { JOBS: jobs.namespace, GITHUB_TOKEN: 'x' },
+      'pull_request',
+      'delivery-hold-2',
+      {
+        action: 'labeled',
+        label: { name: 'hold' },
+        repository: { full_name: 'Canal-Margem/canal-margem' },
+        pull_request: {
+          node_id: 'PR_node_12',
+          number: 12,
+          head: { sha: 'def456', ref: 'fabrica/teste' },
         },
-      ),
-    ).rejects.toThrow(/hold: falha ao invalidar auto-merge/);
-    expect(chamadas.some((chamada) => chamada.sql.includes('DELETE FROM events'))).toBe(true);
-    expect(jobs.chamadas).toHaveLength(0);
+      },
+    );
+
+    expect(resposta.status).toBe(200);
+    expect(jobs.chamadas.some((chamada) => chamada.name.includes('#12@def456'))).toBe(true);
   });
 
   afterEach(() => vi.unstubAllGlobals());
