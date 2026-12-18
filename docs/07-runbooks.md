@@ -111,7 +111,7 @@ Depois, repita a verificação (`/health` e `/verificacao?fresco=1`). Se o probl
 - O Worker cria um PR prioritário `revert/<sha>` com `git revert` exato do commit mergeado, sem bypass do ruleset. O revert passa por revisão/entrega e auto-merge nativo como qualquer PR.
 - Se o CI global estiver indisponível e o revert não puder mergear, o PR recebe `hold` e alerta; não há push direto nem `--admin`. Commit que já é revert não gera novo revert (evita loop) e escala alerta.
 - Reverts são registrados no D1 (`audit`). Dois ou mais reverts em 24 horas no mesmo módulo elevam o módulo temporariamente a risco alto até a causa virar regra em `REVIEW.md` e teste de regressão.
-- Revisão cruzada no risco alto: revisor primário DeepSeek V4.1 Flash e revisor cruzado Kimi K3, ambos pelo OpenCode Go com a mesma `OPENCODE_API_KEY`. Se o modelo cruzado não estiver habilitado na workspace, o risco alto fica bloqueado (fail-closed).
+- Revisão cruzada no risco alto: revisor primário DeepSeek V4.1 Flash 1214 e revisor cruzado Muse Ember 1.1, ambos pelo OpenCode Go com a mesma `OPENCODE_API_KEY`. Se o modelo cruzado não estiver habilitado na workspace, o risco alto fica bloqueado (fail-closed).
 - Operação manual: criar branch a partir da `main`, `git revert <sha>`, abrir PR com o template completo e label `risk:*` real, citando o incidente e o teste de regressão.
 
 ## Kill switch (parar novas execuções)
