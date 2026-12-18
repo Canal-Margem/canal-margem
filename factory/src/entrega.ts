@@ -363,7 +363,7 @@ async function gerirEntregaInterna(env: Env, entrada: EntradaEntrega): Promise<R
   let { risco } = classificacao;
 
   // Freio dinâmico: 2+ reverts em 24h no mesmo módulo elevam o módulo a risco alto.
-  if (risco && risco !== 'risk:high') {
+  if (risco !== 'risk:high') {
     const modulos = new Set(arquivosPr.map(moduloDoCaminho));
     for (const modulo of modulos) {
       try {
@@ -373,7 +373,14 @@ async function gerirEntregaInterna(env: Env, entrada: EntradaEntrega): Promise<R
           break;
         }
       } catch {
-        // Sem leitura do histórico de reverts, mantém a classificação por caminho.
+        // Controle de segurança falha fechado: sem histórico de reverts, não mergeia.
+        log({ event: 'entrega.freio_indisponivel', level: 'warn', repo: entrada.repo, modulo });
+        return {
+          decisao: 'aguardar_ci',
+          motivo: 'não foi possível ler o freio dinâmico de reverts',
+          risco,
+          checks: [],
+        };
       }
     }
   }

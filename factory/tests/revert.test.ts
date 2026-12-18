@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Env } from '../src/env';
-import { contarReverts24h, corpoRevert, criarRevert, tratarWorkflowRun } from '../src/revert';
+import {
+  contarReverts24h,
+  corpoRevert,
+  criarRevert,
+  registrarMergeRevert,
+  tratarWorkflowRun,
+} from '../src/revert';
 import { bancoFalso } from './helpers/fakes';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -51,9 +57,58 @@ describe('auto-revert pós-merge', () => {
     const corpoPr = JSON.parse(pull?.corpo ?? '{}') as { body?: string; head?: string };
     expect(corpoPr.head).toBe(`revert/${SHA.slice(0, 12)}`);
     expect(corpoPr.body).toContain('## Checklist Binário');
-    expect(corpoPr.body).toContain('- [x] **SIM:**');
+    expect(corpoPr.body).toContain('- [ ] **SIM:**');
     expect(chamadas.some((chamada) => chamada.url.includes('/merge'))).toBe(false);
-    expect(banco.chamadas.some((chamada) => chamada.sql.includes('revert.modulo'))).toBe(true);
+    expect(
+      banco.chamadas.some(
+        (chamada) =>
+          chamada.args.includes('revert.criado') || chamada.sql.includes('revert.criado'),
+      ),
+    ).toBe(true);
+  });
+
+  it('fluxo workflow_run de falha na main cria o revert', async () => {
+    const env = { GITHUB_TOKEN: 'ghp_x', DB: bancoFalso().banco } as unknown as Env;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+        const texto = String(url);
+        const metodo = init?.method ?? 'GET';
+        if (texto.endsWith('/git/ref/heads/main')) return json({ object: { sha: SHA } });
+        if (texto.includes('/git/ref/heads/revert/')) return json({ message: 'Not Found' }, 404);
+        if (texto.endsWith(`/git/commits/${SHA}`)) {
+          return json({
+            message: 'feat: quebra',
+            tree: { sha: 'tree-novo' },
+            parents: [{ sha: 'pai' }],
+          });
+        }
+        if (texto.endsWith('/git/commits/pai')) return json({ tree: { sha: 'tree-pai' } });
+        if (texto.endsWith(`/commits/${SHA}`)) {
+          return json({ files: [{ filename: 'factory/src/entrega.ts' }] });
+        }
+        if (texto.endsWith('/git/commits') && metodo === 'POST') return json({ sha: 'revert-sha' });
+        if (texto.endsWith('/git/refs') && metodo === 'POST')
+          return json({ ref: 'refs/heads/revert' });
+        if (texto.endsWith('/pulls') && metodo === 'POST') return json({ number: 42 });
+        if (texto.endsWith('/issues/42/labels')) return json({ ok: true });
+        return json({}, 404);
+      }),
+    );
+
+    const resposta = await tratarWorkflowRun(env, {
+      action: 'completed',
+      repository: { full_name: 'Canal-Margem/canal-margem' },
+      workflow_run: {
+        name: 'Testes e publicação',
+        conclusion: 'failure',
+        head_branch: 'main',
+        head_sha: SHA,
+      },
+    });
+    const corpo = (await resposta.json()) as { ok?: boolean; acao?: string; pr?: number };
+    expect(corpo.acao).toBe('revert_criado');
+    expect(corpo.pr).toBe(42);
   });
 
   it('é idempotente quando a branch de revert já existe', async () => {
@@ -123,6 +178,24 @@ describe('auto-revert pós-merge', () => {
     expect(resposta.status).toBe(200);
     const corpo = (await resposta.json()) as { ignorado?: string };
     expect(corpo.ignorado).toContain('fora_da_main');
+  });
+
+  it('conta revert por módulo somente no merge do PR de revert', async () => {
+    const banco = bancoFalso({
+      primeiro: { detail: JSON.stringify({ modulos: ['factory/src'] }) },
+    });
+    const env = { DB: banco.banco } as unknown as Env;
+    const resultado = await registrarMergeRevert(
+      env,
+      'Canal-Margem/canal-margem',
+      42,
+      'revert/1234567890ab',
+    );
+    expect(resultado).toEqual({ registrado: true, modulos: ['factory/src'] });
+    expect(banco.chamadas.some((chamada) => chamada.args.includes('revert.modulo'))).toBe(true);
+
+    const ignorado = await registrarMergeRevert(env, 'Canal-Margem/canal-margem', 7, 'fabrica/x');
+    expect(ignorado.registrado).toBe(false);
   });
 
   it('conta reverts por módulo em janela de 24h', async () => {

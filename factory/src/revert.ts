@@ -86,7 +86,7 @@ export function corpoRevert(repo: string, sha: string, modulos: string[]): strin
     '',
     '## Checklist Binário Obrigatório (Todos devem ser [x] SIM para liberar Auto-Merge)',
     '',
-    ...CHECKLIST.map((item) => `- [x] **SIM:** ${item}`),
+    ...CHECKLIST.map((item) => `- [ ] **SIM:** ${item}`),
     '',
     '## Validação',
     '',
@@ -119,6 +119,72 @@ export async function contarReverts24h(
     .bind(`${repo}@${modulo}`, corte)
     .first<{ total?: number }>();
   return Number(linha?.total ?? 0);
+}
+
+async function alertar(env: Env, mensagem: string): Promise<void> {
+  const url = env.DISCORD_WEBHOOK_ALERTAS;
+  if (!url) return;
+  await fetch(url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ content: mensagem.slice(0, 1900), allowed_mentions: { parse: [] } }),
+  }).catch(() => undefined);
+}
+
+/**
+ * Contabiliza o revert somente quando o PR de revert é realmente mergeado.
+ * Lê a metadata gravada em `revert.criado` (target repo#PR) para não contar
+ * PRs abertos/fechados e para evitar que o próprio revert infle a próxima contagem.
+ */
+export async function registrarMergeRevert(
+  env: Env,
+  repo: string,
+  pullRequest: number,
+  branch: string,
+): Promise<{ registrado: boolean; modulos: string[] }> {
+  if (!branch.startsWith('revert/')) return { registrado: false, modulos: [] };
+  const linha = await env.DB.prepare(
+    `SELECT detail FROM audit
+     WHERE action = 'revert.criado' AND target = ?
+     ORDER BY id DESC LIMIT 1`,
+  )
+    .bind(`${repo}#${pullRequest}`)
+    .first<{ detail?: string }>();
+  let modulos: string[] = [];
+  try {
+    const detalhe = JSON.parse(linha?.detail ?? '{}') as { modulos?: unknown };
+    if (Array.isArray(detalhe.modulos)) {
+      modulos = detalhe.modulos.filter((item): item is string => typeof item === 'string');
+    }
+  } catch {
+    modulos = [];
+  }
+  if (modulos.length === 0) modulos = ['(raiz)'];
+  const agora = new Date();
+  for (const modulo of modulos) {
+    const anteriores = await contarReverts24h(env, repo, modulo, agora);
+    await auditar(env, {
+      actor: 'circuito',
+      action: 'revert.modulo',
+      target: `${repo}@${modulo}`,
+      detail: `pr=${pullRequest};branch=${branch}`,
+    });
+    if (anteriores >= 1) {
+      await auditar(env, {
+        actor: 'circuito',
+        action: 'circuito.risco_alto',
+        target: `${repo}@${modulo}`,
+        detail: `2+ reverts em 24h; PR ${pullRequest}`,
+      });
+      await alertar(
+        env,
+        `Circuito de risco alto ativado em \`${repo}@${modulo}\`: ${anteriores + 1} reverts em 24h (PR #${pullRequest}).`,
+      );
+      log({ event: 'circuito.risco_alto', repo, modulo, reverts: anteriores + 1 });
+    }
+  }
+  log({ event: 'revert.mergeado', repo, pr: pullRequest, modulos });
+  return { registrado: true, modulos };
 }
 
 export async function tratarWorkflowRun(env: Env, payload: PayloadWorkflowRun): Promise<Response> {
@@ -182,6 +248,7 @@ export async function criarRevert(env: Env, repo: string, sha: string): Promise<
       target: `${repo}@${sha}`,
       detail: motivo,
     });
+    await alertar(env, `Auto-revert bloqueado em \`${repo}@${sha.slice(0, 12)}\`: ${motivo}`);
     return { acao: 'ignorado', motivo };
   }
   const pai = commit.dados?.parents?.[0]?.sha;
@@ -244,35 +311,27 @@ export async function criarRevert(env: Env, repo: string, sha: string): Promise<
   const numero = pr.dados?.number;
   if (!pr.ok || typeof numero !== 'number') throw new Error(`abrir PR de revert: ${pr.status}`);
 
-  await github(token, `/repos/${repo}/issues/${numero}/labels`, {
+  const label = await github(token, `/repos/${repo}/issues/${numero}/labels`, {
     method: 'POST',
     body: { labels: ['risk:high'] },
   });
-
-  const agora = new Date();
-  for (const modulo of modulos.length > 0 ? modulos : ['(raiz)']) {
-    const anteriores = await contarReverts24h(env, repo, modulo, agora);
-    await auditar(env, {
-      actor: 'circuito',
-      action: 'revert.modulo',
-      target: `${repo}@${modulo}`,
-      detail: `sha=${sha};pr=${numero}`,
-    });
-    if (anteriores >= 1) {
-      await auditar(env, {
-        actor: 'circuito',
-        action: 'circuito.risco_alto',
-        target: `${repo}@${modulo}`,
-        detail: `2+ reverts em 24h; PR ${numero}`,
-      });
-      log({ event: 'circuito.risco_alto', repo, modulo, reverts: anteriores + 1 });
-    }
+  if (!label.ok) {
+    await alertar(
+      env,
+      `PR de revert #${numero} em \`${repo}\` foi criado sem label risk:high (status ${label.status}); revisar manualmente.`,
+    );
+    throw new Error(`aplicar label risk:high no revert: ${label.status}`);
   }
+
   await auditar(env, {
     actor: 'circuito',
     action: 'revert.criado',
-    target: `${repo}@${sha}`,
-    detail: `pr=${numero};branch=${branch}`,
+    target: `${repo}#${numero}`,
+    detail: JSON.stringify({
+      sha,
+      branch,
+      modulos: modulos.length > 0 ? modulos : ['(raiz)'],
+    }),
   });
   log({ event: 'revert.criado', repo, sha, pr: numero, branch });
   return { acao: 'revert_criado', motivo: 'PR de revert aberto', pr: numero, branch };

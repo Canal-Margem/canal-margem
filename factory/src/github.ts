@@ -14,7 +14,7 @@ import { notificarJobEnfileirado } from './notify';
 import { log } from './observability';
 import { despacharTarefa } from './orchestrator';
 import { STATUS_PROJETO, sincronizarCardSeguro } from './projects';
-import { tratarWorkflowRun } from './revert';
+import { registrarMergeRevert, tratarWorkflowRun } from './revert';
 import { apiGithub } from './reviewer';
 
 const ACOES_DE_REVISAO = new Set(['opened', 'reopened', 'synchronize', 'ready_for_review']);
@@ -141,6 +141,14 @@ export async function tratarWebhookGithub(
         },
         'pull_request.closed',
       );
+      if (payload.pull_request?.merged && payload.pull_request.head?.ref?.startsWith('revert/')) {
+        await registrarMergeRevert(
+          env,
+          payload.repository?.full_name ?? 'desconhecido',
+          numero,
+          payload.pull_request.head.ref,
+        );
+      }
       return json({ ok: true, projeto: status });
     }
 
