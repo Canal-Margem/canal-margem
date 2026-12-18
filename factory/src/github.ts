@@ -14,7 +14,6 @@ import { notificarJobEnfileirado } from './notify';
 import { log } from './observability';
 import { despacharTarefa } from './orchestrator';
 import { STATUS_PROJETO, sincronizarCardSeguro } from './projects';
-import { tratarWorkflowRun } from './revert';
 import { apiGithub } from './reviewer';
 
 const ACOES_DE_REVISAO = new Set(['opened', 'reopened', 'synchronize', 'ready_for_review']);
@@ -53,12 +52,6 @@ interface PayloadGithub {
     pull_requests?: Array<{ number?: number; head?: { sha?: string; ref?: string } }>;
   };
   review?: { state?: string };
-  workflow_run?: {
-    name?: string;
-    conclusion?: string | null;
-    head_branch?: string;
-    head_sha?: string;
-  };
 }
 
 /**
@@ -118,7 +111,6 @@ export async function tratarWebhookGithub(
     if (tipo === 'issues') return await tratarIssue(env, payload, ctx);
     if (tipo === 'check_run') return await tratarCheckRun(env, payload);
     if (tipo === 'pull_request_review') return await tratarRevisaoPr(env, payload);
-    if (tipo === 'workflow_run') return await tratarWorkflowRun(env, payload);
     if (tipo !== 'pull_request') return json({ ok: true, ignorado: tipo });
 
     const numero = payload.pull_request?.number;

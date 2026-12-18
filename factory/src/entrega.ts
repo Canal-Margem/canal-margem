@@ -3,9 +3,8 @@ import type { Env } from './env';
 import { tokenGithub } from './github-auth';
 import { auditar, log } from './observability';
 import { type CheckQa, CONCLUSAO_FALHA } from './qa';
-import { contarReverts24h } from './revert';
 import { apiGithub } from './reviewer';
-import { moduloDoCaminho, riscoEfetivo } from './risco';
+import { riscoEfetivo } from './risco';
 
 /**
  * Gestor de Entrega da fábrica.
@@ -358,25 +357,7 @@ async function gerirEntregaInterna(env: Env, entrada: EntradaEntrega): Promise<R
       checks: [],
     };
   }
-  const classificacao = riscoDoPr(arquivosPr, labels);
-  const { ambiguo } = classificacao;
-  let { risco } = classificacao;
-
-  // Freio dinâmico: 2+ reverts em 24h no mesmo módulo elevam o módulo a risco alto.
-  if (risco && risco !== 'risk:high') {
-    const modulos = new Set(arquivosPr.map(moduloDoCaminho));
-    for (const modulo of modulos) {
-      try {
-        if ((await contarReverts24h(env, entrada.repo, modulo)) >= 2) {
-          risco = 'risk:high';
-          log({ event: 'entrega.freio_dinamico', repo: entrada.repo, modulo });
-          break;
-        }
-      } catch {
-        // Sem leitura do histórico de reverts, mantém a classificação por caminho.
-      }
-    }
-  }
+  const { risco, ambiguo } = riscoDoPr(arquivosPr, labels);
 
   let checksBrutos: CheckBruto[];
   try {
