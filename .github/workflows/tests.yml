@@ -46,6 +46,7 @@ jobs:
             echo "Sem lista de mudanças; valida tudo."
             echo "site=true" >> "$GITHUB_OUTPUT"
             echo "validar=true" >> "$GITHUB_OUTPUT"
+            echo "documentacao=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -63,6 +64,12 @@ jobs:
           else
             echo "validar=false" >> "$GITHUB_OUTPUT"
           fi
+
+          if grep -qE '^(docs/|.*\.md$)' "$RUNNER_TEMP/mudancas.txt"; then
+            echo "documentacao=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "documentacao=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Preparar pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
       - name: Preparar Node.js
@@ -70,8 +77,11 @@ jobs:
         with:
           node-version-file: .nvmrc
       - name: Instalar dependências pelo lockfile
-        if: ${{ steps.mudancas.outputs.validar == 'true' }}
+        if: ${{ steps.mudancas.outputs.validar == 'true' || steps.mudancas.outputs.documentacao == 'true' }}
         run: pnpm install --frozen-lockfile
+      - name: Validar HTML e Mermaid em Markdown
+        if: ${{ steps.mudancas.outputs.documentacao == 'true' && steps.mudancas.outputs.validar != 'true' }}
+        run: pnpm check:md
       - name: Instalar o Chromium do Playwright
         if: ${{ steps.mudancas.outputs.validar == 'true' }}
         run: pnpm exec playwright install --only-shell

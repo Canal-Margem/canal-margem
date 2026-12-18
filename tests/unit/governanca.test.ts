@@ -59,4 +59,16 @@ describe('invariantes de governança', () => {
     expect(playbook).toContain('24h');
     expect(playbook).toContain('release autorizada');
   });
+
+  it('valida Mermaid no check local e no CI mesmo em mudanças só de documentação', () => {
+    const pkg = JSON.parse(ler('package.json'));
+    expect(pkg.scripts.check).toContain('scripts/check-mermaid.mjs');
+    expect(pkg.scripts['check:md']).toContain('scripts/check-mermaid.mjs');
+    expect(pkg.scripts['check:mermaid']).toContain('scripts/check-mermaid.mjs');
+
+    const workflow = ler('.github/workflows/tests.yml');
+    expect(workflow).toContain('documentacao=true');
+    expect(workflow).toContain('steps.mudancas.outputs.documentacao');
+    expect(workflow).toContain('pnpm check:md');
+  });
 });

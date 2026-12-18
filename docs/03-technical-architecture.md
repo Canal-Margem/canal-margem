@@ -37,7 +37,7 @@ O RSS reúne atualidades e análises em ordem cronológica inversa. As páginas 
 ## Desenvolvimento e build
 
 - `pnpm dev`: servidor de desenvolvimento.
-- `pnpm check`: Biome e checagem Astro.
+- `pnpm check`: Biome, validação de HTML e Mermaid em Markdown e checagem Astro.
 - `pnpm build`: checagem e geração estática em `dist/`.
 - `pnpm preview`: serve o artefato local.
 - `pnpm test`: testes unitários e fluxos Playwright definidos no projeto.
