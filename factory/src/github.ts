@@ -161,10 +161,10 @@ export async function tratarWebhookGithub(
       payload.pull_request?.node_id
     ) {
       const repoDoPr = payload.repository?.full_name ?? 'desconhecido';
-      const despacharEntrega = () =>
+      const despacharEntrega = (extra: { seguranca?: boolean; motivoSeguranca?: string } = {}) =>
         despacharTarefa(
           env,
-          { repo: repoDoPr, pullRequest: numero, sha: shaDoPr, stage: 'deliver' },
+          { repo: repoDoPr, pullRequest: numero, sha: shaDoPr, stage: 'deliver', ...extra },
           { duravel: true },
         );
       const atual = await lerPrGithub(env, repoDoPr, numero);
@@ -191,7 +191,10 @@ export async function tratarWebhookGithub(
         });
         if (!invalido.ok) {
           log({ event: 'auto_merge.invalidacao_falhou', pr: numero, erro: invalido.erro });
-          await despacharEntrega();
+          await despacharEntrega({
+            seguranca: true,
+            motivoSeguranca: 'hold adicionado ao PR',
+          });
         }
       } else {
         await despacharEntrega();
@@ -224,6 +227,8 @@ export async function tratarWebhookGithub(
             pullRequest: numero,
             sha: shaDoPr,
             stage: 'deliver',
+            seguranca: true,
+            motivoSeguranca: 'cancelamento de auto-merge falhou',
           },
           { duravel: true },
         );

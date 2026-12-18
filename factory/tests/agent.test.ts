@@ -57,6 +57,62 @@ function githubQa(
   );
 }
 
+function githubPadrao(opcoes: { hold?: boolean; falharInvalidez?: boolean } = {}) {
+  const chamadas: Array<{ url: string; init?: RequestInit }> = [];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      const texto = String(url);
+      chamadas.push({ url: texto, init });
+      const json = (dados: unknown, status = 200) =>
+        new Response(JSON.stringify(dados), {
+          status,
+          headers: { 'content-type': 'application/json' },
+        });
+      if (texto.includes('/files')) return json([]);
+      if (texto.endsWith('/pulls/1')) {
+        return json({
+          node_id: 'PR_1',
+          state: 'open',
+          merged: false,
+          mergeable: true,
+          mergeable_state: 'clean',
+          head: { sha: 'abc123' },
+          labels: opcoes.hold ? [{ name: 'hold' }] : [],
+          body: '',
+          title: 'T',
+          user: { login: 'x' },
+          changed_files: 0,
+          additions: 0,
+          deletions: 0,
+          base: { sha: 'base1' },
+        });
+      }
+      if (texto.endsWith('/pulls/1/merge')) return json({ merged: true });
+      if (texto.endsWith('/graphql')) {
+        if (opcoes.falharInvalidez) return json({ errors: [{ message: 'boom' }] });
+        return json({
+          data: {
+            disablePullRequestAutoMerge: { pullRequest: { number: 1 } },
+            enablePullRequestAutoMerge: {
+              pullRequest: {
+                number: 1,
+                headRefOid: 'abc123',
+                autoMergeRequest: { enabledAt: '2026-12-18T00:00:00Z' },
+              },
+            },
+          },
+        });
+      }
+      if (texto.includes('/check-runs') && init?.method === 'POST') return json({ id: 1 }, 201);
+      if (texto.includes('/check-runs')) return json({ check_runs: [] });
+      if (texto.includes('/comments') && !init?.method) return json([]);
+      return json({ id: 1 });
+    }),
+  );
+  return chamadas;
+}
+
 afterEach(() => vi.unstubAllGlobals());
 
 describe('Durable Object da tarefa', () => {
@@ -939,6 +995,198 @@ describe('Durable Object da tarefa', () => {
     expect(final).toMatchObject({ stage: 'review', state: 'aguardando_retry' });
     expect(await estado.storage.get('review_pendente')).toBeUndefined();
     expect(await estado.storage.get('stage:review:abc123:0')).toBeUndefined();
+    expect(await estado.storage.get('stage:deliver:abc123:0')).toBeUndefined();
+    expect(estado.alarme()).not.toBeNull();
+  });
+
+  it('reexecuta review, editorial e deliver depois de review pendente durante editorial', async () => {
+    githubPadrao();
+    const estado = estadoDoFalso();
+    const banco = bancoFalso({
+      controles: new Map([
+        ['revisao_editorial', 'on'],
+        ['auto_merge_nativo', 'off'],
+      ]),
+    });
+    const agente = new JobAgent(
+      estado.state,
+      { DB: banco.banco, GITHUB_TOKEN: 'ghs_teste' } as unknown as Env,
+      {
+        executor: {
+          async executar() {
+            return { texto: 'STATUS: aprovado\nRESUMO: ok', tokens: 1, minutos: 0 };
+          },
+        },
+      },
+    );
+    const enfileirar = (stage: string) =>
+      agente.fetch(
+        new Request('https://job/enqueue', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ ...tarefa, stage }),
+        }),
+      );
+
+    await enfileirar('editorial');
+    const review = await enfileirar('review');
+    expect(await review.json()).toMatchObject({ ok: true, motivo: 'review_agendado' });
+    expect(await estado.storage.get('review_pendente')).toBe(true);
+
+    await agente.alarm();
+    let atual = (await estado.storage.get('task')) as { stage: string; state: string };
+    expect(atual).toMatchObject({ stage: 'review', state: 'aguardando_retry' });
+
+    await agente.alarm();
+    atual = (await estado.storage.get('task')) as { stage: string; state: string };
+    expect(atual).toMatchObject({ stage: 'editorial', state: 'aguardando_retry' });
+
+    await agente.alarm();
+    atual = (await estado.storage.get('task')) as { stage: string; state: string };
+    expect(atual).toMatchObject({ stage: 'deliver', state: 'aguardando_retry' });
+
+    await agente.alarm();
+    atual = (await estado.storage.get('task')) as { stage: string; state: string };
+    expect(atual).toMatchObject({ stage: 'deliver', state: 'aguardando_humano' });
+    expect(
+      banco.chamadas.some(
+        (chamada) => chamada.sql.includes('stage_events') && chamada.args[1] === 'editorial',
+      ),
+    ).toBe(true);
+    expect(
+      banco.chamadas.some(
+        (chamada) => chamada.sql.includes('stage_events') && chamada.args[1] === 'deliver',
+      ),
+    ).toBe(true);
+  });
+
+  it('retoma deliver em aguardando_humano, executa review pendente e entrega de novo', async () => {
+    githubPadrao();
+    const estado = estadoDoFalso();
+    const banco = bancoFalso({ controles: new Map([['auto_merge_nativo', 'off']]) });
+    const agente = new JobAgent(
+      estado.state,
+      { DB: banco.banco, GITHUB_TOKEN: 'ghs_teste' } as unknown as Env,
+      {
+        executor: {
+          async executar() {
+            return { texto: 'STATUS: aprovado\nRESUMO: ok', tokens: 1, minutos: 0 };
+          },
+        },
+      },
+    );
+    await estado.storage.put('task', {
+      ...tarefa,
+      stage: 'deliver',
+      state: 'aguardando_humano',
+    });
+    await estado.storage.put('stage:deliver:abc123:0', {
+      status: 'done',
+      attempt: 0,
+      finishedAt: '2026-12-18T00:00:00.000Z',
+      artifactKey: null,
+    });
+
+    await agente.fetch(
+      new Request('https://job/enqueue', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ ...tarefa, stage: 'review' }),
+      }),
+    );
+    await agente.fetch(new Request('https://job/resume', { method: 'POST' }));
+    expect(await estado.storage.get('stage:deliver:abc123:0')).toBeUndefined();
+
+    await agente.alarm();
+    let atual = (await estado.storage.get('task')) as { stage: string; state: string };
+    expect(atual).toMatchObject({ stage: 'deliver', state: 'aguardando_retry' });
+    expect(await estado.storage.get('review_pendente')).toBeUndefined();
+
+    await agente.alarm();
+    atual = (await estado.storage.get('task')) as { stage: string; state: string };
+    expect(atual).toMatchObject({ stage: 'deliver', state: 'aguardando_humano' });
+    expect(
+      banco.chamadas.some(
+        (chamada) => chamada.sql.includes('stage_events') && chamada.args[1] === 'deliver',
+      ),
+    ).toBe(true);
+  });
+
+  it('prioriza review pendente antes de reabrir deliver em aguardando_humano', async () => {
+    githubPadrao();
+    const estado = estadoDoFalso();
+    const banco = bancoFalso({ controles: new Map([['auto_merge_nativo', 'off']]) });
+    const agente = new JobAgent(
+      estado.state,
+      { DB: banco.banco, GITHUB_TOKEN: 'ghs_teste' } as unknown as Env,
+      {
+        executor: {
+          async executar() {
+            return { texto: 'STATUS: aprovado\nRESUMO: ok', tokens: 1, minutos: 0 };
+          },
+        },
+      },
+    );
+    await estado.storage.put('task', {
+      ...tarefa,
+      stage: 'deliver',
+      state: 'aguardando_humano',
+    });
+    await estado.storage.put('stage:deliver:abc123:0', {
+      status: 'done',
+      attempt: 0,
+      finishedAt: '2026-12-18T00:00:00.000Z',
+      artifactKey: null,
+    });
+    const enfileirar = (stage: string) =>
+      agente.fetch(
+        new Request('https://job/enqueue', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ ...tarefa, stage }),
+        }),
+      );
+
+    await enfileirar('review');
+    expect(await estado.storage.get('review_pendente')).toBe(true);
+    await enfileirar('deliver');
+    await agente.alarm();
+
+    const atual = (await estado.storage.get('task')) as { stage: string; state: string };
+    expect(atual).toMatchObject({ stage: 'review', state: 'aguardando_retry' });
+    expect(await estado.storage.get('review_pendente')).toBeUndefined();
+    expect(await estado.storage.get('stage:deliver:abc123:0')).toBeUndefined();
+    expect(
+      banco.chamadas.some(
+        (chamada) => chamada.sql.includes('stage_events') && chamada.args[1] === 'deliver',
+      ),
+    ).toBe(false);
+  });
+
+  it('prioriza review pendente ao retomar deliver pausado', async () => {
+    const estado = estadoDoFalso();
+    const banco = bancoFalso();
+    const agente = new JobAgent(estado.state, {
+      DB: banco.banco,
+      GITHUB_TOKEN: 'ghs_teste',
+    } as unknown as Env);
+    await estado.storage.put('task', {
+      ...tarefa,
+      stage: 'deliver',
+      state: 'pausada',
+    });
+    await agente.fetch(
+      new Request('https://job/enqueue', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ ...tarefa, stage: 'review' }),
+      }),
+    );
+    await agente.fetch(new Request('https://job/resume', { method: 'POST' }));
+
+    const atual = (await estado.storage.get('task')) as { stage: string; state: string };
+    expect(atual).toMatchObject({ stage: 'review', state: 'aguardando_retry' });
+    expect(await estado.storage.get('review_pendente')).toBeUndefined();
     expect(estado.alarme()).not.toBeNull();
   });
 
@@ -1097,6 +1345,34 @@ describe('Durable Object da tarefa', () => {
     expect(dados.motivo).toBe('deliver_agendado');
     expect(final).toMatchObject({ stage: 'deliver', state: 'em_execucao' });
     expect(await estado.storage.get('deliver_pendente')).toBe(true);
+    expect(estado.alarme()).not.toBeNull();
+  });
+
+  it('recupera tarefa em_execucao órfã quando chega novo evento', async () => {
+    const { agente, estado } = criarAgente();
+    await estado.storage.put('task', {
+      ...tarefa,
+      stage: 'echo',
+      state: 'em_execucao',
+    });
+    expect(estado.alarme()).toBeNull();
+
+    const resposta = await agente.fetch(
+      new Request('https://job/enqueue', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ ...tarefa, stage: 'deliver' }),
+      }),
+    );
+    expect(resposta.status).toBe(200);
+    expect(await estado.storage.get('deliver_pendente')).toBe(true);
+    expect(estado.alarme()).not.toBeNull();
+
+    await agente.alarm();
+    const final = (await estado.storage.get('task')) as { stage: string; state: string };
+    expect(final).toMatchObject({ stage: 'deliver', state: 'aguardando_retry' });
+    expect(await estado.storage.get('deliver_pendente')).toBeUndefined();
+    expect(estado.alarme()).not.toBeNull();
   });
 
   it('reexecuta review pendente depois que deliver termina', async () => {
@@ -1179,6 +1455,84 @@ describe('Durable Object da tarefa', () => {
     const aposReview2 = (await estado.storage.get('task')) as { stage: string; state: string };
     expect(aposReview2).toMatchObject({ stage: 'deliver', state: 'aguardando_retry' });
     expect(await estado.storage.get('stage:review:abc123:0')).toBeTruthy();
+  });
+
+  it('invalida hold imediatamente mesmo com tarefa pausada', async () => {
+    const chamadas = githubPadrao({ hold: true });
+    const estado = estadoDoFalso();
+    const banco = bancoFalso();
+    const agente = new JobAgent(estado.state, {
+      DB: banco.banco,
+      GITHUB_TOKEN: 'ghs_teste',
+    } as unknown as Env);
+    await estado.storage.put('task', {
+      ...tarefa,
+      stage: 'review',
+      state: 'pausada',
+    });
+
+    const resposta = await agente.fetch(
+      new Request('https://job/enqueue', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          ...tarefa,
+          stage: 'deliver',
+          seguranca: true,
+          motivoSeguranca: 'hold adicionado ao PR',
+        }),
+      }),
+    );
+    const dados = (await resposta.json()) as { ok?: boolean; state?: string; motivo?: string };
+    expect(resposta.status).toBe(200);
+    expect(dados).toMatchObject({ ok: true, state: 'pausada', motivo: 'deliver_agendado' });
+    expect(estado.alarme()).not.toBeNull();
+
+    await agente.alarm();
+    const final = (await estado.storage.get('task')) as { stage: string; state: string };
+    expect(final).toMatchObject({ stage: 'review', state: 'pausada' });
+    expect(await estado.storage.get('deliver_pendente')).toBe(true);
+    expect(await estado.storage.get('invalidacao_seguranca')).toBeUndefined();
+    expect(estado.alarme()).toBeNull();
+    expect(chamadas.some((chamada) => chamada.url.endsWith('/graphql'))).toBe(true);
+    const gate = chamadas.find(
+      (chamada) => chamada.url.endsWith('/check-runs') && chamada.init?.method === 'POST',
+    );
+    expect(JSON.parse(String(gate?.init?.body))).toMatchObject({ conclusion: 'failure' });
+  });
+
+  it('reagenda invalidação segura do hold quando a API falha', async () => {
+    githubPadrao({ hold: true, falharInvalidez: true });
+    const estado = estadoDoFalso();
+    const banco = bancoFalso();
+    const agente = new JobAgent(estado.state, {
+      DB: banco.banco,
+      GITHUB_TOKEN: 'ghs_teste',
+    } as unknown as Env);
+    await estado.storage.put('task', { ...tarefa, stage: 'deliver', state: 'pausada' });
+
+    await agente.fetch(
+      new Request('https://job/enqueue', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          ...tarefa,
+          stage: 'deliver',
+          seguranca: true,
+          motivoSeguranca: 'hold adicionado ao PR',
+        }),
+      }),
+    );
+    const alarmeInicial = estado.alarme();
+    await agente.alarm();
+    const seguranca = (await estado.storage.get('invalidacao_seguranca')) as {
+      tentativa?: number;
+    };
+
+    expect(alarmeInicial).not.toBeNull();
+    expect(seguranca.tentativa).toBe(1);
+    expect(estado.alarme()).not.toBeNull();
+    expect(estado.alarme()).not.toBe(alarmeInicial);
   });
 
   it('substitui echo pendente por deliver no mesmo DO', async () => {

@@ -15,6 +15,8 @@ export interface EntradaDespacho {
   failUntilAttempt?: number;
   fontes?: string[];
   rodada?: number;
+  seguranca?: boolean;
+  motivoSeguranca?: string;
 }
 
 export interface ResultadoDespacho {

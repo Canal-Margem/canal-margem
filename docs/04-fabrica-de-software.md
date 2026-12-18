@@ -51,6 +51,13 @@ guarda etapa atual, tentativas, veredito, consumo e a sessão do OpenCode. Um al
 agendado retoma o trabalho quando a cota volta. Quando o objeto é despejado, o estado
 volta do SQLite; nada depende de processo vivo.
 
+Eventos concorrentes de `review` e `deliver` no mesmo PR/SHA não sobrescrevem a etapa em
+andamento: ficam em chaves duráveis próprias, são drenados ao fim da etapa atual e
+invalidam caches de etapas downstream quando a reexecução muda o fluxo. `review` tem
+prioridade antes de um `deliver` apenas agendado ou reaberto. Tarefa persistida como
+`em_execucao` sem execução local agenda recuperação por alarme, e falha ao invalidar
+`hold` agenda uma invalidação segura fora da fila de etapas.
+
 O handler de alarme tem 15 minutos de parede. Se uma revisão passar disso, o job grava
 checkpoint e reagenda. Revisões de PR neste site cabem com folga nessa janela.
 

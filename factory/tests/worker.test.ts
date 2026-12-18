@@ -1323,7 +1323,12 @@ describe('webhook do GitHub', () => {
     const hold = chamadas.find((chamada) => chamada.url.includes('/issues/12/labels'));
     expect(String(hold?.init?.body)).toContain('hold');
     // Mesmo com o hold, agenda Entrega durável para retentar o cancelamento.
-    expect(jobs.chamadas.some((chamada) => chamada.name.includes('#12@def456'))).toBe(true);
+    const entrega = jobs.chamadas.find((chamada) => chamada.name.includes('#12@def456'));
+    expect(entrega).toBeTruthy();
+    expect(JSON.parse(String(entrega?.init?.body))).toMatchObject({
+      stage: 'deliver',
+      seguranca: true,
+    });
   });
 
   it('ignora check_run da própria fábrica e de outros eventos', async () => {
@@ -1524,7 +1529,13 @@ describe('webhook do GitHub', () => {
     );
 
     expect(resposta.status).toBe(200);
-    expect(jobs.chamadas.some((chamada) => chamada.name.includes('#12@def456'))).toBe(true);
+    const entrega = jobs.chamadas.find((chamada) => chamada.name.includes('#12@def456'));
+    expect(entrega).toBeTruthy();
+    expect(JSON.parse(String(entrega?.init?.body))).toMatchObject({
+      stage: 'deliver',
+      seguranca: true,
+      motivoSeguranca: 'hold adicionado ao PR',
+    });
   });
 
   afterEach(() => vi.unstubAllGlobals());

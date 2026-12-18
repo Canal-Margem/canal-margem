@@ -135,7 +135,7 @@ O estado dos jobs é preservado; o kill switch impede o início de novas execuç
   pnpm exec wrangler d1 execute canal-margem-fabrica --remote --config factory/wrangler.jsonc \
     --command "SELECT name, value, updated_at FROM controls"
   ```
-- Tarefas paradas individualmente: estado `aguardando_humano` no D1; aprove/segure pelos botões do Discord ou reenvie `/task` ao Durable Object.
+- Tarefas paradas individualmente: estado `aguardando_humano` no D1; aprove/segure pelos botões do Discord ou reenvie um evento de revisão/entrega pela fila durável do Durable Object (`/enqueue`). Evite `/task` direto, que sobrescreve a etapa atual e fica reservado ao despacho manual.
 
 ## Inspeção e logs
 
