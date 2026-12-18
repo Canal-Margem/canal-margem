@@ -23,6 +23,32 @@ pnpm fabrica:tarefa --prompt "Crie docs/exemplo.md com um parágrafo." --sem-val
 - O container local é Docker na sua máquina: não há start a frio da Cloudflare.
 - Ctrl+C no `fabrica:local` encerra a árvore inteira (grupo de processos).
 
+## Ruleset da main (versionado)
+
+O ruleset de proteção da `main` (ID `28819958`) está versionado em `.github/rulesets/main.json`. Além do CI e da política de PR, ele exige os checks `agent/review` e `agent/delivery`, publicados pelo App `canal-margem-fabrica` (`integration_id` 6109098). O check `agent/editorial` não é obrigatório no ruleset: a Entrega o exige quando o controle `revisao_editorial` está ligado.
+
+Aplicar (exige admin) e conferir:
+
+```bash
+gh api -X PUT repos/Canal-Margem/canal-margem/rulesets/28819958 --input .github/rulesets/main.json
+gh api repos/Canal-Margem/canal-margem/rulesets/28819958 \
+  --jq '.rules[] | select(.type=="required_status_checks") | .parameters.required_status_checks'
+```
+
+Ordem de rollout:
+
+0. Confira os eventos do App `canal-margem-fabrica`: `gh api /apps/canal-margem-fabrica --jq .events` precisa incluir `check_run` e `pull_request_review` além de `pull_request` (ative-os nas configurações do App se faltarem; sem eles a Entrega não reavalia o gate após CI/review).
+1. Confirme e habilite o auto-merge nativo do repositório:
+   `gh api repos/Canal-Margem/canal-margem --jq .allow_auto_merge`
+   Se responder `false`: `gh api -X PATCH repos/Canal-Margem/canal-margem -F allow_auto_merge=true` (use o login de quem executa em `updated_by` nos comandos SQL abaixo).
+2. Aplique a migração `0006_auto_merge.sql` no D1 (`npx wrangler d1 migrations apply canal-margem-fabrica --remote --config factory/wrangler.jsonc`). O controle `auto_merge_nativo` nasce `off`.
+3. Aplique o ruleset com o `PUT` acima. Com o controle ainda `off`, a Entrega usa o merge direto: publica o gate `agent/delivery: success` antes do merge REST e `failure` se o merge for recusado, então nenhum PR fica preso sem o check obrigatório.
+4. Ligue o controle `auto_merge_nativo` para passar ao auto-merge nativo do GitHub:
+   `npx wrangler d1 execute canal-margem-fabrica --remote --config factory/wrangler.jsonc --command "UPDATE controls SET value='on', updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'), updated_by='Acauhi99' WHERE name='auto_merge_nativo'"`
+5. Confirme que um PR recebe o check `agent/delivery` e que `allow_auto_merge` continua habilitado (`gh api repos/Canal-Margem/canal-margem --jq .allow_auto_merge`).
+
+Rollback do controle: desligar `auto_merge_nativo` (`value='off'`) volta ao merge direto com o gate, sem travar PRs nem exigir desativar o ruleset. Depois de aplicado, todo PR (inclusive humano) precisa do gate aprovado pela Entrega para mergear; não há `bypass_actors` configurado (`bypass_actors: []`), então uma emergência exige um admin editar ou desativar o ruleset. PRs humanos precisam de label `risk:*` e revisões de agente aprovadas para receber o gate. Em `risk:high` no modo 1, uma review humana `APPROVED` no PR destrava a Entrega (o evento `pull_request_review` reavalia o gate); sem ela o gate fica `failure`.
+
 ## Desligamento dos recursos externos (só depois de validar o local)
 
 Não desligue nada antes de validar o fluxo local e exportar o que precisa ser guardado. Ordem sugerida:
@@ -78,6 +104,15 @@ pnpm exec wrangler rollback
 ```
 
 Depois, repita a verificação (`/health` e `/verificacao?fresco=1`). Se o problema for de dados (migração), o rollback de código não basta: ver “Restaurar D1/R2”. Releases são imutáveis; registre o incidente no Discord e abra issue com o que aconteceu.
+
+## Rede pós-merge e auto-revert
+
+- A CI roda em `push` na `main`. Falha nesse workflow é recebida pelo GitHub App em `workflow_run` (permissão `Actions: read`).
+- O Worker cria um PR prioritário `revert/<sha>` com `git revert` exato do commit mergeado, sem bypass do ruleset. O revert passa por revisão/entrega e auto-merge nativo como qualquer PR.
+- Se o CI global estiver indisponível e o revert não puder mergear, o PR fica aguardando intervenção humana e alerta; não há push direto nem `--admin`. Commit que já é revert não gera novo revert (evita loop), registra auditoria e dispara alerta no webhook de alertas.
+- Reverts são registrados no D1 (`audit`). Dois ou mais reverts em 24 horas no mesmo módulo elevam o módulo temporariamente a risco alto até a causa virar regra em `REVIEW.md` e teste de regressão.
+- Revisão cruzada no risco alto: revisor primário DeepSeek V4.1 Flash 1214 e revisor cruzado Muse Ember 1.1, ambos pelo OpenCode Go com a mesma `OPENCODE_API_KEY`. Se o modelo cruzado não estiver habilitado na workspace, o risco alto fica bloqueado (fail-closed).
+- Operação manual: criar branch a partir da `main`, `git revert <sha>`, abrir PR com o template completo e label `risk:*` real, citando o incidente e o teste de regressão.
 
 ## Kill switch (parar novas execuções)
 

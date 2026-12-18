@@ -497,10 +497,16 @@ export class JobAgent implements DurableObject {
         conteudo = JSON.stringify(editorial.veredito);
         rotulo = `agent/editorial:${editorial.veredito.status}`;
         tokens = editorial.tokens;
+        proximaEtapa = { tipo: 'executar', stage: 'deliver', esperaMs: CORRECAO_ESPERA_MS };
       } else if (tarefa.stage === 'review') {
         const revisao = await revisarPullRequest(
           this.env,
-          { repo: tarefa.repo, pullRequest: tarefa.pullRequest, sha: tarefa.sha },
+          {
+            repo: tarefa.repo,
+            pullRequest: tarefa.pullRequest,
+            sha: tarefa.sha,
+            rodada: tarefa.rodada + 1,
+          },
           this.executor,
         );
         conteudo = JSON.stringify(revisao.veredito);
@@ -510,12 +516,21 @@ export class JobAgent implements DurableObject {
           .bind(revisao.veredito.status, new Date().toISOString(), tarefa.id)
           .run();
 
-        if ((await lerControle(this.env, CONTROLE_EDITORIAL)) === 'on') {
+        const abertos = revisao.veredito.bloqueios.filter((bloqueio) => {
+          if (bloqueio.preexistente) return false;
+          return (bloqueio.severidade ?? 'HIGH') !== 'LOW';
+        });
+        if (abertos.length > 0 && tarefa.rodada >= MAX_RODADAS_CORRECAO) {
+          proximaEtapa = { tipo: 'escalar' };
+        } else if ((await lerControle(this.env, CONTROLE_EDITORIAL)) === 'on') {
           proximaEtapa = {
             tipo: 'executar',
             stage: 'editorial',
             esperaMs: CORRECAO_ESPERA_MS,
           };
+        } else {
+          // Sem editorial, a Entrega segue direto para publicar o gate.
+          proximaEtapa = { tipo: 'executar', stage: 'deliver', esperaMs: CORRECAO_ESPERA_MS };
         }
       } else {
         conteudo = JSON.stringify({

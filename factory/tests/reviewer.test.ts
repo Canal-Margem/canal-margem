@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Env } from '../src/env';
-import type { ExecutorModelo } from '../src/model';
+import { type ExecutorModelo, MODELO_REVISOR_CRUZADO } from '../src/model';
 import {
   type ContextoPr,
   interpretarVeredito,
@@ -59,7 +59,7 @@ function roteador(
     if (chamada.url.includes('/pulls/7/files')) {
       return json([
         {
-          filename: 'src/a.ts',
+          filename: 'docs/guia.md',
           status: 'modified',
           additions: 1,
           deletions: 1,
@@ -296,5 +296,136 @@ describe('revisarPullRequest', () => {
     expect(
       chamadas.some((chamada) => chamada.metodo === 'POST' && chamada.url.endsWith('/check-runs')),
     ).toBe(false);
+  });
+
+  it('risco alto usa revisor cruzado com outro modelo (consenso de 2 perspectivas)', async () => {
+    mockFetch((chamada) => {
+      if (chamada.url.includes('/pulls/7/files')) {
+        return json([
+          {
+            filename: 'factory/src/entrega.ts',
+            status: 'modified',
+            additions: 1,
+            deletions: 1,
+            patch: '@@ -1 +1 @@\n-a\n+b',
+          },
+        ]);
+      }
+      return roteador()(chamada);
+    });
+    const chamadasModelo: Array<string | undefined> = [];
+    const executar = vi.fn(async (_prompt: string, opcoes?: { modelo?: string }) => {
+      chamadasModelo.push(opcoes?.modelo);
+      return {
+        texto: JSON.stringify({
+          status: 'aprovado',
+          resumo: 'ok',
+          bloqueios: [],
+          perguntas: [],
+        }),
+        tokens: 1,
+        minutos: 0,
+      };
+    });
+
+    await revisarPullRequest(
+      env,
+      { repo: 'Canal-Margem/canal-margem', pullRequest: 7, sha: 'sha1' },
+      { executar } as unknown as ExecutorModelo,
+    );
+
+    expect(executar).toHaveBeenCalledTimes(2);
+    expect(chamadasModelo).toEqual([undefined, MODELO_REVISOR_CRUZADO]);
+  });
+
+  it('achado LOW ou PRE-EXISTING não bloqueia; BLOCKER bloqueia', async () => {
+    mockFetch(roteador());
+    const vereditoLow = JSON.stringify({
+      status: 'mudancas',
+      resumo: 'Só sugestões.',
+      bloqueios: [
+        { arquivo: 'docs/guia.md', motivo: 'estilo', severidade: 'LOW', classe: 'estilo' },
+        {
+          arquivo: 'docs/guia.md',
+          motivo: 'antigo',
+          severidade: 'HIGH',
+          classe: 'legado',
+          preexistente: true,
+        },
+      ],
+      perguntas: [],
+    });
+    const aprovado = await revisarPullRequest(
+      env,
+      { repo: 'Canal-Margem/canal-margem', pullRequest: 7, sha: 'sha1' },
+      executor(vereditoLow),
+    );
+    expect(aprovado.veredito.status).toBe('aprovado');
+
+    const vereditoBlocker = JSON.stringify({
+      status: 'aprovado',
+      resumo: 'ok',
+      bloqueios: [
+        { arquivo: 'docs/guia.md', motivo: 'segredo', severidade: 'BLOCKER', classe: 'seguranca' },
+      ],
+      perguntas: [],
+    });
+    const bloqueado = await revisarPullRequest(
+      env,
+      { repo: 'Canal-Margem/canal-margem', pullRequest: 7, sha: 'sha1' },
+      executor(vereditoBlocker),
+    );
+    expect(bloqueado.veredito.status).toBe('mudancas');
+  });
+
+  it('limite de 3 rodadas bloqueia sem chamar o modelo', async () => {
+    mockFetch(roteador());
+    const executar = vi.fn<ExecutorModelo['executar']>();
+
+    const resultado = await revisarPullRequest(
+      env,
+      { repo: 'Canal-Margem/canal-margem', pullRequest: 7, sha: 'sha1', rodada: 4 },
+      { executar } as unknown as ExecutorModelo,
+    );
+
+    expect(executar).not.toHaveBeenCalled();
+    expect(resultado.veredito.status).toBe('mudancas');
+    expect(resultado.veredito.bloqueios[0]?.severidade).toBe('BLOCKER');
+  });
+
+  it('revisor cruzado indisponível bloqueia risco alto (fail-closed)', async () => {
+    mockFetch((chamada) => {
+      if (chamada.url.includes('/pulls/7/files')) {
+        return json([
+          {
+            filename: 'factory/src/entrega.ts',
+            status: 'modified',
+            additions: 1,
+            deletions: 1,
+            patch: '@@ -1 +1 @@\n-a\n+b',
+          },
+        ]);
+      }
+      return roteador()(chamada);
+    });
+    let chamadas = 0;
+    const executar = vi.fn(async () => {
+      chamadas += 1;
+      if (chamadas === 2) throw new Error('modelo indisponível');
+      return {
+        texto: JSON.stringify({ status: 'aprovado', resumo: 'ok', bloqueios: [], perguntas: [] }),
+        tokens: 1,
+        minutos: 0,
+      };
+    });
+
+    const resultado = await revisarPullRequest(
+      env,
+      { repo: 'Canal-Margem/canal-margem', pullRequest: 7, sha: 'sha1' },
+      { executar } as unknown as ExecutorModelo,
+    );
+
+    expect(resultado.veredito.status).toBe('mudancas');
+    expect(resultado.veredito.bloqueios.some((item) => item.severidade === 'BLOCKER')).toBe(true);
   });
 });

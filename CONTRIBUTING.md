@@ -59,4 +59,13 @@ Imagens, vídeos e fontes de terceiros só entram com licença compatível e cr�
 
 ## Revisão
 
-Todo PR passa pelos checks obrigatórios descritos em [docs/04-fabrica-de-software.md](docs/04-fabrica-de-software.md). PR de conteúdo também passa pela revisão editorial especializada. Mudanças de risco alto exigem aprovação humana antes do merge.
+Todo PR passa pelos checks obrigatórios descritos em [docs/04-fabrica-de-software.md](docs/04-fabrica-de-software.md) e pelo template de [.github/pull_request_template.md](.github/pull_request_template.md). PR de conteúdo também passa pela revisão editorial especializada.
+
+A revisão é independente e adversarial, com contexto limpo, achados por severidade
+(`BLOCKER`/`HIGH`/`MEDIUM`/`LOW`) e no máximo 3 rodadas. O agente autor nunca aprova o
+próprio código. Regras binárias recorrentes ficam em [REVIEW.md](REVIEW.md).
+
+**Todas as categorias de risco são elegíveis para auto-merge**, sem gate humano obrigatório
+no merge, desde que cumpram as exigências automáticas proporcionais ao risco descritas em
+[docs/08-playbook-operacional.md](docs/08-playbook-operacional.md) e na skill
+`politica-de-merge`. A publicação em produção continua separada e exige release autorizada.

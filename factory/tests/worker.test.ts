@@ -993,6 +993,28 @@ describe('rota de tarefa local', () => {
 describe('webhook do GitHub', () => {
   const segredo = 'segredo-de-teste';
 
+  async function enviar(
+    banco: D1Database,
+    extras: Partial<Env>,
+    evento: string,
+    delivery: string,
+    corpo: unknown,
+  ): Promise<Response> {
+    const texto = JSON.stringify(corpo);
+    return worker.fetch(
+      pedido('/github', {
+        method: 'POST',
+        body: texto,
+        headers: {
+          'x-github-event': evento,
+          'x-github-delivery': delivery,
+          'x-hub-signature-256': await assinarGithub(segredo, texto),
+        },
+      }),
+      ambiente(banco, { GITHUB_WEBHOOK_SECRET: segredo, ...extras }),
+    );
+  }
+
   it('rejeita assinatura ausente', async () => {
     const { banco } = bancoFalso();
     const resposta = await worker.fetch(
@@ -1045,6 +1067,366 @@ describe('webhook do GitHub', () => {
     expect(jobs.chamadas).toHaveLength(1);
     expect(jobs.chamadas[0]?.name).toContain('Canal-Margem/canal-margem#12@abc123');
   });
+
+  it('cancela o auto-merge quando o PR recebe push novo', async () => {
+    const { banco } = bancoFalso();
+    const jobs = jobsFalso();
+    const chamadas: Array<{ url: string; init?: RequestInit }> = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+        const texto = String(url);
+        chamadas.push({ url: texto, init });
+        if (texto.endsWith('/pulls/12')) {
+          return new Response(JSON.stringify({ head: { sha: 'def456' } }), {
+            headers: { 'content-type': 'application/json' },
+          });
+        }
+        return new Response(
+          JSON.stringify({
+            data: { disablePullRequestAutoMerge: { pullRequest: { number: 12 } } },
+          }),
+          { headers: { 'content-type': 'application/json' } },
+        );
+      }),
+    );
+
+    const resposta = await enviar(
+      banco,
+      { JOBS: jobs.namespace, GITHUB_TOKEN: 'x' },
+      'pull_request',
+      'delivery-sync-1',
+      {
+        action: 'synchronize',
+        repository: { full_name: 'Canal-Margem/canal-margem' },
+        pull_request: {
+          node_id: 'PR_node_12',
+          number: 12,
+          head: { sha: 'def456', ref: 'fabrica/teste' },
+        },
+      },
+    );
+
+    expect(resposta.status).toBe(202);
+    const graphql = chamadas.find((chamada) => chamada.url.endsWith('/graphql'));
+    expect(String(graphql?.init?.body)).toContain('disablePullRequestAutoMerge');
+    // A revisão (que encadeia a Entrega) é despachada para rearmar após os gates.
+    expect(jobs.chamadas.some((chamada) => chamada.name.includes('#12@def456'))).toBe(true);
+  });
+
+  it('evento de push antigo não cancela o auto-merge do SHA novo', async () => {
+    const { banco } = bancoFalso();
+    const jobs = jobsFalso();
+    const graphql: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+        const texto = String(url);
+        if (texto.endsWith('/pulls/12')) {
+          return new Response(JSON.stringify({ head: { sha: 'sha-novo' } }), {
+            headers: { 'content-type': 'application/json' },
+          });
+        }
+        if (texto.endsWith('/graphql')) {
+          graphql.push(String(init?.body ?? ''));
+        }
+        return new Response('[]', { headers: { 'content-type': 'application/json' } });
+      }),
+    );
+
+    const resposta = await enviar(
+      banco,
+      { JOBS: jobs.namespace, GITHUB_TOKEN: 'x' },
+      'pull_request',
+      'delivery-sync-5',
+      {
+        action: 'synchronize',
+        repository: { full_name: 'Canal-Margem/canal-margem' },
+        pull_request: {
+          node_id: 'PR_node_12',
+          number: 12,
+          head: { sha: 'sha-antigo', ref: 'fabrica/teste' },
+        },
+      },
+    );
+
+    expect(resposta.status).toBe(202);
+    expect(graphql.some((corpoGql) => corpoGql.includes('disablePullRequestAutoMerge'))).toBe(
+      false,
+    );
+  });
+
+  it('não mexe no auto-merge de PR fora da fábrica', async () => {
+    const { banco } = bancoFalso();
+    const jobs = jobsFalso();
+    const chamadas: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request) => {
+        chamadas.push(String(url));
+        return new Response('{}', { headers: { 'content-type': 'application/json' } });
+      }),
+    );
+
+    await enviar(
+      banco,
+      { JOBS: jobs.namespace, GITHUB_TOKEN: 'x' },
+      'pull_request',
+      'delivery-sync-2',
+      {
+        action: 'synchronize',
+        repository: { full_name: 'Canal-Margem/canal-margem' },
+        pull_request: {
+          node_id: 'PR_node_13',
+          number: 13,
+          head: { sha: 'abc', ref: 'humano/ajuste' },
+        },
+      },
+    );
+
+    expect(chamadas.some((url) => url.endsWith('/graphql'))).toBe(false);
+  });
+
+  it('marca hold quando não consegue cancelar o auto-merge', async () => {
+    const { banco } = bancoFalso();
+    const jobs = jobsFalso();
+    const chamadas: Array<{ url: string; init?: RequestInit }> = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+        const texto = String(url);
+        chamadas.push({ url: texto, init });
+        if (texto.endsWith('/pulls/12')) {
+          return new Response(JSON.stringify({ head: { sha: 'def456' } }), {
+            headers: { 'content-type': 'application/json' },
+          });
+        }
+        if (texto.endsWith('/graphql')) {
+          return new Response(JSON.stringify({ errors: [{ message: 'boom' }] }), {
+            headers: { 'content-type': 'application/json' },
+          });
+        }
+        return new Response('[]', { headers: { 'content-type': 'application/json' } });
+      }),
+    );
+
+    await enviar(
+      banco,
+      { JOBS: jobs.namespace, GITHUB_TOKEN: 'x' },
+      'pull_request',
+      'delivery-sync-3',
+      {
+        action: 'synchronize',
+        repository: { full_name: 'Canal-Margem/canal-margem' },
+        pull_request: {
+          node_id: 'PR_node_12',
+          number: 12,
+          head: { sha: 'def456', ref: 'fabrica/teste' },
+        },
+      },
+    );
+
+    const hold = chamadas.find((chamada) => chamada.url.includes('/issues/12/labels'));
+    expect(String(hold?.init?.body)).toContain('hold');
+    // Mesmo com o hold, agenda Entrega durável para retentar o cancelamento.
+    expect(jobs.chamadas.some((chamada) => chamada.name.includes('#12@def456'))).toBe(true);
+  });
+
+  it('ignora check_run da própria fábrica e de outros eventos', async () => {
+    const { banco } = bancoFalso();
+    const jobs = jobsFalso();
+    const resposta = await enviar(
+      banco,
+      { JOBS: jobs.namespace },
+      'check_run',
+      'delivery-check-2',
+      {
+        action: 'completed',
+        check_run: {
+          name: 'agent/delivery',
+          conclusion: 'success',
+          head_sha: 'abc123',
+          pull_requests: [{ number: 12, head: { sha: 'abc123', ref: 'fabrica/teste' } }],
+        },
+        repository: { full_name: 'Canal-Margem/canal-margem' },
+      },
+    );
+
+    expect(resposta.status).toBe(200);
+    expect(jobs.chamadas).toHaveLength(0);
+  });
+
+  it('reavalia check_run e label de PR humano, mas ignora review não aprovada', async () => {
+    const { banco } = bancoFalso();
+    const jobs = jobsFalso();
+    const extras = { JOBS: jobs.namespace };
+
+    const check = await enviar(banco, extras, 'check_run', 'delivery-filtro-1', {
+      action: 'completed',
+      check_run: {
+        name: 'CI',
+        conclusion: 'success',
+        head_sha: 'abc123',
+        pull_requests: [{ number: 12, head: { sha: 'abc123', ref: 'humano/x' } }],
+      },
+      repository: { full_name: 'Canal-Margem/canal-margem' },
+    });
+    expect(check.status).toBe(202);
+    await enviar(banco, extras, 'pull_request_review', 'delivery-filtro-2', {
+      action: 'submitted',
+      review: { state: 'commented' },
+      pull_request: { number: 12, head: { sha: 'abc123', ref: 'fabrica/teste' } },
+      repository: { full_name: 'Canal-Margem/canal-margem' },
+    });
+    expect(jobs.chamadas).toHaveLength(1);
+    const aprovada = await enviar(banco, extras, 'pull_request_review', 'delivery-filtro-4', {
+      action: 'submitted',
+      review: { state: 'approved' },
+      pull_request: { number: 12, head: { sha: 'abc123', ref: 'fabrica/teste' } },
+      repository: { full_name: 'Canal-Margem/canal-margem' },
+    });
+    expect(aprovada.status).toBe(202);
+    expect(jobs.chamadas).toHaveLength(2);
+
+    await enviar(banco, extras, 'pull_request_review', 'delivery-filtro-5', {
+      action: 'submitted',
+      review: { state: 'changes_requested' },
+      pull_request: { number: 12, head: { sha: 'abc123', ref: 'fabrica/teste' } },
+      repository: { full_name: 'Canal-Margem/canal-margem' },
+    });
+    await enviar(banco, extras, 'pull_request_review', 'delivery-filtro-6', {
+      action: 'dismissed',
+      review: { state: 'dismissed' },
+      pull_request: { number: 12, head: { sha: 'abc123', ref: 'fabrica/teste' } },
+      repository: { full_name: 'Canal-Margem/canal-margem' },
+    });
+    await enviar(banco, extras, 'check_run', 'delivery-filtro-7', {
+      action: 'completed',
+      check_run: {
+        name: 'CI',
+        conclusion: 'failure',
+        head_sha: 'abc123',
+        pull_requests: [{ number: 12, head: { sha: 'abc123', ref: 'humano/x' } }],
+      },
+      repository: { full_name: 'Canal-Margem/canal-margem' },
+    });
+    expect(jobs.chamadas).toHaveLength(5);
+
+    const resposta = await enviar(banco, extras, 'pull_request', 'delivery-filtro-3', {
+      action: 'labeled',
+      label: { name: 'risk:low' },
+      repository: { full_name: 'Canal-Margem/canal-margem' },
+      pull_request: {
+        node_id: 'PR_node_12',
+        number: 12,
+        head: { sha: 'abc123', ref: 'humano/x' },
+      },
+    });
+    expect(resposta.status).toBe(202);
+    expect(jobs.chamadas).toHaveLength(6);
+  });
+
+  it('invalida a entrega quando hold é adicionado', async () => {
+    const { banco } = bancoFalso();
+    const jobs = jobsFalso();
+    const chamadas: Array<{ url: string; init?: RequestInit }> = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+        const texto = String(url);
+        chamadas.push({ url: texto, init });
+        if (texto.endsWith('/pulls/12')) {
+          return new Response(
+            JSON.stringify({ head: { sha: 'def456' }, labels: [{ name: 'hold' }] }),
+            { headers: { 'content-type': 'application/json' } },
+          );
+        }
+        if (texto.endsWith('/graphql')) {
+          return new Response(
+            JSON.stringify({
+              data: { disablePullRequestAutoMerge: { pullRequest: { number: 12 } } },
+            }),
+            { headers: { 'content-type': 'application/json' } },
+          );
+        }
+        if (texto.includes('/check-runs?check_name=')) {
+          return new Response(JSON.stringify({ check_runs: [] }), {
+            headers: { 'content-type': 'application/json' },
+          });
+        }
+        if (texto.endsWith('/check-runs')) {
+          return new Response(JSON.stringify({ id: 1 }), {
+            status: 201,
+            headers: { 'content-type': 'application/json' },
+          });
+        }
+        return new Response('[]', { headers: { 'content-type': 'application/json' } });
+      }),
+    );
+
+    await enviar(
+      banco,
+      { JOBS: jobs.namespace, GITHUB_TOKEN: 'x' },
+      'pull_request',
+      'delivery-hold-1',
+      {
+        action: 'labeled',
+        label: { name: 'hold' },
+        repository: { full_name: 'Canal-Margem/canal-margem' },
+        pull_request: {
+          node_id: 'PR_node_12',
+          number: 12,
+          head: { sha: 'def456', ref: 'humano/teste' },
+        },
+      },
+    );
+
+    const gate = chamadas.find(
+      (chamada) => chamada.url.endsWith('/check-runs') && chamada.init?.method === 'POST',
+    );
+    expect(JSON.parse(String(gate?.init?.body))).toMatchObject({ conclusion: 'failure' });
+  });
+
+  it('despacha retry quando a invalidação do hold falha', async () => {
+    const { banco } = bancoFalso();
+    const jobs = jobsFalso();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL | Request) => {
+        const texto = String(url);
+        if (texto.endsWith('/graphql')) {
+          return new Response(JSON.stringify({ errors: [{ message: 'boom' }] }), {
+            headers: { 'content-type': 'application/json' },
+          });
+        }
+        return new Response('{}', {
+          status: 500,
+          headers: { 'content-type': 'application/json' },
+        });
+      }),
+    );
+
+    await enviar(
+      banco,
+      { JOBS: jobs.namespace, GITHUB_TOKEN: 'x' },
+      'pull_request',
+      'delivery-hold-2',
+      {
+        action: 'labeled',
+        label: { name: 'hold' },
+        repository: { full_name: 'Canal-Margem/canal-margem' },
+        pull_request: {
+          node_id: 'PR_node_12',
+          number: 12,
+          head: { sha: 'def456', ref: 'fabrica/teste' },
+        },
+      },
+    );
+
+    expect(jobs.chamadas.some((chamada) => chamada.name.includes('#12@def456'))).toBe(true);
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
 
   it('dispara a implementação quando a issue recebe a label', async () => {
     const { banco } = bancoFalso({
