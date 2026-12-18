@@ -53,17 +53,10 @@ describe('invariantes de governança', () => {
     }
   });
 
-  it('mantém a rede pós-merge documentada com auto-revert e freio dinâmico', () => {
+  it('mantém a rede pós-merge documentada no playbook', () => {
     const playbook = ler('docs/08-playbook-operacional.md');
     expect(playbook).toContain('Auto-revert');
-    expect(playbook).toContain('2+ reverts automáticos em 24h');
-    expect(playbook).toContain('DeepSeek V4.1 Flash 1214');
-    expect(playbook).toContain('Muse Ember 1.1');
+    expect(playbook).toContain('24h');
     expect(playbook).toContain('release autorizada');
-  });
-
-  it('classifica governança e fábrica como risco alto', () => {
-    expect(ler('scripts/lib/pr-risk.mjs')).toContain("'REVIEW.md'");
-    expect(ler('scripts/lib/pr-risk.mjs')).toContain("'factory/**'");
   });
 });

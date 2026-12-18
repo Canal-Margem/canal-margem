@@ -6,7 +6,6 @@
  * Roda na CI a partir do payload do evento e da lista de arquivos alterados, sem rede e
  * sem permissão de escrita.
  */
-import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { arquivosComRisco, labelAtende, riscoMinimo } from './lib/pr-risk.mjs';
 
@@ -118,13 +117,23 @@ export function lerChecklist(corpo) {
   return itens;
 }
 
-/** Textos canônicos dos 8 itens do template versionado do repositório. */
+/**
+ * Textos canônicos dos 8 itens do template, versionados aqui para que alterar
+ * o template no mesmo PR não permita fabricar um checklist novo.
+ */
+export const CHECKLIST_CANONICO = [
+  '**SIM:** Ataquei a premissa inicial e confirmei no código real que esta mudança resolve a causa raiz e não apenas o sintoma?',
+  '**SIM:** Consultei o histórico Git (`why`) para garantir que não estou reintroduzindo um bug antigo?',
+  '**SIM:** Criei ou executei uma verificação empírica do fluxo real (além de unit tests mockados) e ela passou?',
+  '**SIM:** Build, Typecheck, Linter e Security Scan rodaram sem nenhum erro ou warning novo?',
+  '**SIM:** Todas as regras específicas listadas no `REVIEW.md` deste repositório foram conferidas item a item?',
+  '**SIM:** Um subagente revisor independente (com contexto limpo e em no máximo 3 rodadas) aprovou o diff sem achados BLOCKER/HIGH/MEDIUM abertos?',
+  '**SIM:** Se classificado como risco alto, a mudança é retrocompatível no estado/banco e está isolada por Feature Flag ou Smoke Test pós-merge?',
+  '**SIM:** Este PR é atômico e pode ser revertido em 1 minuto sem corromper dados?',
+];
+
 export function itensDoTemplate() {
-  const template = readFileSync(
-    new URL('../.github/pull_request_template.md', import.meta.url),
-    'utf8',
-  );
-  return lerChecklist(template).map((item) => item.texto);
+  return CHECKLIST_CANONICO;
 }
 
 const evento = await carregarEvento();
