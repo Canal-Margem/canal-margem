@@ -18,6 +18,16 @@ import { registrarMergeRevert, tratarWorkflowRun } from './revert';
 import { apiGithub } from './reviewer';
 
 const ACOES_DE_REVISAO = new Set(['opened', 'reopened', 'synchronize', 'ready_for_review']);
+
+async function despacharEntregaObrigatoria(
+  env: Env,
+  entrada: { repo: string; pullRequest: number; sha: string },
+): Promise<void> {
+  const despacho = await despacharTarefa(env, { ...entrada, stage: 'deliver' }, { duravel: true });
+  if (!despacho.aceito) {
+    throw new Error(`entrega recusada: ${despacho.motivo ?? 'desconhecido'}`);
+  }
+}
 const LABEL_IMPLEMENTAR = 'pronto-para-implementar';
 const LABEL_PLANEJAMENTO = 'para-planejamento';
 const LABEL_CURADORIA = 'para-curadoria';
@@ -162,11 +172,11 @@ export async function tratarWebhookGithub(
     ) {
       const repoDoPr = payload.repository?.full_name ?? 'desconhecido';
       const despacharEntrega = () =>
-        despacharTarefa(
-          env,
-          { repo: repoDoPr, pullRequest: numero, sha: shaDoPr, stage: 'deliver' },
-          { duravel: true },
-        );
+        despacharEntregaObrigatoria(env, {
+          repo: repoDoPr,
+          pullRequest: numero,
+          sha: shaDoPr,
+        });
       const atual = await lerPrGithub(env, repoDoPr, numero);
       if (!atual?.head?.sha) {
         await despacharEntrega();
@@ -191,7 +201,7 @@ export async function tratarWebhookGithub(
         });
         if (!invalido.ok) {
           log({ event: 'auto_merge.invalidacao_falhou', pr: numero, erro: invalido.erro });
-          await despacharEntrega();
+          throw new Error(`hold: falha ao invalidar auto-merge: ${invalido.erro}`);
         }
       } else {
         await despacharEntrega();
@@ -217,16 +227,11 @@ export async function tratarWebhookGithub(
           erro: cancelamento.erro,
           hold: hold.ok,
         });
-        await despacharTarefa(
-          env,
-          {
-            repo: payload.repository?.full_name ?? 'desconhecido',
-            pullRequest: numero,
-            sha: shaDoPr,
-            stage: 'deliver',
-          },
-          { duravel: true },
-        );
+        await despacharEntregaObrigatoria(env, {
+          repo: payload.repository?.full_name ?? 'desconhecido',
+          pullRequest: numero,
+          sha: shaDoPr,
+        });
       }
     }
 
@@ -234,16 +239,11 @@ export async function tratarWebhookGithub(
       (acao === 'labeled' || acao === 'unlabeled') &&
       /^risk:(?:low|medium|high)$/.test(payload.label?.name ?? '')
     ) {
-      await despacharTarefa(
-        env,
-        {
-          repo: payload.repository?.full_name ?? 'desconhecido',
-          pullRequest: numero,
-          sha: shaDoPr,
-          stage: 'deliver',
-        },
-        { duravel: true },
-      );
+      await despacharEntregaObrigatoria(env, {
+        repo: payload.repository?.full_name ?? 'desconhecido',
+        pullRequest: numero,
+        sha: shaDoPr,
+      });
       return json({ ok: true, entrega: `label.${acao}`, pr: numero }, 202);
     }
 
@@ -331,16 +331,11 @@ async function tratarCheckRun(env: Env, payload: PayloadGithub): Promise<Respons
   const sha = check?.head_sha ?? pr?.head?.sha;
   if (!numero || !sha) return json({ ok: true, ignorado: 'check_run.sem_pr' });
 
-  await despacharTarefa(
-    env,
-    {
-      repo: payload.repository?.full_name ?? 'desconhecido',
-      pullRequest: numero,
-      sha,
-      stage: 'deliver',
-    },
-    { duravel: true },
-  );
+  await despacharEntregaObrigatoria(env, {
+    repo: payload.repository?.full_name ?? 'desconhecido',
+    pullRequest: numero,
+    sha,
+  });
   return json({ ok: true, entrega: 'check_run', pr: numero }, 202);
 }
 
@@ -360,16 +355,11 @@ async function tratarRevisaoPr(env: Env, payload: PayloadGithub): Promise<Respon
   const sha = payload.pull_request?.head?.sha;
   if (!numero || !sha) return json({ ok: true, ignorado: 'review.sem_pr' });
 
-  await despacharTarefa(
-    env,
-    {
-      repo: payload.repository?.full_name ?? 'desconhecido',
-      pullRequest: numero,
-      sha,
-      stage: 'deliver',
-    },
-    { duravel: true },
-  );
+  await despacharEntregaObrigatoria(env, {
+    repo: payload.repository?.full_name ?? 'desconhecido',
+    pullRequest: numero,
+    sha,
+  });
   return json({ ok: true, entrega: 'review', pr: numero }, 202);
 }
 
