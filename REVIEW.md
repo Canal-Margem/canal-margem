@@ -65,6 +65,8 @@ marcados com **`[PRE-EXISTING]`** e não bloqueiam o PR atual. Podem gerar issue
 - [ ] Plano de rollback descreve comando/PR de revert e impacto em estado/dados?
 - [ ] Texto de página pública segue a skill `revisao-paginas-publicas` e `pnpm audit:public`
       está verde quando aplicável?
+- [ ] Blocos `mermaid` em Markdown passam em `pnpm check:mermaid` e o CI valida documentação
+      mesmo quando o PR só altera `docs/` ou arquivos `.md`?
 
 ### Regressões históricas da fábrica
 

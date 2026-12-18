@@ -13,7 +13,7 @@
     "build": "pnpm check && astro build",
     "preview": "astro preview",
     "deploy": "wrangler deploy",
-    "check": "biome check . && node scripts/check-markdown-html.mjs && astro check && node node_modules/typescript-7/bin/tsc -p factory/tsconfig.json && node node_modules/typescript-7/bin/tsc -p factory/sandbox-worker/tsconfig.json",
+    "check": "biome check . && node scripts/check-markdown-html.mjs && node scripts/check-mermaid.mjs && astro check && node node_modules/typescript-7/bin/tsc -p factory/tsconfig.json && node node_modules/typescript-7/bin/tsc -p factory/sandbox-worker/tsconfig.json",
     "astro": "astro",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
@@ -34,7 +34,8 @@
     "fabrica:poll": "node factory/cli/poll.ts",
     "prepare": "git config core.hooksPath .githooks || true",
     "setup:hooks": "git config core.hooksPath .githooks",
-    "check:md": "node scripts/check-markdown-html.mjs"
+    "check:md": "node scripts/check-markdown-html.mjs && node scripts/check-mermaid.mjs",
+    "check:mermaid": "node scripts/check-mermaid.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",
@@ -52,6 +53,7 @@
     "@cloudflare/workers-types": "^5.20261202.1",
     "@playwright/test": "^1.65.1",
     "@vitest/coverage-v8": "5.1.2",
+    "mermaid": "13.0.0",
     "typescript": "^6.0.3",
     "typescript-7": "npm:typescript@7.0.2",
     "vitest": "5.1.2",
