@@ -343,13 +343,22 @@ async function gerirEntregaInterna(env: Env, entrada: EntradaEntrega): Promise<R
 
   let arquivosPr: string[];
   try {
-    const arquivos = await apiGithub<Array<{ filename?: string }>>(
-      token,
-      `/repos/${entrada.repo}/pulls/${entrada.pullRequest}/files?per_page=100`,
-    );
-    arquivosPr = arquivos
-      .map((arquivo) => arquivo.filename)
-      .filter((nome): nome is string => Boolean(nome));
+    arquivosPr = [];
+    let paginasCompletas = false;
+    for (let pagina = 1; pagina <= 20; pagina += 1) {
+      const lote = await apiGithub<Array<{ filename?: string }>>(
+        token,
+        `/repos/${entrada.repo}/pulls/${entrada.pullRequest}/files?per_page=100&page=${pagina}`,
+      );
+      arquivosPr.push(
+        ...lote.map((arquivo) => arquivo.filename).filter((nome): nome is string => Boolean(nome)),
+      );
+      if (lote.length < 100) {
+        paginasCompletas = true;
+        break;
+      }
+    }
+    if (!paginasCompletas) throw new Error('PR com mais de 2000 arquivos');
   } catch {
     return {
       decisao: 'aguardar_ci',

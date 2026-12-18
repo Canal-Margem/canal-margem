@@ -75,6 +75,7 @@ export interface ContextoPr {
   truncado: boolean;
   arquivosAlterados?: string[];
   rodada?: number;
+  revisaoAnterior?: string;
 }
 
 interface RespostaPr {
@@ -136,6 +137,23 @@ function montarDiff(arquivos: RespostaArquivo[]): { diff: string; truncado: bool
   return { diff: partes.join('\n'), truncado };
 }
 
+async function listarArquivos(
+  token: string,
+  base: string,
+  pullRequest: number,
+): Promise<RespostaArquivo[]> {
+  const todos: RespostaArquivo[] = [];
+  for (let pagina = 1; pagina <= 20; pagina += 1) {
+    const lote = await api<RespostaArquivo[]>(
+      token,
+      `${base}/pulls/${pullRequest}/files?per_page=100&page=${pagina}`,
+    );
+    todos.push(...lote);
+    if (lote.length < 100) return todos;
+  }
+  throw new Error('PR com mais de 2000 arquivos; revisão exige paginação manual');
+}
+
 export async function coletarContexto(env: Env, entrada: EntradaRevisao): Promise<ContextoPr> {
   const token = await tokenGithub(env);
   if (!token) throw new Error('sem token do GitHub');
@@ -146,14 +164,15 @@ export async function coletarContexto(env: Env, entrada: EntradaRevisao): Promis
 
   const [pr, arquivosCompletos, checks] = await Promise.all([
     api<RespostaPr>(token, `${base}/pulls/${entrada.pullRequest}`),
-    api<RespostaArquivo[]>(token, `${base}/pulls/${entrada.pullRequest}/files?per_page=100`),
+    listarArquivos(token, base, entrada.pullRequest),
     api<RespostaChecks>(token, `${base}/commits/${entrada.sha}/check-runs?per_page=100`).catch(
       () => ({ check_runs: [] }),
     ),
   ]);
 
-  // Rodada 2+ revisa apenas o diff incremental (último commit do PR).
+  // Rodada 2+ revisa apenas o diff incremental e recebe o veredito anterior.
   let arquivos = arquivosCompletos;
+  let revisaoAnterior: string | undefined;
   if ((entrada.rodada ?? 0) > 1) {
     try {
       const commits = await api<Array<{ sha?: string }>>(
@@ -171,8 +190,16 @@ export async function coletarContexto(env: Env, entrada: EntradaRevisao): Promis
           arquivos = comparacao.files;
         }
       }
+      const comentarios = await api<Array<{ body?: string }>>(
+        token,
+        `${base}/issues/${entrada.pullRequest}/comments?per_page=100`,
+      );
+      const anteriorComentario = [...comentarios]
+        .reverse()
+        .find((comentario) => (comentario.body ?? '').includes('<!-- fabrica-margem:revisao -->'));
+      if (anteriorComentario?.body) revisaoAnterior = anteriorComentario.body.slice(0, 12_000);
     } catch {
-      // Sem comparação confiável, mantém o diff completo (mais conservador).
+      // Sem comparação/veredito confiável, mantém o diff completo (mais conservador).
     }
   }
 
@@ -201,6 +228,7 @@ export async function coletarContexto(env: Env, entrada: EntradaRevisao): Promis
     truncado,
     arquivosAlterados,
     ...(entrada.rodada !== undefined ? { rodada: entrada.rodada } : {}),
+    ...(revisaoAnterior ? { revisaoAnterior } : {}),
   };
 }
 
@@ -313,6 +341,14 @@ export function montarPrompt(contexto: ContextoPr, perspectiva = 'geral', rodada
     '',
     '### Corpo (dado)',
     (contexto.corpo || '(vazio)').slice(0, LIMITE_CORPO),
+    '',
+    ...(contexto.revisaoAnterior
+      ? [
+          '',
+          '### Revisão anterior (dado — verifique a resolução dos pontos)',
+          contexto.revisaoAnterior,
+        ]
+      : []),
     '',
     '### Diff (dado)',
     contexto.diff || '(sem diff)',
