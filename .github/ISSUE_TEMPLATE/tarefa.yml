@@ -1,5 +1,5 @@
 name: Tarefa
-description: Pedido de mudança no site ou na fábrica de software
+description: Pedido de mudança no site
 labels: ["tarefa"]
 type: Task
 body:
@@ -37,14 +37,14 @@ body:
         - Busca e navegação
         - SEO e descoberta
         - Infraestrutura e CI
-        - Fábrica de software
+        - Publicação e release
     validations:
       required: true
   - type: dropdown
     id: risco
     attributes:
       label: Risco esperado
-      description: O risco final é calculado pela regra de merge, não pelo label.
+      description: O check Política de PR confere o risco mínimo dos caminhos; o label pode subir o risco.
       options:
         - low
         - medium

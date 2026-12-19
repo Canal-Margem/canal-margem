@@ -1,8 +1,8 @@
-## Resumo Executivo (Para Auditoria Rápida do Fundador)
+## Resumo Executivo
 
 - **Objetivo:** <!-- 1-2 frases do que mudou e por quê -->
 - **Causa Raiz e Contexto Histórico (`how` & `why`):** <!-- O que causava o problema e por que o código antigo era assim -->
-- **Classificação Automática de Risco:** <!-- risk:low | risk:medium | risk:high --> — **Motivo:** <!-- arquivos/fluxos tocados -->
+- **Classificação de Risco:** <!-- risk:low | risk:medium | risk:high --> — **Motivo:** <!-- arquivos/fluxos tocados -->
 
 ## Decisão Técnica (`arena`)
 
@@ -19,7 +19,7 @@
 - **Feature Flag Associada:** <!-- nome da flag ou N/A -->
 - **Comando/Procedimento de Revert:** `git revert <commit>` — **Impacto em banco/estado ao reverter:** <!-- Nenhum / Compatível -->
 
-## Checklist Binário Obrigatório (Todos devem ser [x] SIM para liberar Auto-Merge)
+## Checklist Binário Obrigatório (Todos devem ser [x] SIM para liberar o merge)
 
 - [ ] **SIM:** Ataquei a premissa inicial e confirmei no código real que esta mudança resolve a causa raiz e não apenas o sintoma?
 - [ ] **SIM:** Consultei o histórico Git (`why`) para garantir que não estou reintroduzindo um bug antigo?

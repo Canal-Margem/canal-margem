@@ -9,7 +9,7 @@ import {
 
 describe('riscoDoCaminho', () => {
   it.each([
-    ['docs/04-fabrica-de-software.md', 'low'],
+    ['docs/04-desenvolvimento-local.md', 'low'],
     ['tests/unit/pr-risk.test.ts', 'low'],
     ['README.md', 'low'],
     ['CONTRIBUTING.md', 'low'],

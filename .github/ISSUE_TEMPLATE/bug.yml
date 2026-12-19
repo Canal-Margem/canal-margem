@@ -1,5 +1,5 @@
 name: Bug
-description: Algo quebrado no site, no CI ou na fábrica de software
+description: Algo quebrado no site ou no CI
 title: "[Bug]: "
 labels: ["bug"]
 type: Bug
@@ -41,7 +41,7 @@ body:
     id: risco
     attributes:
       label: Risco esperado
-      description: O risco final é calculado pela regra de merge, não pelo label.
+      description: O check Política de PR confere o risco mínimo dos caminhos; o label pode subir o risco.
       options:
         - low
         - medium

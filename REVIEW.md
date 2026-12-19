@@ -1,8 +1,8 @@
 # Memória de revisão do Canal Margem
 
-Regras fixas que todo revisor — humano, subagente local ou agente da fábrica — deve
-aplicar antes de aprovar um PR. Cada regra é binária: a resposta é **SIM** ou **NÃO**.
-Qualquer **NÃO** referente a um achado `BLOCKER`, `HIGH` ou `MEDIUM` bloqueia o merge.
+Regras fixas que todo revisor — humano ou subagente local — deve aplicar antes de aprovar
+um PR. Cada regra é binária: a resposta é **SIM** ou **NÃO**. Qualquer **NÃO** referente a
+um achado `BLOCKER`, `HIGH` ou `MEDIUM` bloqueia o merge.
 
 Toda vez que um erro recorrente (duas ou mais vezes) ou um revert acontecer, ele vira uma
 regra aqui e um teste de regressão permanente. Nunca aprovar com base em adjetivos
@@ -27,18 +27,16 @@ marcados com **`[PRE-EXISTING]`** e não bloqueiam o PR atual. Podem gerar issue
 
 - [ ] O SHA revisado é o SHA atual do PR? Commit novo invalida a revisão anterior.
 - [ ] Existe caminho real de execução coberto por teste que falharia sem a correção?
-- [ ] Operações de escrita/merge são idempotentes e serializadas por PR ou tarefa?
-- [ ] Gate, aprovação e auto-merge são sempre amarrados ao SHA avaliado?
-- [ ] Qualquer releitura de estado (head, hold, gate, labels) rejeita mudança concorrente?
-- [ ] Falha de leitura de gate, checks, permissão ou revisão **nunca** vira aprovação?
-- [ ] `hold`, kill switch e invalidação por commit continuam bloqueando o merge?
-- [ ] O diff evita corrida entre habilitar auto-merge, cancelar auto-merge e publicar gate?
+- [ ] Operações de escrita são idempotentes e não deixam estado parcial em caso de erro?
+- [ ] Aprovação e merge são sempre referentes ao SHA atual e aos checks desse SHA?
+- [ ] Mudança de estado concorrente ou releitura de dados externos foi tratada?
+- [ ] Falha de leitura ou verificação **nunca** vira aprovação?
 
 ### Verificação e evidência
 
-- [ ] Build, lint, tipos, testes unitários, `factory:test` e cobertura rodaram?
-- [ ] O fluxo real foi reproduzido (E2E, integração, sandbox ou teste com fakes do GitHub)
-      além de unitários isolados?
+- [ ] Build, lint, tipos, testes unitários e cobertura rodaram quando aplicável?
+- [ ] O fluxo real foi reproduzido (E2E, integração ou teste com fakes) além de unitários
+      isolados?
 - [ ] Para bug, existe reprodução antes/depois documentada no PR?
 - [ ] Para risco médio/alto ou performance, existem alternativas da arena registradas?
 - [ ] O PR contém comando exato de verificação e resultado real, não relato genérico?
@@ -60,26 +58,21 @@ marcados com **`[PRE-EXISTING]`** e não bloqueiam o PR atual. Podem gerar issue
 - [ ] Mudança em `AGENTS.md`, `CLAUDE.md`, `REVIEW.md`, `.github/**`, `opencode.jsonc`,
       `.opencode/**` ou `.agents/**` é `risk:high` e traz autorização explícita do
       responsável no prompt original ou no PR?
-- [ ] Nenhum check obrigatório, policy de negação, cron ou auto-revert foi enfraquecido
-      sem instrução explícita do responsável?
+- [ ] Nenhum check obrigatório ou policy de negação foi enfraquecido sem instrução
+      explícita do responsável?
 - [ ] Plano de rollback descreve comando/PR de revert e impacto em estado/dados?
 - [ ] Texto de página pública segue a skill `revisao-paginas-publicas` e `pnpm audit:public`
       está verde quando aplicável?
 
-### Regressões históricas da fábrica
+### Regressões históricas
 
-Estas classes já causaram bugs reais neste repositório. Verifique explicitamente:
+Estas classes já causaram problemas reais neste repositório. Verifique explicitamente:
 
-- [ ] Auto-merge só é armado depois do gate `success` no SHA avaliado.
-- [ ] Novo push, review retirada, check falho ou `hold` cancela o auto-merge e reprova o
-      gate apenas do SHA correto.
-- [ ] Retry/transição de erro do GitHub não transforma falha transitória em merge ou em
-      bloqueio silencioso.
-- [ ] Aprovação humana exige permissão de escrita e está vinculada ao commit atual.
-- [ ] Entrega concorrente do mesmo PR é serializada; a segunda não confia em estado obsoleto.
-- [ ] Revisão editorial só é exigida quando o controle estiver ligado, e o controle é lido
-      no momento da decisão.
-- [ ] Classificação de risco nunca depende apenas da label otimista do autor.
+- [ ] Classificação de risco não depende de label otimista; o risco mínimo dos caminhos é
+      conferido pelo check `Política de PR`.
+- [ ] Mudança em conteúdo editorial preserva fontes, links internos, SEO e URLs publicadas
+      (redirecionamento quando houver mudança de URL).
+- [ ] A regra permanente de SEO e descoberta continua explícita em `AGENTS.md` e no README.
 
 ## O que o revisor pode ignorar
 
