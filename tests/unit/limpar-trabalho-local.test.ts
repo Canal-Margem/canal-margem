@@ -171,8 +171,7 @@ describe('limpeza do trabalho local', () => {
     git(raiz, 'worktree', 'add', comEnv, 'wt-env');
     git(raiz, 'worktree', 'add', comEstado, 'wt-estado');
     writeFileSync(join(sujo, 'sujo.txt'), 'sujo\n');
-    mkdirSync(join(comEnv, 'factory'), { recursive: true });
-    writeFileSync(join(comEnv, 'factory', '.dev.vars'), 'SEGREDO=1\n');
+    writeFileSync(join(comEnv, '.dev.vars'), 'SEGREDO=1\n');
     mkdirSync(join(comEstado, '.wrangler', 'state'), { recursive: true });
     writeFileSync(join(comEstado, '.wrangler', 'state', 'x'), 'estado\n');
     mkdirSync(join(comEstado, '.data'), { recursive: true });
