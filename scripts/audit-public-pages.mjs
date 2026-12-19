@@ -110,6 +110,8 @@ for (const pageUrl of uniquePages) {
   );
   const og = (name) =>
     tags(html, 'meta').find((tag) => attr(tag, 'property')?.toLowerCase() === name);
+  const metaByName = (name) =>
+    tags(html, 'meta').find((tag) => attr(tag, 'name')?.toLowerCase() === name);
 
   if (!title) fail(pageUrl.pathname, 'title ausente');
   if (descriptions.length !== 1 || !attr(descriptions[0] ?? '', 'content')?.trim())
@@ -122,6 +124,10 @@ for (const pageUrl of uniquePages) {
     attr(og('og:url') ?? '', 'content') !== pageUrl.href
   )
     fail(pageUrl.pathname, 'metadados Open Graph incompletos ou URL divergente');
+  if (!attr(og('og:image:alt') ?? '', 'content')?.trim())
+    fail(pageUrl.pathname, 'og:image:alt ausente ou vazio');
+  if (!attr(metaByName('twitter:image:alt') ?? '', 'content')?.trim())
+    fail(pageUrl.pathname, 'twitter:image:alt ausente ou vazio');
   if (/name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html))
     fail(pageUrl.pathname, 'página indexável marcada como noindex');
   if (mainMatches.length !== 1)
