@@ -28,14 +28,22 @@ depois do merge — a publicação.**
 
 ## Agentes e skills locais
 
-Os agentes locais e skills ficam em `.opencode/` e `.agents/skills/`; os agentes em
-`.opencode/agents/` serão adicionados no PR de configuração local. As principais skills
-operacionais:
+Os agentes locais ficam em `.opencode/agents/` e as skills em `.opencode/skills/` e
+`.agents/skills/`. Agentes:
+
+- `build` (principal embutido): executa o pedido direto na sessão, guiado por `AGENTS.md`.
+- `revisor-codigo` (subagente, somente leitura): revisão adversarial com contexto limpo.
+- `revisor-editorial` (subagente, somente leitura): tom, fontes, fact-check e páginas
+  públicas, com acesso a `webfetch`.
+
+Principais skills operacionais:
 
 - `investigacao-how-why`: causa raiz no código e história Git antes de mudar.
 - `verificacao-empirica`: reprodução e prova do fluxo real.
 - `arena-solucoes`: comparação de três abordagens em risco médio/alto.
 - `revisao-pr`: rubrica adversarial e protocolo de rodadas.
+- `entrega-local`: pré-condições, risco e merge local após checks + revisão aprovada.
+- `desenvolvimento-site`: fluxo local de mudança em UI, SEO, conteúdo ou código.
 - `editorial-margem`: tom, fontes, fact-check e SEO de texto editorial.
 - `revisao-paginas-publicas`: checklist de páginas públicas.
 - `decomposicao-backlog`: transforma pedido vago em issues verificáveis.

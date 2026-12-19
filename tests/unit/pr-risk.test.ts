@@ -22,7 +22,7 @@ describe('riscoDoCaminho', () => {
     ['.github/dependabot.yml', 'high'],
     ['scripts/pr-policy.mjs', 'high'],
     ['scripts/lib/pr-risk.mjs', 'high'],
-    ['.opencode/skills/politica-de-merge/SKILL.md', 'high'],
+    ['.opencode/skills/entrega-local/SKILL.md', 'high'],
     ['.agents/skills/revisao-paginas-publicas/SKILL.md', 'high'],
     ['AGENTS.md', 'high'],
     ['CLAUDE.md', 'high'],

@@ -68,4 +68,52 @@ describe('invariantes de governança', () => {
     expect(contextos).not.toContain('agent/review');
     expect(contextos).not.toContain('agent/delivery');
   });
+
+  it('define agentes locais com permissões somente leitura e skills do fluxo local', () => {
+    const permitidas = new Set(['read', 'glob', 'grep', 'webfetch', 'skill', 'shell']);
+    const shellsSeguros = new Set([
+      'git status*',
+      'gh pr view*',
+      'gh pr diff*',
+      'gh pr checks*',
+      'gh pr list*',
+      'gh run view*',
+    ]);
+
+    for (const caminho of [
+      '.opencode/agents/revisor-codigo.md',
+      '.opencode/agents/revisor-editorial.md',
+    ]) {
+      const texto = ler(caminho);
+      expect(texto).toContain('mode: subagent');
+      expect(texto).not.toContain('gh api');
+
+      const frontmatter = texto.split('---')[1] ?? '';
+      const regras = [
+        ...frontmatter.matchAll(/- action: ([^\n]+)\n\s+resource: ([^\n]+)\n\s+effect: (\w+)/g),
+      ].map((match) => ({
+        action: match[1].replaceAll('"', ''),
+        resource: match[2].replaceAll('"', ''),
+        effect: match[3],
+      }));
+
+      expect(regras[0]).toEqual({ action: '*', resource: '*', effect: 'deny' });
+      expect(regras.length).toBeGreaterThan(1);
+      for (const regra of regras.slice(1)) {
+        expect(regra.effect).toBe('allow');
+        expect(permitidas.has(regra.action)).toBe(true);
+        if (regra.action === 'shell') {
+          expect(shellsSeguros.has(regra.resource)).toBe(true);
+          expect(regra.resource).not.toContain('--output');
+        }
+      }
+      const acoes = new Set(regras.map((regra) => regra.action));
+      expect(acoes.has('edit')).toBe(false);
+    }
+
+    expect(ler('.opencode/skills/entrega-local/SKILL.md')).toContain('Entrega local');
+    expect(ler('.opencode/skills/desenvolvimento-site/SKILL.md')).toContain(
+      'Desenvolvimento do site',
+    );
+  });
 });
