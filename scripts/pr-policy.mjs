@@ -1,6 +1,6 @@
 /**
  * Valida a política de pull request: título em Conventional Commits, template
- * obrigatório do playbook, checklist binário todo SIM, ausência de atribuição de
+ * obrigatório do fluxo local, checklist binário, ausência de atribuição de
  * agente, tamanho dentro do limite e risco mínimo por caminho.
  *
  * Roda na CI a partir do payload do evento e da lista de arquivos alterados, sem rede e
@@ -195,8 +195,8 @@ if (botDependencia) {
       `Checklist binário com ${checklist.length} item(ns); o template exige pelo menos ${minimoItens}.`,
     );
   } else {
-    // Itens podem chegar desmarcados no PR da fábrica; o preenchimento é
-    // concluído após a revisão independente (ver Gestor de Entrega).
+    // Itens podem chegar desmarcados no PR; o preenchimento é concluído
+    // após a revisão independente.
     const semSim = checklist.filter((item) => !/^\*\*SIM:\*\*/i.test(item.texto));
     if (semSim.length > 0) {
       erro('Cada item do checklist binário precisa começar com "**SIM:**".');

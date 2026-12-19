@@ -53,10 +53,19 @@ describe('invariantes de governança', () => {
     }
   });
 
-  it('mantém a rede pós-merge documentada no playbook', () => {
-    const playbook = ler('docs/08-playbook-operacional.md');
-    expect(playbook).toContain('Auto-revert');
-    expect(playbook).toContain('24h');
-    expect(playbook).toContain('release autorizada');
+  it('documenta o fluxo local e mantém o ruleset sem checks de agente remoto', () => {
+    const fluxo = ler('docs/04-desenvolvimento-local.md');
+    expect(fluxo).toContain('Revisão independente');
+    expect(fluxo).toContain('release `site-*`');
+    expect(fluxo).toContain('pnpm audit:public');
+
+    const ruleset = JSON.parse(ler('.github/rulesets/main.json'));
+    const checks = ruleset.rules.find(
+      (regra: { type: string }) => regra.type === 'required_status_checks',
+    ).parameters.required_status_checks;
+    const contextos = checks.map((check: { context: string }) => check.context);
+    expect(contextos).toContain('Política de PR');
+    expect(contextos).not.toContain('agent/review');
+    expect(contextos).not.toContain('agent/delivery');
   });
 });
