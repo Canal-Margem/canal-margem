@@ -68,4 +68,18 @@ describe('invariantes de governança', () => {
     expect(contextos).not.toContain('agent/review');
     expect(contextos).not.toContain('agent/delivery');
   });
+
+  it('define agentes locais somente leitura e skills do fluxo local', () => {
+    const revisor = ler('.opencode/agents/revisor-codigo.md');
+    const editorial = ler('.opencode/agents/revisor-editorial.md');
+    for (const agente of [revisor, editorial]) {
+      expect(agente).toContain('mode: subagent');
+      expect(agente).toContain('effect: deny');
+      expect(agente).toContain('effect: allow');
+    }
+    expect(ler('.opencode/skills/entrega-local/SKILL.md')).toContain('Entrega local');
+    expect(ler('.opencode/skills/desenvolvimento-site/SKILL.md')).toContain(
+      'Desenvolvimento do site',
+    );
+  });
 });

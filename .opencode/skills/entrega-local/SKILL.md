@@ -1,10 +1,10 @@
 ---
 
-name: Política de merge
+name: Entrega local
 description: Define as pré-condições, exigências proporcionais ao risco e o merge local após checks verdes e revisão independente aprovada.
 ---
 
-# Política de merge local
+# Entrega local
 
 O merge é executado pelo agente local depois de checks verdes no SHA atual e revisão
 independente aprovada. Não existe auto-merge nem gate publicado por Worker remoto. O risco
@@ -30,11 +30,11 @@ anterior.
 
 ## Exigências por risco
 
-| Nível     | Exigências antes do merge                                                                                                                                                             |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Baixo** | CI verde, 1 revisor independente sem achados BLOCKER/HIGH/MEDIUM, security scan sem achado aberto, checklist binário 100% SIM                                                         |
-| **Médio** | Tudo do baixo + verificação empírica do fluxo real documentada + arena documentada se bug complexo/performance + plano de revert descrito no PR                                       |
-| **Alto**  | Tudo do médio + cuidado extra de revisão de segurança/dados + feature flag de build/expand-contract quando a mudança for comportamental (ou justificativa explícita em governança/CI) |
+| Nível     | Exigências antes do merge                                                                                                                                                                                         |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Baixo** | CI verde, 1 revisor independente sem achados BLOCKER/HIGH/MEDIUM, security scan sem achado aberto, checklist binário 100% SIM                                                                                     |
+| **Médio** | Tudo do baixo + verificação empírica do fluxo real + 2 leituras independentes com focos distintos (lógica/estado vs. contratos/bordas/segurança) + arena se complexo/performance + plano de revert descrito no PR |
+| **Alto**  | Tudo do médio + cuidado extra de revisão de segurança/dados + feature flag de build/expand-contract quando a mudança for comportamental (ou justificativa explícita em governança/CI)                             |
 
 ## Cálculo de risco
 
@@ -63,6 +63,8 @@ citação, alegação jurídica, financeira ou de saúde, mudança de URL public
 - Com todas as exigências cumpridas, faça o merge em squash, apague a branch e atualize a
   `main` local (`git switch main && git pull --ff-only`).
 - Commit novo depois da revisão invalida a aprovação; peça nova revisão do diff incremental.
+- Antes de mergear, registre o parecer da revisão no PR (comentário com marcador estável no
+  SHA revisado) e marque o checklist binário 100% SIM.
 - Após o merge: feche a issue quando houver vínculo e reporte SHA, checks e pendências.
 
 ## Pós-merge
