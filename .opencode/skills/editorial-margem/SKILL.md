@@ -49,5 +49,6 @@ Nesses casos o veredito é **encaminhar**, não "aprovar com ressalva".
 
 ## Publicação
 
-Comentário com marcador estável, editado em vez de duplicado, e check `agent/editorial`
-atualizado no SHA revisado. Nunca publique, nunca faça merge, nunca faça deploy.
+Registre o veredito em comentário no PR com marcador estável (editado, nunca duplicado),
+referente ao SHA revisado. Na revisão local por subagente, o parecer pode ser entregue ao
+agente autor para registro no PR. Nunca publique, nunca faça merge, nunca faça deploy.

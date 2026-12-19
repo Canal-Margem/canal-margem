@@ -22,7 +22,7 @@ O que passa a ser verdade para quem lê o site.
 - [ ] o que não pode regredir
 
 ## Área
-Conteúdo, página, busca, SEO, infra ou fábrica.
+Conteúdo, página, busca, SEO, infra ou publicação.
 
 ## Risco
 low, medium ou high, com a justificativa.
@@ -57,5 +57,5 @@ disso, divida por resultado, não por camada.
 
 ## Saída
 
-Publique a proposta no `#backlog` com um bloco por issue e botões de aprovar e rejeitar.
-Só crie as issues depois da aprovação. Registre no D1 quem aprovou.
+Apresente a proposta na conversa, com um bloco por issue. Só crie as issues no GitHub depois
+da aprovação do responsável.
