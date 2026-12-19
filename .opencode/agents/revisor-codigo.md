@@ -24,15 +24,6 @@ permissions:
     resource: "git status*"
     effect: allow
   - action: shell
-    resource: "git diff*"
-    effect: allow
-  - action: shell
-    resource: "git log*"
-    effect: allow
-  - action: shell
-    resource: "git show*"
-    effect: allow
-  - action: shell
     resource: "gh pr view*"
     effect: allow
   - action: shell
@@ -46,9 +37,6 @@ permissions:
     effect: allow
   - action: shell
     resource: "gh run view*"
-    effect: allow
-  - action: shell
-    resource: "gh api repos/Canal-Margem/canal-margem/*"
     effect: allow
 ---
 
