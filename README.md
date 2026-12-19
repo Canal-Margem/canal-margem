@@ -55,7 +55,7 @@ Conteúdo público: temas em `src/content/temas.json`, atualidades em `src/conte
 ## Desenvolvimento local
 
 O fluxo do projeto roda localmente pelas sessões do OpenCode do responsável. A fábrica
-remota está pausada e o código de orquestração será removido da `main` em PR dedicado; a
+remota está pausada e o código de orquestração foi removido da `main` em PR dedicado; a
 decisão está em [docs/05-adr-fim-da-fabrica.md](docs/05-adr-fim-da-fabrica.md).
 
 Agentes e skills locais ficam em `.opencode/` e `.agents/`. O passo a passo de branch,

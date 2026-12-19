@@ -88,7 +88,7 @@ merge não publica: a publicação ocorre por release `site-*` autorizada, no am
 
 ## Histórico da fábrica
 
-O código da antiga fábrica (Worker, Durable Objects, sandbox, Discord e automações) será
+O código da antiga fábrica (Worker, Durable Objects, sandbox, Discord e automações) foi
 removido da `main` em PR dedicado. O Worker remoto foi pausado pelo kill switch e seus
 dados foram preservados para eventual decisão futura. O histórico Git continua disponível
 para consulta.

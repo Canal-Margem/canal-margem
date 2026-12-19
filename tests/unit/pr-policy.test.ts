@@ -71,7 +71,7 @@ function evento(ajustes: Partial<Payload['pull_request']> = {}): Payload {
   };
 }
 
-function executar(payload: Payload, arquivos?: string[], linhas?: string[]) {
+function executar(payload: Payload, arquivos?: string[], linhas?: string[], removidos?: string[]) {
   const caminho = join(DIR, `evento-${sequencia++}.json`);
   writeFileSync(caminho, JSON.stringify(payload));
   const env: NodeJS.ProcessEnv = { ...process.env, GITHUB_EVENT_PATH: caminho };
@@ -84,6 +84,11 @@ function executar(payload: Payload, arquivos?: string[], linhas?: string[]) {
     const estatisticas = join(DIR, `linhas-${sequencia++}.txt`);
     writeFileSync(estatisticas, `${linhas.join('\n')}\n`);
     env.PR_STATS_PATH = estatisticas;
+  }
+  if (removidos) {
+    const lista = join(DIR, `removidos-${sequencia++}.txt`);
+    writeFileSync(lista, `${removidos.join('\n')}\n`);
+    env.PR_DELETED_PATH = lista;
   }
   const resultado = spawnSync(process.execPath, [SCRIPT], { encoding: 'utf8', env });
   return { status: resultado.status, saida: `${resultado.stdout}${resultado.stderr}` };
@@ -151,9 +156,9 @@ describe('política de PR', () => {
     expect(status).toBe(0);
   });
 
-  it('exige template também do bot da fábrica', () => {
+  it('exige template também de outro bot', () => {
     const { status, saida } = executar(
-      evento({ user: { login: 'canal-margem-fabrica[bot]' }, body: 'Abre o PR.' }),
+      evento({ user: { login: 'outro-bot[bot]' }, body: 'Abre o PR.' }),
     );
 
     expect(status).toBe(1);
@@ -280,5 +285,41 @@ describe('política de PR', () => {
     const { status } = executar(evento(), ['', 'docs/guia.md', '']);
 
     expect(status).toBe(0);
+  });
+
+  it('não conta linhas nem arquivos removidos por completo nos limites de tamanho', () => {
+    const { status, saida } = executar(
+      evento({ changed_files: 70, additions: 0, deletions: 9000, labels: [{ name: 'risk:high' }] }),
+      ['factory/a.ts', 'docs/guia.md'],
+      ['0\t9000\tfactory/a.ts', '0\t0\tdocs/guia.md'],
+      ['factory/a.ts'],
+    );
+
+    expect(status).toBe(0);
+    expect(saida).toContain('não contam no limite de tamanho');
+  });
+
+  it('arquivo removido continua sujeito ao risco mínimo do caminho', () => {
+    const { status, saida } = executar(
+      evento({ changed_files: 1, deletions: 5000 }),
+      ['.github/workflows/tests.yml'],
+      ['0\t5000\t.github/workflows/tests.yml'],
+      ['.github/workflows/tests.yml'],
+    );
+
+    expect(status).toBe(1);
+    expect(saida).toContain('risco mínimo risk:high');
+  });
+
+  it('arquivo modificado continua contando no limite de linhas', () => {
+    const { status, saida } = executar(
+      evento({ changed_files: 1, additions: 5000, labels: [{ name: 'risk:high' }] }),
+      ['docs/guia.md'],
+      ['5000\t0\tdocs/guia.md'],
+      [],
+    );
+
+    expect(status).toBe(1);
+    expect(saida).toContain('limite é 2000');
   });
 });

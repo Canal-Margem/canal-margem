@@ -27,9 +27,11 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           git diff --name-only "$BASE_SHA"...HEAD > "$RUNNER_TEMP/arquivos.txt"
+          git diff --name-only --diff-filter=D "$BASE_SHA"...HEAD > "$RUNNER_TEMP/removidos.txt"
           git diff --numstat "$BASE_SHA"...HEAD > "$RUNNER_TEMP/linhas.txt"
       - name: Validar título, corpo, tamanho e risco do PR
         env:
           PR_FILES_PATH: ${{ runner.temp }}/arquivos.txt
+          PR_DELETED_PATH: ${{ runner.temp }}/removidos.txt
           PR_STATS_PATH: ${{ runner.temp }}/linhas.txt
         run: node scripts/pr-policy.mjs

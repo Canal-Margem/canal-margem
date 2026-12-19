@@ -78,7 +78,23 @@ const ARQUIVOS_GERADOS = [
   /(^|\/)(Cargo\.lock|poetry\.lock|uv\.lock|composer\.lock|Gemfile\.lock)$/,
 ];
 
-async function carregarLinhas() {
+async function carregarRemovidos() {
+  const caminho = process.env.PR_DELETED_PATH;
+  if (!caminho) return new Set();
+  try {
+    const conteudo = await readFile(caminho, 'utf8');
+    return new Set(
+      conteudo
+        .split('\n')
+        .map((linha) => linha.trim())
+        .filter(Boolean),
+    );
+  } catch {
+    return new Set();
+  }
+}
+
+async function carregarLinhas(removidos) {
   const caminho = process.env.PR_STATS_PATH;
   if (!caminho) return null;
   try {
@@ -87,15 +103,17 @@ async function carregarLinhas() {
 
     let linhas = 0;
     let ignoradas = 0;
+    let removidas = 0;
     for (const linha of conteudo.split('\n')) {
       const [adicoes, remocoes, arquivo] = linha.split('\t');
       if (!arquivo) continue;
       const total =
         (Number.parseInt(adicoes ?? '', 10) || 0) + (Number.parseInt(remocoes ?? '', 10) || 0);
-      if (ARQUIVOS_GERADOS.some((padrao) => padrao.test(arquivo))) ignoradas += total;
+      if (removidos.has(arquivo)) removidas += total;
+      else if (ARQUIVOS_GERADOS.some((padrao) => padrao.test(arquivo))) ignoradas += total;
       else linhas += total;
     }
-    return { linhas, ignoradas };
+    return { linhas, ignoradas, removidas };
   } catch {
     return null;
   }
@@ -167,7 +185,8 @@ const labels = (pr.labels ?? []).map((label) => label?.name).filter(Boolean);
 const riscos = labels.filter((label) => RISCOS.has(label));
 const arquivos = await carregarArquivos();
 const minimo = arquivos ? riscoMinimo(arquivos) : null;
-const estatisticas = await carregarLinhas();
+const removidos = await carregarRemovidos();
+const estatisticas = await carregarLinhas(removidos);
 
 if (!arquivos) {
   console.log('Sem lista de arquivos; risco por caminho não validado.');
@@ -215,11 +234,18 @@ if (botDependencia) {
     }
   }
 
-  const arquivosAlterados = pr.changed_files ?? 0;
+  const arquivosAlterados = arquivos
+    ? arquivos.filter((arquivo) => !removidos.has(arquivo)).length
+    : (pr.changed_files ?? 0);
   const linhas = estatisticas?.linhas ?? (pr.additions ?? 0) + (pr.deletions ?? 0);
   if (estatisticas && estatisticas.ignoradas > 0) {
     console.log(
       `${estatisticas.ignoradas} linha(s) de arquivo gerado (lockfile) não contam no limite de tamanho.`,
+    );
+  }
+  if (estatisticas && estatisticas.removidas > 0) {
+    console.log(
+      `${estatisticas.removidas} linha(s) de arquivo removido por completo não contam no limite de tamanho.`,
     );
   }
 

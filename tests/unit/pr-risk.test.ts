@@ -27,7 +27,7 @@ describe('riscoDoCaminho', () => {
     ['AGENTS.md', 'high'],
     ['CLAUDE.md', 'high'],
     ['REVIEW.md', 'high'],
-    ['factory/src/entrega.ts', 'high'],
+    ['modulo/novo.ts', 'high'],
     ['opencode.jsonc', 'high'],
     ['wrangler.jsonc', 'high'],
     ['package.json', 'high'],

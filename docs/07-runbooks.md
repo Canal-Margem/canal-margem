@@ -12,8 +12,8 @@ gh auth status              # Acauhi99
 
 Em 2026-12-19 o Worker da fábrica foi pausado pelo controle `kill_switch` no D1
 `canal-margem-fabrica`, sem exclusão de dados. Os recursos remotos (Worker, sandbox, D1, R2
-e GitHub App) foram preservados para decisão futura; o código está no histórico Git e será
-removido da `main` em PR dedicado. Enquanto o recurso existir, pode gerar custo do plano
+e GitHub App) foram preservados para decisão futura; o código foi removido da `main` e permanece
+no histórico Git. Enquanto o recurso existir, pode gerar custo do plano
 Workers Paid.
 
 Para conferir o estado do controle, consulte o D1 `canal-margem-fabrica` pela API da

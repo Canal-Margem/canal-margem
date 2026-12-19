@@ -21,7 +21,6 @@ const REGRAS = [
       'REVIEW.md',
       'opencode.jsonc',
       'wrangler.jsonc',
-      'factory/**',
       'package.json',
       'pnpm-lock.yaml',
       'pnpm-workspace.yaml',
