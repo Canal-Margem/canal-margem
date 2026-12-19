@@ -19,9 +19,11 @@ mudança de UI/SEO/código, produção editorial, revisão e publicação.
 ## Decisão
 
 1. A fábrica local é abandonada como forma de operação.
-2. O Worker remoto da fábrica é pausado pelo kill switch; D1, R2 e demais recursos são
+2. O Worker remoto da fábrica foi pausado pelo kill switch; D1, R2 e demais recursos são
    preservados por enquanto, sem exclusão, até decisão futura.
-3. O código da fábrica é removido da `main` em PR dedicado, permanecendo no histórico Git.
+3. O código da fábrica será removido da `main` em PR dedicado, permanecendo no histórico Git.
+   O responsável autorizou explicitamente a remoção dos checks `agent/review` e
+   `agent/delivery` do ruleset remoto antes do merge, já que o Worker pausado não os publica.
 4. O desenvolvimento passa a usar agentes e skills locais do projeto no OpenCode do
    responsável, com os pedidos feitos diretamente na sessão.
 5. O fluxo local inicial valida primeiro uma mudança de UI/SEO/código. Os fluxos editoriais

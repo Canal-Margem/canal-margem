@@ -28,8 +28,8 @@ depois do merge — a publicação.**
 
 ## Agentes e skills locais
 
-Os agentes locais ficam em `.opencode/agents/` e as skills em `.opencode/skills/` e
-`.agents/skills/`. O detalhamento de cada um está no próprio arquivo. As principais skills
+Os agentes locais e skills ficam em `.opencode/` e `.agents/skills/`; os agentes em
+`.opencode/agents/` serão adicionados no PR de configuração local. As principais skills
 operacionais:
 
 - `investigacao-how-why`: causa raiz no código e história Git antes de mudar.
@@ -88,7 +88,7 @@ merge não publica: a publicação ocorre por release `site-*` autorizada, no am
 
 ## Histórico da fábrica
 
-O código da antiga fábrica (Worker, Durable Objects, sandbox, Discord e automações) foi
+O código da antiga fábrica (Worker, Durable Objects, sandbox, Discord e automações) será
 removido da `main` em PR dedicado. O Worker remoto foi pausado pelo kill switch e seus
 dados foram preservados para eventual decisão futura. O histórico Git continua disponível
 para consulta.

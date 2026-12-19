@@ -12,19 +12,13 @@ gh auth status              # Acauhi99
 
 Em 2026-12-19 o Worker da fábrica foi pausado pelo controle `kill_switch` no D1
 `canal-margem-fabrica`, sem exclusão de dados. Os recursos remotos (Worker, sandbox, D1, R2
-e GitHub App) foram preservados para decisão futura; o código saiu da `main` e continua no
-histórico Git. Enquanto o recurso existir, pode gerar custo do plano Workers Paid.
+e GitHub App) foram preservados para decisão futura; o código está no histórico Git e será
+removido da `main` em PR dedicado. Enquanto o recurso existir, pode gerar custo do plano
+Workers Paid.
 
-Para conferir o estado do controle (o comando exige credencial da conta do projeto):
-
-```bash
-pnpm exec wrangler d1 execute canal-margem-fabrica --remote \
-  --config factory/wrangler.jsonc \
-  --command "SELECT name, value, updated_at, updated_by FROM controls WHERE name = 'kill_switch'"
-```
-
-O arquivo `factory/wrangler.jsonc` não está mais na `main`; o comando acima só se aplica se
-o config for recuperado do histórico ou por outro acesso à API da Cloudflare.
+Para conferir o estado do controle, consulte o D1 `canal-margem-fabrica` pela API da
+Cloudflare com `SELECT name, value, updated_at, updated_by FROM controls WHERE name =
+'kill_switch'`. O `factory/wrangler.jsonc` usado anteriormente está no histórico Git.
 
 ## Ruleset da main
 

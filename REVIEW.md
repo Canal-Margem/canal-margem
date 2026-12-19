@@ -12,8 +12,8 @@ regra aqui e um teste de regressão permanente. Nunca aprovar com base em adjeti
 
 - **BLOCKER**: perda de dados, segredo exposto, bypass de controle de acesso, merge com
   check/conversa aberta, regra de segurança removida.
-- **HIGH**: regressão funcional, corrida de estado, quebra de contrato público, remoção de
-  proteção sem autorização.
+- **HIGH**: regressão funcional, corrida de estado, gate que falha aberto, quebra de
+  contrato público, remoção de proteção sem autorização.
 - **MEDIUM**: caso de borda não tratado, teste ausente em fluxo de risco, inconsistência
   de contrato ou documentação que induz operação errada.
 - **LOW**: sugestão sem impacto em correção, segurança ou operação. Não bloqueia.
@@ -56,8 +56,8 @@ marcados com **`[PRE-EXISTING]`** e não bloqueiam o PR atual. Podem gerar issue
 
 - [ ] Regra permanente de SEO e descoberta foi preservada em `AGENTS.md` e no HTML?
 - [ ] Mudança em `AGENTS.md`, `CLAUDE.md`, `REVIEW.md`, `.github/**`, `opencode.jsonc`,
-      `.opencode/**` ou `.agents/**` traz autorização explícita do responsável no prompt
-      original ou no PR?
+      `.opencode/**` ou `.agents/**` é `risk:high` e traz autorização explícita do
+      responsável no prompt original ou no PR?
 - [ ] Nenhum check obrigatório ou policy de negação foi enfraquecido sem instrução
       explícita do responsável?
 - [ ] Plano de rollback descreve comando/PR de revert e impacto em estado/dados?
