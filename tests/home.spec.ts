@@ -36,6 +36,12 @@ test('home apresenta o projeto editorial, navegação curta e metadados de desco
       'https://canalmargem.com.br/',
     );
   }
+  for (const selector of ['meta[property="og:image:alt"]', 'meta[name="twitter:image:alt"]']) {
+    await expect(page.locator(selector)).toHaveAttribute(
+      'content',
+      /Passageiros apertados dentro de um vagão de metrô/,
+    );
+  }
   await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
   const schema = JSON.parse(
     (await page.locator('script[type="application/ld+json"]').textContent()) ?? '',
