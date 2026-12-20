@@ -1,6 +1,6 @@
 # Template de atualidade
 
-Copie o bloco abaixo para `src/content/atualidades/<slug>.md` e adapte os campos do frontmatter ao texto.
+Copie o bloco abaixo para `src/content/atualidades/<slug>.md` e adapte os campos do frontmatter ao texto. Preencha `updatedAt` somente quando houver atualização substantiva, nunca com a mesma data de `publishedAt`.
 
 ```text
 ---
@@ -8,11 +8,8 @@ title: "Título com [destaque]"
 dek: "Resumo em uma frase: fato confirmado, disputa e o que ainda será observado."
 author: "Redação MARGEM"
 tema: vida-cotidiana
-relacionados:
-  - /analises/outra-analise
-  - /entenda/conceito
+relacionados: [] # rotas de nós existentes; deixe [] quando não houver
 publishedAt: 2026-01-01
-updatedAt: 2026-01-01
 cover: avenida-paulista
 sources:
   - { label: "Instituição — documento ou série", url: "https://exemplo.org/fonte-primaria" }

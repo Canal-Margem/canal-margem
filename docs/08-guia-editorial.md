@@ -55,8 +55,10 @@ Diferencie o que a medida observa, o que deixa de fora e o que não permite conc
 - [ ] Números, períodos, unidades e universos estão identificados e conferem com as fontes.
 - [ ] O texto diferencia dado observado, exemplo didático e interpretação.
 - [ ] Em atualidade, fato confirmado, interpretação e expectativa estão separados, com período e data de apuração.
+- [ ] `updatedAt` só aparece quando houve atualização substantiva; não é preenchido igual a `publishedAt`.
 - [ ] A extensão está na faixa-alvo ou a exceção está justificada no card ou no PR.
 - [ ] O frontmatter está completo, com `sources` válidos e relações de grafo conferidas quando existirem.
+- [ ] O slug e o título preservam a URL publicada; mudança de URL exige card próprio com 301 e plano de SEO.
 
 ### Conceito
 
@@ -64,7 +66,7 @@ Diferencie o que a medida observa, o que deixa de fora e o que não permite conc
 - [ ] Há pelo menos 2 fontes externas específicas e confiáveis para o conceito.
 - [ ] Há pelo menos 2 análises relacionadas e conceitos próximos quando ajudarem a leitura.
 - [ ] A definição distingue o que a medida observa, o que deixa de fora e o que não permite concluir.
-- [ ] O exemplo é didático e não se confunde com dado publicado, previsão ou caso real.
+- [ ] O exemplo é apresentado diretamente e, quando houver risco concreto de confusão com dado publicado, previsão ou caso real, a distinção fica explícita.
 - [ ] A extensão está na faixa-alvo ou a exceção está justificada no card ou no PR.
 - [ ] O slug e o título preservam a URL publicada; mudança de URL exige card próprio com 301 e plano de SEO.
 

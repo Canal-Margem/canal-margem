@@ -1,6 +1,6 @@
 # Template de análise
 
-Copie o bloco abaixo para `src/content/analises/<slug>.md` e adapte os campos do frontmatter ao texto.
+Copie o bloco abaixo para `src/content/analises/<slug>.md` e adapte os campos do frontmatter ao texto. Preencha `updatedAt` somente quando houver atualização substantiva, nunca com a mesma data de `publishedAt`.
 
 ```text
 ---
@@ -8,12 +8,9 @@ title: "Título com [destaque]"
 dek: "Resumo em uma frase: pergunta, evidência e conclusão."
 author: "Redação MARGEM"
 tema: custo-de-vida
-aprofundamento:
-  - /entenda/conceito
-relacionados:
-  - /analises/outra-analise
+aprofundamento: [] # rotas de nós existentes; deixe [] quando não houver
+relacionados: [] # rotas de nós existentes; deixe [] quando não houver
 publishedAt: 2026-01-01
-updatedAt: 2026-01-01
 cover: feira-peixe
 featured: false
 sources:

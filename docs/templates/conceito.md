@@ -12,9 +12,9 @@ Use este formato em `src/data/concepts.ts`. O verbete não é um arquivo Markdow
   interpretation: 'Como interpretar sem confundir taxa, período, universo ou unidade.',
   example: 'Exemplo didático e direto.',
   pitfalls: [
-    'Erro comum 1.',
-    'Erro comum 2.',
-    'Erro comum 3.',
+    'Limite ou erro comum 1.',
+    'Limite ou erro comum 2.',
+    'Limite ou erro comum 3.',
   ],
   related: ['outro-conceito'],
   relatedArticles: ['slug-de-analise', 'outro-slug-de-analise'],
