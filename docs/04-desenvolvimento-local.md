@@ -90,7 +90,11 @@ O risco mínimo vem dos caminhos em `scripts/lib/pr-risk.mjs` e dos limites de t
 nível, nunca descer, e caminho não reconhecido é tratado como risco alto. O checklist
 binário precisa estar 100% `[x]` antes do merge; na abertura do PR, os itens que dependem
 da revisão independente podem ficar desmarcados até o fechamento. Antes de abrir o PR,
-aplique o preflight de `entrega-local`.
+aplique o preflight de `entrega-local`. Depois da revisão, atualize corpo e checklist em uma
+única edição para evitar rodada extra da `Política de PR`; se `gh pr edit` falhar por
+Projects classic, use
+`gh api --method PATCH repos/<owner>/<repo>/pulls/<numero> -F body=@<arquivo>` (pode exigir
+confirmação da policy local).
 
 ### 6. CI e Política de PR
 
@@ -102,7 +106,8 @@ Em `pull_request`, o workflow sempre roda a validação completa. O atalho que p
 instalação, build, testes e navegador vale apenas para `push` na `main` que altere somente
 `docs/` ou arquivos `.md`.
 
-Depois do push, acompanhe `gh pr checks` em paralelo à revisão independente e corrija
+Depois do push, dispare as leituras independentes aplicáveis em background — as duas em
+paralelo no risco médio/alto — e acompanhe `gh pr checks` no mesmo momento, corrigindo
 falhas conhecidas, conforme o fluxo de execução de `entrega-local`.
 
 ### 7. Revisão independente
@@ -117,6 +122,10 @@ evidências, sem o histórico de raciocínio de quem implementou. A skill de apo
   contratos/bordas/segurança.
 - **Risco alto:** tudo do médio, com cuidado extra em segurança, dados e compatibilidade.
 
+No risco médio/alto, as duas leituras são disparadas em paralelo logo após o push, com focos
+distintos. Cada uma pode revisar o diff enquanto o CI roda, mas o veredito final só sai
+depois de conferir os checks reais verdes no SHA revisado.
+
 Também passa por `revisor-editorial` a mudança que toca conteúdo ou página editorial.
 
 Cada achado recebe severidade: `BLOCKER`, `HIGH` e `MEDIUM` bloqueiam o merge; `LOW` não
@@ -124,7 +133,8 @@ bloqueia. Problema antigo adjacente que o PR não introduziu recebe `[PRE-EXISTI
 bloqueia o PR atual, podendo virar issue futura.
 
 A rodada 1 revisa 100% do diff; as rodadas 2 e 3 revisam apenas o diff incremental e a
-resolução dos pontos anteriores. Ao estourar o limite de 3 rodadas, o PR vira
+resolução dos pontos anteriores, e as duas leituras incrementais também podem rodar em
+paralelo no mesmo SHA. Ao estourar o limite de 3 rodadas, o PR vira
 `needs-rethink` ou rascunho, não é mergeado e só pode tentar uma segunda abordagem em
 branch limpa. O parecer fica registrado no PR em comentário com marcador estável, referente
 ao SHA revisado.
