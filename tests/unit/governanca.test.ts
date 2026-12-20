@@ -146,4 +146,16 @@ describe('invariantes de governança', () => {
     expect(revisao).toContain('gh pr checks');
     expect(revisao).toContain('gh pr view');
   });
+
+  it('não resolve css-what anterior a 8.1.0 no lockfile', () => {
+    const lock = ler('pnpm-lock.yaml');
+    const versoes = [...lock.matchAll(/^\s{2}css-what@(\d+)\.(\d+)\.(\d+):/gm)].map((match) =>
+      match.slice(1).map(Number),
+    );
+
+    for (const [major, minor, patch] of versoes) {
+      const corrigida = major > 8 || (major === 8 && (minor > 1 || (minor === 1 && patch >= 0)));
+      expect(corrigida, `css-what@${major}.${minor}.${patch}`).toBe(true);
+    }
+  });
 });
