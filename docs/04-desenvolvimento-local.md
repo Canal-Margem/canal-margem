@@ -214,8 +214,18 @@ resultado; corrige".
 Agentes: `build` é o principal embutido do OpenCode; `revisor-codigo` e `revisor-editorial`
 ficam em `.opencode/agents/`. Skills em `.opencode/skills/` e `.agents/skills/`:
 `investigacao-how-why`, `verificacao-empirica`, `arena-solucoes`, `revisao-pr`, `entrega-local`,
-`desenvolvimento-site`, `editorial-margem`, `revisao-paginas-publicas`, `decomposicao-backlog` e
-`limpeza-pos-merge`; cada arquivo descreve quando carregar e a saída esperada.
+`desenvolvimento-site`, `editorial-margem`, `revisao-paginas-publicas`, `decomposicao-backlog`,
+`limpeza-pos-merge` e `manutencao-repositorio`; cada arquivo descreve quando carregar e a saída
+esperada.
+
+A skill `manutencao-repositorio` concentra a auditoria periódica de branches, worktrees,
+alertas de segurança, análise OSV da `main` e dependências. O modo padrão (`audit`) não apaga
+branches/worktrees nem escreve no GitHub; o dry-run local pode atualizar refs remotas locais
+com `git fetch --prune`. O `apply-safe` aplica a limpeza local já incorporada pelo script
+existente e dispara OSV defasado quando não há run em andamento. Branches remotas órfãs são
+relatadas para decisão do responsável, sem exclusão remota pela skill; exclusão de branch de
+PR fechado sem merge, alteração de configuração protegida e correções de dependência seguem o
+fluxo normal de autorização, PR, revisão independente e checks.
 
 ## Histórico da fábrica
 
