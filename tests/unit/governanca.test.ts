@@ -107,6 +107,18 @@ describe('invariantes de governança', () => {
           expect(regra.resource).not.toContain('--output');
         }
       }
+      const shellsPermitidos = new Set(
+        regras
+          .slice(1)
+          .filter((regra) => regra.action === 'shell')
+          .map((regra) => regra.resource),
+      );
+      for (const comando of ['gh pr diff*', 'gh pr checks*', 'gh pr view*']) {
+        expect(shellsPermitidos.has(comando)).toBe(true);
+      }
+      for (const comando of ['git diff*', 'git log*', 'git show*']) {
+        expect(shellsPermitidos.has(comando)).toBe(false);
+      }
       const acoes = new Set(regras.map((regra) => regra.action));
       expect(acoes.has('edit')).toBe(false);
     }
@@ -115,5 +127,23 @@ describe('invariantes de governança', () => {
     expect(ler('.opencode/skills/desenvolvimento-site/SKILL.md')).toContain(
       'Desenvolvimento do site',
     );
+  });
+
+  it('mantém o preflight de diff e o acompanhamento de checks no fluxo de entrega', () => {
+    const entrega = ler('.opencode/skills/entrega-local/SKILL.md');
+    expect(entrega).toContain('Preflight antes do PR');
+    expect(entrega).toContain('git diff --numstat origin/main...HEAD');
+    expect(entrega).toContain('2000 linhas ou 60 arquivos');
+    expect(entrega).toContain('contagem de linhas');
+    expect(entrega).toContain('gh pr checks');
+    expect(entrega).toContain('revisão independente roda em background');
+
+    const desenvolvimento = ler('.opencode/skills/desenvolvimento-site/SKILL.md');
+    expect(desenvolvimento).toContain('preflight de `entrega-local`');
+
+    expect(ler('docs/04-desenvolvimento-local.md')).toContain('gh pr checks');
+    const revisao = ler('.opencode/skills/revisao-pr/SKILL.md');
+    expect(revisao).toContain('gh pr checks');
+    expect(revisao).toContain('gh pr view');
   });
 });

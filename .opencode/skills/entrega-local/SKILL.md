@@ -58,8 +58,22 @@ reconhecido é alto.
 Gatilhos editoriais que sobem para alto: afirmação factual sem fonte, número sem origem,
 citação, alegação jurídica, financeira ou de saúde, mudança de URL publicada.
 
+## Preflight antes do PR
+
+- Confira o tamanho do diff contra a `main` (`git diff --numstat origin/main...HEAD`).
+  Arquivos removidos por completo não contam em linhas nem em quantidade; lockfiles gerados
+  são ignorados apenas na contagem de linhas. Acima de 300 linhas ou 15 arquivos, divida o
+  PR ou use `risk:high`; acima de 2000 linhas ou 60 arquivos, a única saída é dividir.
+- Rode a validação local proporcional e registre a evidência real.
+- Para toda afirmação sobre workflow, política, risco ou runbook, leia o arquivo-fonte
+  atual; quando o detalhe for volátil, prefira apontar para a fonte a duplicá-lo.
+- Abra o PR com título, template, label `risk:*` e checklist coerente.
+
 ## Execução
 
+- Depois do push, acompanhe `gh pr checks` imediatamente e corrija falhas conhecidas
+  enquanto a revisão independente roda em background; não encerre a execução em espera se
+  houver check vermelho ou pendência acionável.
 - Com todas as exigências cumpridas, faça o merge em squash, apague a branch e atualize a
   `main` local (`git switch main && git pull --ff-only`).
 - Commit novo depois da revisão invalida a aprovação; peça nova revisão do diff incremental.
