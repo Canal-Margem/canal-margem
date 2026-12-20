@@ -219,9 +219,11 @@ ficam em `.opencode/agents/`. Skills em `.opencode/skills/` e `.agents/skills/`:
 esperada.
 
 A skill `manutencao-repositorio` concentra a auditoria periódica de branches, worktrees,
-alertas de segurança, análise OSV da `main` e dependências. O modo padrão é somente leitura;
-`apply-safe` limita escritas a poda de referências, limpeza local já incorporada, exclusão de
-branch remota com PR mergeado no mesmo SHA e disparo de OSV defasado. Exclusão de branch de
+alertas de segurança, análise OSV da `main` e dependências. O modo padrão (`audit`) não apaga
+branches/worktrees nem escreve no GitHub; o dry-run local pode atualizar refs remotas locais
+com `git fetch --prune`. O `apply-safe` aplica a limpeza local já incorporada pelo script
+existente e dispara OSV defasado quando não há run em andamento. Branches remotas órfãs são
+relatadas para decisão do responsável, sem exclusão remota pela skill; exclusão de branch de
 PR fechado sem merge, alteração de configuração protegida e correções de dependência seguem o
 fluxo normal de autorização, PR, revisão independente e checks.
 

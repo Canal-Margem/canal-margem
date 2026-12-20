@@ -148,27 +148,46 @@ describe('invariantes de governança', () => {
   });
 
   it('define a skill de manutenção com auditoria, limpeza segura e limites explícitos', () => {
-    const skill = ler('.opencode/skills/manutencao-repositorio/SKILL.md');
+    const skill = ler('.opencode/skills/manutencao-repositorio/SKILL.md').replace(/\s+/g, ' ');
     for (const termo of [
       'Manutenção do repositório',
       '`audit` (padrão)',
       '`apply-safe`',
       '`fix`',
-      'git fetch --prune',
+      'git fetch --prune origin',
       '`MERGED`',
+      '`headRefOid`',
+      'headRepository',
+      'SHA remoto atual',
       'fechado sem merge',
       'autorização nomeando a exclusão',
+      'Nunca apague `main`',
+      'confirme a conta `Acauhi99`',
+      'secret-scanning/alerts',
+      'queued`, `in_progress` ou `waiting`',
+      "git log -1 --format='%cI'",
       'Dependabot',
       'code scanning',
       'OSV-Scanner',
       'limpar-trabalho-local.mjs',
       'Nunca use `--force`',
+      'Não apaga branch remota',
+      'não altere `.github/**`',
+      'revisão independente ou ruleset',
+      'não documente nem execute comando de exclusão remota que contorne policy de negação',
     ]) {
       expect(skill).toContain(termo);
     }
 
+    expect(skill).not.toContain('-X DELETE');
+    expect(skill).not.toContain('--method DELETE');
+    expect(skill).not.toMatch(/git push[^`]*--delete/i);
+    expect(skill).not.toMatch(/gh api[^`]*\bDELETE\b/i);
+
     expect(ler('AGENTS.md')).toContain('manutencao-repositorio');
-    expect(ler('docs/04-desenvolvimento-local.md')).toContain('manutencao-repositorio');
+    const fluxo = ler('docs/04-desenvolvimento-local.md');
+    expect(fluxo).toContain('manutencao-repositorio');
+    expect(fluxo).toContain('sem exclusão remota pela skill');
   });
 
   it('mantém css-what corrigido no override e no lockfile', () => {
