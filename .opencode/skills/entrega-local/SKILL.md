@@ -67,13 +67,20 @@ citação, alegação jurídica, financeira ou de saúde, mudança de URL public
 - Rode a validação local proporcional e registre a evidência real.
 - Para toda afirmação sobre workflow, política, risco ou runbook, leia o arquivo-fonte
   atual; quando o detalhe for volátil, prefira apontar para a fonte a duplicá-lo.
+- Antes de abrir o PR, antecipe os achados prováveis da revisão: teste de regressão que falha
+  sem a correção e falha fechado em entrada vazia/malformada, rollback apontando o commit de
+  squash ou revert via PR, evidências com comandos reais e risco coerente com os caminhos.
 - Abra o PR com título, template, label `risk:*` e checklist coerente.
 
 ## Execução
 
-- Depois do push, acompanhe `gh pr checks` imediatamente e corrija falhas conhecidas
-  enquanto a revisão independente roda em background; não encerre a execução em espera se
-  houver check vermelho ou pendência acionável.
+- Depois do push, dispare imediatamente as leituras independentes aplicáveis em background
+  — as duas em paralelo no risco médio/alto, com focos distintos — e acompanhe `gh pr checks`
+  no mesmo momento, corrigindo falhas conhecidas enquanto a revisão independente roda em
+  background; não encerre a execução em espera se houver check vermelho ou pendência acionável.
+- Atualize corpo e checklist do PR em uma única edição depois da revisão para não disparar
+  rodadas extras da `Política de PR`; se `gh pr edit` falhar por Projects classic, use
+  `gh api --method PATCH repos/<owner>/<repo>/pulls/<numero> -F body=@<arquivo>`.
 - Com todas as exigências cumpridas, faça o merge em squash, apague a branch e atualize a
   `main` local (`git switch main && git pull --ff-only`).
 - Commit novo depois da revisão invalida a aprovação; peça nova revisão do diff incremental.

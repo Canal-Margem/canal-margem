@@ -15,8 +15,10 @@ evidência e o caminho. A revisão julga a solução, não só se “funciona”
 - O revisor recebe apenas: diff, contexto dos arquivos da codebase, `REVIEW.md`, o card e as
   evidências do PR. Nunca receba o histórico de raciocínio do agente autor.
 - Quem implementa não aprova o próprio PR: a revisão é feita por subagente independente
-  com contexto limpo. No risco médio/alto, faça segunda leitura com foco distinto (ex.:
-  lógica/estado vs. contratos/bordas/segurança).
+  com contexto limpo. No risco médio/alto, as duas leituras são disparadas em paralelo logo
+  após o push, com focos distintos (ex.: lógica/estado vs. contratos/bordas/segurança).
+- Cada leitura pode revisar o diff enquanto o CI roda, mas o veredito final só sai depois de
+  conferir os checks reais verdes no SHA revisado.
 - Se você for o autor do diff, pare: peça revisão independente.
 
 ## Antes de julgar
@@ -126,7 +128,8 @@ evidência nova.
 - **Risco alto**: cuidado extra em segurança, dados e compatibilidade; qualquer alerta
   comprovável de segurança ou risco de perda de dados bloqueia.
 - Rodada 1 revisa 100% do diff. Rodadas 2 e 3 revisam apenas o diff incremental e a
-  resolução dos pontos anteriores.
+  resolução dos pontos anteriores; no risco médio/alto, as duas leituras incrementais também
+  podem rodar em paralelo no mesmo SHA.
 - Teto de **3 rodadas**. Ao estourar, o PR não é mergeado: vira `needs-rethink`/rascunho e
   só pode tentar uma segunda abordagem da arena em branch limpa.
 - Novo commit invalida checks e aprovações do SHA anterior; a revisão recomeça.

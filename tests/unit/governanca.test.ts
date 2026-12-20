@@ -130,21 +130,37 @@ describe('invariantes de governança', () => {
   });
 
   it('mantém o preflight de diff e o acompanhamento de checks no fluxo de entrega', () => {
-    const entrega = ler('.opencode/skills/entrega-local/SKILL.md');
+    const entrega = ler('.opencode/skills/entrega-local/SKILL.md').replace(/\s+/g, ' ');
     expect(entrega).toContain('Preflight antes do PR');
     expect(entrega).toContain('git diff --numstat origin/main...HEAD');
     expect(entrega).toContain('2000 linhas ou 60 arquivos');
     expect(entrega).toContain('contagem de linhas');
     expect(entrega).toContain('gh pr checks');
     expect(entrega).toContain('revisão independente roda em background');
+    expect(entrega).toContain('as duas em paralelo no risco médio/alto');
+    expect(entrega).toContain('teste de regressão que falha sem a correção e falha fechado');
+    expect(entrega).toContain('Projects classic');
+    expect(entrega).toContain(
+      'gh api --method PATCH repos/<owner>/<repo>/pulls/<numero> -F body=@<arquivo>',
+    );
 
     const desenvolvimento = ler('.opencode/skills/desenvolvimento-site/SKILL.md');
     expect(desenvolvimento).toContain('preflight de `entrega-local`');
 
-    expect(ler('docs/04-desenvolvimento-local.md')).toContain('gh pr checks');
-    const revisao = ler('.opencode/skills/revisao-pr/SKILL.md');
+    const fluxo = ler('docs/04-desenvolvimento-local.md').replace(/\s+/g, ' ');
+    expect(fluxo).toContain('gh pr checks');
+    expect(fluxo).toContain('duas em paralelo no risco médio/alto');
+    expect(fluxo).toContain('duas leituras são disparadas em paralelo logo após o push');
+    expect(fluxo).toContain('leituras incrementais também podem rodar em paralelo');
+    expect(fluxo).toContain(
+      'gh api --method PATCH repos/<owner>/<repo>/pulls/<numero> -F body=@<arquivo>',
+    );
+
+    const revisao = ler('.opencode/skills/revisao-pr/SKILL.md').replace(/\s+/g, ' ');
     expect(revisao).toContain('gh pr checks');
     expect(revisao).toContain('gh pr view');
+    expect(revisao).toContain('disparadas em paralelo logo após o push');
+    expect(revisao).toContain('leituras incrementais também podem rodar em paralelo');
   });
 
   it('define a skill de manutenção com auditoria, limpeza segura e limites explícitos', () => {
