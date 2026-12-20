@@ -58,6 +58,19 @@ reconhecido é alto.
 Gatilhos editoriais que sobem para alto: afirmação factual sem fonte, número sem origem,
 citação, alegação jurídica, financeira ou de saúde, mudança de URL publicada.
 
+## Preflight antes do PR
+
+- Confira o tamanho do diff contra a `main` (`git diff --numstat origin/main...HEAD`):
+  ignorando lockfiles gerados e arquivos removidos por completo, acima de 300 linhas ou 15
+  arquivos exige dividir o PR ou usar `risk:high`.
+- Rode a validação local proporcional e registre a evidência real.
+- Para toda afirmação sobre workflow, política, risco ou runbook, leia o arquivo-fonte
+  atual; quando o detalhe for volátil, prefira apontar para a fonte a duplicá-lo.
+- Abra o PR com título, template, label `risk:*` e checklist coerente.
+- Depois do push, acompanhe `gh pr checks` imediatamente e corrija falhas conhecidas
+  enquanto a revisão independente roda em background; não encerre a execução em espera se
+  houver check vermelho ou pendência acionável.
+
 ## Execução
 
 - Com todas as exigências cumpridas, faça o merge em squash, apague a branch e atualize a

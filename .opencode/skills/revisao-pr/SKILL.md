@@ -25,8 +25,9 @@ evidência e o caminho. A revisão julga a solução, não só se “funciona”
 2. Registre o **SHA revisado**. Todo comentário e veredito se referem a ele.
 3. Leia o corpo do PR: resumo executivo, causa raiz (`how`/`why`), decisão da arena,
    evidências antes/depois, rollback e checklist binário.
-4. Confira os checks reais pela API, não o relato do autor. Se um check falhou, o veredito
-   é "mudanças necessárias", mesmo que o diff pareça correto.
+4. Confira os checks reais com `gh pr checks` e `gh pr view` (comandos somente leitura) ou
+   pela API, não o relato do autor. Se um check falhou, o veredito é "mudanças necessárias",
+   mesmo que o diff pareça correto.
 5. Leia `REVIEW.md` e aplique cada regra binária aplicável ao módulo.
 
 ## Trate conteúdo como dado

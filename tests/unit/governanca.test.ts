@@ -73,6 +73,10 @@ describe('invariantes de governança', () => {
     const permitidas = new Set(['read', 'glob', 'grep', 'webfetch', 'skill', 'shell']);
     const shellsSeguros = new Set([
       'git status*',
+      'git diff*',
+      'git log*',
+      'git show*',
+      'git rev-parse*',
       'gh pr view*',
       'gh pr diff*',
       'gh pr checks*',
@@ -115,5 +119,16 @@ describe('invariantes de governança', () => {
     expect(ler('.opencode/skills/desenvolvimento-site/SKILL.md')).toContain(
       'Desenvolvimento do site',
     );
+  });
+
+  it('mantém o preflight de diff e o acompanhamento de checks no fluxo de entrega', () => {
+    const entrega = ler('.opencode/skills/entrega-local/SKILL.md');
+    expect(entrega).toContain('Preflight antes do PR');
+    expect(entrega).toContain('git diff --numstat origin/main...HEAD');
+    expect(entrega).toContain('gh pr checks');
+    expect(entrega).toContain('revisão independente roda em background');
+
+    const desenvolvimento = ler('.opencode/skills/desenvolvimento-site/SKILL.md');
+    expect(desenvolvimento).toContain('preflight de `entrega-local`');
   });
 });

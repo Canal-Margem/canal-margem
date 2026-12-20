@@ -90,7 +90,9 @@ também exige `risk:high` para diffs acima de 300 linhas ou 15 arquivos (sem con
 removidos por completo e lockfiles gerados). A label pode subir o nível, nunca descer, e
 caminho não reconhecido é tratado como risco alto. O checklist binário precisa estar 100%
 `[x]` antes do merge; na abertura do PR, os itens que dependem da revisão independente podem
-ficar desmarcados até o fechamento.
+ficar desmarcados até o fechamento. Antes de abrir o PR, aplique o preflight de
+`entrega-local`: dimensione o diff com `git diff --numstat origin/main...HEAD` e confira no
+arquivo-fonte atual toda afirmação sobre workflow, política, risco ou runbook.
 
 ### 6. CI e Política de PR
 
@@ -101,6 +103,10 @@ atribuição e risco mínimo por caminho; o repositório também roda CodeQL e O
 Em `pull_request`, o workflow sempre roda a validação completa. O atalho que pula
 instalação, build, testes e navegador vale apenas para `push` na `main` que altere somente
 `docs/` ou arquivos `.md`.
+
+Depois do push, acompanhe `gh pr checks` imediatamente e corrija falhas conhecidas enquanto
+a revisão independente roda em background; não espere sem ação se houver check vermelho ou
+pendência acionável.
 
 ### 7. Revisão independente
 

@@ -49,6 +49,9 @@ declare um check verde sem ter executado de verdade.
 
 ## Entrega
 
+- Antes de abrir o PR, aplique o preflight de `entrega-local` e confira no arquivo-fonte
+  atual toda afirmação sobre workflow, política, risco ou runbook; prefira apontar para a
+  fonte a duplicar o detalhe volátil.
 - Abra PR com título em Conventional Commits, corpo no template, label `risk:*` coerente com
   os caminhos e evidências reais (comando e resultado).
 - Peça revisão independente ao subagente `revisor-codigo`; se houver conteúdo/página
