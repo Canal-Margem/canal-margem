@@ -4,22 +4,23 @@
 
 ## Por tarefa
 
-| Se você vai mexer em...                       | Leia                                                                                                                                                                 | Evite carregar           |
-| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| Texto, pauta ou critério editorial            | [Visão editorial](01-project-vision.md) e [Manual de marca](brand/MARGEM_Manual_Marca_Conteudo_Site.md)                                                              | Arquitetura e operação   |
-| Página pública (UI, conteúdo, SEO, navegação) | [AGENTS.md](../AGENTS.md), [skill de revisão de páginas públicas](../.agents/skills/revisao-paginas-publicas/SKILL.md) e [Experiência do site](02-product-design.md) | Manual de marca completo |
-| Código, componente, rota, busca ou build      | [Arquitetura técnica](03-technical-architecture.md); [Experiência do site](02-product-design.md) se afetar UX                                                        | Brand e editorial        |
-| PR, revisão, merge ou autonomia               | [Desenvolvimento local](04-desenvolvimento-local.md), [REVIEW.md](../REVIEW.md) e as skills `.opencode/skills/revisao-pr/` e afins                                   | Docs editoriais          |
-| CI, deploy, segurança ou Cloudflare           | [Desenvolvimento local](04-desenvolvimento-local.md) + o workflow/arquivo específico e [Runbooks](07-runbooks.md)                                                    | Docs editoriais          |
-| Arquitetura editorial, árvores e funil        | [ADR de arquitetura editorial](06-arquitetura-editorial.md)                                                                                                          | Brand e operação         |
-| Setup local ou comandos                       | [README principal](../README.md)                                                                                                                                     | Docs longos              |
+| Se você vai mexer em...                       | Leia                                                                                                                                                                 | Evite carregar                  |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| Entender o processo do pedido à publicação    | [Do pedido à publicação](04-desenvolvimento-local.md)                                                                                                                | Detalhes de módulos específicos |
+| Texto, pauta ou critério editorial            | [Visão editorial](01-project-vision.md) e [Manual de marca](brand/MARGEM_Manual_Marca_Conteudo_Site.md)                                                              | Arquitetura e operação          |
+| Página pública (UI, conteúdo, SEO, navegação) | [AGENTS.md](../AGENTS.md), [skill de revisão de páginas públicas](../.agents/skills/revisao-paginas-publicas/SKILL.md) e [Experiência do site](02-product-design.md) | Manual de marca completo        |
+| Código, componente, rota, busca ou build      | [Arquitetura técnica](03-technical-architecture.md); [Experiência do site](02-product-design.md) se afetar UX                                                        | Brand e editorial               |
+| PR, revisão, merge ou autonomia               | [Do pedido à publicação](04-desenvolvimento-local.md), [REVIEW.md](../REVIEW.md) e as skills `.opencode/skills/revisao-pr/` e afins                                  | Docs editoriais                 |
+| CI, deploy, segurança ou Cloudflare           | [Do pedido à publicação](04-desenvolvimento-local.md) + o workflow/arquivo específico e [Runbooks](07-runbooks.md)                                                   | Docs editoriais                 |
+| Arquitetura editorial, árvores e funil        | [ADR de arquitetura editorial](06-arquitetura-editorial.md)                                                                                                          | Brand e operação                |
+| Setup local ou comandos                       | [README principal](../README.md)                                                                                                                                     | Docs longos                     |
 
 ## Documentos
 
 - [Visão editorial](01-project-vision.md): propósito e critérios de publicação.
 - [Experiência do site](02-product-design.md): páginas, navegação e comportamento esperado.
 - [Arquitetura técnica](03-technical-architecture.md): conteúdo, build, busca e descoberta.
-- [Desenvolvimento local](04-desenvolvimento-local.md): fluxo, agentes, skills, validação, revisão, merge e publicação.
+- [Do pedido à publicação](04-desenvolvimento-local.md): fluxo completo do pedido à publicação, agentes, skills, validação, revisão, merge e release.
 - [ADR do fim da fábrica](05-adr-fim-da-fabrica.md): decisão de abandonar a fábrica e voltar ao fluxo local.
 - [ADR de arquitetura editorial](06-arquitetura-editorial.md): nós, arestas, funil, uniformidade, validação e backlog derivado.
 - [Runbooks operacionais](07-runbooks.md): deploy e rollback, ruleset, CI vermelha, rotação de tokens e incidente.
