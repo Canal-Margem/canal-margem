@@ -147,6 +147,30 @@ describe('invariantes de governança', () => {
     expect(revisao).toContain('gh pr view');
   });
 
+  it('define a skill de manutenção com auditoria, limpeza segura e limites explícitos', () => {
+    const skill = ler('.opencode/skills/manutencao-repositorio/SKILL.md');
+    for (const termo of [
+      'Manutenção do repositório',
+      '`audit` (padrão)',
+      '`apply-safe`',
+      '`fix`',
+      'git fetch --prune',
+      '`MERGED`',
+      'fechado sem merge',
+      'autorização nomeando a exclusão',
+      'Dependabot',
+      'code scanning',
+      'OSV-Scanner',
+      'limpar-trabalho-local.mjs',
+      'Nunca use `--force`',
+    ]) {
+      expect(skill).toContain(termo);
+    }
+
+    expect(ler('AGENTS.md')).toContain('manutencao-repositorio');
+    expect(ler('docs/04-desenvolvimento-local.md')).toContain('manutencao-repositorio');
+  });
+
   it('mantém css-what corrigido no override e no lockfile', () => {
     const corrigida = ([major, minor, patch]: number[]) =>
       major > 8 || (major === 8 && (minor > 1 || (minor === 1 && patch >= 0)));
