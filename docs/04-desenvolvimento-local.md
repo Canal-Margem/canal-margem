@@ -1,69 +1,72 @@
-# Desenvolvimento local do site
+# Do pedido à publicação
 
-O Canal Margem desenvolve o site diretamente pela sessão local do OpenCode do responsável.
-A fábrica remota está pausada e o código de orquestração foi retirado do fluxo ativo; a
-decisão está registrada em [ADR do fim da fábrica](05-adr-fim-da-fabrica.md).
+Guia do fluxo local de desenvolvimento do Canal Margem. Ele descreve o caminho completo de
+um pedido — da conversa inicial até a publicação em produção — e aponta onde consultar as
+regras detalhadas.
 
-O princípio é simples: **o pedido nasce no chat, o agente investiga e implementa, a
-automática verifica, um subagente independente revisa e o responsável autoriza o que vem
-depois do merge — a publicação.**
+O desenvolvimento acontece na sessão local do OpenCode do responsável. A fábrica remota
+está pausada e o código de orquestração foi retirado da `main`; a decisão está registrada
+em [ADR do fim da fábrica](05-adr-fim-da-fabrica.md).
 
-## Fluxo de um pedido
+Em uma frase: **o pedido nasce no chat, o agente investiga e implementa, a automação e um
+revisor independente verificam, e o responsável autoriza o que vem depois do merge — a
+publicação.**
 
-1. **Branch:** criar branch a partir da `main`; nunca commitar direto na `main`.
-2. **Fases obrigatórias:** ataque à premissa, investigação `how` + `why`, reprodução
-   empírica, arena quando aplicável e implementação com evidências
-   ([AGENTS.md](../AGENTS.md)).
-3. **Validação local:** rodar os comandos proporcionais ao que mudou, com evidência real.
-4. **Push e PR:** por branch, com título em Conventional Commits, corpo no template e uma
-   label `risk:*` igual ou maior que o risco mínimo dos caminhos.
-5. **CI:** os checks `Lint, tipos, cobertura, build e navegador` e `Política de PR` precisam
-   ficar verdes no SHA atual.
-6. **Revisão independente:** subagente revisor com contexto limpo revisa o diff contra
-   `REVIEW.md` e publica veredito. Mudança editorial também passa pela revisão editorial.
-7. **Merge:** depois de checks verdes e revisão aprovada sem achados bloqueantes, o agente
-   pode fazer o merge em squash e apagar a branch. Commit novo invalida a revisão anterior.
-8. **Release:** o merge gera candidato; a publicação em produção só acontece por release
-   `site-*` autorizada, com verificação pós-deploy.
+## Quem faz o quê
 
-## Agentes e skills locais
+| Papel                | Composição                                                                                       | Responsabilidade principal                                                                                               |
+| -------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| Responsável          | Pessoa que abre o pedido e aprova exceções                                                       | Define prioridade e escopo; autoriza publicação, operações de risco e mudanças fora do escopo.                           |
+| Agente implementador | Sessão principal (`build`) guiada por `AGENTS.md`                                                | Investiga, implementa, valida, abre o PR e faz o merge quando os gates estão verdes. Nunca aprova o próprio diff.        |
+| Subagente revisor    | `revisor-codigo` e, quando houver conteúdo editorial, `revisor-editorial`; ambos somente leitura | Revisa com contexto limpo, postura adversarial e veredito preso ao SHA.                                                  |
+| CI e ruleset         | GitHub Actions e `.github/rulesets/main.json`                                                    | Rodam os checks obrigatórios e a `Política de PR`; bloqueiam merge sem verificações verdes.                              |
+| Publicação           | Workflow de release e Cloudflare                                                                 | Publica somente depois de release `site-*` autorizada no ambiente `production`; o responsável verifica o site publicado. |
 
-Os agentes locais ficam em `.opencode/agents/` e as skills em `.opencode/skills/` e
-`.agents/skills/`. Agentes:
+## Passo a passo
 
-- `build` (principal embutido): executa o pedido direto na sessão, guiado por `AGENTS.md`.
-- `revisor-codigo` (subagente, somente leitura): revisão adversarial com contexto limpo.
-- `revisor-editorial` (subagente, somente leitura): tom, fontes, fact-check e páginas
-  públicas, com acesso a `webfetch`.
+### 1. Pedido e escopo
 
-Principais skills operacionais:
+Um pedido pode chegar como correção, melhoria, pauta editorial ou ideia ainda vaga. Se for
+vago ou grande demais para um PR, o agente usa `decomposicao-backlog` para propor issues
+pequenas com critérios de aceite verificáveis, área, risco, dependências e fora de escopo;
+nada é criado no GitHub antes da aprovação do responsável. Pedido claro entra direto no
+ciclo, sem issue obrigatória. Antes de começar, o agente registra o escopo do PR, os
+arquivos esperados e a mensagem de commit, e cria a branch a partir da `main`; commit
+direto na `main` não é permitido e histórico publicado não é reescrito com force-push.
 
-- `investigacao-how-why`: causa raiz no código e história Git antes de mudar.
-- `verificacao-empirica`: reprodução e prova do fluxo real.
-- `arena-solucoes`: comparação de três abordagens em risco médio/alto.
-- `revisao-pr`: rubrica adversarial e protocolo de rodadas.
-- `entrega-local`: pré-condições, risco e merge local após checks + revisão aprovada.
-- `desenvolvimento-site`: fluxo local de mudança em UI, SEO, conteúdo ou código.
-- `editorial-margem`: tom, fontes, fact-check e SEO de texto editorial.
-- `revisao-paginas-publicas`: checklist de páginas públicas.
-- `decomposicao-backlog`: transforma pedido vago em issues verificáveis.
-- `limpeza-pos-merge`: limpa branches e worktrees locais já mergeados.
+### 2. Investigação, reprodução e decisão técnica (Fases 0 a 3)
 
-## Checks e validação
+O protocolo operacional de `AGENTS.md` vale para qualquer demanda:
 
-Comandos principais:
+1. **Fase 0 — ataque à premissa:** confrontar as suposições do pedido com o código real
+   para atacar a causa, não o sintoma.
+2. **Fase 1 — investigação `how` + `why`:** rastrear o caminho real de execução e consultar
+   `git log` e `git blame` do trecho para preservar as garantias históricas.
+3. **Fase 2 — reprodução empírica:** em bug, reproduzir a falha antes da correção; em
+   feature, definir o fluxo real, o sucesso e os casos de borda, com verificação reutilizável.
+4. **Fase 3 — arena (condicional):** em bug não trivial, performance ou risco médio/alto,
+   comparar três abordagens e registrar no PR a escolhida e as descartadas.
 
-```bash
-pnpm check          # lint, formatação, tipos e checagem do Astro
-pnpm test:unit      # testes unitários
-pnpm test:coverage  # unitários com cobertura
-pnpm build          # build estático em dist/
-pnpm test:e2e       # build + audit:public + Playwright
-pnpm audit:public   # HTML/SEO/links das páginas públicas (após build)
-pnpm test           # cobertura + Playwright
-```
+As skills `investigacao-how-why`, `verificacao-empirica` e `arena-solucoes` detalham cada
+fase.
 
-Matriz mínima por tipo de mudança:
+### 3. Implementação (Fase 4)
+
+O diff fica atômico e limitado ao pedido; mudanças independentes viram PRs separados. A
+skill `desenvolvimento-site` orienta mudanças no site, e `revisao-paginas-publicas` é
+obrigatória antes de alterar rota, layout, conteúdo, navegação, referências ou estilos de
+páginas públicas. Texto editorial segue `editorial-margem` e a regra permanente de SEO e
+descoberta de `AGENTS.md`.
+
+Toda falha corrigida deve ter causa identificada e guarda determinística contra recorrência,
+quando viável: teste, check, gate, validação ou regra em `REVIEW.md`. Se a guarda não for
+viável, o PR registra o motivo e o risco residual.
+
+### 4. Validação local
+
+Rodar os comandos proporcionais ao que mudou e registrar comando e saída reais no PR. Nunca
+declarar um check verde sem tê-lo executado. Em bug, o teste de regressão deve falhar sem a
+correção. Os comandos estão no [README](../README.md) e a matriz mínima é:
 
 | Mudança                           | Verificação obrigatória                                          |
 | --------------------------------- | ---------------------------------------------------------------- |
@@ -72,27 +75,144 @@ Matriz mínima por tipo de mudança:
 | Código compartilhado de site      | `pnpm test:coverage`, `pnpm build`, `pnpm audit:public`          |
 | Dependências                      | lockfile do pnpm + OSV/CI                                        |
 
-A CI roda ainda CodeQL e OSV. `Política de PR` valida título, template, limite de tamanho,
-ausência de atribuição e risco mínimo por caminho (`scripts/lib/pr-risk.mjs`).
+### 5. Commit, push e PR
 
-## Revisão e merge
+Os commits seguem Conventional Commits em português, conforme `CONTRIBUTING.md`, e não
+levam linha de atribuição a ferramenta, agente ou modelo.
 
-- O agente autor nunca aprova o próprio código: a revisão é feita por subagente
-  independente, com contexto limpo.
-- Severidade: `BLOCKER`, `HIGH` e `MEDIUM` bloqueiam; `LOW` não bloqueia; problema antigo
-  adjacente recebe `[PRE-EXISTING]`.
-- Máximo de 3 rodadas; rodadas 2 e 3 revisam só o diff incremental.
-- O merge é permitido quando o SHA atual tem checks verdes, revisão aprovada, sem conversa
-  aberta, sem conflito e sem `hold`.
-- Nunca usar `--admin`, bypass de ruleset, push direto na `main` ou force-push em histórico
-  publicado.
+O PR usa o template de `.github/pull_request_template.md`, com resumo executivo e causa raiz
+(`how` e `why`), decisão técnica da arena quando aplicável, evidências com comando e
+resultado antes/depois, plano de rollback com comando de revert e impacto em estado ou
+dados, checklist binário de oito itens `SIM` e label `risk:*`.
 
-## Publicação
+O risco mínimo vem dos caminhos em `scripts/lib/pr-risk.mjs`; `scripts/pr-policy.mjs`
+também exige `risk:high` para diffs acima de 300 linhas ou 15 arquivos (sem contar
+removidos por completo e lockfiles gerados). A label pode subir o nível, nunca descer, e
+caminho não reconhecido é tratado como risco alto. O checklist binário precisa estar 100%
+`[x]` antes do merge; na abertura do PR, os itens que dependem da revisão independente podem
+ficar desmarcados até o fechamento.
 
-O site é publicado como Worker com assets estáticos na Cloudflare (`wrangler.jsonc`). O
-merge não publica: a publicação ocorre por release `site-*` autorizada, no ambiente
-`production`, seguida da verificação pós-deploy. O passo a passo e o rollback estão em
-[Runbooks](07-runbooks.md).
+### 6. CI e Política de PR
+
+Os checks obrigatórios no SHA atual são `Lint, tipos, cobertura, build e navegador` e
+`Política de PR`. A política valida título, template, limite de tamanho, ausência de
+atribuição e risco mínimo por caminho; o repositório também roda CodeQL e OSV-Scanner.
+
+Em `pull_request`, o workflow sempre roda a validação completa. O atalho que pula
+instalação, build, testes e navegador vale apenas para `push` na `main` que altere somente
+`docs/` ou arquivos `.md`.
+
+### 7. Revisão independente
+
+O agente autor nunca aprova o próprio código. A revisão é feita por subagente independente
+com contexto limpo, que recebe o diff, os arquivos relevantes, `REVIEW.md`, o card e as
+evidências, sem o histórico de raciocínio de quem implementou. A skill de apoio é
+`revisao-pr`.
+
+- **Risco baixo:** uma leitura independente.
+- **Risco médio:** duas leituras independentes com focos distintos, como lógica/estado e
+  contratos/bordas/segurança.
+- **Risco alto:** tudo do médio, com cuidado extra em segurança, dados e compatibilidade.
+
+Também passa por `revisor-editorial` a mudança que toca conteúdo ou página editorial.
+
+Cada achado recebe severidade: `BLOCKER`, `HIGH` e `MEDIUM` bloqueiam o merge; `LOW` não
+bloqueia. Problema antigo adjacente que o PR não introduziu recebe `[PRE-EXISTING]` e não
+bloqueia o PR atual, podendo virar issue futura.
+
+A rodada 1 revisa 100% do diff; as rodadas 2 e 3 revisam apenas o diff incremental e a
+resolução dos pontos anteriores. Ao estourar o limite de 3 rodadas, o PR vira
+`needs-rethink` ou rascunho, não é mergeado e só pode tentar uma segunda abordagem em
+branch limpa. O parecer fica registrado no PR em comentário com marcador estável, referente
+ao SHA revisado.
+
+### 8. Merge local
+
+A skill `entrega-local` reúne as pré-condições. O merge só acontece quando todas valem:
+
+- o SHA revisado é o SHA atual do PR;
+- `Lint, tipos, cobertura, build e navegador` e `Política de PR` estão verdes;
+- a revisão independente aprovou o SHA atual sem achados `BLOCKER`, `HIGH` ou `MEDIUM`
+  abertos, e a revisão editorial aprovou quando aplicável;
+- não há conversa aberta, conflito com a `main` ou label `hold`;
+- a branch está atualizada com a `main` quando o ruleset exigir;
+- o checklist binário está 100% `[x]` e o parecer da revisão foi registrado no PR.
+
+Commit novo invalida checks e aprovações do SHA anterior. O merge é feito em squash, a
+branch é apagada e a `main` local é atualizada com `git switch main && git pull --ff-only`.
+Depois do merge, fecha-se a issue vinculada, quando houver, e reporta-se SHA, checks e
+pendências. Branches e worktrees já incorporados são limpos com `limpeza-pos-merge`.
+
+Nunca use `--admin`, bypass de ruleset, push direto na `main` ou force-push em histórico
+publicado.
+
+### 9. Publicação e pós-deploy
+
+O merge gera um candidato; nada sobe sozinho para produção. A publicação só acontece por
+release `site-*` autorizada pelo responsável, no ambiente `production`; depois do run, o
+responsável verifica o site publicado conforme [Runbooks](07-runbooks.md).
+
+Se a CI da `main` ficar vermelha, não há revert automático remoto: identifique o commit e
+abra um PR normal de correção ou revert, com causa, evidência e teste de regressão, sem
+bypass do ruleset. Para desfazer uma publicação, o rollback do Worker é imediato; se o
+problema vier de conteúdo ou build, faça o revert em PR e publique uma nova release
+`site-*`.
+
+## Como o caminho muda conforme o pedido
+
+O nível de risco define a profundidade da revisão e as exigências antes do merge. As
+exigências completas por nível estão em `entrega-local` e `revisao-pr`; o risco mínimo
+combina os caminhos de `scripts/lib/pr-risk.mjs` com o limite de tamanho de
+`scripts/pr-policy.mjs`.
+
+| Situação                                                           | O que muda no fluxo                                                                                                                                                                                                                          |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Documentação, teste ou texto fora de arquivo protegido             | `risk:low`: uma revisão independente, `pnpm check`, sem arena.                                                                                                                                                                               |
+| Componente, estilo ou `src/lib/**` sem SEO nem layout              | `risk:medium`: verificação empírica do fluxo real, arena e duas leituras independentes.                                                                                                                                                      |
+| Página, conteúdo, SEO, layout, configuração de site ou diff grande | `risk:high`: tudo do médio, cuidado extra com segurança e dados e, quando comportamental, feature flag de build ou expand-contract (justificativa explícita só em governança/CI). Mudanças editoriais também passam por `revisor-editorial`. |
+| Governança, CI, scripts, configuração de agente ou dependências    | `risk:high`: autorização explícita do responsável para arquivos protegidos; nunca enfraquecer regra de segurança, check obrigatório ou policy de negação sem instrução explícita.                                                            |
+
+Páginas públicas também passam por `pnpm build && pnpm audit:public` e pelos testes
+Playwright relevantes. A regra permanente de SEO e descoberta de `AGENTS.md` vale para toda
+mudança que afete páginas públicas.
+
+### O que é autônomo e o que precisa de autorização
+
+Dentro do escopo, são autônomos editar, formatar, rodar build e testes, criar commits, fazer
+push de branch, abrir e atualizar PR, comentar revisão e fazer o merge após checks verdes e
+revisão independente aprovada. Dependem do responsável: deploy em produção, push na `main`,
+force-push ou reescrita de histórico publicado, exclusão de trabalho não mergeado, segredo,
+admin na organização, mudança fora do escopo, check vermelho ou conflito; a publicação em
+produção é liberada por release `site-*` autorizada.
+
+## Exemplo: um pedido do início ao fim
+
+**Exemplo:** no chat, o responsável escreve: "o filtro de busca se perde quando volto de um
+resultado; corrige".
+
+1. **Entendimento e reprodução.** O agente vê que a mudança toca `src/lib/search.ts`,
+   classifica o caminho como risco médio, cria `fix/busca-preserva-filtro` e reproduz a falha
+   com um teste de regressão que falha antes da correção.
+2. **Arena e implementação.** Compara três abordagens e registra em `Decisão Técnica (arena)`
+   a que preserva o estado na URL sem duplicar o contrato; implementa o diff mínimo e mantém
+   o teste. Roda `pnpm test:coverage`, `pnpm build`, `pnpm audit:public` e, se afetar página,
+   `pnpm exec playwright test`.
+3. **Commit e PR.** Cria o commit `fix(busca): preserva filtro ao voltar de um resultado` e
+   abre o PR com template, evidências, revert e label `risk:medium`.
+4. **CI, revisão e merge.** Com `Lint, tipos, cobertura, build e navegador` e `Política de
+   PR` verdes e revisão independente aprovada (duas leituras por ser risco médio), faz o
+   merge em squash, apaga a branch e atualiza a `main`.
+5. **Publicação.** O merge é só o candidato: com release `site-*` autorizada, o workflow
+   publica e o responsável verifica a URL pública; para desfazer, `wrangler rollback` ou PR
+   de revert mais nova release.
+
+## Agentes e skills locais
+
+Agentes: `build` é o principal embutido do OpenCode; `revisor-codigo` e `revisor-editorial`
+ficam em `.opencode/agents/`. Skills em `.opencode/skills/` e `.agents/skills/`:
+`investigacao-how-why`, `verificacao-empirica`, `arena-solucoes`, `revisao-pr`, `entrega-local`,
+`desenvolvimento-site`, `editorial-margem`, `revisao-paginas-publicas`, `decomposicao-backlog` e
+`limpeza-pos-merge`; cada arquivo descreve quando carregar e a saída esperada.
 
 ## Histórico da fábrica
 

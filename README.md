@@ -54,14 +54,15 @@ Conteúdo público: temas em `src/content/temas.json`, atualidades em `src/conte
 
 ## Desenvolvimento local
 
+Se você está chegando agora, comece por [Do pedido à publicação](docs/04-desenvolvimento-local.md):
+o guia mostra o caminho completo de um pedido, da conversa inicial ao merge e à release.
+
 O fluxo do projeto roda localmente pelas sessões do OpenCode do responsável. A fábrica
 remota está pausada e o código de orquestração foi removido da `main` em PR dedicado; a
 decisão está em [docs/05-adr-fim-da-fabrica.md](docs/05-adr-fim-da-fabrica.md).
 
-Agentes e skills locais ficam em `.opencode/` e `.agents/`. O passo a passo de branch,
-investigação, verificação, revisão independente, merge e release está em
-[docs/04-desenvolvimento-local.md](docs/04-desenvolvimento-local.md), e as regras binárias
-recorrentes em [REVIEW.md](REVIEW.md).
+Agentes e skills locais ficam em `.opencode/` e `.agents/`. As regras binárias recorrentes
+de revisão ficam em [REVIEW.md](REVIEW.md).
 
 ## Publicação
 
