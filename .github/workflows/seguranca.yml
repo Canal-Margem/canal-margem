@@ -9,6 +9,15 @@ on:
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
       - .github/workflows/seguranca.yml
+  # Atualiza a análise da configuração atual na main após merges de dependências/workflow.
+  push:
+    branches:
+      - main
+    paths:
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - .github/workflows/seguranca.yml
   workflow_dispatch:
 
 permissions:
@@ -28,5 +37,5 @@ jobs:
       # Code scanning é gratuito em repositório público; o CodeQL default setup já está ativo.
       upload-sarif: true
       # PR informa o scan sem bloquear por vulnerabilidade preexistente do lockfile;
-      # o agendamento semanal continua fail-closed.
+      # push na main e agendamento semanal continuam fail-closed.
       fail-on-vuln: ${{ github.event_name != 'pull_request' }}
