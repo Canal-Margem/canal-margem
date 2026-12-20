@@ -52,8 +52,9 @@ worktree. Os comandos de leitura principais são:
   responder erro de permissão ou indisponibilidade, registre isso; não reporte zero);
 - `gh api 'repos/<owner>/<repo>/code-scanning/analyses?ref=refs/heads/main&tool_name=osv-scanner&per_page=3'`;
 - `gh run list --workflow seguranca.yml --branch main --limit 10 --json databaseId,event,status,conclusion,headSha,createdAt`;
-- `git log -1 --format='%cI' -- package.json pnpm-lock.yaml pnpm-workspace.yaml .github/workflows/seguranca.yml`
-  para localizar o último commit que tocou caminhos filtrados pelo workflow;
+- `git log -1 --format=%H origin/main -- package.json pnpm-lock.yaml pnpm-workspace.yaml .github/workflows/seguranca.yml`
+  para localizar o último commit em `origin/main` que tocou caminhos filtrados pelo workflow,
+  depois do `git fetch --prune origin`;
 - `gh api repos/<owner>/<repo> --jq '{delete_branch_on_merge, security_and_analysis}'`.
 
 Se a CLI estiver em outra conta, pare a escrita; não execute operação na conta errada.
@@ -82,12 +83,15 @@ Se a CLI estiver em outra conta, pare a escrita; não execute operação na cont
   vulnerável e primeira versão corrigida.
 - Se o lockfile atual já não contém a versão vulnerável, o alerta pode estar defasado.
   Considere a análise OSV de `refs/heads/main` defasada quando não existir análise ou quando
-  a data da análise mais recente for anterior ao último commit da `main` que tocou
-  `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` ou
-  `.github/workflows/seguranca.yml` (comparação com o comando `git log -1 --format='%cI'`
-  acima). Em `apply-safe`, dispare `gh workflow run seguranca.yml --ref main` somente se não
-  houver run do workflow em `queued`, `in_progress` ou `waiting`. Não descarte alerta
-  manualmente sem evidência.
+  o `commit_sha` da análise mais recente não for igual nem descendente do último commit em
+  `origin/main` que tocou `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` ou
+  `.github/workflows/seguranca.yml`. Use o SHA retornado por
+  `git log -1 --format=%H origin/main -- ...` e confirme com
+  `git merge-base --is-ancestor <ultimo_commit> <commit_sha_da_analise>`; se o comando falhar
+  ou o commit da análise não estiver disponível, trate como defasada. Em `apply-safe`, dispare
+  `gh workflow run seguranca.yml --ref main` somente se não houver run do workflow em
+  `queued`, `requested`, `pending`, `in_progress` ou `waiting`. Não descarte alerta manualmente
+  sem evidência.
 - Em `fix`, se houver versão corrigida compatível, faça a menor mudança que resolva a causa
   raiz (upgrade normal, override justificado quando o dependente ainda fixa a faixa
   vulnerável, ou troca de dependência), registre o motivo em comentário quando o override for
