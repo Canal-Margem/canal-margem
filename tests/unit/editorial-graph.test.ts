@@ -122,16 +122,19 @@ describe('grafo editorial', () => {
     expect(resultado.avisos.some((aviso) => aviso.includes('assimétrico'))).toBe(false);
   });
 
-  it('aceita entrada sem campos opcionais de grafo', () => {
+  it('aceita entradas sem body ou campos opcionais de grafo', () => {
     const resultado = validarGrafo({
-      ...base,
       analises: [{ id: 'a', data: { title: 'Análise a', dek: 'Descrição' } }],
-      conceitos: [],
+      atualidades: [{ id: 'b', data: { title: 'Atualidade b', dek: 'Descrição' } }],
+      conceitos: [{ slug: 'c', title: 'Conceito c', question: 'Pergunta?' }],
     });
 
     expect(resultado.erros).toEqual([]);
+    expect(resultado.lacunas).toEqual([]);
     expect(resultado.porRota.get('/analises/a')?.aprofundamento).toEqual([]);
     expect(resultado.porRota.get('/analises/a')?.relacionados).toEqual([]);
+    expect(resultado.porRota.get('/atualidades/b')?.aprofundamento).toEqual([]);
+    expect(resultado.porRota.get('/entenda/c')?.relacionados).toEqual([]);
   });
 
   it('avisa nó órfão', () => {
@@ -186,6 +189,38 @@ describe('grafo editorial', () => {
 
     expect(resultado.lacunas).toEqual([
       '/atualidades/a: link para rota inexistente /analises/nao-existe',
+    ]);
+  });
+
+  it('extrai imagem clicável, título, referência, espaços e HTML; ignora código e escape', () => {
+    const body = [
+      '[![alt](/imagens/x.png)](/entenda/imagem-clicavel)',
+      '[com título](/analises/com-titulo (um título))',
+      '[com espaços]( /analises/com-espacos )',
+      '[texto][ref]',
+      '',
+      '[ref]: /entenda/por-referencia',
+      '',
+      '<a href="/entenda/em-html">HTML</a>',
+      '`[texto](/entenda/em-codigo)` e \\[escapado](/entenda/escapado)',
+      '',
+      '```md',
+      '[bloco](/entenda/em-bloco)',
+      '```',
+    ].join('\n');
+    const resultado = validarGrafo({
+      ...base,
+      analises: [analise('a', { body })],
+      conceitos: [],
+    });
+
+    expect(resultado.erros).toEqual([]);
+    expect(resultado.lacunas).toEqual([
+      '/analises/a: link para rota inexistente /entenda/imagem-clicavel',
+      '/analises/a: link para rota inexistente /analises/com-titulo',
+      '/analises/a: link para rota inexistente /analises/com-espacos',
+      '/analises/a: link para rota inexistente /entenda/por-referencia',
+      '/analises/a: link para rota inexistente /entenda/em-html',
     ]);
   });
 
