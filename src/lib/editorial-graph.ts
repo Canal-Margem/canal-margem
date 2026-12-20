@@ -77,168 +77,121 @@ export function rotaConceito(slug: string): string {
 }
 
 const ROTA_CONTEUDO = /^\/(?:analises|atualidades|entenda)\/[^/]+$/;
-// Mantenha em sincronia com páginas públicas sob /entenda/<slug> que não são nós do grafo:
+// Mantenha em sincronia com páginas públicas sob /entenda/<slug> sem nó:
 // src/pages/entenda/[slug].astro (como-ler-os-dados) e scripts/audit-public-pages.mjs.
 const ROTAS_PUBLICAS_SEM_NO = new Set(['/entenda/como-ler-os-dados']);
 const DEFINICAO_REFERENCIA =
   /^[ \t]{0,3}\[([^\]]+)\]:[ \t]*(?:<([^>\n]+)>|(\S+))(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^)\n]*\)))?[ \t]*$/gm;
-
-function normalizarRotaInterna(href: string): string | null {
+const normalizarRotaInterna = (href: string): string | null => {
   if (!href.startsWith('/') || href.startsWith('//')) return null;
-  const rota = href.split(/[?#]/, 1)[0];
-  if (!rota) return null;
-  if (rota === '/') return rota;
-  return rota.replace(/\/+$/, '') || '/';
-}
-
-function desescaparDestino(destino: string): string {
-  return destino.replace(/\\([\\`*{}[\]()#+\-.!_>])/g, '$1');
-}
-
-function normalizarRotuloReferencia(rotulo: string): string {
-  return rotulo.trim().replace(/\s+/g, ' ').toLowerCase();
-}
-
+  return href.split(/[?#]/, 1)[0].replace(/\/+$/, '') || '/';
+};
+const desescaparDestino = (destino: string): string =>
+  destino.replace(/\\([\\`*{}[\]()#+\-.!_>])/g, '$1');
+const normalizarRotuloReferencia = (rotulo: string): string =>
+  rotulo.trim().replace(/\s+/g, ' ').toLowerCase();
 function mascararCodigoMarkdown(texto: string): string {
-  let cerca: string | null = null;
+  let cerca = '';
   const semCercas = texto
     .split('\n')
     .map((linha) => {
-      const abertura = linha.match(/^ {0,3}(`{3,}|~{3,})/);
+      const marca = linha.match(/^ {0,3}(`{3,}|~{3,})/)?.[1];
       if (cerca) {
-        if (abertura && abertura[1][0] === cerca[0] && abertura[1].length >= cerca.length) {
-          cerca = null;
-        }
+        if (marca && marca[0] === cerca[0] && marca.length >= cerca.length) cerca = '';
         return '';
       }
-      if (abertura) {
-        cerca = abertura[1];
+      if (marca) {
+        cerca = marca;
         return '';
       }
       return linha;
     })
     .join('\n');
-
-  let resultado = '';
-  let i = 0;
-  while (i < semCercas.length) {
-    const atual = semCercas[i];
-    if (atual === '\\' && i + 1 < semCercas.length) {
-      resultado += atual + semCercas[i + 1];
+  let saida = '';
+  for (let i = 0; i < semCercas.length; ) {
+    if (semCercas[i] === '\\') {
+      saida += semCercas.slice(i, i + 2);
       i += 2;
-      continue;
-    }
-    if (atual === '`') {
-      let tamanho = 0;
-      while (semCercas[i + tamanho] === '`') tamanho++;
-      let j = i + tamanho;
-      let fechamento = -1;
+    } else if (semCercas[i] !== '`') {
+      saida += semCercas[i++];
+    } else {
+      let n = 1;
+      while (semCercas[i + n] === '`') n++;
+      let j = i + n;
       while (j < semCercas.length) {
-        if (semCercas[j] === '`') {
-          let run = 0;
-          while (semCercas[j + run] === '`') run++;
-          if (run === tamanho) {
-            fechamento = j;
-            break;
-          }
-          j += run;
-        } else {
+        if (semCercas[j] !== '`') {
           j++;
+          continue;
         }
+        let run = 1;
+        while (semCercas[j + run] === '`') run++;
+        if (run === n) break;
+        j += run;
       }
-      if (fechamento !== -1) {
-        resultado += semCercas.slice(i, fechamento + tamanho).replace(/[^\n]/g, ' ');
-        i = fechamento + tamanho;
-      } else {
-        resultado += semCercas.slice(i, i + tamanho);
-        i += tamanho;
-      }
-      continue;
+      const fecha = j < semCercas.length;
+      const fim = fecha ? j + n : i + n;
+      const trecho = semCercas.slice(i, fim);
+      saida += fecha ? trecho.replace(/[^\n]/g, ' ') : trecho;
+      i = fim;
     }
-    resultado += atual;
-    i++;
   }
-  return resultado;
+  return saida;
 }
-
-function acharFechamentoColchete(texto: string, inicio: number): number {
-  let profundidade = 0;
+function fecharColchete(texto: string, inicio: number): number {
+  let nivel = 0;
+  for (let i = inicio; i < texto.length; i++) {
+    if (texto[i] === '\\') i++;
+    else if (texto[i] === '[') nivel++;
+    else if (texto[i] === ']' && --nivel === 0) return i;
+  }
+  return -1;
+}
+function fecharParenteses(texto: string, inicio: number): number {
+  let nivel = 0;
+  let estado = '';
   for (let i = inicio; i < texto.length; i++) {
     const char = texto[i];
     if (char === '\\') {
       i++;
       continue;
     }
-    if (char === '[') profundidade++;
-    else if (char === ']') {
-      profundidade--;
-      if (profundidade === 0) return i;
+    if (estado) {
+      if (char === (estado === '<' ? '>' : estado)) estado = '';
+      continue;
     }
+    if (char === '<' || char === '"' || char === "'") {
+      estado = char;
+      continue;
+    }
+    if (char === '(') nivel++;
+    if (char === ')' && --nivel === 0) return i;
   }
   return -1;
 }
-
-function acharFechamentoParenteses(texto: string, inicio: number): number {
-  let profundidade = 0;
-  let emAngulo = false;
-  for (let i = inicio; i < texto.length; i++) {
-    const char = texto[i];
-    if (char === '\\') {
-      i++;
-      continue;
-    }
-    if (emAngulo) {
-      if (char === '>') emAngulo = false;
-      continue;
-    }
-    if (char === '<') {
-      emAngulo = true;
-      continue;
-    }
-    if (char === '(') profundidade++;
-    else if (char === ')') {
-      profundidade--;
-      if (profundidade === 0) return i;
-    }
-  }
-  return -1;
-}
-
 function lerDestinoInline(conteudo: string): string | null {
   const texto = conteudo.trim();
   if (!texto) return null;
-  if (texto.startsWith('<')) {
+  if (texto[0] === '<') {
     const fim = texto.indexOf('>');
     return fim > 1 ? texto.slice(1, fim) : null;
   }
-  let profundidade = 0;
-  let fim = texto.length;
+  let nivel = 0;
   for (let i = 0; i < texto.length; i++) {
     const char = texto[i];
     if (char === '\\') {
       i++;
       continue;
     }
-    if (char === '(') profundidade++;
-    else if (char === ')') {
-      if (profundidade === 0) {
-        fim = i;
-        break;
-      }
-      profundidade--;
-    } else if (/\s/.test(char) && profundidade === 0) {
-      fim = i;
-      break;
-    }
+    if (char === '(') nivel++;
+    else if (nivel === 0 && (char === ')' || /\s/.test(char))) return texto.slice(0, i) || null;
+    else if (char === ')') nivel--;
   }
-  const destino = texto.slice(0, fim);
-  return destino || null;
+  return texto;
 }
-
 function extrairLinksInternosDoCorpo(body: string): string[] {
-  const mascarado = mascararCodigoMarkdown(body);
+  const texto = mascararCodigoMarkdown(body);
   const referencias = new Map<string, string>();
-  const texto = mascarado.replace(
+  const corpo = texto.replace(
     DEFINICAO_REFERENCIA,
     (_linha, rotulo: string, comAngulo?: string, semAngulo?: string) => {
       referencias.set(
@@ -253,76 +206,48 @@ function extrairLinksInternosDoCorpo(body: string): string[] {
     const rota = normalizarRotaInterna(desescaparDestino(destino));
     if (rota) links.add(rota);
   };
-
-  let i = 0;
-  while (i < texto.length) {
-    const char = texto[i];
+  for (let i = 0; i < corpo.length; ) {
+    const char = corpo[i];
     if (char === '\\') {
       i += 2;
       continue;
     }
-    if (char === '!' && texto[i + 1] === '[') {
-      const fimRotulo = acharFechamentoColchete(texto, i + 1);
-      if (fimRotulo === -1) {
-        i += 2;
-        continue;
-      }
-      const proximo = texto[fimRotulo + 1];
-      if (proximo === '(') {
-        const fim = acharFechamentoParenteses(texto, fimRotulo + 1);
-        i = fim === -1 ? fimRotulo + 1 : fim + 1;
-      } else if (proximo === '[') {
-        const fim = texto.indexOf(']', fimRotulo + 2);
-        i = fim === -1 ? fimRotulo + 1 : fim + 1;
-      } else {
-        i = fimRotulo + 1;
-      }
-      continue;
-    }
-    if (char !== '[') {
+    if (char !== '[' && !(char === '!' && corpo[i + 1] === '[')) {
       i++;
       continue;
     }
-    const fimRotulo = acharFechamentoColchete(texto, i);
-    if (fimRotulo === -1) {
-      i++;
+    const imagem = char === '!';
+    const fim = fecharColchete(corpo, imagem ? i + 1 : i);
+    if (fim < 0) {
+      i = imagem ? i + 2 : i + 1;
       continue;
     }
-    const rotulo = texto.slice(i + 1, fimRotulo);
-    const proximo = texto[fimRotulo + 1];
-    if (proximo === '(') {
-      const fim = acharFechamentoParenteses(texto, fimRotulo + 1);
-      if (fim !== -1) {
-        const destino = lerDestinoInline(texto.slice(fimRotulo + 2, fim));
-        if (destino) registrar(destino);
-        i = fim + 1;
-        continue;
-      }
-    } else if (proximo === '[') {
-      const fimReferencia = texto.indexOf(']', fimRotulo + 2);
-      if (fimReferencia !== -1) {
-        const chave = normalizarRotuloReferencia(
-          texto.slice(fimRotulo + 2, fimReferencia) || rotulo,
-        );
-        const destino = referencias.get(chave);
-        if (destino) registrar(destino);
-        i = fimReferencia + 1;
-        continue;
-      }
+    const rotulo = corpo.slice(imagem ? i + 2 : i + 1, fim);
+    const proximo = corpo[fim + 1];
+    const fechaInline = proximo === '(' ? fecharParenteses(corpo, fim + 1) : -1;
+    const fechaRef = proximo === '[' ? corpo.indexOf(']', fim + 2) : -1;
+    if (imagem) {
+      i = (fechaInline >= 0 ? fechaInline : fechaRef >= 0 ? fechaRef : fim) + 1;
+    } else if (fechaInline >= 0) {
+      const destino = lerDestinoInline(corpo.slice(fim + 2, fechaInline));
+      if (destino) registrar(destino);
+      i = fechaInline + 1;
+    } else if (fechaRef >= 0) {
+      const destino = referencias.get(
+        normalizarRotuloReferencia(corpo.slice(fim + 2, fechaRef) || rotulo),
+      );
+      if (destino) registrar(destino);
+      i = fechaRef + 1;
     } else {
       const destino = referencias.get(normalizarRotuloReferencia(rotulo));
-      if (destino) {
-        registrar(destino);
-        i = fimRotulo + 1;
-        continue;
-      }
+      if (destino) registrar(destino);
+      i = fim + 1;
     }
-    i = fimRotulo + 1;
   }
-
-  const htmlLinks = /<a\b[^>]*\bhref\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>/gi;
-  for (const match of texto.matchAll(htmlLinks)) {
-    registrar(match[1] ?? match[2] ?? '');
+  for (const match of corpo.matchAll(/<a\b[^>]*\bhref\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>/gi)) {
+    if (match.index === undefined || corpo[match.index - 1] !== '\\') {
+      registrar(match[1] ?? match[2] ?? '');
+    }
   }
   return [...links];
 }
