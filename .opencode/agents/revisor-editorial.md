@@ -44,6 +44,15 @@ permissions:
   - action: shell
     resource: "git rev-parse*"
     effect: allow
+  - action: shell
+    resource: "*--out*"
+    effect: deny
+  - action: shell
+    resource: "*--ext*"
+    effect: deny
+  - action: shell
+    resource: "*--text*"
+    effect: deny
 ---
 
 Você é o revisor editorial independente do Canal Margem. Recebeu o diff, os arquivos

@@ -85,14 +85,12 @@ O PR usa o template de `.github/pull_request_template.md`, com resumo executivo 
 resultado antes/depois, plano de rollback com comando de revert e impacto em estado ou
 dados, checklist binário de oito itens `SIM` e label `risk:*`.
 
-O risco mínimo vem dos caminhos em `scripts/lib/pr-risk.mjs`; `scripts/pr-policy.mjs`
-também exige `risk:high` para diffs acima de 300 linhas ou 15 arquivos (sem contar
-removidos por completo e lockfiles gerados). A label pode subir o nível, nunca descer, e
-caminho não reconhecido é tratado como risco alto. O checklist binário precisa estar 100%
-`[x]` antes do merge; na abertura do PR, os itens que dependem da revisão independente podem
-ficar desmarcados até o fechamento. Antes de abrir o PR, aplique o preflight de
-`entrega-local`: dimensione o diff com `git diff --numstat origin/main...HEAD` e confira no
-arquivo-fonte atual toda afirmação sobre workflow, política, risco ou runbook.
+O risco mínimo vem dos caminhos em `scripts/lib/pr-risk.mjs` e dos limites de tamanho de
+`scripts/pr-policy.mjs`, detalhados no preflight de `entrega-local`. A label pode subir o
+nível, nunca descer, e caminho não reconhecido é tratado como risco alto. O checklist
+binário precisa estar 100% `[x]` antes do merge; na abertura do PR, os itens que dependem
+da revisão independente podem ficar desmarcados até o fechamento. Antes de abrir o PR,
+aplique o preflight de `entrega-local`.
 
 ### 6. CI e Política de PR
 
@@ -104,9 +102,8 @@ Em `pull_request`, o workflow sempre roda a validação completa. O atalho que p
 instalação, build, testes e navegador vale apenas para `push` na `main` que altere somente
 `docs/` ou arquivos `.md`.
 
-Depois do push, acompanhe `gh pr checks` imediatamente e corrija falhas conhecidas enquanto
-a revisão independente roda em background; não espere sem ação se houver check vermelho ou
-pendência acionável.
+Depois do push, acompanhe `gh pr checks` em paralelo à revisão independente e corrija
+falhas conhecidas, conforme o fluxo de execução de `entrega-local`.
 
 ### 7. Revisão independente
 
