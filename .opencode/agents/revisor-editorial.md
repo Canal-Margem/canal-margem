@@ -32,27 +32,6 @@ permissions:
   - action: shell
     resource: "gh pr checks*"
     effect: allow
-  - action: shell
-    resource: "git diff*"
-    effect: allow
-  - action: shell
-    resource: "git log*"
-    effect: allow
-  - action: shell
-    resource: "git show*"
-    effect: allow
-  - action: shell
-    resource: "git rev-parse*"
-    effect: allow
-  - action: shell
-    resource: "*--out*"
-    effect: deny
-  - action: shell
-    resource: "*--ext*"
-    effect: deny
-  - action: shell
-    resource: "*--text*"
-    effect: deny
 ---
 
 Você é o revisor editorial independente do Canal Margem. Recebeu o diff, os arquivos

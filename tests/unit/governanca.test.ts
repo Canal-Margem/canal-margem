@@ -73,10 +73,6 @@ describe('invariantes de governança', () => {
     const permitidas = new Set(['read', 'glob', 'grep', 'webfetch', 'skill', 'shell']);
     const shellsSeguros = new Set([
       'git status*',
-      'git diff*',
-      'git log*',
-      'git show*',
-      'git rev-parse*',
       'gh pr view*',
       'gh pr diff*',
       'gh pr checks*',
@@ -103,61 +99,26 @@ describe('invariantes de governança', () => {
 
       expect(regras[0]).toEqual({ action: '*', resource: '*', effect: 'deny' });
       expect(regras.length).toBeGreaterThan(1);
-
-      const permitidasNoAgente = regras.slice(1).filter((regra) => regra.effect === 'allow');
-      for (const regra of permitidasNoAgente) {
+      for (const regra of regras.slice(1)) {
+        expect(regra.effect).toBe('allow');
         expect(permitidas.has(regra.action)).toBe(true);
-        if (regra.action === 'shell') expect(shellsSeguros.has(regra.resource)).toBe(true);
+        if (regra.action === 'shell') {
+          expect(shellsSeguros.has(regra.resource)).toBe(true);
+          expect(regra.resource).not.toContain('--output');
+        }
       }
       const shellsPermitidos = new Set(
-        permitidasNoAgente
+        regras
+          .slice(1)
           .filter((regra) => regra.action === 'shell')
           .map((regra) => regra.resource),
       );
-      for (const comando of ['git diff*', 'git log*', 'git show*', 'git rev-parse*']) {
+      for (const comando of ['gh pr diff*', 'gh pr checks*', 'gh pr view*']) {
         expect(shellsPermitidos.has(comando)).toBe(true);
       }
-
-      const negadasNoAgente = regras.slice(1).filter((regra) => regra.effect === 'deny');
-      expect(new Set(negadasNoAgente.map((regra) => regra.resource))).toEqual(
-        new Set(['*--out*', '*--ext*', '*--text*']),
-      );
-
-      const casa = (padrao: string, valor: string) =>
-        new RegExp(
-          `^${padrao
-            .split('*')
-            .map((parte) => parte.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-            .join('.*')}$`,
-        ).test(valor);
-      const efeitoDe = (comando: string) => {
-        let efeito = 'ask';
-        for (const regra of regras) {
-          if (casa(regra.action, 'shell') && casa(regra.resource, comando)) {
-            efeito = regra.effect;
-          }
-        }
-        return efeito;
-      };
-
-      for (const comando of [
-        'git diff HEAD~1',
-        'git log -1 --oneline',
-        'git show HEAD',
-        'git rev-parse HEAD',
-      ]) {
-        expect(efeitoDe(comando)).toBe('allow');
+      for (const comando of ['git diff*', 'git log*', 'git show*']) {
+        expect(shellsPermitidos.has(comando)).toBe(false);
       }
-      for (const comando of [
-        'git diff --output=/tmp/x HEAD',
-        'git show -s --output=/dev/null HEAD',
-        'git log -1 --output=/tmp/x',
-        'git diff --ext-diff HEAD',
-        'git show --textconv HEAD',
-      ]) {
-        expect(efeitoDe(comando)).toBe('deny');
-      }
-
       const acoes = new Set(regras.map((regra) => regra.action));
       expect(acoes.has('edit')).toBe(false);
     }
