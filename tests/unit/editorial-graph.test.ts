@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { backlinks, resolver, validarGrafo } from '@/lib/editorial-graph';
+import { backlinks, conexoesDoConceito, resolver, validarGrafo } from '@/lib/editorial-graph';
 
 function analise(
   id: string,
@@ -170,5 +170,31 @@ describe('grafo editorial', () => {
       '/entenda/renda-real',
       '/analises/a',
     ]);
+  });
+
+  it('filtra aprofundamento e backlinks de conceito contra conexões já exibidas', () => {
+    const resultado = validarGrafo({
+      ...base,
+      analises: [
+        analise('a', { aprofundamento: ['/entenda/inflacao'] }),
+        analise('b', { relacionados: ['/entenda/inflacao'] }),
+      ],
+      conceitos: [
+        conceito('inflacao', {
+          aprofundamento: ['/entenda/selic', '/analises/a'],
+          related: ['renda-real'],
+          relatedArticles: ['a'],
+        }),
+        conceito('renda-real'),
+        conceito('selic'),
+      ],
+    });
+    const conexoes = conexoesDoConceito(resultado, '/entenda/inflacao', [
+      '/entenda/renda-real',
+      '/analises/a',
+    ]);
+
+    expect(conexoes.aprofundamento.map((no) => no.rota)).toEqual(['/entenda/selic']);
+    expect(conexoes.citadoEm.map((no) => no.rota)).toEqual(['/analises/b']);
   });
 });

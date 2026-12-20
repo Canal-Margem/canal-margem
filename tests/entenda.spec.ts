@@ -136,12 +136,36 @@ test('conceito exibe backlinks complementares sem duplicar leitura relacionada',
   await expect(
     citado.locator('.conexoes__card[href="/analises/quem-controla-a-fila-do-app"]'),
   ).toHaveCount(0);
-  const hrefs = await page
-    .locator(
-      'section[aria-labelledby="conceitos-relacionados"] a, #aprofundar .related-articles a, .conexoes__card',
-    )
-    .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
-  expect(new Set(hrefs).size).toBe(hrefs.length);
+  await expect(
+    page.locator('#aprofundar .related-articles a[href="/analises/quem-controla-a-fila-do-app"]'),
+  ).toBeVisible();
+
+  await page.goto('/entenda/desigualdade');
+  await expect(
+    page
+      .locator('.conexoes__grupo[aria-labelledby="conexoes-citado"]')
+      .locator('.conexoes__card[href="/entenda/pib"]'),
+  ).toBeVisible();
+
+  for (const slug of slugs) {
+    await page.goto(`/entenda/${slug}`);
+    const hrefs = await page
+      .locator(
+        'section[aria-labelledby="conceitos-relacionados"] a, #aprofundar .related-articles a, .conexoes__card',
+      )
+      .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+    expect(new Set(hrefs).size, slug).toBe(hrefs.length);
+  }
+});
+
+test('conexões do conceito ficam no HTML sem JavaScript', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto('/entenda/informalidade');
+  await expect(
+    page.locator('.conexoes__card[href="/analises/um-dia-de-descanso-nao-basta"]'),
+  ).toBeVisible();
+  await context.close();
 });
 
 test('verbete da Selic preserva hierarquia e respiro do design system', async ({ page }) => {

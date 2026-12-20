@@ -40,7 +40,7 @@ const grupos = [
           Conexões editoriais
         </h2>
         {grupos.map((grupo) => (
-          <div class="conexoes__grupo" aria-labelledby={`conexoes-${grupo.id}`}>
+          <section class="conexoes__grupo" aria-labelledby={`conexoes-${grupo.id}`}>
             <h3 id={`conexoes-${grupo.id}`} class="label">
               {grupo.titulo}
             </h3>
@@ -55,7 +55,7 @@ const grupos = [
                 </li>
               ))}
             </ul>
-          </div>
+          </section>
         ))}
       </div>
     </section>
