@@ -21,6 +21,7 @@ export interface NoEditorial {
 
 export interface EntradaAnalise {
   id: string;
+  body?: string;
   data: {
     title: string;
     dek: string;
@@ -31,6 +32,7 @@ export interface EntradaAnalise {
 
 export interface EntradaAtualidade {
   id: string;
+  body?: string;
   data: {
     title: string;
     dek: string;
@@ -59,6 +61,7 @@ export interface ResultadoGrafo {
   porRota: Map<string, NoEditorial>;
   erros: string[];
   avisos: string[];
+  lacunas: string[];
 }
 
 export function rotaAnalise(id: string): string {
@@ -71,6 +74,27 @@ export function rotaAtualidade(id: string): string {
 
 export function rotaConceito(slug: string): string {
   return `/entenda/${slug}`;
+}
+
+const ROTA_CONTEUDO = /^\/(?:analises|atualidades|entenda)\/[^/]+$/;
+const ROTAS_PUBLICAS_SEM_NO = new Set(['/entenda/como-ler-os-dados']);
+
+function normalizarRotaInterna(href: string): string | null {
+  if (!href.startsWith('/') || href.startsWith('//')) return null;
+  const rota = href.split(/[?#]/, 1)[0];
+  if (!rota || rota === '/') return rota;
+  return rota.replace(/\/$/, '');
+}
+
+function extrairLinksInternosDoCorpo(body: string): string[] {
+  const links = new Set<string>();
+  const markdownLinks = /(?<!!)\[[^\]]*\]\(([^)\s]+)(?:\s+(?:"[^"]*"|'[^']*'))?\)/g;
+  for (const match of body.matchAll(markdownLinks)) {
+    const bruto = match[1].replace(/^<|>$/g, '');
+    const rota = normalizarRotaInterna(bruto);
+    if (rota) links.add(rota);
+  }
+  return [...links];
 }
 
 export function validarGrafo(entradas: EntradasGrafo): ResultadoGrafo {
@@ -107,6 +131,7 @@ export function validarGrafo(entradas: EntradasGrafo): ResultadoGrafo {
   const porRota = new Map(nos.map((no) => [no.rota, no]));
   const erros: string[] = [];
   const avisos: string[] = [];
+  const lacunas: string[] = [];
 
   for (const no of nos) {
     for (const alvo of [...no.aprofundamento, ...no.relacionados]) {
@@ -139,7 +164,29 @@ export function validarGrafo(entradas: EntradasGrafo): ResultadoGrafo {
 
   for (const no of nos) visitar(no.rota);
 
-  // Relacionados é não dirigida: a assimetria não é erro, o backlink é gerado na leitura.
+  // Relacionados é não dirigida: a assimetria é avisada e o backlink é gerado na leitura.
+  for (const no of nos) {
+    for (const alvo of no.relacionados) {
+      if (alvo === no.rota || !porRota.has(alvo)) continue;
+      if (!porRota.get(alvo)?.relacionados.includes(no.rota)) {
+        avisos.push(`${no.rota}: relacionados assimétrico com ${alvo}`);
+      }
+    }
+  }
+
+  // Link no corpo para rota de conteúdo sem nó é lacuna editorial, não erro de build.
+  // O gate público (`pnpm audit:public`) continua responsável por links mortos no HTML.
+  const registrarLacunas = (origem: string, body?: string): void => {
+    if (!body) return;
+    for (const rota of extrairLinksInternosDoCorpo(body)) {
+      if (!ROTA_CONTEUDO.test(rota)) continue;
+      if (ROTAS_PUBLICAS_SEM_NO.has(rota)) continue;
+      if (!porRota.has(rota)) lacunas.push(`${origem}: link para rota inexistente ${rota}`);
+    }
+  };
+
+  for (const item of entradas.analises) registrarLacunas(rotaAnalise(item.id), item.body);
+  for (const item of entradas.atualidades) registrarLacunas(rotaAtualidade(item.id), item.body);
 
   for (const no of nos) {
     const temAresta =
@@ -151,7 +198,13 @@ export function validarGrafo(entradas: EntradasGrafo): ResultadoGrafo {
     if (!temAresta) avisos.push(`${no.rota}: órfão (sem arestas de entrada ou saída)`);
   }
 
-  return { nos, porRota, erros: [...new Set(erros)], avisos };
+  return {
+    nos,
+    porRota,
+    erros: [...new Set(erros)],
+    avisos: [...new Set(avisos)],
+    lacunas: [...new Set(lacunas)],
+  };
 }
 
 export function resolver(resultado: ResultadoGrafo, rotas: string[]): NoEditorial[] {
