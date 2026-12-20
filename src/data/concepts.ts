@@ -9,6 +9,7 @@ export type Concept = {
   pitfalls: string[];
   related: string[];
   relatedArticles: string[];
+  aprofundamento?: string[];
   monitoring: string;
   sources: { name: string; url: string }[];
 };

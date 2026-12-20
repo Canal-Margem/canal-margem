@@ -26,3 +26,15 @@ for (const slug of slugs) {
     expect(schema['@type']).toBe('Article');
   });
 }
+
+test('análise exibe aprofundamento descritivo sem duplicar conexões', async ({ page }) => {
+  await page.goto('/analises/a-inflacao-nao-pesa-igual');
+  const aprofundar = page.locator('.conexoes__grupo[aria-labelledby="conexoes-aprofundar"]');
+  await expect(aprofundar.locator('.conexoes__card[href="/entenda/inflacao"]')).toContainText(
+    'Inflação',
+  );
+  const hrefs = await page
+    .locator('.conexoes__card')
+    .evaluateAll((cards) => cards.map((card) => card.getAttribute('href')));
+  expect(new Set(hrefs).size).toBe(hrefs.length);
+});

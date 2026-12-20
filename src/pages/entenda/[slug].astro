@@ -1,8 +1,10 @@
 ---
 import type { GetStaticPaths } from 'astro';
+import ConexoesEditoriais from '@/components/ui/ConexoesEditoriais.astro';
 import EntendaLayout from '@/layouts/EntendaLayout.astro';
 import { concepts, conceptEditorial, type Concept } from '@/data/concepts';
-import { getArticles, routes } from '@/lib/content';
+import { getArticles, getGrafoEditorial, routes } from '@/lib/content';
+import { backlinks, resolver } from '@/lib/editorial-graph';
 import { plainHeadline } from '@/lib/headline';
 import { formatDateLong } from '@/lib/format';
 
@@ -22,6 +24,17 @@ const relatedArticles = concept
   ? concept.relatedArticles
       .map((slug) => articles.find((article) => article.id === slug))
       .filter((article) => article !== undefined)
+  : [];
+const grafo = concept ? await getGrafoEditorial() : null;
+const rota = concept ? `/entenda/${concept.slug}` : '';
+const noGrafo = grafo?.porRota.get(rota);
+const aprofundamento = grafo && noGrafo ? resolver(grafo, noGrafo.aprofundamento) : [];
+const rotasRelacionadas = new Set([
+  ...related.map((item) => `/entenda/${item.slug}`),
+  ...relatedArticles.map((article) => routes.article(article)),
+]);
+const citadoEm = grafo
+  ? backlinks(grafo, rota).filter((no) => !rotasRelacionadas.has(no.rota))
   : [];
 ---
 
@@ -78,6 +91,11 @@ const relatedArticles = concept
       <p><a href="/entenda/como-ler-os-dados">Como ler índices econômicos e seus limites</a></p>
       {relatedArticles.length > 0 && <ul class="related-articles">{relatedArticles.map((article) => <li><a href={routes.article(article)}>{plainHeadline(article.data.title)}</a><p>{article.data.dek}</p></li>)}</ul>}
     </section>
+    <ConexoesEditoriais
+      slot="conexoes"
+      aprofundamento={aprofundamento}
+      backlinks={citadoEm}
+    />
   </EntendaLayout>
 ) : (
   <EntendaLayout

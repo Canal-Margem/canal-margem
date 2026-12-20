@@ -48,6 +48,7 @@ const jsonLd = [
     <header><p class="label">Margem / Entenda</p><h1>{title}</h1><p class="editorial-intro">{description}</p></header>
     <slot />
   </div>
+  <slot name="conexoes" />
 </BaseLayout>
 <style>
   .editorial-page { display: grid; gap: var(--space-xl); padding-block: var(--space-xl) var(--section-y); }

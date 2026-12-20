@@ -114,7 +114,7 @@ test('sitemap inclui as páginas Entenda e robots aponta para o sitemap', async 
 
 test('índice e conceito mantêm acessibilidade e largura em telas estreitas', async ({ page }) => {
   await page.setViewportSize({ width: 393, height: 851 });
-  for (const path of ['/entenda', '/entenda/inflacao']) {
+  for (const path of ['/entenda', '/entenda/inflacao', '/entenda/informalidade']) {
     await page.goto(path);
     expect(
       await page.evaluate(
@@ -123,6 +123,25 @@ test('índice e conceito mantêm acessibilidade e largura em telas estreitas', a
     ).toBe(true);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   }
+});
+
+test('conceito exibe backlinks complementares sem duplicar leitura relacionada', async ({
+  page,
+}) => {
+  await page.goto('/entenda/informalidade');
+  const citado = page.locator('.conexoes__grupo[aria-labelledby="conexoes-citado"]');
+  await expect(
+    citado.locator('.conexoes__card[href="/analises/um-dia-de-descanso-nao-basta"]'),
+  ).toBeVisible();
+  await expect(
+    citado.locator('.conexoes__card[href="/analises/quem-controla-a-fila-do-app"]'),
+  ).toHaveCount(0);
+  const hrefs = await page
+    .locator(
+      'section[aria-labelledby="conceitos-relacionados"] a, #aprofundar .related-articles a, .conexoes__card',
+    )
+    .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+  expect(new Set(hrefs).size).toBe(hrefs.length);
 });
 
 test('verbete da Selic preserva hierarquia e respiro do design system', async ({ page }) => {

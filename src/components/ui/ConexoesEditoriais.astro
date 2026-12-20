@@ -15,11 +15,21 @@ const rotuloTipo: Record<NoEditorial['tipo'], string> = {
   conceito: 'Entenda',
 };
 
+const vistos = new Set<string>();
 const grupos = [
   { id: 'aprofundar', titulo: 'Para aprofundar', itens: aprofundamento },
   { id: 'relacionados', titulo: 'Leia também', itens: relacionados },
   { id: 'citado', titulo: 'Citado em', itens: backlinks },
-].filter((grupo) => grupo.itens.length > 0);
+]
+  .map((grupo) => ({
+    ...grupo,
+    itens: grupo.itens.filter((item) => {
+      if (vistos.has(item.rota)) return false;
+      vistos.add(item.rota);
+      return true;
+    }),
+  }))
+  .filter((grupo) => grupo.itens.length > 0);
 ---
 
 {
