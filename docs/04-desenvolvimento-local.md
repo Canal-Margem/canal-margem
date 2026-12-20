@@ -208,11 +208,11 @@ resultado; corrige".
 
 ## Agentes e skills locais
 
-Agentes em `.opencode/agents/`: `build`, `revisor-codigo` e `revisor-editorial`. Skills em
-`.opencode/skills/` e `.agents/skills/`: `investigacao-how-why`, `verificacao-empirica`,
-`arena-solucoes`, `revisao-pr`, `entrega-local`, `desenvolvimento-site`, `editorial-margem`,
-`revisao-paginas-publicas`, `decomposicao-backlog` e `limpeza-pos-merge`; cada arquivo
-descreve quando carregar e a saída esperada.
+Agentes: `build` é o principal embutido do OpenCode; `revisor-codigo` e `revisor-editorial`
+ficam em `.opencode/agents/`. Skills em `.opencode/skills/` e `.agents/skills/`:
+`investigacao-how-why`, `verificacao-empirica`, `arena-solucoes`, `revisao-pr`, `entrega-local`,
+`desenvolvimento-site`, `editorial-margem`, `revisao-paginas-publicas`, `decomposicao-backlog` e
+`limpeza-pos-merge`; cada arquivo descreve quando carregar e a saída esperada.
 
 ## Histórico da fábrica
 
