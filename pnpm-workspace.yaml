@@ -10,5 +10,9 @@ minimumReleaseAgeExclude:
   - "@cloudflare/kv-asset-handler@0.5.1"
 # O miniflare do wrangler fixa ws@8.21.0, afetado por GHSA-37g9-w4hg-h9qr.
 # Remover quando o wrangler passar a fixar uma versão corrigida.
+# O svgo@4.1.0 fixa css-what@^7.0.0, afetado por GHSA-9j36-46c5-8qff,
+# GHSA-2xp8-p559-r942 e GHSA-4x64-245j-54h4 (corrigidos em 8.1.0).
+# Remover quando svgo e css-select passarem a aceitar css-what 8.
 overrides:
   ws: "^8.23.0"
+  css-what: "^8.1.0"

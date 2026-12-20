@@ -146,4 +146,25 @@ describe('invariantes de governança', () => {
     expect(revisao).toContain('gh pr checks');
     expect(revisao).toContain('gh pr view');
   });
+
+  it('mantém css-what corrigido no override e no lockfile', () => {
+    const corrigida = ([major, minor, patch]: number[]) =>
+      major > 8 || (major === 8 && (minor > 1 || (minor === 1 && patch >= 0)));
+
+    const workspace = ler('pnpm-workspace.yaml');
+    const override = workspace.match(/^\s{2}css-what:\s*["']?\^?(\d+)\.(\d+)\.(\d+)/m);
+    if (!override) throw new Error('override de css-what ausente em pnpm-workspace.yaml');
+    const versaoOverride = override.slice(1).map(Number);
+    expect(corrigida(versaoOverride), 'override de css-what anterior a 8.1.0').toBe(true);
+
+    const lock = ler('pnpm-lock.yaml');
+    const versoes = [
+      ...lock.matchAll(/^\s{2}['"]?css-what@(\d+)\.(\d+)\.(\d+)[^\n:]*['"]?:\s*(?:\{\})?\s*$/gm),
+    ].map((match) => match.slice(1).map(Number));
+    expect(versoes.length, 'nenhuma versão de css-what reconhecida no lockfile').toBeGreaterThan(0);
+
+    for (const [major, minor, patch] of versoes) {
+      expect(corrigida([major, minor, patch]), `css-what@${major}.${minor}.${patch}`).toBe(true);
+    }
+  });
 });
