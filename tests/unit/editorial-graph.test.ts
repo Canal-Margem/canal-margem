@@ -3,10 +3,11 @@ import { backlinks, resolver, validarGrafo } from '@/lib/editorial-graph';
 
 function analise(
   id: string,
-  extra: { title?: string; aprofundamento?: string[]; relacionados?: string[] } = {},
+  extra: { title?: string; aprofundamento?: string[]; relacionados?: string[]; body?: string } = {},
 ) {
   return {
     id,
+    body: extra.body,
     data: {
       title: extra.title ?? `Análise ${id}`,
       dek: `Descrição de ${id}`,
@@ -70,20 +71,92 @@ describe('grafo editorial', () => {
     expect(resultado.erros.some((erro) => erro.includes('ciclo'))).toBe(true);
   });
 
-  it('gera backlink para relacionados assimétricos', () => {
+  it('gera backlink para relacionados assimétricos e avisa só a assimetria', () => {
     const resultado = validarGrafo({
       ...base,
-      analises: [analise('a', { relacionados: ['/analises/b'] }), analise('b')],
+      analises: [
+        analise('a', { relacionados: ['/analises/b'] }),
+        analise('b'),
+        analise('c', { relacionados: ['/analises/d'] }),
+        analise('d', { relacionados: ['/analises/c'] }),
+      ],
       conceitos: [],
     });
-
     expect(resultado.erros).toEqual([]);
+    expect(resultado.avisos.filter((aviso) => aviso.includes('assimétrico'))).toEqual([
+      '/analises/a: relacionados assimétrico com /analises/b',
+    ]);
     expect(backlinks(resultado, '/analises/b').map((no) => no.rota)).toEqual(['/analises/a']);
+  });
+
+  it('aceita entradas sem body ou campos opcionais de grafo', () => {
+    const r = validarGrafo({
+      analises: [{ id: 'a', data: { title: 'Análise a', dek: 'Descrição' } }],
+      atualidades: [{ id: 'b', data: { title: 'Atualidade b', dek: 'Descrição' } }],
+      conceitos: [{ slug: 'c', title: 'Conceito c', question: 'Pergunta?' }],
+    });
+    expect(r.erros).toEqual([]);
+    expect(r.lacunas).toEqual([]);
+    expect(r.porRota.get('/analises/a')).toMatchObject({ aprofundamento: [], relacionados: [] });
+    expect(r.porRota.get('/atualidades/b')?.aprofundamento).toEqual([]);
+    expect(r.porRota.get('/entenda/c')?.relacionados).toEqual([]);
   });
 
   it('avisa nó órfão', () => {
     const resultado = validarGrafo({ ...base, analises: [analise('a')], conceitos: [] });
     expect(resultado.avisos).toContain('/analises/a: órfão (sem arestas de entrada ou saída)');
+  });
+
+  it('registra link do corpo para rota inexistente como lacuna, não erro', () => {
+    const body = 'Veja o [conceito futuro](/entenda/nao-existe) e o [hub](/temas/trabalho).';
+    const r = validarGrafo({ ...base, analises: [analise('a', { body })], conceitos: [] });
+    expect(r.erros).toEqual([]);
+    expect(r.lacunas).toEqual(['/analises/a: link para rota inexistente /entenda/nao-existe']);
+  });
+
+  it('não registra lacuna para nó existente, guia público ou link externo', () => {
+    const body =
+      'Veja [inflação](/entenda/inflacao/) e [o guia](/entenda/como-ler-os-dados#periodo). Fonte [externa](https://example.org) e [âncora](#secao).';
+    const r = validarGrafo({
+      ...base,
+      analises: [analise('a', { body })],
+      conceitos: [conceito('inflacao')],
+    });
+    expect(r.lacunas).toEqual([]);
+  });
+
+  it('registra lacuna no corpo de atualidade e deduplica rotas repetidas', () => {
+    const body = 'Repete [destino](/analises/nao-existe) e [de novo](/analises/nao-existe/).';
+    const r = validarGrafo({
+      analises: [],
+      atualidades: [{ id: 'a', body, data: { title: 'Atualidade a', dek: 'Descrição' } }],
+      conceitos: [],
+    });
+    expect(r.lacunas).toEqual(['/atualidades/a: link para rota inexistente /analises/nao-existe']);
+  });
+
+  it('extrai imagem clicável, título, referência, espaços e HTML; ignora código e escape', () => {
+    const body = [
+      '[![alt](/imagens/x.png)](/entenda/imagem-clicavel)',
+      '[com título](/analises/com-titulo (um título))',
+      '[com espaços]( /analises/com-espacos )',
+      '[texto][ref]',
+      '[ref]: /entenda/por-referencia',
+      '<a href="/entenda/em-html">HTML</a>',
+      '`[texto](/entenda/em-codigo)` e \\[escapado](/entenda/escapado)',
+      '```md',
+      '[bloco](/entenda/em-bloco)',
+      '```',
+    ].join('\n');
+    const r = validarGrafo({ ...base, analises: [analise('a', { body })], conceitos: [] });
+    expect(r.erros).toEqual([]);
+    expect(r.lacunas).toEqual([
+      '/analises/a: link para rota inexistente /entenda/imagem-clicavel',
+      '/analises/a: link para rota inexistente /analises/com-titulo',
+      '/analises/a: link para rota inexistente /analises/com-espacos',
+      '/analises/a: link para rota inexistente /entenda/por-referencia',
+      '/analises/a: link para rota inexistente /entenda/em-html',
+    ]);
   });
 
   it('deriva relações de conceitos', () => {

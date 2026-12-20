@@ -105,6 +105,7 @@ async function montarGrafo(): Promise<ResultadoGrafo> {
   const resultado = validarGrafo({ analises, atualidades, conceitos: concepts });
 
   for (const aviso of resultado.avisos) console.warn(`[editorial] ${aviso}`);
+  for (const lacuna of resultado.lacunas) console.warn(`[editorial] lacuna: ${lacuna}`);
   if (resultado.erros.length > 0) {
     throw new Error(`Grafo editorial inválido:\n- ${resultado.erros.join('\n- ')}`);
   }
