@@ -140,6 +140,7 @@ describe('invariantes de governança', () => {
     expect(entrega).toContain('as duas em paralelo no risco médio/alto');
     expect(entrega).toContain('teste de regressão que falha sem a correção e falha fechado');
     expect(entrega).toContain('Projects classic');
+    expect(entrega).toContain('Atualize corpo e checklist do PR em uma única edição');
     expect(entrega).toContain(
       'gh api --method PATCH repos/<owner>/<repo>/pulls/<numero> -F body=@<arquivo>',
     );
@@ -152,6 +153,9 @@ describe('invariantes de governança', () => {
     expect(fluxo).toContain('duas em paralelo no risco médio/alto');
     expect(fluxo).toContain('duas leituras são disparadas em paralelo logo após o push');
     expect(fluxo).toContain('leituras incrementais também podem rodar em paralelo');
+    expect(fluxo).toContain('atualize corpo e checklist em uma única edição');
+    expect(fluxo).toContain('com focos distintos');
+    expect(fluxo).toContain('veredito final só sai depois de conferir os checks reais verdes');
     expect(fluxo).toContain(
       'gh api --method PATCH repos/<owner>/<repo>/pulls/<numero> -F body=@<arquivo>',
     );
@@ -160,6 +164,10 @@ describe('invariantes de governança', () => {
     expect(revisao).toContain('gh pr checks');
     expect(revisao).toContain('gh pr view');
     expect(revisao).toContain('disparadas em paralelo logo após o push');
+    expect(revisao).toContain('com focos distintos');
+    expect(revisao).toContain(
+      'veredito final só sai depois de conferir os checks reais verdes no SHA revisado',
+    );
     expect(revisao).toContain('leituras incrementais também podem rodar em paralelo');
   });
 

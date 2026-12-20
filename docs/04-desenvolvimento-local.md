@@ -93,7 +93,8 @@ da revisão independente podem ficar desmarcados até o fechamento. Antes de abr
 aplique o preflight de `entrega-local`. Depois da revisão, atualize corpo e checklist em uma
 única edição para evitar rodada extra da `Política de PR`; se `gh pr edit` falhar por
 Projects classic, use
-`gh api --method PATCH repos/<owner>/<repo>/pulls/<numero> -F body=@<arquivo>`.
+`gh api --method PATCH repos/<owner>/<repo>/pulls/<numero> -F body=@<arquivo>` (pode exigir
+confirmação da policy local).
 
 ### 6. CI e Política de PR
 

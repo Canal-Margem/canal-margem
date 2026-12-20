@@ -80,7 +80,8 @@ citação, alegação jurídica, financeira ou de saúde, mudança de URL public
   background; não encerre a execução em espera se houver check vermelho ou pendência acionável.
 - Atualize corpo e checklist do PR em uma única edição depois da revisão para não disparar
   rodadas extras da `Política de PR`; se `gh pr edit` falhar por Projects classic, use
-  `gh api --method PATCH repos/<owner>/<repo>/pulls/<numero> -F body=@<arquivo>`.
+  `gh api --method PATCH repos/<owner>/<repo>/pulls/<numero> -F body=@<arquivo>` (pode exigir
+  confirmação da policy local).
 - Com todas as exigências cumpridas, faça o merge em squash, apague a branch e atualize a
   `main` local (`git switch main && git pull --ff-only`).
 - Commit novo depois da revisão invalida a aprovação; peça nova revisão do diff incremental.
