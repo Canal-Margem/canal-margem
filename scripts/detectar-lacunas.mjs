@@ -10,7 +10,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { detectarLacunas } from './lib/lacunas.mjs';
 
-const AJUDA = process.argv.includes('--help') || process.argv.includes('-h');
+let AJUDA = false;
 const JSON_SAIDA = process.argv.includes('--json');
 const opcoes = {
   raiz: process.cwd(),
@@ -22,7 +22,7 @@ const LIMITE_ISSUES = 1000;
 
 function valorObrigatorio(indice, arg) {
   const valor = process.argv[indice + 1];
-  if (valor === undefined || valor.startsWith('--')) {
+  if (valor === undefined || valor === '' || valor.startsWith('-')) {
     console.error(`Falta valor para ${arg}.`);
     process.exit(2);
   }
@@ -31,7 +31,11 @@ function valorObrigatorio(indice, arg) {
 
 for (let i = 2; i < process.argv.length; i++) {
   const arg = process.argv[i];
-  if (arg === '--json' || arg === '--help' || arg === '-h') continue;
+  if (arg === '--json') continue;
+  if (arg === '--help' || arg === '-h') {
+    AJUDA = true;
+    continue;
+  }
   if (arg === '--raiz') {
     opcoes.raiz = resolve(valorObrigatorio(i, arg));
     i++;
@@ -63,7 +67,7 @@ if (!Number.isInteger(opcoes.limite) || opcoes.limite < 1) {
   console.error('O limite precisa ser um inteiro positivo.');
   process.exit(2);
 }
-if (!/^[^/\s]+\/[^/\s]+$/.test(opcoes.repo)) {
+if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(opcoes.repo)) {
   console.error('Informe --repo OWNER/REPO.');
   process.exit(2);
 }
@@ -138,7 +142,7 @@ const gh = spawnSync(
     '--json',
     'number,title,body',
   ],
-  { encoding: 'utf8', timeout: 15000 },
+  { encoding: 'utf8', timeout: 30000, maxBuffer: 10 * 1024 * 1024 },
 );
 if (gh.status !== 0) {
   console.error('Não foi possível consultar issues abertas; nenhuma proposta foi gerada.');
@@ -185,6 +189,15 @@ try {
   process.exit(1);
 }
 
+const limparSaida = (valor) => {
+  let saida = '';
+  for (const char of String(valor)) {
+    const codigo = char.codePointAt(0) ?? 0;
+    saida += codigo < 32 || codigo === 127 ? ' ' : char;
+  }
+  return saida;
+};
+
 if (JSON_SAIDA) {
   console.log(JSON.stringify(resultado, null, 2));
 } else {
@@ -194,14 +207,18 @@ if (JSON_SAIDA) {
   const rotuloPrioridade = { alta: 'alta', media: 'média', baixa: 'baixa' };
   for (const [indice, proposta] of resultado.propostas.entries()) {
     console.log(
-      `${indice + 1}. [${rotuloPrioridade[proposta.prioridade] ?? proposta.prioridade}] ${proposta.assunto} → ${proposta.destino} (${proposta.frequencia} ocorrência(s) em ${proposta.arquivos} arquivo(s))`,
+      `${indice + 1}. [${rotuloPrioridade[proposta.prioridade] ?? proposta.prioridade}] ${limparSaida(proposta.assunto)} → ${limparSaida(proposta.destino)} (${proposta.frequencia} ocorrência(s) em ${proposta.arquivos} arquivo(s))`,
     );
-    if (proposta.evidencias.length) console.log(`   origem: ${proposta.evidencias.join(', ')}`);
+    if (proposta.evidencias.length) {
+      console.log(`   origem: ${limparSaida(proposta.evidencias.join(', '))}`);
+    }
   }
   if (resultado.descartadas.length) {
     console.log('Descartadas por issue aberta:');
     for (const item of resultado.descartadas) {
-      console.log(`- ${item.assunto} → ${item.destino} (issue #${item.issue})`);
+      console.log(
+        `- ${limparSaida(item.assunto)} → ${limparSaida(item.destino)} (issue #${item.issue})`,
+      );
     }
   }
 }

@@ -6,6 +6,7 @@
  */
 
 const ROTA_CONTEUDO = /^\/(?:analises|atualidades|entenda)\/[^/]+$/;
+const ROTA_DESTINO = /^\/(?:analises|atualidades|entenda)\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ROTAS_PUBLICAS_SEM_NO = new Set(['/entenda/como-ler-os-dados']);
 const PRIORIDADES = new Set(['alta', 'media', 'baixa']);
 const PESO_PRIORIDADE = { alta: 0, media: 1, baixa: 2 };
@@ -237,6 +238,16 @@ function extrairLinks(corpo) {
           i = fecha + 1;
           continue;
         }
+      } else {
+        links.push({
+          rota: null,
+          texto: '',
+          indice: i,
+          inicio: i,
+          fim: fim + 1,
+        });
+        i = fim + 1;
+        continue;
       }
       i = fim + 1;
       continue;
@@ -368,7 +379,7 @@ function normalizarAssunto(item) {
   const assunto = String(item.assunto ?? '').trim();
   if (!assunto && !item.destino) throw new Error('Assunto precisa de nome ou destino.');
   const destino = normalizarRota(item.destino ?? `/entenda/${slugify(assunto)}`);
-  if (!destino || !ROTA_CONTEUDO.test(destino)) {
+  if (!destino || !ROTA_DESTINO.test(destino)) {
     throw new Error(`Destino inválido para assunto: ${destino ?? '(vazio)'}`);
   }
   const termos = [
@@ -393,21 +404,21 @@ function prioridadeComputada(gap) {
 }
 
 function normalizarUrlsDoSite(textoBruto) {
-  return textoBruto.replace(
-    /(?:(?:https?:)?\/\/)?(?:www\.)?canalmargem\.com\.br(?=[/?#:\s),]|$)[^\s)]*/gi,
-    (valor) => {
-      try {
-        const url = valor.startsWith('//')
-          ? `https:${valor}`
-          : /^https?:/i.test(valor)
-            ? valor
-            : `https://${valor}`;
-        return new URL(url).pathname;
-      } catch {
-        return valor;
-      }
-    },
-  );
+  return textoBruto.replace(/(?:(?:https?:)?\/\/|www\.)[^\s)]*/gi, (valor) => {
+    try {
+      const url = valor.startsWith('//')
+        ? `https:${valor}`
+        : valor.startsWith('www.')
+          ? `https://${valor}`
+          : valor;
+      const { hostname, pathname } = new URL(url);
+      return hostname === 'canalmargem.com.br' || hostname === 'www.canalmargem.com.br'
+        ? pathname
+        : valor;
+    } catch {
+      return valor;
+    }
+  });
 }
 
 function contemRota(textoBruto, destino) {
@@ -473,7 +484,21 @@ export function detectarLacunas(entrada = {}) {
     [...(entrada.rotasConhecidas ?? [])].map((rota) => normalizarRota(rota)).filter(Boolean),
   );
   const assuntos = (entrada.assuntos ?? []).map(normalizarAssunto);
-  const issuesAbertas = entrada.issuesAbertas ?? [];
+  const issuesAbertas = (entrada.issuesAbertas ?? []).map((issue) => {
+    if (!issue || typeof issue !== 'object' || Array.isArray(issue)) {
+      throw new Error('Issue inválida: esperado objeto.');
+    }
+    if (!Number.isInteger(issue.numero) || issue.numero < 1) {
+      throw new Error('Issue inválida: número inteiro positivo obrigatório.');
+    }
+    if (typeof issue.titulo !== 'string') {
+      throw new Error('Issue inválida: título textual obrigatório.');
+    }
+    if (issue.corpo !== undefined && issue.corpo !== null && typeof issue.corpo !== 'string') {
+      throw new Error('Issue inválida: corpo precisa ser texto.');
+    }
+    return { numero: issue.numero, titulo: issue.titulo, corpo: issue.corpo ?? '' };
+  });
   const limite = entrada.limite ?? 10;
   if (!Number.isInteger(limite) || limite < 1) {
     throw new Error(`Limite inválido: ${entrada.limite}`);

@@ -14,8 +14,8 @@ export type AssuntoLacuna = {
 };
 
 export type IssueAberta = {
-  numero?: number;
-  titulo?: string;
+  numero: number;
+  titulo: string;
   corpo?: string;
 };
 
@@ -28,7 +28,7 @@ export type PropostaLacuna = {
   evidencias: string[];
 };
 
-export type LacunaDescartada = PropostaLacuna & { issue: number | null };
+export type LacunaDescartada = PropostaLacuna & { issue: number };
 
 export type ResultadoLacunas = {
   propostas: PropostaLacuna[];

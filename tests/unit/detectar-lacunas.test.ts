@@ -199,7 +199,7 @@ describe('detectarLacunas', () => {
       '[tributos][t] e [tributos]',
       '[t]: https://exemplo.org/tributos',
       '[tributos]: https://exemplo.org/tributos',
-      '![tributos](/img/tributos.png)',
+      '![tributos](/img/tributos.png) e ![tributos]',
       '[veja](../tributos) e [x](//cdn/tributos)',
       '<a href="/temas/tributos">tributos</a>',
     ].join('\n');
@@ -450,6 +450,18 @@ describe('detectarLacunas', () => {
     expect(() =>
       detectarLacunas({ assuntos: [{ assunto: 'X', destino: '/entenda/x/y' }] }),
     ).toThrow(/Destino inválido/);
+    expect(() => detectarLacunas({ assuntos: [{ assunto: 'X', destino: '/entenda/..' }] })).toThrow(
+      /Destino inválido/,
+    );
+    expect(() =>
+      detectarLacunas({ assuntos: [{ assunto: 'X', destino: '/entenda/a b' }] }),
+    ).toThrow(/Destino inválido/);
+    expect(() => detectarLacunas({ issuesAbertas: [{ titulo: 'sem número' }] as never })).toThrow(
+      /número inteiro positivo/,
+    );
+    expect(() => detectarLacunas({ issuesAbertas: [{ numero: 1, titulo: 2 }] as never })).toThrow(
+      /título textual/,
+    );
   });
 
   it('aplica limite por ciclo e informa o que foi omitido', () => {
