@@ -12,7 +12,7 @@
 | Código, componente, rota, busca ou build      | [Arquitetura técnica](03-technical-architecture.md); [Experiência do site](02-product-design.md) se afetar UX                                                                                                                                                                  | Brand e editorial               |
 | PR, revisão, merge ou autonomia               | [Do pedido à publicação](04-desenvolvimento-local.md), [REVIEW.md](../REVIEW.md) e as skills `.opencode/skills/revisao-pr/` e afins                                                                                                                                            | Docs editoriais                 |
 | CI, deploy, segurança ou Cloudflare           | [Do pedido à publicação](04-desenvolvimento-local.md) + o workflow/arquivo específico e [Runbooks](07-runbooks.md)                                                                                                                                                             | Docs editoriais                 |
-| Arquitetura editorial, árvores e funil        | [ADR de arquitetura editorial](06-arquitetura-editorial.md)                                                                                                                                                                                                                    | Brand e operação                |
+| Arquitetura editorial, árvores e funil        | [ADR de arquitetura editorial](06-arquitetura-editorial.md) e [Auditoria de lacunas](09-auditoria-lacunas.md)                                                                                                                                                                  | Brand e operação                |
 | Setup local ou comandos                       | [README principal](../README.md)                                                                                                                                                                                                                                               | Docs longos                     |
 
 ## Documentos
@@ -25,6 +25,7 @@
 - [ADR de arquitetura editorial](06-arquitetura-editorial.md): nós, arestas, funil, uniformidade, validação e backlog derivado.
 - [Runbooks operacionais](07-runbooks.md): deploy e rollback, ruleset, CI vermelha, rotação de tokens e incidente.
 - [Guia de uniformidade editorial](08-guia-editorial.md): estrutura, extensão, checklists e exemplos para análise, atualidade e conceito.
+- [Auditoria de lacunas do acervo](09-auditoria-lacunas.md): lacunas de conceitos, origens, destinos propostos e deduplicação com issues abertas.
 - [Manual de marca](brand/MARGEM_Manual_Marca_Conteudo_Site.md): identidade visual, linguagem e vídeos sociais.
 
 ## Referências operacionais
