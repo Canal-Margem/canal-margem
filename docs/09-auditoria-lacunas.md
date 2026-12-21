@@ -96,6 +96,16 @@ A prioridade combina frequência, número de textos e cobertura do tema: **alta*
 - **Cobertura dos 7 temas e nome de “Entenda”:** já é escopo da issue #35; não gerar card duplicado.
 - **Automação do detector de lacunas:** já é escopo da issue #34; esta auditoria entrega a proposta manual que a antecede.
 
+## Detector recorrente
+
+O detector da issue #34 automatiza a leitura de links internos e menções sem criar issues:
+
+```bash
+node scripts/detectar-lacunas.mjs --limite 10
+```
+
+Ele lê as análises e atualidades em `src/content/`, os conceitos em `src/data/concepts.ts`, os assuntos acompanhados em `scripts/lacunas-assuntos.json` e consulta `gh issue list --state open` (até 1000 issues; se atingir o teto, aborta por possível truncamento) antes de propor. Requer `gh` autenticado. Lacunas com issue aberta correspondente são descartadas; a saída mostra no máximo `--limite` propostas ordenadas por prioridade e frequência, com o total de omitidas no resumo (campo `omitidas` em `--json`) informando o restante. As contagens seguem os termos configurados no JSON e podem diferir da auditoria manual em plurais, nomes próprios ou derivações. Se a consulta ao GitHub falhar ou vier vazia/inválida, o comando aborta sem gerar proposta; ele nunca chama `gh issue create` nem altera o repositório.
+
 ## Limites
 
 A contagem textual é um ponto de partida: nomes alternativos, plurais e termos correlatos podem alterar a frequência. Esta auditoria não cria issues, não altera verbetes nem decide prioridade final; cada proposta acima deve ser aprovada pelo Curador antes de virar card.

@@ -1,0 +1,503 @@
+/**
+ * Detector de lacunas editoriais (issue #34).
+ *
+ * Lê links internos e menções de assuntos sem nó, agrupa por destino, prioriza,
+ * consulta issues abertas antes de propor e nunca cria issues.
+ */
+
+const ROTA_CONTEUDO = /^\/(?:analises|atualidades|entenda)\/[^/]+$/;
+const ROTAS_PUBLICAS_SEM_NO = new Set(['/entenda/como-ler-os-dados']);
+const PRIORIDADES = new Set(['alta', 'media', 'baixa']);
+const PESO_PRIORIDADE = { alta: 0, media: 1, baixa: 2 };
+const DEFINICAO_REFERENCIA = /^[ \t]{0,3}\[([^\]]+)\]:[^\n]*$/gm;
+const URL_SOLTA = /(?:https?:\/\/|www\.)[^\s<]+/gi;
+
+export function normalizarTexto(valor) {
+  return String(valor ?? '')
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .replace(/[^\p{Letter}\p{Number}]+/gu, ' ')
+    .trim();
+}
+
+function normalizarRota(href) {
+  if (!href.startsWith('/') || href.startsWith('//')) return null;
+  const rota = href.split(/[?#]/, 1)[0].replace(/\/+$/, '');
+  return rota || '/';
+}
+
+function slugify(valor) {
+  return normalizarTexto(valor).replace(/\s+/g, '-');
+}
+
+function humanizarSlug(rota) {
+  const slug = rota.split('/').filter(Boolean).at(-1) ?? rota;
+  const texto = slug.replace(/-/g, ' ');
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+function linhaDoIndice(texto, indice) {
+  return texto.slice(0, indice).split('\n').length;
+}
+
+function espacosPreservandoLinhas(trecho) {
+  return trecho.replace(/[^\n]/g, ' ');
+}
+
+function removerTagsHtml(valor) {
+  const texto = String(valor ?? '');
+  let saida = '';
+  let dentro = false;
+  for (let i = 0; i < texto.length; i++) {
+    const char = texto[i];
+    if (!dentro && char === '<' && /[A-Za-z/!?]/.test(texto[i + 1] ?? '')) {
+      dentro = true;
+      continue;
+    }
+    if (dentro) {
+      if (char === '>') dentro = false;
+      continue;
+    }
+    saida += char;
+  }
+  return saida;
+}
+
+function mascararCodigoMarkdown(texto) {
+  let cerca = '';
+  const semCercas = texto
+    .split('\n')
+    .map((linha) => {
+      const marca = linha.match(/^ {0,3}(`{3,}|~{3,})/)?.[1];
+      if (cerca) {
+        if (marca && marca[0] === cerca[0] && marca.length >= cerca.length) cerca = '';
+        return espacosPreservandoLinhas(linha);
+      }
+      if (marca) {
+        cerca = marca;
+        return espacosPreservandoLinhas(linha);
+      }
+      return linha;
+    })
+    .join('\n');
+  let saida = '';
+  for (let i = 0; i < semCercas.length; ) {
+    if (semCercas[i] === '\\') {
+      saida += semCercas.slice(i, i + 2);
+      i += 2;
+    } else if (semCercas[i] !== '`') {
+      saida += semCercas[i++];
+    } else {
+      let n = 1;
+      while (semCercas[i + n] === '`') n++;
+      let j = i + n;
+      while (j < semCercas.length) {
+        if (semCercas[j] !== '`') {
+          j++;
+          continue;
+        }
+        let run = 1;
+        while (semCercas[j + run] === '`') run++;
+        if (run === n) break;
+        j += run;
+      }
+      const fecha = j < semCercas.length;
+      const fim = fecha ? j + n : i + n;
+      const trecho = semCercas.slice(i, fim);
+      saida += fecha ? espacosPreservandoLinhas(trecho) : trecho;
+      i = fim;
+    }
+  }
+  return saida;
+}
+
+function fecharColchete(texto, inicio) {
+  let nivel = 0;
+  for (let i = inicio; i < texto.length; i++) {
+    if (texto[i] === '\\') i++;
+    else if (texto[i] === '[') nivel++;
+    else if (texto[i] === ']' && --nivel === 0) return i;
+  }
+  return -1;
+}
+
+function fecharParenteses(texto, inicio) {
+  let nivel = 0;
+  let estado = '';
+  for (let i = inicio; i < texto.length; i++) {
+    const char = texto[i];
+    if (char === '\\') {
+      i++;
+      continue;
+    }
+    if (estado) {
+      if (char === (estado === '<' ? '>' : estado)) estado = '';
+      continue;
+    }
+    if (char === '<' || char === '"' || char === "'") {
+      estado = char;
+      continue;
+    }
+    if (char === '(') nivel++;
+    if (char === ')' && --nivel === 0) return i;
+  }
+  return -1;
+}
+
+function lerDestinoInline(conteudo) {
+  const texto = conteudo.trim();
+  if (!texto) return null;
+  if (texto[0] === '<') {
+    const fim = texto.indexOf('>');
+    return fim > 1 ? texto.slice(1, fim) : null;
+  }
+  let nivel = 0;
+  for (let i = 0; i < texto.length; i++) {
+    const char = texto[i];
+    if (char === '\\') {
+      i++;
+      continue;
+    }
+    if (char === '(') nivel++;
+    else if (nivel === 0 && (char === ')' || /\s/.test(char))) return texto.slice(0, i) || null;
+    else if (char === ')') nivel--;
+  }
+  return texto;
+}
+
+function extrairLinks(corpo) {
+  const texto = mascararCodigoMarkdown(corpo);
+  const links = [];
+  for (let i = 0; i < texto.length; ) {
+    const char = texto[i];
+    if (char === '\\') {
+      i += 2;
+      continue;
+    }
+    if (char === '!' && texto[i + 1] === '[') {
+      const fim = fecharColchete(texto, i + 1);
+      if (fim < 0) {
+        i += 2;
+        continue;
+      }
+      const proximo = texto[fim + 1];
+      if (proximo === '(') {
+        const fecha = fecharParenteses(texto, fim + 1);
+        if (fecha >= 0) {
+          links.push({
+            rota: null,
+            texto: '',
+            indice: i,
+            inicio: i,
+            fim: fecha + 1,
+          });
+          i = fecha + 1;
+          continue;
+        }
+      } else if (proximo === '[') {
+        const fecha = texto.indexOf(']', fim + 2);
+        if (fecha >= 0) {
+          links.push({
+            rota: null,
+            texto: '',
+            indice: i,
+            inicio: i,
+            fim: fecha + 1,
+          });
+          i = fecha + 1;
+          continue;
+        }
+      }
+      i = fim + 1;
+      continue;
+    }
+    if (char !== '[') {
+      i++;
+      continue;
+    }
+    const fim = fecharColchete(texto, i);
+    if (fim < 0) {
+      i++;
+      continue;
+    }
+    const proximo = texto[fim + 1];
+    if (proximo === '(') {
+      const fecha = fecharParenteses(texto, fim + 1);
+      if (fecha >= 0) {
+        const destino = lerDestinoInline(texto.slice(fim + 2, fecha));
+        links.push({
+          rota: destino ? normalizarRota(destino) : null,
+          texto: texto.slice(i + 1, fim).trim(),
+          indice: i,
+          inicio: i,
+          fim: fecha + 1,
+        });
+        i = fecha + 1;
+        continue;
+      }
+    }
+    i = fim + 1;
+  }
+
+  const rotulosDefinidos = new Set();
+  for (const match of texto.matchAll(DEFINICAO_REFERENCIA)) {
+    rotulosDefinidos.add(normalizarTexto(match[1]));
+  }
+  for (const match of texto.matchAll(/\[([^\]]+)\]\[([^\]]*)\]/g)) {
+    const indice = match.index ?? 0;
+    links.push({
+      rota: null,
+      texto: match[1],
+      indice,
+      inicio: indice,
+      fim: indice + match[0].length,
+    });
+  }
+  for (const match of texto.matchAll(/\[([^\]]+)\](?!\(|\[)/g)) {
+    if (!rotulosDefinidos.has(normalizarTexto(match[1]))) continue;
+    const indice = match.index ?? 0;
+    links.push({
+      rota: null,
+      texto: match[1],
+      indice,
+      inicio: indice,
+      fim: indice + match[0].length,
+    });
+  }
+
+  const html = /<a\b[^>]*\bhref\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>([\s\S]*?)<\/a>/gi;
+  for (const match of texto.matchAll(html)) {
+    const rota = normalizarRota(match[1] ?? match[2] ?? '');
+    links.push({
+      rota,
+      texto: removerTagsHtml(match[3]).trim(),
+      indice: match.index ?? 0,
+      inicio: match.index ?? 0,
+      fim: (match.index ?? 0) + match[0].length,
+    });
+  }
+  return links;
+}
+
+function textoParaMencoes(corpo, links) {
+  let texto = mascararCodigoMarkdown(corpo);
+  for (const link of [...links].sort((a, b) => b.inicio - a.inicio)) {
+    texto =
+      texto.slice(0, link.inicio) +
+      espacosPreservandoLinhas(texto.slice(link.inicio, link.fim)) +
+      texto.slice(link.fim);
+  }
+  texto = texto.replace(DEFINICAO_REFERENCIA, (trecho) => espacosPreservandoLinhas(trecho));
+  texto = texto.replace(/<!--[\s\S]*?-->/g, (trecho) => espacosPreservandoLinhas(trecho));
+  return removerTagsHtml(texto).replace(URL_SOLTA, ' ');
+}
+
+function escaparRegex(valor) {
+  return valor.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function contarTermos(textoNormalizado, termos) {
+  const validos = [...new Set(termos.map(normalizarTexto).filter(Boolean))].sort(
+    (a, b) => b.length - a.length,
+  );
+  if (!validos.length) return 0;
+  const padrao = validos.map(escaparRegex).join('|');
+  const regex = new RegExp(
+    `(?<![\\p{Letter}\\p{Number}])(${padrao})(?![\\p{Letter}\\p{Number}])`,
+    'gu',
+  );
+  return [...textoNormalizado.matchAll(regex)].length;
+}
+
+function validarListaDeTextos(valor, campo) {
+  if (valor === undefined) return [];
+  if (!Array.isArray(valor) || valor.some((item) => typeof item !== 'string' || !item.trim())) {
+    throw new Error(`Campo ${campo} precisa ser uma lista de textos não vazios.`);
+  }
+  return valor;
+}
+
+function normalizarAssunto(item) {
+  if (!item || typeof item !== 'object' || Array.isArray(item)) {
+    throw new Error('Assunto inválido: esperado objeto.');
+  }
+  if (item.assunto !== undefined && typeof item.assunto !== 'string') {
+    throw new Error('Campo assunto precisa ser texto.');
+  }
+  if (item.destino !== undefined && typeof item.destino !== 'string') {
+    throw new Error('Campo destino precisa ser texto.');
+  }
+  const assunto = String(item.assunto ?? '').trim();
+  if (!assunto && !item.destino) throw new Error('Assunto precisa de nome ou destino.');
+  const destino = normalizarRota(item.destino ?? `/entenda/${slugify(assunto)}`);
+  if (!destino) throw new Error(`Assunto sem destino válido: ${assunto || '(vazio)'}`);
+  const termos = [
+    assunto,
+    ...validarListaDeTextos(item.termos, 'termos'),
+    ...validarListaDeTextos(item.aliases, 'aliases'),
+  ]
+    .map(normalizarTexto)
+    .filter(Boolean);
+  if (item.prioridade !== undefined && !PRIORIDADES.has(item.prioridade)) {
+    throw new Error(`Prioridade inválida: ${item.prioridade}`);
+  }
+  const prioridade = item.prioridade ?? null;
+  return { assunto: assunto || humanizarSlug(destino), destino, termos, prioridade };
+}
+
+function prioridadeComputada(gap) {
+  if (gap.prioridade) return gap.prioridade;
+  if (gap.temLink || gap.frequencia >= 8 || gap.arquivos.size >= 3) return 'alta';
+  if (gap.frequencia >= 2) return 'media';
+  return 'baixa';
+}
+
+function contemRota(textoBruto, destino) {
+  const alvo = destino.toLowerCase();
+  const texto = textoBruto
+    .replace(/https?:\/\/[^\s)]+/gi, (valor) => {
+      try {
+        return new URL(valor).pathname;
+      } catch {
+        return valor;
+      }
+    })
+    .toLowerCase();
+  let inicio = 0;
+  while (inicio !== -1) {
+    const posicao = texto.indexOf(alvo, inicio);
+    if (posicao === -1) return false;
+    const antes = texto[posicao - 1] ?? ' ';
+    const depois = texto[posicao + alvo.length] ?? ' ';
+    const depoisProx = texto[posicao + alvo.length + 1] ?? ' ';
+    const antesOk = !/[\p{Letter}\p{Number}_\-/]/u.test(antes);
+    const depoisOk =
+      !/[\p{Letter}\p{Number}_\-/]/u.test(depois) ||
+      (depois === '/' && !/[\p{Letter}\p{Number}_-]/u.test(depoisProx));
+    if (antesOk && depoisOk) return true;
+    inicio = posicao + 1;
+  }
+  return false;
+}
+
+function issueRelacionada(gap, issuesAbertas) {
+  const alvo = normalizarTexto(gap.assuntoDedupe);
+  const palavrasAlvo = alvo ? alvo.split(' ').length : 0;
+  const frase = alvo
+    ? new RegExp(`(?:^| )${alvo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?: |$)`, 'u')
+    : null;
+  for (const issue of issuesAbertas) {
+    const bruto = `${issue.titulo ?? ''} ${issue.corpo ?? ''}`;
+    const titulo = normalizarTexto(issue.titulo ?? '');
+    const texto = normalizarTexto(bruto);
+    if (contemRota(bruto, gap.destino)) return issue.numero ?? null;
+    if (titulo === alvo) return issue.numero ?? null;
+    if (palavrasAlvo >= 2 && frase?.test(texto)) return issue.numero ?? null;
+  }
+  return null;
+}
+
+/**
+ * @param {{
+ *   arquivos?: Array<{caminho: string, corpo?: string}>,
+ *   rotasConhecidas?: Iterable<string>,
+ *   assuntos?: Array<{assunto?: string, destino?: string, termos?: string[], aliases?: string[], prioridade?: string}>,
+ *   issuesAbertas?: Array<{numero?: number, titulo?: string, corpo?: string}>,
+ *   limite?: number,
+ * }} entrada
+ */
+export function detectarLacunas(entrada = {}) {
+  const arquivos = entrada.arquivos ?? [];
+  const rotas = new Set(
+    [...(entrada.rotasConhecidas ?? [])].map((rota) => normalizarRota(rota)).filter(Boolean),
+  );
+  const assuntos = (entrada.assuntos ?? []).map(normalizarAssunto);
+  const issuesAbertas = entrada.issuesAbertas ?? [];
+  const limite = entrada.limite ?? 10;
+  if (!Number.isInteger(limite) || limite < 1) {
+    throw new Error(`Limite inválido: ${entrada.limite}`);
+  }
+
+  const candidatosPorDestino = new Map(assuntos.map((assunto) => [assunto.destino, assunto]));
+  const gaps = new Map();
+  const obterGap = (destino, assuntoPadrao) => {
+    if (!gaps.has(destino)) {
+      const candidato = candidatosPorDestino.get(destino);
+      gaps.set(destino, {
+        assunto: candidato?.assunto ?? assuntoPadrao,
+        assuntoDedupe: candidato?.assunto ?? humanizarSlug(destino),
+        destino,
+        frequencia: 0,
+        arquivos: new Set(),
+        evidencias: [],
+        temLink: false,
+        prioridade: candidato?.prioridade ?? null,
+      });
+    }
+    return gaps.get(destino);
+  };
+
+  for (const arquivo of arquivos) {
+    const corpo = arquivo.corpo ?? '';
+    const links = extrairLinks(corpo);
+    for (const link of links) {
+      if (!link.rota || !ROTA_CONTEUDO.test(link.rota) || rotas.has(link.rota)) continue;
+      if (ROTAS_PUBLICAS_SEM_NO.has(link.rota)) continue;
+      const gap = obterGap(link.rota, link.texto || humanizarSlug(link.rota));
+      gap.frequencia += 1;
+      gap.temLink = true;
+      gap.arquivos.add(arquivo.caminho);
+      if (gap.evidencias.length < 3) {
+        gap.evidencias.push(`${arquivo.caminho}:${linhaDoIndice(corpo, link.indice)}`);
+      }
+    }
+    const textoNormalizado = normalizarTexto(textoParaMencoes(corpo, links));
+    for (const assunto of assuntos) {
+      if (rotas.has(assunto.destino) || ROTAS_PUBLICAS_SEM_NO.has(assunto.destino)) continue;
+      const ocorrencias = contarTermos(textoNormalizado, assunto.termos);
+      if (!ocorrencias) continue;
+      const gap = obterGap(assunto.destino, assunto.assunto);
+      gap.frequencia += ocorrencias;
+      gap.arquivos.add(arquivo.caminho);
+      if (assunto.prioridade) gap.prioridade = assunto.prioridade;
+      gap.assunto = assunto.assunto;
+      gap.assuntoDedupe = assunto.assunto;
+      if (gap.evidencias.length < 3) gap.evidencias.push(arquivo.caminho);
+    }
+  }
+
+  const descartadas = [];
+  const propostas = [];
+  for (const gap of gaps.values()) {
+    const base = {
+      assunto: gap.assunto,
+      destino: gap.destino,
+      frequencia: gap.frequencia,
+      arquivos: gap.arquivos.size,
+      prioridade: prioridadeComputada(gap),
+      evidencias: gap.evidencias,
+    };
+    const issue = issueRelacionada(gap, issuesAbertas);
+    if (issue !== null) descartadas.push({ ...base, issue });
+    else propostas.push(base);
+  }
+
+  propostas.sort(
+    (a, b) =>
+      PESO_PRIORIDADE[a.prioridade] - PESO_PRIORIDADE[b.prioridade] ||
+      b.frequencia - a.frequencia ||
+      b.arquivos - a.arquivos ||
+      a.assunto.localeCompare(b.assunto, 'pt-BR'),
+  );
+
+  const total = propostas.length;
+  const limitadas = propostas.slice(0, limite);
+  return {
+    propostas: limitadas,
+    descartadas,
+    total,
+    limite,
+    omitidas: total - limitadas.length,
+  };
+}
