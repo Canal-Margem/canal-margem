@@ -374,3 +374,18 @@ export function backlinks(resultado: ResultadoGrafo, rota: string): NoEditorial[
       no.rota !== rota && (no.aprofundamento.includes(rota) || no.relacionados.includes(rota)),
   );
 }
+
+export function conexoesDoConceito(
+  resultado: ResultadoGrafo,
+  rota: string,
+  rotasRelacionadas: Iterable<string>,
+): { aprofundamento: NoEditorial[]; citadoEm: NoEditorial[] } {
+  const relacionadas = new Set(rotasRelacionadas);
+  const semDuplicata = (itens: NoEditorial[]) =>
+    itens.filter((item) => !relacionadas.has(item.rota));
+  const no = resultado.porRota.get(rota);
+  return {
+    aprofundamento: semDuplicata(resolver(resultado, no?.aprofundamento ?? [])),
+    citadoEm: semDuplicata(backlinks(resultado, rota)),
+  };
+}
