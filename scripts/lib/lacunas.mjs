@@ -55,89 +55,136 @@ function mascararFrontmatter(texto) {
   return texto.slice(0, corte).replace(/[^\n]/g, ' ') + texto.slice(corte);
 }
 
+function desescaparDestino(destino) {
+  return destino.replace(/\\([\\`*{}[\]()#+\-.!_>])/g, '$1');
+}
+
 function removerTagsHtml(valor) {
   const texto = String(valor ?? '');
   let saida = '';
-  let dentro = false;
-  for (let i = 0; i < texto.length; i++) {
-    const char = texto[i];
-    if (
-      !dentro &&
-      char === '<' &&
-      /[A-Za-z/!?]/.test(texto[i + 1] ?? '') &&
-      texto.indexOf('>', i + 1) !== -1
-    ) {
-      dentro = true;
+  for (let i = 0; i < texto.length; ) {
+    if (texto.startsWith('<!--', i)) {
+      const fim = texto.indexOf('-->', i + 4);
+      i = fim === -1 ? texto.length : fim + 3;
       continue;
     }
-    if (dentro) {
-      if (char === '>') dentro = false;
-      continue;
+    if (texto[i] === '<') {
+      const tag = texto.slice(i).match(/^<\/?[A-Za-z][A-Za-z0-9-]*(?:\s[^<>]*)?\/?>/);
+      if (tag) {
+        i += tag[0].length;
+        continue;
+      }
     }
-    saida += char;
+    saida += texto[i++];
   }
   return saida;
 }
 
 function mascararCodigoMarkdown(texto) {
-  let cerca = '';
+  const original = mascararFrontmatter(texto);
+  const marcar = (trecho) => espacosPreservandoLinhas(trecho);
+  let saida = '';
   let linhaAnteriorVazia = true;
+  let linhaTemConteudo = false;
   let codigoIndentado = false;
-  const base = mascararFrontmatter(texto).replace(/<!--[\s\S]*?-->/g, (trecho) =>
-    trecho.replace(/[^\n]/g, '\u0000'),
-  );
-  const semCercas = base
-    .split('\n')
-    .map((linha) => {
-      const marca = linha.match(/^ {0,3}(`{3,}|~{3,})/)?.[1];
-      if (cerca) {
-        if (marca && marca[0] === cerca[0] && marca.length >= cerca.length) cerca = '';
-        return espacosPreservandoLinhas(linha);
-      }
-      if (marca) {
-        cerca = marca;
+  let i = 0;
+  while (i < original.length) {
+    const inicioLinha = i === 0 || original[i - 1] === '\n';
+    if (inicioLinha) {
+      const fimLinha = original.indexOf('\n', i);
+      const limiteLinha = fimLinha === -1 ? original.length : fimLinha;
+      const linha = original.slice(i, limiteLinha);
+      const abertura = linha.match(/^ {0,3}(`{3,}|~{3,})/)?.[1];
+      if (abertura) {
+        let j = fimLinha === -1 ? original.length : fimLinha + 1;
+        let fimBloco = original.length;
+        while (j < original.length) {
+          const fimAtual = original.indexOf('\n', j);
+          const linhaAtual = original.slice(j, fimAtual === -1 ? original.length : fimAtual);
+          const fechamento = linhaAtual.match(/^ {0,3}(`{3,}|~{3,})[ \t]*$/)?.[1];
+          if (fechamento && fechamento[0] === abertura[0] && fechamento.length >= abertura.length) {
+            fimBloco = fimAtual === -1 ? original.length : fimAtual;
+            break;
+          }
+          if (fimAtual === -1) break;
+          j = fimAtual + 1;
+        }
+        saida += marcar(original.slice(i, fimBloco));
+        i = fimBloco;
         linhaAnteriorVazia = false;
+        linhaTemConteudo = true;
         codigoIndentado = false;
-        return espacosPreservandoLinhas(linha);
+        continue;
       }
-      const estaVazia = linha.trim() === '';
-      if (/^(?: {4}|\t)/.test(linha) && (linhaAnteriorVazia || codigoIndentado)) {
+      const indentada = /^(?: {4}|\t)/.test(linha) && (linhaAnteriorVazia || codigoIndentado);
+      if (indentada) {
+        saida += marcar(linha);
+        if (fimLinha !== -1) {
+          saida += '\n';
+          i = fimLinha + 1;
+        } else {
+          i = original.length;
+        }
         codigoIndentado = true;
         linhaAnteriorVazia = false;
-        return espacosPreservandoLinhas(linha);
+        linhaTemConteudo = false;
+        continue;
       }
-      codigoIndentado = false;
-      linhaAnteriorVazia = estaVazia;
-      return linha;
-    })
-    .join('\n');
-  let saida = '';
-  for (let i = 0; i < semCercas.length; ) {
-    if (semCercas[i] === '\\') {
-      saida += semCercas.slice(i, i + 2);
+    }
+    const char = original[i];
+    if (char === '\\' && i + 1 < original.length) {
+      saida += original.slice(i, i + 2);
       i += 2;
-    } else if (semCercas[i] !== '`') {
-      saida += semCercas[i++];
-    } else {
+      linhaTemConteudo = true;
+      continue;
+    }
+    if (char === '`') {
       let n = 1;
-      while (semCercas[i + n] === '`') n++;
+      while (original[i + n] === '`') n++;
       let j = i + n;
-      while (j < semCercas.length) {
-        if (semCercas[j] !== '`') {
+      let fecha = -1;
+      while (j < original.length) {
+        if (original[j] !== '`') {
           j++;
           continue;
         }
         let run = 1;
-        while (semCercas[j + run] === '`') run++;
-        if (run === n) break;
+        while (original[j + run] === '`') run++;
+        if (run === n) {
+          fecha = j;
+          break;
+        }
         j += run;
       }
-      const fecha = j < semCercas.length;
-      const fim = fecha ? j + n : i + n;
-      const trecho = semCercas.slice(i, fim);
-      saida += fecha ? espacosPreservandoLinhas(trecho) : trecho;
-      i = fim;
+      if (fecha !== -1) {
+        saida += marcar(original.slice(i, fecha + n));
+        i = fecha + n;
+      } else {
+        saida += original.slice(i, i + n);
+        i += n;
+      }
+      linhaTemConteudo = true;
+      continue;
     }
+    if (original.startsWith('<!--', i)) {
+      const fim = original.indexOf('-->', i + 4);
+      const fimComentario = fim === -1 ? original.length : fim + 3;
+      saida += marcar(original.slice(i, fimComentario));
+      i = fimComentario;
+      linhaTemConteudo = true;
+      continue;
+    }
+    if (char === '\n') {
+      linhaAnteriorVazia = !linhaTemConteudo;
+      linhaTemConteudo = false;
+      codigoIndentado = false;
+      saida += char;
+      i++;
+      continue;
+    }
+    if (char.trim() !== '') linhaTemConteudo = true;
+    saida += char;
+    i++;
   }
   return saida;
 }
@@ -267,7 +314,7 @@ function extrairLinks(corpo) {
       if (fecha >= 0) {
         const destino = lerDestinoInline(texto.slice(fim + 2, fecha));
         links.push({
-          rota: destino ? normalizarRota(destino) : null,
+          rota: destino ? normalizarRota(desescaparDestino(destino)) : null,
           texto: texto.slice(i + 1, fim).trim(),
           indice: i,
           inicio: i,
@@ -282,7 +329,7 @@ function extrairLinks(corpo) {
 
   const definicoes = new Map();
   for (const match of texto.matchAll(DEFINICAO_REFERENCIA)) {
-    const destino = match[2] ?? match[3] ?? '';
+    const destino = desescaparDestino(match[2] ?? match[3] ?? '');
     definicoes.set(normalizarTexto(match[1]), destino);
   }
   for (const match of texto.matchAll(/\[([^\]]+)\]\[([^\]]*)\]/g)) {
@@ -406,15 +453,15 @@ function prioridadeComputada(gap) {
 function normalizarUrlsDoSite(textoBruto) {
   return textoBruto.replace(/(?:(?:https?:)?\/\/|www\.)[^\s)]*/gi, (valor) => {
     try {
-      const url = valor.startsWith('//')
-        ? `https:${valor}`
-        : valor.startsWith('www.')
-          ? `https://${valor}`
+      const url = valor.toLowerCase().startsWith('www.')
+        ? `https://${valor}`
+        : valor.startsWith('//')
+          ? `https:${valor}`
           : valor;
       const { hostname, pathname } = new URL(url);
       return hostname === 'canalmargem.com.br' || hostname === 'www.canalmargem.com.br'
         ? pathname
-        : valor;
+        : ' ';
     } catch {
       return valor;
     }

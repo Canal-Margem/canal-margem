@@ -238,6 +238,64 @@ describe('detectarLacunas', () => {
     ]);
   });
 
+  it('código com comentário HTML e fence com info string não escondem links reais', () => {
+    const corpo = [
+      'Use `<!--` e [tributos](/entenda/tributos) --> fim',
+      '```md',
+      '```js',
+      '[falso](/entenda/falso)',
+      '```',
+      '[real](/entenda/real)',
+    ].join('\n');
+    const resultado = detectarLacunas({
+      arquivos: [{ caminho: 'a.md', corpo }],
+      rotasConhecidas: ['/analises/a'],
+      assuntos: [],
+      issuesAbertas: [],
+    });
+
+    expect(resultado.propostas.map((item) => item.destino).sort()).toEqual([
+      '/entenda/real',
+      '/entenda/tributos',
+    ]);
+  });
+
+  it('não trata destino escapado como lacuna e nem URL externa em query como dedupe', () => {
+    const resultado = detectarLacunas({
+      arquivos: [
+        {
+          caminho: 'a.md',
+          corpo: '[x](/entenda/foo\\-bar) e [z](/entenda/query)',
+        },
+      ],
+      rotasConhecidas: ['/analises/a', '/entenda/foo-bar'],
+      assuntos: [],
+      issuesAbertas: [
+        {
+          numero: 9,
+          titulo: 'docs: exemplo',
+          corpo: 'Veja https://exemplo.org/?u=/entenda/query#x.',
+        },
+      ],
+    });
+
+    expect(resultado.propostas.map((item) => item.destino)).toEqual(['/entenda/query']);
+  });
+
+  it('preserva menor literal seguido de tag HTML real', () => {
+    const resultado = detectarLacunas({
+      arquivos: [{ caminho: 'a.md', corpo: 'renda<salário e tributos <em>x</em>' }],
+      rotasConhecidas: ['/analises/a'],
+      assuntos: [{ assunto: 'Tributos', destino: '/entenda/tributos', termos: ['tributos'] }],
+      issuesAbertas: [],
+    });
+
+    expect(resultado.propostas[0]).toMatchObject({
+      destino: '/entenda/tributos',
+      frequencia: 1,
+    });
+  });
+
   it('comentário HTML com backtick não esconde menção seguinte', () => {
     const resultado = detectarLacunas({
       arquivos: [{ caminho: 'a.md', corpo: '<!-- ` --> tributos em debate' }],
