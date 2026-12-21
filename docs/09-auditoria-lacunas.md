@@ -8,15 +8,15 @@ O objetivo é produzir uma proposta de backlog para o Curador, sem criar issues 
 
 - **Links internos quebrados:** nenhum link interno do corpo aponta para rota inexistente. O build e o `pnpm audit:public` passam; o validador do grafo também não registrou lacuna de rota no acervo atual.
 - **Temas sem texto:** nenhum. A cobertura é desigual: Trabalho, Custo de vida, Habitação, Cidade e Tecnologia e trabalho têm 1 texto cada; Tributação tem 2; Vida cotidiana tem 3. Essa discussão de escopo pertence ao #35 e não vira card duplicado aqui.
-- **Conceitos citados sem página própria:** há cinco candidatos com recorrência suficiente para proposta (abaixo), além de assuntos avaliados e descartados como verbete separado.
+- **Conceitos citados sem página própria:** há seis candidatos com recorrência suficiente para proposta (abaixo), além de assuntos avaliados e descartados como verbete separado.
 
 ## Propostas de backlog
 
 ### 1. Conceito: Jornada de trabalho
 
 - **Origem e trecho:**
-  - `src/content/analises/um-dia-de-descanso-nao-basta.md:3` — “A redução gradual da jornada e as duas folgas semanais começam em dezembro de 2026.”
   - `src/content/analises/um-dia-de-descanso-nao-basta.md:34` — “O ganho de tempo depende de como a jornada é distribuída.”
+  - `src/content/analises/um-dia-de-descanso-nao-basta.md:36` — “Por isso, a redução da jornada precisa ser acompanhada de escala previsível, pausas e fiscalização.”
   - `src/content/analises/quem-controla-a-fila-do-app.md:26` — “a promessa de autonomia precisa ser avaliada junto com jornada, renda por hora e proteção social”.
   - `src/content/analises/duas-horas-por-dia.md:22` — “O tempo que fica fora da jornada”.
   - `src/content/analises/economia-e-gente.md:30` — “é preciso observar distribuição por faixas, mediana, emprego, jornada, renda real e acesso a serviços”.
@@ -58,7 +58,7 @@ O objetivo é produzir uma proposta de backlog para o Curador, sem criar issues 
   - `src/content/analises/o-preco-do-aluguel.md:29` — “Quando o aluguel sobe mais rápido que a renda, a moradia absorve uma parcela maior do salário.”
   - `src/content/analises/duas-horas-por-dia.md:18` — “Esse custo depende também de onde a moradia cabe no orçamento”.
   - `src/content/analises/a-inflacao-nao-pesa-igual.md:30` — “Se comida, aluguel, energia e transporte já consomem quase toda a renda…”.
-- **Frequência:** 13 ocorrências de `aluguel` em 3 análises e 17 de `moradia` em 5 análises; `déficit habitacional` aparece 2 vezes em `o-preco-do-aluguel.md`.
+- **Frequência:** 12 ocorrências de `aluguel` em 3 análises e 17 de `moradia` em 5 análises; `déficit habitacional` aparece 2 vezes em `o-preco-do-aluguel.md`.
 - **Destino proposto:** novo conceito `/entenda/aluguel`, explicando ônus excessivo, reajuste, déficit habitacional e domicílios vagos como medidas distintas; absorver “déficit habitacional” como seção do verbete em vez de criar card separado.
 - **Prioridade:** média.
 - **Deduplicação:** não há issue aberta; o #35 pode revisar o hub Habitação.
@@ -89,7 +89,7 @@ O objetivo é produzir uma proposta de backlog para o Curador, sem criar issues 
 ## Avaliados e não convertidos em card
 
 - **IPCA:** 3 ocorrências em `a-inflacao-nao-pesa-igual.md`, mas já explicado no verbete `inflacao` (`src/data/concepts.ts:65-80`) e sustentado pelo painel do IBGE. Não precisa de página própria; manter como seção do verbete e reforçar o link interno quando houver atualização.
-- **Meta de inflação e Copom:** 3 ocorrências de “meta de inflação” em 2 textos e 2 de “Copom” em `quem-decide-a-politica-economica.md`; o verbete `selic` já define Copom e meta da Selic. Proposta: ampliar a explicação dentro de `selic`/`inflacao`, sem novo nó por enquanto.
+- **Meta de inflação e Copom:** 3 ocorrências de “meta de inflação” em 2 textos e 1 de “Copom” em `quem-decide-a-politica-economica.md`; o verbete `selic` já define Copom e meta da Selic. Proposta: ampliar a explicação dentro de `selic`/`inflacao`, sem novo nó por enquanto.
 - **Déficit habitacional:** 2 ocorrências em `o-preco-do-aluguel.md`; fica dentro da proposta de Aluguel e moradia para evitar página curta e sobreposição.
 - **Cobertura dos 7 temas e nome de “Entenda”:** já é escopo da issue #35; não gerar card duplicado.
 - **Automação do detector de lacunas:** já é escopo da issue #34; esta auditoria entrega a proposta manual que a antecede.
