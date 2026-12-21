@@ -1,5 +1,13 @@
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -134,6 +142,109 @@ describe('detectarLacunas', () => {
     ]);
   });
 
+  it('não duplica frequência quando o texto do link coincide com o termo configurado', () => {
+    const resultado = detectarLacunas({
+      arquivos: [{ caminho: 'a.md', corpo: '[Jornada de trabalho](/entenda/jornada-de-trabalho)' }],
+      rotasConhecidas: ['/analises/a'],
+      assuntos: [
+        {
+          assunto: 'Jornada de trabalho',
+          destino: '/entenda/jornada-de-trabalho',
+          termos: ['jornada de trabalho', 'jornada'],
+          prioridade: 'alta',
+        },
+      ],
+      issuesAbertas: [],
+    });
+
+    expect(resultado.propostas[0]).toMatchObject({
+      assunto: 'Jornada de trabalho',
+      frequencia: 1,
+      arquivos: 1,
+    });
+  });
+
+  it('extrai link HTML, preserva linha após código e reconhece parênteses no destino', () => {
+    const corpo = [
+      '```md',
+      '[bloco](/entenda/bloco)',
+      '```',
+      '`[inline](/entenda/inline)`',
+      '<a href="/entenda/em-html"><strong>HTML</strong></a>',
+      '[link](/entenda/link_(x))',
+      'https://exemplo.org/entenda/tributos',
+    ].join('\n');
+    const resultado = detectarLacunas({
+      arquivos: [{ caminho: 'a.md', corpo }],
+      rotasConhecidas: ['/analises/a'],
+      assuntos: [],
+      issuesAbertas: [],
+    });
+
+    expect(resultado.propostas.map((item) => [item.destino, item.evidencias[0]])).toEqual([
+      ['/entenda/em-html', 'a.md:5'],
+      ['/entenda/link_(x)', 'a.md:6'],
+    ]);
+  });
+
+  it('não conta código, HTML, URL nua ou URL com parênteses como menção', () => {
+    const corpo = [
+      '```md',
+      'tributos no bloco',
+      '```',
+      '`tributos` e <!-- tributos em comentário -->',
+      'https://exemplo.org/tributos',
+      '[link](https://exemplo.org/a_(b)/tributos)',
+      '<a href="/temas/tributos">tributos</a>',
+    ].join('\n');
+    const resultado = detectarLacunas({
+      arquivos: [{ caminho: 'a.md', corpo }],
+      rotasConhecidas: ['/analises/a'],
+      assuntos: [{ assunto: 'Tributos', destino: '/entenda/tributos', termos: ['tributos'] }],
+      issuesAbertas: [],
+    });
+
+    expect(resultado.propostas).toEqual([]);
+  });
+
+  it('não descarta lacuna por texto-pai nem por prefixo de rota em issue', () => {
+    const resultado = detectarLacunas({
+      arquivos: [
+        { caminho: 'a.md', corpo: '[aqui](/entenda/renda) e [jornada](/entenda/jornada)' },
+      ],
+      rotasConhecidas: ['/analises/a'],
+      assuntos: [],
+      issuesAbertas: [
+        {
+          numero: 10,
+          titulo: 'content: cria conceito de renda real',
+          corpo: 'Relacionado a /entenda/jornada-de-trabalho.',
+        },
+      ],
+    });
+
+    expect(resultado.propostas.map((item) => item.destino).sort()).toEqual([
+      '/entenda/jornada',
+      '/entenda/renda',
+    ]);
+    expect(resultado.descartadas).toEqual([]);
+  });
+
+  it('rejeita assuntos malformados', () => {
+    expect(() => detectarLacunas({ assuntos: [null] as never })).toThrow(/Assunto inválido/);
+    expect(() =>
+      detectarLacunas({
+        assuntos: [{ assunto: 'X', destino: '/entenda/x', termos: 'x' }] as never,
+      }),
+    ).toThrow(/lista de textos/);
+    expect(() =>
+      detectarLacunas({
+        assuntos: [{ assunto: 'X', destino: '/entenda/x', prioridade: 'urgente' }] as never,
+      }),
+    ).toThrow(/Prioridade inválida/);
+    expect(() => detectarLacunas({ assuntos: [{}] })).toThrow(/nome ou destino/);
+  });
+
   it('aplica limite por ciclo e informa o que foi omitido', () => {
     const resultado = detectarLacunas({
       arquivos: [{ caminho: 'a.md', corpo: 'alfa beta gama' }],
@@ -157,7 +268,10 @@ describe('detectarLacunas', () => {
 });
 
 describe('CLI detectar-lacunas', () => {
-  function prepararFixture(): { raiz: string; log: string } {
+  type Fixture = { ghStatus?: number; ghSaida?: string; assuntos?: string; semAssuntos?: boolean };
+  const SAIDA_OK = '[{"number":77,"title":"content: cria orçamento público","body":""}]';
+
+  function prepararFixture(opcoes: Fixture = {}): { raiz: string; log: string; bin: string } {
     const raiz = mkdtempSync(join(BASE, 'repo-'));
     mkdirSync(join(raiz, 'src', 'content', 'analises'), { recursive: true });
     mkdirSync(join(raiz, 'src', 'content', 'atualidades'), { recursive: true });
@@ -175,44 +289,50 @@ describe('CLI detectar-lacunas', () => {
       join(raiz, 'src', 'data', 'concepts.ts'),
       "export const concepts = [{ slug: 'inflacao' }];\n",
     );
-    writeFileSync(
-      join(raiz, 'scripts', 'lacunas-assuntos.json'),
-      JSON.stringify([
-        {
-          assunto: 'Orçamento público',
-          destino: '/entenda/orcamento-publico',
-          termos: ['orçamento público'],
-          prioridade: 'alta',
-        },
-      ]),
-    );
+    if (!opcoes.semAssuntos) {
+      writeFileSync(
+        join(raiz, 'scripts', 'lacunas-assuntos.json'),
+        opcoes.assuntos ??
+          JSON.stringify([
+            {
+              assunto: 'Orçamento público',
+              destino: '/entenda/orcamento-publico',
+              termos: ['orçamento público'],
+              prioridade: 'alta',
+            },
+          ]),
+      );
+    }
 
     const bin = mkdtempSync(join(BASE, 'bin-'));
     const log = join(bin, 'gh.log');
     const gh = join(bin, 'gh');
+    const status = opcoes.ghStatus ?? 0;
+    const saida = (opcoes.ghSaida ?? SAIDA_OK).replace(/'/g, "'\\''");
     writeFileSync(
       gh,
       `#!/bin/sh
 echo "$@" >> "${log}"
-if [ "$1" = "issue" ] && [ "$2" = "list" ]; then
-  printf '%s\\n' '[{"number":77,"title":"content: cria orçamento público","body":""}]'
-  exit 0
+if [ "${status}" -eq 0 ]; then
+  printf '%s' '${saida}'
 fi
-exit 9
+exit ${status}
 `,
     );
     chmodSync(gh, 0o755);
-    return { raiz, log };
+    return { raiz, bin, log };
   }
 
-  it('imprime propostas com limite e nunca chama gh issue create', () => {
-    const { raiz, log } = prepararFixture();
-    const bin = join(log, '..');
-    const resultado = spawnSync(
-      process.execPath,
-      [SCRIPT, '--raiz', raiz, '--repo', 'teste/repo', '--limite', '5', '--json'],
-      { encoding: 'utf8', env: { ...process.env, PATH: `${bin}:${process.env.PATH}` } },
-    );
+  function executar(raiz: string, bin: string, ...args: string[]) {
+    return spawnSync(process.execPath, [SCRIPT, '--raiz', raiz, '--repo', 'teste/repo', ...args], {
+      encoding: 'utf8',
+      env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+    });
+  }
+
+  it('imprime propostas com limite, linha correta e nunca chama gh issue create', () => {
+    const { raiz, bin, log } = prepararFixture();
+    const resultado = executar(raiz, bin, '--limite', '5', '--json');
 
     expect(resultado.status, resultado.stderr).toBe(0);
     const saida = JSON.parse(resultado.stdout);
@@ -221,6 +341,7 @@ exit 9
         destino: '/entenda/assunto-novo',
         frequencia: 1,
         arquivos: 1,
+        evidencias: ['src/content/analises/a.md:5'],
       }),
     ]);
     expect(saida.descartadas).toEqual([
@@ -232,5 +353,42 @@ exit 9
     const chamadas = readFileSync(log, 'utf8');
     expect(chamadas).toContain('issue list --repo teste/repo');
     expect(chamadas).not.toContain('issue create');
+  });
+
+  it('imprime resumo humano sem --json', () => {
+    const { raiz, bin } = prepararFixture();
+    const resultado = executar(raiz, bin, '--limite', '5');
+
+    expect(resultado.status, resultado.stderr).toBe(0);
+    expect(resultado.stdout).toContain('Propostas de lacunas: 1 exibida(s) de 1');
+    expect(resultado.stdout).toContain('/entenda/assunto-novo');
+  });
+
+  it.each([
+    ['gh falha', { ghStatus: 1, ghSaida: '' }, /consultar issues abertas/],
+    ['gh vazio', { ghStatus: 0, ghSaida: '' }, /resposta vazia/],
+    ['gh JSON inválido', { ghStatus: 0, ghSaida: '{invalido' }, /Resposta inválida/],
+    ['assuntos JSON inválido', { assuntos: '{invalido' }, /Não foi possível ler assuntos/],
+    [
+      'assunto malformado',
+      { assuntos: '[{"assunto":"X","destino":"/entenda/x","termos":"x"}]' },
+      /lista de textos/,
+    ],
+    ['assuntos ausente', { semAssuntos: true }, /Arquivo de assuntos não encontrado/],
+  ])('falha fechado em %s', (_nome, opcoes, mensagem) => {
+    const { raiz, bin, log } = prepararFixture(opcoes);
+    const resultado = executar(raiz, bin, '--limite', '5', '--json');
+
+    expect(resultado.status).toBe(1);
+    expect(resultado.stderr).toMatch(mensagem);
+    expect(resultado.stdout).toBe('');
+    if (existsSync(log)) expect(readFileSync(log, 'utf8')).not.toContain('issue create');
+  });
+
+  it('rejeita argumento sem valor', () => {
+    const { raiz, bin } = prepararFixture();
+    const resultado = executar(raiz, bin, '--limite');
+    expect(resultado.status).toBe(2);
+    expect(resultado.stderr).toMatch(/Falta valor para --limite/);
   });
 });

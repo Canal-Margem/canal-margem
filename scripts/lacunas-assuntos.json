@@ -8,7 +8,7 @@
   {
     "assunto": "Orçamento público",
     "destino": "/entenda/orcamento-publico",
-    "termos": ["orçamento público", "orçamento"],
+    "termos": ["orçamento público", "orçamentos", "orçamento"],
     "prioridade": "alta"
   },
   {
@@ -20,7 +20,7 @@
   {
     "assunto": "Aluguel e moradia",
     "destino": "/entenda/aluguel",
-    "termos": ["aluguel", "aluguéis"],
+    "termos": ["aluguel", "aluguéis", "moradia"],
     "prioridade": "media"
   },
   {

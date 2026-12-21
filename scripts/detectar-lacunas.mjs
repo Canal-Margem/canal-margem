@@ -18,15 +18,33 @@ const opcoes = {
   assuntos: null,
   repo: 'Canal-Margem/canal-margem',
 };
+const LIMITE_ISSUES = 1000;
+
+function valorObrigatorio(indice, arg) {
+  const valor = process.argv[indice + 1];
+  if (valor === undefined || valor.startsWith('--')) {
+    console.error(`Falta valor para ${arg}.`);
+    process.exit(2);
+  }
+  return valor;
+}
 
 for (let i = 2; i < process.argv.length; i++) {
   const arg = process.argv[i];
   if (arg === '--json' || arg === '--help' || arg === '-h') continue;
-  if (arg === '--raiz') opcoes.raiz = resolve(process.argv[++i] ?? '');
-  else if (arg === '--limite') opcoes.limite = Number(process.argv[++i]);
-  else if (arg === '--assuntos') opcoes.assuntos = resolve(process.argv[++i] ?? '');
-  else if (arg === '--repo') opcoes.repo = process.argv[++i] ?? '';
-  else {
+  if (arg === '--raiz') {
+    opcoes.raiz = resolve(valorObrigatorio(i, arg));
+    i++;
+  } else if (arg === '--limite') {
+    opcoes.limite = Number(valorObrigatorio(i, arg));
+    i++;
+  } else if (arg === '--assuntos') {
+    opcoes.assuntos = resolve(valorObrigatorio(i, arg));
+    i++;
+  } else if (arg === '--repo') {
+    opcoes.repo = valorObrigatorio(i, arg);
+    i++;
+  } else {
     console.error(`Opção desconhecida: ${arg}`);
     process.exit(2);
   }
@@ -45,7 +63,7 @@ if (!Number.isInteger(opcoes.limite) || opcoes.limite < 1) {
   console.error('O limite precisa ser um inteiro positivo.');
   process.exit(2);
 }
-if (!opcoes.repo) {
+if (!/^[^/\s]+\/[^/\s]+$/.test(opcoes.repo)) {
   console.error('Informe --repo OWNER/REPO.');
   process.exit(2);
 }
@@ -56,22 +74,25 @@ const caminhoAssuntos = opcoes.assuntos ?? join(raiz, 'scripts', 'lacunas-assunt
 function corpoSemFrontmatter(texto) {
   if (!texto.startsWith('---')) return texto;
   const fim = texto.indexOf('\n---', 3);
-  return fim === -1 ? texto : texto.slice(fim + 4);
+  if (fim === -1) return texto;
+  const corte = fim + 4;
+  return texto.slice(0, corte).replace(/[^\n]/g, ' ') + texto.slice(corte);
 }
 
 function lerMarkdown(diretorio, prefixoRota) {
   const arquivos = [];
   const rotas = [];
   if (!existsSync(diretorio)) return { arquivos, rotas };
-  for (const nome of readdirSync(diretorio)
-    .filter((item) => item.endsWith('.md'))
-    .sort()) {
-    const caminho = join(diretorio, nome);
+  const entradas = readdirSync(diretorio, { withFileTypes: true })
+    .filter((item) => item.isFile() && item.name.endsWith('.md'))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  for (const entrada of entradas) {
+    const caminho = join(diretorio, entrada.name);
     arquivos.push({
       caminho: relative(raiz, caminho),
       corpo: corpoSemFrontmatter(readFileSync(caminho, 'utf8')),
     });
-    rotas.push(`${prefixoRota}/${nome.slice(0, -3)}`);
+    rotas.push(`${prefixoRota}/${entrada.name.slice(0, -3)}`);
   }
   return { arquivos, rotas };
 }
@@ -88,15 +109,17 @@ if (existsSync(caminhoConceitos)) {
   }
 }
 
-let assuntos = [];
-if (existsSync(caminhoAssuntos)) {
-  try {
-    assuntos = JSON.parse(readFileSync(caminhoAssuntos, 'utf8'));
-    if (!Array.isArray(assuntos)) throw new Error('o JSON precisa ser uma lista');
-  } catch (erro) {
-    console.error(`Não foi possível ler assuntos em ${caminhoAssuntos}: ${erro.message}`);
-    process.exit(1);
-  }
+if (!existsSync(caminhoAssuntos)) {
+  console.error(`Arquivo de assuntos não encontrado: ${caminhoAssuntos}`);
+  process.exit(1);
+}
+let assuntos;
+try {
+  assuntos = JSON.parse(readFileSync(caminhoAssuntos, 'utf8'));
+  if (!Array.isArray(assuntos)) throw new Error('o JSON precisa ser uma lista');
+} catch (erro) {
+  console.error(`Não foi possível ler assuntos em ${caminhoAssuntos}: ${erro.message}`);
+  process.exit(1);
 }
 
 const gh = spawnSync(
@@ -109,7 +132,7 @@ const gh = spawnSync(
     '--state',
     'open',
     '--limit',
-    '100',
+    String(LIMITE_ISSUES),
     '--json',
     'number,title,body',
   ],
@@ -121,8 +144,13 @@ if (gh.status !== 0) {
 }
 let issuesAbertas;
 try {
-  const lista = JSON.parse((gh.stdout ?? '').trim() || '[]');
+  const bruto = (gh.stdout ?? '').trim();
+  if (!bruto) throw new Error('resposta vazia');
+  const lista = JSON.parse(bruto);
   if (!Array.isArray(lista)) throw new Error('resposta não é lista');
+  if (lista.length >= LIMITE_ISSUES) {
+    throw new Error(`consulta atingiu o teto de ${LIMITE_ISSUES} issues; possível truncamento`);
+  }
   issuesAbertas = lista.map((issue) => ({
     numero: issue.number,
     titulo: issue.title,
@@ -133,13 +161,19 @@ try {
   process.exit(1);
 }
 
-const resultado = detectarLacunas({
-  arquivos,
-  rotasConhecidas: rotas,
-  assuntos,
-  issuesAbertas,
-  limite: opcoes.limite,
-});
+let resultado;
+try {
+  resultado = detectarLacunas({
+    arquivos,
+    rotasConhecidas: rotas,
+    assuntos,
+    issuesAbertas,
+    limite: opcoes.limite,
+  });
+} catch (erro) {
+  console.error(`Não foi possível gerar propostas: ${erro.message}`);
+  process.exit(1);
+}
 
 if (JSON_SAIDA) {
   console.log(JSON.stringify(resultado, null, 2));
