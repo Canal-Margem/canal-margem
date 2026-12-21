@@ -213,6 +213,46 @@ describe('detectarLacunas', () => {
     expect(resultado.propostas).toEqual([]);
   });
 
+  it('ignora links em comentário HTML e código indentado, preservando linha', () => {
+    const corpo = [
+      '<!-- [rascunho](/entenda/rascunho) -->',
+      '    [codigo](/entenda/codigo)',
+      '    tributos no código',
+      '',
+      '[real](/entenda/real)',
+    ].join('\n');
+    const resultado = detectarLacunas({
+      arquivos: [{ caminho: 'a.md', corpo }],
+      rotasConhecidas: ['/analises/a'],
+      assuntos: [{ assunto: 'Tributos', destino: '/entenda/tributos', termos: ['tributos'] }],
+      issuesAbertas: [],
+    });
+
+    expect(resultado.propostas).toEqual([
+      expect.objectContaining({
+        destino: '/entenda/real',
+        evidencias: ['a.md:5'],
+        frequencia: 1,
+      }),
+    ]);
+  });
+
+  it('mascara frontmatter na biblioteca e informa a linha da menção', () => {
+    const corpo = ['---', 'title: "Tributos"', '---', '', 'Texto sobre tributos.'].join('\n');
+    const resultado = detectarLacunas({
+      arquivos: [{ caminho: 'a.md', corpo }],
+      rotasConhecidas: ['/analises/a'],
+      assuntos: [{ assunto: 'Tributos', destino: '/entenda/tributos', termos: ['tributos'] }],
+      issuesAbertas: [],
+    });
+
+    expect(resultado.propostas[0]).toMatchObject({
+      destino: '/entenda/tributos',
+      frequencia: 1,
+      evidencias: ['a.md:5'],
+    });
+  });
+
   it('detecta link interno por referência completa e abreviada', () => {
     const corpo = [
       '[texto][ref] e [rótulo]',
@@ -275,9 +315,9 @@ describe('detectarLacunas', () => {
     expect(resultado.descartadas).toEqual([]);
   });
 
-  it('reconhece rota em URL absoluta na deduplicação', () => {
+  it('reconhece rota em URL absoluta do site na deduplicação, mas ignora outro host', () => {
     const resultado = detectarLacunas({
-      arquivos: [{ caminho: 'a.md', corpo: '[x](/entenda/tributos)' }],
+      arquivos: [{ caminho: 'a.md', corpo: '[x](/entenda/tributos) e [y](/entenda/outro)' }],
       rotasConhecidas: ['/analises/a'],
       assuntos: [],
       issuesAbertas: [
@@ -286,16 +326,47 @@ describe('detectarLacunas', () => {
           titulo: 'content: cria conceito de tributos',
           corpo: 'Veja https://canalmargem.com.br/entenda/tributos/.',
         },
+        {
+          numero: 6,
+          titulo: 'outro assunto',
+          corpo: 'Veja https://exemplo.org/entenda/outro.',
+        },
       ],
     });
 
-    expect(resultado.propostas).toEqual([]);
+    expect(resultado.propostas.map((item) => item.destino)).toEqual(['/entenda/outro']);
     expect(resultado.descartadas[0]).toMatchObject({ issue: 5 });
   });
 
-  it('mantém sinal de menor literal na contagem de menções', () => {
+  it('não descarta lacuna por menção incidental no corpo de issue não relacionada', () => {
     const resultado = detectarLacunas({
-      arquivos: [{ caminho: 'a.md', corpo: 'renda < 2 salários; tributos em debate' }],
+      arquivos: [{ caminho: 'a.md', corpo: 'jornada de trabalho' }],
+      rotasConhecidas: ['/analises/a'],
+      assuntos: [
+        {
+          assunto: 'Jornada de trabalho',
+          destino: '/entenda/jornada-de-trabalho',
+          termos: ['jornada de trabalho'],
+        },
+      ],
+      issuesAbertas: [
+        {
+          numero: 8,
+          titulo: 'docs: revisa guia editorial',
+          corpo: 'O texto cita jornada de trabalho como exemplo.',
+        },
+      ],
+    });
+
+    expect(resultado.propostas.map((item) => item.destino)).toEqual([
+      '/entenda/jornada-de-trabalho',
+    ]);
+    expect(resultado.descartadas).toEqual([]);
+  });
+
+  it('mantém sinal de menor literal sem fechamento na contagem de menções', () => {
+    const resultado = detectarLacunas({
+      arquivos: [{ caminho: 'a.md', corpo: 'renda<salário e tributos em debate' }],
       rotasConhecidas: ['/analises/a'],
       assuntos: [{ assunto: 'Tributos', destino: '/entenda/tributos', termos: ['tributos'] }],
       issuesAbertas: [],

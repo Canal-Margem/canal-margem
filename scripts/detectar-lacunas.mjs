@@ -71,14 +71,6 @@ if (!/^[^/\s]+\/[^/\s]+$/.test(opcoes.repo)) {
 const raiz = opcoes.raiz;
 const caminhoAssuntos = opcoes.assuntos ?? join(raiz, 'scripts', 'lacunas-assuntos.json');
 
-function corpoSemFrontmatter(texto) {
-  if (!texto.startsWith('---')) return texto;
-  const fim = texto.indexOf('\n---', 3);
-  if (fim === -1) return texto.replace(/[^\n]/g, ' ');
-  const corte = fim + 4;
-  return texto.slice(0, corte).replace(/[^\n]/g, ' ') + texto.slice(corte);
-}
-
 function exigirDiretorio(caminho, rotulo) {
   if (!existsSync(caminho) || !statSync(caminho).isDirectory()) {
     console.error(`${rotulo} ausente ou inválido: ${caminho}`);
@@ -104,7 +96,7 @@ function lerMarkdown(diretorio, prefixoRota) {
     const caminho = join(diretorio, entrada.name);
     arquivos.push({
       caminho: relative(raiz, caminho),
-      corpo: corpoSemFrontmatter(readFileSync(caminho, 'utf8')),
+      corpo: readFileSync(caminho, 'utf8'),
     });
     rotas.push(`${prefixoRota}/${entrada.name.slice(0, -3)}`);
   }

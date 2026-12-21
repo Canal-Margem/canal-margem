@@ -46,13 +46,26 @@ function espacosPreservandoLinhas(trecho) {
   return trecho.replace(/[^\n]/g, ' ');
 }
 
+function mascararFrontmatter(texto) {
+  if (!texto.startsWith('---')) return texto;
+  const fim = texto.indexOf('\n---', 3);
+  if (fim === -1) return texto.replace(/[^\n]/g, ' ');
+  const corte = fim + 4;
+  return texto.slice(0, corte).replace(/[^\n]/g, ' ') + texto.slice(corte);
+}
+
 function removerTagsHtml(valor) {
   const texto = String(valor ?? '');
   let saida = '';
   let dentro = false;
   for (let i = 0; i < texto.length; i++) {
     const char = texto[i];
-    if (!dentro && char === '<' && /[A-Za-z/!?]/.test(texto[i + 1] ?? '')) {
+    if (
+      !dentro &&
+      char === '<' &&
+      /[A-Za-z/!?]/.test(texto[i + 1] ?? '') &&
+      texto.indexOf('>', i + 1) !== -1
+    ) {
       dentro = true;
       continue;
     }
@@ -67,7 +80,7 @@ function removerTagsHtml(valor) {
 
 function mascararCodigoMarkdown(texto) {
   let cerca = '';
-  const semCercas = texto
+  const semCercas = mascararFrontmatter(texto)
     .split('\n')
     .map((linha) => {
       const marca = linha.match(/^ {0,3}(`{3,}|~{3,})/)?.[1];
@@ -79,6 +92,7 @@ function mascararCodigoMarkdown(texto) {
         cerca = marca;
         return espacosPreservandoLinhas(linha);
       }
+      if (/^(?: {4}|\t)/.test(linha)) return espacosPreservandoLinhas(linha);
       return linha;
     })
     .join('\n');
@@ -110,7 +124,7 @@ function mascararCodigoMarkdown(texto) {
       i = fim;
     }
   }
-  return saida;
+  return saida.replace(/<!--[\s\S]*?-->/g, (trecho) => espacosPreservandoLinhas(trecho));
 }
 
 function fecharColchete(texto, inicio) {
@@ -295,7 +309,6 @@ function textoParaMencoes(corpo, links) {
       texto.slice(link.fim);
   }
   texto = texto.replace(DEFINICAO_REFERENCIA, (trecho) => espacosPreservandoLinhas(trecho));
-  texto = texto.replace(/<!--[\s\S]*?-->/g, (trecho) => espacosPreservandoLinhas(trecho));
   return removerTagsHtml(texto).replace(URL_SOLTA, ' ');
 }
 
@@ -361,17 +374,27 @@ function prioridadeComputada(gap) {
   return 'baixa';
 }
 
-function contemRota(textoBruto, destino) {
-  const alvo = destino.toLowerCase();
-  const texto = textoBruto
-    .replace(/https?:\/\/[^\s)]+/gi, (valor) => {
+function normalizarUrlsDoSite(textoBruto) {
+  return textoBruto.replace(
+    /(?:(?:https?:)?\/\/)?(?:www\.)?canalmargem\.com\.br[^\s)]*/gi,
+    (valor) => {
       try {
-        return new URL(valor).pathname;
+        const url = valor.startsWith('//')
+          ? `https:${valor}`
+          : /^https?:/i.test(valor)
+            ? valor
+            : `https://${valor}`;
+        return new URL(url).pathname;
       } catch {
         return valor;
       }
-    })
-    .toLowerCase();
+    },
+  );
+}
+
+function contemRota(textoBruto, destino) {
+  const alvo = destino.toLowerCase();
+  const texto = normalizarUrlsDoSite(textoBruto).toLowerCase();
   let inicio = 0;
   while (inicio !== -1) {
     const posicao = texto.indexOf(alvo, inicio);
@@ -405,13 +428,12 @@ function issueRelacionada(gap, issuesAbertas) {
   for (const issue of issuesAbertas) {
     const bruto = `${issue.titulo ?? ''} ${issue.corpo ?? ''}`;
     const titulo = normalizarTexto(issue.titulo ?? '');
-    const texto = normalizarTexto(bruto);
     if (contemRota(bruto, gap.destino)) return issue.numero ?? null;
     for (const termo of gap.termosDedupe) {
       const palavras = termo.split(' ').filter(Boolean).length;
       if (!palavras) continue;
       if (titulo === termo) return issue.numero ?? null;
-      if (palavras >= 2 && contemFrase(texto, termo)) return issue.numero ?? null;
+      if (palavras >= 2 && contemFrase(titulo, termo)) return issue.numero ?? null;
       if (palavras === 1 && contemPalavraNoTitulo(titulo, termo)) return issue.numero ?? null;
     }
   }
@@ -462,7 +484,7 @@ export function detectarLacunas(entrada = {}) {
   };
 
   for (const arquivo of arquivos) {
-    const corpo = arquivo.corpo ?? '';
+    const corpo = mascararFrontmatter(arquivo.corpo ?? '');
     const links = extrairLinks(corpo);
     for (const link of links) {
       if (!link.rota || !ROTA_CONTEUDO.test(link.rota) || rotas.has(link.rota)) continue;
@@ -475,7 +497,9 @@ export function detectarLacunas(entrada = {}) {
         gap.evidencias.push(`${arquivo.caminho}:${linhaDoIndice(corpo, link.indice)}`);
       }
     }
-    const textoNormalizado = normalizarTexto(textoParaMencoes(corpo, links));
+    const textoMencoes = textoParaMencoes(corpo, links);
+    const textoNormalizado = normalizarTexto(textoMencoes);
+    const linhasMencoes = textoMencoes.split('\n');
     for (const assunto of assuntos) {
       if (rotas.has(assunto.destino) || ROTAS_PUBLICAS_SEM_NO.has(assunto.destino)) continue;
       const ocorrencias = contarTermos(textoNormalizado, assunto.termos);
@@ -487,7 +511,13 @@ export function detectarLacunas(entrada = {}) {
       gap.assunto = assunto.assunto;
       gap.assuntoDedupe = assunto.assunto;
       gap.termosDedupe = assunto.termos;
-      if (gap.evidencias.length < 3) gap.evidencias.push(arquivo.caminho);
+      if (gap.evidencias.length < 3) {
+        const linha =
+          linhasMencoes.findIndex(
+            (item) => contarTermos(normalizarTexto(item), assunto.termos) > 0,
+          ) + 1;
+        gap.evidencias.push(`${arquivo.caminho}:${linha}`);
+      }
     }
   }
 
