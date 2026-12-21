@@ -187,7 +187,7 @@ describe('detectarLacunas', () => {
     ]);
   });
 
-  it('não conta código, HTML, URL nua ou URL com parênteses como menção', () => {
+  it('não conta código, HTML, URL, imagem, referência ou links externos/relativos como menção', () => {
     const corpo = [
       '```md',
       'tributos no bloco',
@@ -195,6 +195,11 @@ describe('detectarLacunas', () => {
       '`tributos` e <!-- tributos em comentário -->',
       'https://exemplo.org/tributos',
       '[link](https://exemplo.org/a_(b)/tributos)',
+      '[tributos](https://exemplo.org/x)',
+      '[texto][ref] e [ref]',
+      '[ref]: https://exemplo.org/tributos',
+      '![aluguel](/img/aluguel.png)',
+      '[veja](../tributos) e [x](//cdn/tributos)',
       '<a href="/temas/tributos">tributos</a>',
     ].join('\n');
     const resultado = detectarLacunas({
@@ -228,6 +233,35 @@ describe('detectarLacunas', () => {
       '/entenda/renda',
     ]);
     expect(resultado.descartadas).toEqual([]);
+  });
+
+  it('reconhece rota em URL absoluta na deduplicação', () => {
+    const resultado = detectarLacunas({
+      arquivos: [{ caminho: 'a.md', corpo: '[x](/entenda/tributos)' }],
+      rotasConhecidas: ['/analises/a'],
+      assuntos: [],
+      issuesAbertas: [
+        {
+          numero: 5,
+          titulo: 'content: cria conceito de tributos',
+          corpo: 'Veja https://canalmargem.com.br/entenda/tributos.',
+        },
+      ],
+    });
+
+    expect(resultado.propostas).toEqual([]);
+    expect(resultado.descartadas[0]).toMatchObject({ issue: 5 });
+  });
+
+  it('mantém sinal de menor literal na contagem de menções', () => {
+    const resultado = detectarLacunas({
+      arquivos: [{ caminho: 'a.md', corpo: 'renda < 2 salários; tributos em debate' }],
+      rotasConhecidas: ['/analises/a'],
+      assuntos: [{ assunto: 'Tributos', destino: '/entenda/tributos', termos: ['tributos'] }],
+      issuesAbertas: [],
+    });
+
+    expect(resultado.propostas[0]).toMatchObject({ destino: '/entenda/tributos', frequencia: 1 });
   });
 
   it('rejeita assuntos malformados', () => {

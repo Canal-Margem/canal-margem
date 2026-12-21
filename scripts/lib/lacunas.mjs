@@ -49,16 +49,17 @@ function removerTagsHtml(valor) {
   const texto = String(valor ?? '');
   let saida = '';
   let dentro = false;
-  for (const char of texto) {
-    if (char === '<') {
+  for (let i = 0; i < texto.length; i++) {
+    const char = texto[i];
+    if (!dentro && char === '<' && /[A-Za-z/!?]/.test(texto[i + 1] ?? '')) {
       dentro = true;
       continue;
     }
-    if (char === '>') {
-      dentro = false;
+    if (dentro) {
+      if (char === '>') dentro = false;
       continue;
     }
-    if (!dentro) saida += char;
+    saida += char;
   }
   return saida;
 }
@@ -183,10 +184,32 @@ function extrairLinks(corpo) {
       const proximo = texto[fim + 1];
       if (proximo === '(') {
         const fecha = fecharParenteses(texto, fim + 1);
-        i = fecha < 0 ? fim + 1 : fecha + 1;
-      } else {
-        i = fim + 1;
+        if (fecha >= 0) {
+          links.push({
+            rota: null,
+            texto: '',
+            indice: i,
+            inicio: i,
+            fim: fecha + 1,
+          });
+          i = fecha + 1;
+          continue;
+        }
+      } else if (proximo === '[') {
+        const fecha = texto.indexOf(']', fim + 2);
+        if (fecha >= 0) {
+          links.push({
+            rota: null,
+            texto: '',
+            indice: i,
+            inicio: i,
+            fim: fecha + 1,
+          });
+          i = fecha + 1;
+          continue;
+        }
       }
+      i = fim + 1;
       continue;
     }
     if (char !== '[') {
@@ -203,16 +226,13 @@ function extrairLinks(corpo) {
       const fecha = fecharParenteses(texto, fim + 1);
       if (fecha >= 0) {
         const destino = lerDestinoInline(texto.slice(fim + 2, fecha));
-        const rota = destino ? normalizarRota(destino) : null;
-        if (rota) {
-          links.push({
-            rota,
-            texto: texto.slice(i + 1, fim).trim(),
-            indice: i,
-            inicio: i,
-            fim: fecha + 1,
-          });
-        }
+        links.push({
+          rota: destino ? normalizarRota(destino) : null,
+          texto: texto.slice(i + 1, fim).trim(),
+          indice: i,
+          inicio: i,
+          fim: fecha + 1,
+        });
         i = fecha + 1;
         continue;
       }
@@ -220,10 +240,35 @@ function extrairLinks(corpo) {
     i = fim + 1;
   }
 
+  const rotulosDefinidos = new Set();
+  for (const match of texto.matchAll(DEFINICAO_REFERENCIA)) {
+    rotulosDefinidos.add(normalizarTexto(match[1]));
+  }
+  for (const match of texto.matchAll(/\[([^\]]+)\]\[([^\]]*)\]/g)) {
+    const indice = match.index ?? 0;
+    links.push({
+      rota: null,
+      texto: match[1],
+      indice,
+      inicio: indice,
+      fim: indice + match[0].length,
+    });
+  }
+  for (const match of texto.matchAll(/\[([^\]]+)\](?!\(|\[)/g)) {
+    if (!rotulosDefinidos.has(normalizarTexto(match[1]))) continue;
+    const indice = match.index ?? 0;
+    links.push({
+      rota: null,
+      texto: match[1],
+      indice,
+      inicio: indice,
+      fim: indice + match[0].length,
+    });
+  }
+
   const html = /<a\b[^>]*\bhref\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>([\s\S]*?)<\/a>/gi;
   for (const match of texto.matchAll(html)) {
     const rota = normalizarRota(match[1] ?? match[2] ?? '');
-    if (!rota) continue;
     links.push({
       rota,
       texto: removerTagsHtml(match[3]).trim(),
@@ -310,7 +355,15 @@ function prioridadeComputada(gap) {
 
 function contemRota(textoBruto, destino) {
   const alvo = destino.toLowerCase();
-  const texto = textoBruto.toLowerCase();
+  const texto = textoBruto
+    .replace(/https?:\/\/[^\s)]+/gi, (valor) => {
+      try {
+        return new URL(valor).pathname;
+      } catch {
+        return valor;
+      }
+    })
+    .toLowerCase();
   let inicio = 0;
   while (inicio !== -1) {
     const posicao = texto.indexOf(alvo, inicio);
@@ -386,7 +439,7 @@ export function detectarLacunas(entrada = {}) {
     const corpo = arquivo.corpo ?? '';
     const links = extrairLinks(corpo);
     for (const link of links) {
-      if (!ROTA_CONTEUDO.test(link.rota) || rotas.has(link.rota)) continue;
+      if (!link.rota || !ROTA_CONTEUDO.test(link.rota) || rotas.has(link.rota)) continue;
       if (ROTAS_PUBLICAS_SEM_NO.has(link.rota)) continue;
       const gap = obterGap(link.rota, link.texto || humanizarSlug(link.rota));
       gap.frequencia += 1;
