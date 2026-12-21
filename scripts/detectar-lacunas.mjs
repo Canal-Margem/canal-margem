@@ -6,7 +6,7 @@
  * antes de propor e imprime a saída. Nunca cria issues nem altera arquivos.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { detectarLacunas } from './lib/lacunas.mjs';
 
@@ -74,15 +74,29 @@ const caminhoAssuntos = opcoes.assuntos ?? join(raiz, 'scripts', 'lacunas-assunt
 function corpoSemFrontmatter(texto) {
   if (!texto.startsWith('---')) return texto;
   const fim = texto.indexOf('\n---', 3);
-  if (fim === -1) return texto;
+  if (fim === -1) return texto.replace(/[^\n]/g, ' ');
   const corte = fim + 4;
   return texto.slice(0, corte).replace(/[^\n]/g, ' ') + texto.slice(corte);
+}
+
+function exigirDiretorio(caminho, rotulo) {
+  if (!existsSync(caminho) || !statSync(caminho).isDirectory()) {
+    console.error(`${rotulo} ausente ou inválido: ${caminho}`);
+    process.exit(1);
+  }
+}
+
+function exigirArquivo(caminho, rotulo) {
+  if (!existsSync(caminho) || !statSync(caminho).isFile()) {
+    console.error(`${rotulo} ausente ou inválido: ${caminho}`);
+    process.exit(1);
+  }
 }
 
 function lerMarkdown(diretorio, prefixoRota) {
   const arquivos = [];
   const rotas = [];
-  if (!existsSync(diretorio)) return { arquivos, rotas };
+  exigirDiretorio(diretorio, 'Diretório de conteúdo');
   const entradas = readdirSync(diretorio, { withFileTypes: true })
     .filter((item) => item.isFile() && item.name.endsWith('.md'))
     .sort((a, b) => a.name.localeCompare(b.name));
@@ -102,17 +116,13 @@ const atualidades = lerMarkdown(join(raiz, 'src', 'content', 'atualidades'), '/a
 const arquivos = [...analises.arquivos, ...atualidades.arquivos];
 const rotas = [...analises.rotas, ...atualidades.rotas];
 const caminhoConceitos = join(raiz, 'src', 'data', 'concepts.ts');
-if (existsSync(caminhoConceitos)) {
-  const conteudo = readFileSync(caminhoConceitos, 'utf8');
-  for (const match of conteudo.matchAll(/slug:\s*'([^']+)'/g)) {
-    rotas.push(`/entenda/${match[1]}`);
-  }
+exigirArquivo(caminhoConceitos, 'Arquivo de conceitos');
+const conteudoConceitos = readFileSync(caminhoConceitos, 'utf8');
+for (const match of conteudoConceitos.matchAll(/slug:\s*'([^']+)'/g)) {
+  rotas.push(`/entenda/${match[1]}`);
 }
 
-if (!existsSync(caminhoAssuntos)) {
-  console.error(`Arquivo de assuntos não encontrado: ${caminhoAssuntos}`);
-  process.exit(1);
-}
+exigirArquivo(caminhoAssuntos, 'Arquivo de assuntos');
 let assuntos;
 try {
   assuntos = JSON.parse(readFileSync(caminhoAssuntos, 'utf8'));
@@ -151,11 +161,19 @@ try {
   if (lista.length >= LIMITE_ISSUES) {
     throw new Error(`consulta atingiu o teto de ${LIMITE_ISSUES} issues; possível truncamento`);
   }
-  issuesAbertas = lista.map((issue) => ({
-    numero: issue.number,
-    titulo: issue.title,
-    corpo: issue.body,
-  }));
+  issuesAbertas = lista.map((issue) => {
+    if (!issue || typeof issue !== 'object' || Array.isArray(issue)) {
+      throw new Error('item de issue não é objeto');
+    }
+    if (!Number.isInteger(issue.number) || issue.number < 1) {
+      throw new Error('issue sem número inteiro positivo');
+    }
+    if (typeof issue.title !== 'string') throw new Error('issue sem título textual');
+    if (issue.body !== null && issue.body !== undefined && typeof issue.body !== 'string') {
+      throw new Error('issue com corpo inválido');
+    }
+    return { numero: issue.number, titulo: issue.title, corpo: issue.body ?? '' };
+  });
 } catch (erro) {
   console.error(`Resposta inválida de gh issue list: ${erro.message}`);
   process.exit(1);
@@ -181,9 +199,10 @@ if (JSON_SAIDA) {
   console.log(
     `Propostas de lacunas: ${resultado.propostas.length} exibida(s) de ${resultado.total} (limite ${resultado.limite}; ${resultado.omitidas} omitida(s)).`,
   );
+  const rotuloPrioridade = { alta: 'alta', media: 'média', baixa: 'baixa' };
   for (const [indice, proposta] of resultado.propostas.entries()) {
     console.log(
-      `${indice + 1}. [${proposta.prioridade}] ${proposta.assunto} → ${proposta.destino} (${proposta.frequencia} ocorrência(s) em ${proposta.arquivos} arquivo(s))`,
+      `${indice + 1}. [${rotuloPrioridade[proposta.prioridade] ?? proposta.prioridade}] ${proposta.assunto} → ${proposta.destino} (${proposta.frequencia} ocorrência(s) em ${proposta.arquivos} arquivo(s))`,
     );
     if (proposta.evidencias.length) console.log(`   origem: ${proposta.evidencias.join(', ')}`);
   }

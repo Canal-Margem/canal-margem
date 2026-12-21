@@ -213,6 +213,45 @@ describe('detectarLacunas', () => {
     expect(resultado.propostas).toEqual([]);
   });
 
+  it('detecta link interno por referência completa e abreviada', () => {
+    const corpo = [
+      '[texto][ref] e [rótulo]',
+      '[ref]: /entenda/nao-existe',
+      '[rótulo]: /entenda/outro',
+    ].join('\n');
+    const resultado = detectarLacunas({
+      arquivos: [{ caminho: 'a.md', corpo }],
+      rotasConhecidas: ['/analises/a'],
+      assuntos: [],
+      issuesAbertas: [],
+    });
+
+    expect(resultado.propostas.map((item) => item.destino).sort()).toEqual([
+      '/entenda/nao-existe',
+      '/entenda/outro',
+    ]);
+    expect(resultado.propostas.every((item) => item.frequencia === 1)).toBe(true);
+  });
+
+  it('descarta issue aberta que cita termo configurado no título', () => {
+    const resultado = detectarLacunas({
+      arquivos: [{ caminho: 'a.md', corpo: 'POF em debate' }],
+      rotasConhecidas: ['/analises/a'],
+      assuntos: [
+        {
+          assunto: 'POF (Pesquisa de Orçamentos Familiares)',
+          destino: '/entenda/pof',
+          termos: ['POF'],
+          prioridade: 'baixa',
+        },
+      ],
+      issuesAbertas: [{ numero: 3, titulo: 'content: cria conceito de POF', corpo: '' }],
+    });
+
+    expect(resultado.propostas).toEqual([]);
+    expect(resultado.descartadas[0]).toMatchObject({ issue: 3 });
+  });
+
   it('não descarta lacuna por texto-pai nem por prefixo de rota em issue', () => {
     const resultado = detectarLacunas({
       arquivos: [
@@ -278,6 +317,15 @@ describe('detectarLacunas', () => {
       }),
     ).toThrow(/Prioridade inválida/);
     expect(() => detectarLacunas({ assuntos: [{}] })).toThrow(/nome ou destino/);
+    expect(() => detectarLacunas({ assuntos: [{ assunto: 'X', destino: '/qualquer' }] })).toThrow(
+      /Destino inválido/,
+    );
+    expect(() => detectarLacunas({ assuntos: [{ assunto: 'X', destino: '/' }] })).toThrow(
+      /Destino inválido/,
+    );
+    expect(() =>
+      detectarLacunas({ assuntos: [{ assunto: 'X', destino: '/entenda/x/y' }] }),
+    ).toThrow(/Destino inválido/);
   });
 
   it('aplica limite por ciclo e informa o que foi omitido', () => {
@@ -409,7 +457,19 @@ exit ${status}
       { assuntos: '[{"assunto":"X","destino":"/entenda/x","termos":"x"}]' },
       /lista de textos/,
     ],
-    ['assuntos ausente', { semAssuntos: true }, /Arquivo de assuntos não encontrado/],
+    [
+      'destino inválido',
+      { assuntos: '[{"assunto":"X","destino":"/qualquer","termos":["x"]}]' },
+      /Destino inválido/,
+    ],
+    ['assuntos ausente', { semAssuntos: true }, /Arquivo de assuntos ausente/],
+    ['gh schema inválido objeto vazio', { ghSaida: '[{}]' }, /sem número inteiro positivo/],
+    ['gh schema inválido item primitivo', { ghSaida: '[1]' }, /não é objeto/],
+    [
+      'gh schema inválido título',
+      { ghSaida: '[{"number":1,"title":2,"body":""}]' },
+      /sem título textual/,
+    ],
   ])('falha fechado em %s', (_nome, opcoes, mensagem) => {
     const { raiz, bin, log } = prepararFixture(opcoes);
     const resultado = executar(raiz, bin, '--limite', '5', '--json');
@@ -441,5 +501,19 @@ exit ${status}
     expect(resultado.status).toBe(1);
     expect(resultado.stderr).toMatch(/truncamento/);
     expect(resultado.stdout).toBe('');
+  });
+
+  it('falha fechado quando acervo ou conceitos obrigatórios estão ausentes', () => {
+    const { raiz, bin } = prepararFixture();
+    rmSync(join(raiz, 'src', 'content', 'analises'), { recursive: true, force: true });
+    const semAnalises = executar(raiz, bin, '--limite', '5', '--json');
+    expect(semAnalises.status).toBe(1);
+    expect(semAnalises.stderr).toMatch(/Diretório de conteúdo ausente/);
+
+    const outro = prepararFixture();
+    rmSync(join(outro.raiz, 'src', 'data', 'concepts.ts'), { force: true });
+    const semConceitos = executar(outro.raiz, outro.bin, '--limite', '5', '--json');
+    expect(semConceitos.status).toBe(1);
+    expect(semConceitos.stderr).toMatch(/Arquivo de conceitos ausente/);
   });
 });
