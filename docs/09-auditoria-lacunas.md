@@ -2,7 +2,7 @@
 
 Auditoria manual do acervo na `main` em 21 de dezembro de 2026 (commit `9188109`), conforme o [ADR de arquitetura editorial](06-arquitetura-editorial.md) e a issue #33. O acervo tem 7 temas, 9 análises, 11 conceitos em `src/data/concepts.ts` e 1 atualidade. O ADR registra 12 conceitos; a contagem real na `data` é 11.
 
-O objetivo é produzir uma proposta de backlog para o Curador, sem criar issues automaticamente. As contagens são ocorrências no corpo dos textos, sem frontmatter e sem destinos de URL, encontradas por busca textual insensível a maiúsculas, incluindo singular/plural e títulos de seção.
+O objetivo é produzir uma proposta de backlog para o Curador, sem criar issues automaticamente. As contagens são ocorrências no corpo dos textos, sem frontmatter e sem destinos de URL, encontradas por busca textual insensível a maiúsculas e títulos de seção; o plural regular entra apenas quando o termo pesquisado está indicado com `(s)` (por exemplo, `orçamento(s)`), e formas irregulares ou derivadas não entram.
 
 A prioridade combina frequência, número de textos e cobertura do tema: **alta** para termos recorrentes em vários textos e centrais para uma pauta; **média** para recorrência concentrada ou importante para um tema com pouco texto; **baixa** para apoio metodológico ou explicação já contida em verbete existente. A decisão final permanece com o Curador.
 
@@ -34,7 +34,7 @@ A prioridade combina frequência, número de textos e cobertura do tema: **alta*
   - `src/content/analises/como-o-orcamento-vira-politica.md:26` — “O planejamento federal usa três instrumentos. O Plano Plurianual (PPA)… A Lei de Diretrizes Orçamentárias (LDO)… A Lei Orçamentária Anual (LOA)…”
   - `src/content/analises/quem-decide-a-politica-economica.md:44` — “PPA, LDO e LOA seguem para análise do Congresso”.
   - `src/content/atualidades/trabuco-na-fazenda.md:46` — “o orçamento federal é proposto pelo Executivo, analisado e aprovado pelo Congresso”.
-- **Frequência:** 30 ocorrências de `orçamento(s)` no corpo de 7 textos (6 análises e 1 atualidade): 9 em `como-o-orcamento-vira-politica.md`, 7 em `quem-decide-a-politica-economica.md`, 4 em `trabuco-na-fazenda.md`, 4 em `a-inflacao-nao-pesa-igual.md`, 3 em `quem-paga-a-conta.md`, 2 em `duas-horas-por-dia.md` e 1 em `um-dia-de-descanso-nao-basta.md`; a contagem inclui plural e títulos de seção.
+- **Frequência:** 29 ocorrências do termo comum `orçamento(s)` no corpo de 7 textos (6 análises e 1 atualidade): 9 em `como-o-orcamento-vira-politica.md`, 6 em `quem-decide-a-politica-economica.md` (não conta o nome próprio “Ministério do Planejamento e Orçamento”), 4 em `trabuco-na-fazenda.md`, 4 em `a-inflacao-nao-pesa-igual.md`, 3 em `quem-paga-a-conta.md`, 2 em `duas-horas-por-dia.md` e 1 em `um-dia-de-descanso-nao-basta.md`; a contagem inclui plural regular e títulos de seção.
 - **Destino proposto:** novo conceito `/entenda/orcamento-publico`, cobrindo receitas, despesas, PPA/LDO/LOA, execução, fiscalização e escolhas distributivas; linkar a partir de `como-o-orcamento-vira-politica.md` e `quem-decide-a-politica-economica.md`.
 - **Prioridade:** alta.
 - **Deduplicação:** não há issue aberta correspondente; a revisão dos 7 temas (#35), incluindo o hub Tributação, pode absorver a navegação, mas não o verbete.
