@@ -27,6 +27,13 @@
   `renda.Trabalho`; por isso o padrão de domínio nu não é case-insensitive.
 - Permitir `_` como delimitador sem verificar o entorno faria `/entenda/outro`
   casar com `/entenda/outro_extra`.
+- A ênfase Markdown pode envolver URLs e domínios (`_exemplo.org_`), e destinos
+  de link podem conter apóstrofo sem iniciar título; ambos os casos precisam ser
+  reconhecidos sem criar menções falsas.
+- Aspas tipográficas (`“…”`, `—`) delimitam rotas em prosa e exigem o mesmo
+  tratamento de fronteira que aspas ASCII.
+- Tags HTML multilinha devem ser removidas preservando quebras de linha para não
+  deslocar a evidência da menção.
 
 ## Verificação
 

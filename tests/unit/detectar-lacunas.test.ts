@@ -623,6 +623,88 @@ describe('detectarLacunas', () => {
     ]);
   });
 
+  it('mascara domínios e URLs canônicas entre ênfase Markdown', () => {
+    const resultado = detectarLacunas({
+      arquivos: [
+        {
+          caminho: 'a.md',
+          corpo:
+            '_exemplo.org_ __exemplo.org__ _https://exemplo.org/_ e tributos.com.br; tributos em debate\n[a](/entenda/url-enfase)',
+        },
+        { caminho: 'b.md', corpo: '[b](/entenda/outro)' },
+      ],
+      rotasConhecidas: ['/analises/a'],
+      assuntos: [
+        { assunto: 'Exemplo', destino: '/entenda/exemplo', termos: ['exemplo'] },
+        { assunto: 'Tributos', destino: '/entenda/tributos', termos: ['tributos'] },
+      ],
+      issuesAbertas: [
+        {
+          numero: 13,
+          titulo: 'URL canônica em ênfase',
+          corpo:
+            'Veja _https://canalmargem.com.br/entenda/url-enfase_ e __canalmargem.com.br/entenda/url-enfase__.',
+        },
+      ],
+    });
+
+    expect(resultado.propostas.map((item) => item.destino)).toEqual([
+      '/entenda/outro',
+      '/entenda/tributos',
+    ]);
+    expect(resultado.descartadas.map((item) => [item.destino, item.issue])).toEqual([
+      ['/entenda/url-enfase', 13],
+    ]);
+  });
+
+  it('aceita apóstrofo em destino de link sem contar o texto como menção', () => {
+    const resultado = detectarLacunas({
+      arquivos: [
+        {
+          caminho: 'a.md',
+          corpo: "[tributos](https://exemplo.org/o'reilly) e [x](/entenda/o'reilly)",
+        },
+      ],
+      rotasConhecidas: ['/analises/a'],
+      assuntos: [{ assunto: 'Tributos', destino: '/entenda/tributos', termos: ['tributos'] }],
+      issuesAbertas: [],
+    });
+
+    expect(resultado.propostas.map((item) => item.destino)).toEqual(["/entenda/o'reilly"]);
+  });
+
+  it('reconhece rota entre aspas tipográficas na deduplicação', () => {
+    const resultado = detectarLacunas({
+      arquivos: [{ caminho: 'a.md', corpo: '[a](/entenda/aspas) e [b](/entenda/travessao)' }],
+      rotasConhecidas: ['/analises/a'],
+      assuntos: [],
+      issuesAbertas: [
+        {
+          numero: 14,
+          titulo: 'aspas em português',
+          corpo: 'Veja “/entenda/aspas” e —/entenda/travessao.',
+        },
+      ],
+    });
+
+    expect(resultado.propostas).toEqual([]);
+    expect(resultado.descartadas.map((item) => [item.destino, item.issue]).sort()).toEqual([
+      ['/entenda/aspas', 14],
+      ['/entenda/travessao', 14],
+    ]);
+  });
+
+  it('preserva linhas ao remover tags HTML multilinha', () => {
+    const resultado = detectarLacunas({
+      arquivos: [{ caminho: 'a.md', corpo: '<div\n class="x">\ntributos em debate' }],
+      rotasConhecidas: ['/analises/a'],
+      assuntos: [{ assunto: 'Tributos', destino: '/entenda/tributos', termos: ['tributos'] }],
+      issuesAbertas: [],
+    });
+
+    expect(resultado.propostas[0]).toMatchObject({ evidencias: ['a.md:3'] });
+  });
+
   it('não mascara domínio falso em prosa sem espaço depois do ponto', () => {
     const resultado = detectarLacunas({
       arquivos: [{ caminho: 'a.md', corpo: 'renda.Trabalho em debate' }],

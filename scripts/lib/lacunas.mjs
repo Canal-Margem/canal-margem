@@ -12,9 +12,9 @@ const PRIORIDADES = new Set(['alta', 'media', 'baixa']);
 const PESO_PRIORIDADE = { alta: 0, media: 1, baixa: 2 };
 const DEFINICAO_REFERENCIA =
   /^[ \t]{0,3}\[([^\]]+)\]:[ \t]*(?:<([^>\n]+)>|(\S+))(?:[ \t]+[^\n]*)?$/gm;
-const URL_COM_ESQUEMA = /(?<![\p{Letter}\p{Number}_-])(?:https?:\/\/|\/\/|www\.)[^\s<]+/giu;
+const URL_COM_ESQUEMA = /(?<![\p{Letter}\p{Number}_-])(?:_+)?(?:https?:\/\/|\/\/|www\.)[^\s<]+/giu;
 const DOMINIO_NU =
-  /(?<![\p{Letter}\p{Number}_-])(?:[\p{Letter}\p{Number}-]+\.)+[a-z]{2,6}(?::\d{1,5})?(?:[/?#][^\s<]*)?(?![\p{Letter}\p{Number}_-])/gu;
+  /(?<![\p{Letter}\p{Number}_-])(?:_+)?(?:[\p{Letter}\p{Number}-]+\.)+[a-z]{2,6}(?::\d{1,5})?(?:[/?#][^\s<]*)?(?![\p{Letter}\p{Number}-])/gu;
 
 export function normalizarTexto(valor) {
   return String(valor ?? '')
@@ -67,12 +67,15 @@ function removerTagsHtml(valor) {
   for (let i = 0; i < texto.length; ) {
     if (texto.startsWith('<!--', i)) {
       const fim = texto.indexOf('-->', i + 4);
-      i = fim === -1 ? texto.length : fim + 3;
+      const corte = fim === -1 ? texto.length : fim + 3;
+      saida += texto.slice(i, corte).replace(/[^\n]/g, '');
+      i = corte;
       continue;
     }
     if (texto[i] === '<') {
       const tag = texto.slice(i).match(/^<\/?[A-Za-z][A-Za-z0-9-]*(?:\s[^<>]*)?\/?>/);
       if (tag) {
+        saida += tag[0].replace(/[^\n]/g, '');
         i += tag[0].length;
         continue;
       }
@@ -228,22 +231,32 @@ function fecharColchete(texto, inicio) {
 function fecharParenteses(texto, inicio) {
   let nivel = 0;
   let estado = '';
+  let anterior = '';
   for (let i = inicio; i < texto.length; i++) {
     const char = texto[i];
     if (char === '\\') {
       i++;
+      anterior = texto[i] ?? char;
       continue;
     }
     if (estado) {
       if (char === (estado === '<' ? '>' : estado)) estado = '';
+      anterior = char;
       continue;
     }
-    if (char === '<' || char === '"' || char === "'") {
+    if (char === '<' && (i === inicio + 1 || /\s/.test(anterior))) {
       estado = char;
+      anterior = char;
+      continue;
+    }
+    if ((char === '"' || char === "'") && /\s/.test(anterior)) {
+      estado = char;
+      anterior = char;
       continue;
     }
     if (char === '(') nivel++;
     if (char === ')' && --nivel === 0) return i;
+    anterior = char;
   }
   return -1;
 }
@@ -478,8 +491,9 @@ function prioridadeComputada(gap) {
 
 function normalizarUrlsDoSite(textoBruto) {
   const urls =
-    /(?<![\p{Letter}\p{Number}._=?!&@:/-])(?:(?:(?:https?:)?\/\/|www\.)[^\s)]*|(?:www\.)?canalmargem\.com\.br(?![\p{Letter}\p{Number}._-])(?:\/[^\s)]*)?)/giu;
-  return textoBruto.replace(urls, (valor) => {
+    /(?<![\p{Letter}\p{Number}._=?!&@:/-])(?:_+)?(?:(?:(?:https?:)?\/\/|www\.)[^\s)]*|(?:www\.)?canalmargem\.com\.br(?![\p{Letter}\p{Number}._-])(?:\/[^\s)]*)?)/giu;
+  return textoBruto.replace(urls, (valorBruto) => {
+    const valor = valorBruto.replace(/^_+|_+$/g, '');
     try {
       const url = valor.startsWith('//')
         ? `https:${valor}`
@@ -524,7 +538,7 @@ function contemRota(textoBruto, destino) {
     const depoisProx = texto[posicao + alvo.length + 1] ?? ' ';
     const antesOk =
       posicao === 0 ||
-      /[\s([{"'<`*~>|]/u.test(antes) ||
+      /[\s([{"'<`*~>|“‘«–—]/u.test(antes) ||
       (antes === '_' && enfaseAntesDaRota(texto, posicao));
     const depoisOk =
       depois === '_'
