@@ -1,0 +1,38 @@
+[
+  {
+    "assunto": "Jornada de trabalho",
+    "destino": "/entenda/jornada-de-trabalho",
+    "termos": ["jornada de trabalho", "jornadas", "jornada"],
+    "prioridade": "alta"
+  },
+  {
+    "assunto": "Orçamento público",
+    "destino": "/entenda/orcamento-publico",
+    "termos": ["orçamento público", "orçamentos", "orçamento"],
+    "prioridade": "alta"
+  },
+  {
+    "assunto": "Tributos e regressividade",
+    "destino": "/entenda/tributos",
+    "termos": ["tributos", "tributo", "impostos", "imposto"],
+    "prioridade": "alta"
+  },
+  {
+    "assunto": "Aluguel e moradia",
+    "destino": "/entenda/aluguel",
+    "termos": ["aluguel", "aluguéis", "moradia"],
+    "prioridade": "media"
+  },
+  {
+    "assunto": "Trabalho por aplicativo",
+    "destino": "/entenda/trabalho-por-aplicativo",
+    "termos": ["trabalho por aplicativo", "aplicativos", "aplicativo", "plataformas", "plataforma"],
+    "prioridade": "media"
+  },
+  {
+    "assunto": "POF (Pesquisa de Orçamentos Familiares)",
+    "destino": "/entenda/pof",
+    "termos": ["POF"],
+    "prioridade": "baixa"
+  }
+]
