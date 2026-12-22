@@ -1,9 +1,10 @@
-# ADR — núcleo do detector de lacunas
+# ADR — detector de lacunas
 
 - **Status:** implementado em 2026-12-22.
-- **Card:** #34 (núcleo puro do detector; CLI em PR próprio).
+- **Card:** #34 (biblioteca pura e CLI recorrente do detector).
 - **Contexto:** o detector precisa contar menções em prosa sem confundir URLs,
-  domínios ou marcação Markdown com conteúdo editorial.
+  domínios ou marcação Markdown com conteúdo editorial, e entregar propostas
+  ao Curador sem criar issues.
 
 ## Decisões
 
@@ -23,8 +24,9 @@
 - `textoParaMencoes` nunca transforma URL ou domínio nu em menção editorial.
 - `contemRota` só reconhece a rota inteira delimitada, preservando rotas
   canônicas do site e evitando descarte falso de lacunas.
-- A biblioteca é pura e sem escrita; o CLI ficará em PR próprio, sem chamar
-  `gh issue create` e falhando fechado em consulta inválida ou truncada.
+- A biblioteca é pura e sem escrita; o CLI lê apenas arquivos, consulta
+  `gh issue list` sem shell, nunca chama `gh issue create` e falha fechado em
+  argumento, consulta inválida ou truncamento.
 
 ## Armadilhas descobertas
 
@@ -44,9 +46,11 @@
 - Evidência de menção multi-palavra usa o deslocamento real do match, permitindo
   quebra simples de linha, mas não travessia de parágrafos separados por linha
   vazia.
+- O CLI deve validar diretórios, `concepts.ts` e assuntos antes de consultar o
+  GitHub e manter stdout vazio quando aborta.
 
 ## Verificação
 
-- `pnpm test:unit` passou com 173 testes, incluindo a biblioteca pura.
+- `pnpm test:unit` passou com 188 testes em 12 arquivos, incluindo biblioteca e CLI.
 - `pnpm check`, `pnpm build` e `pnpm audit:public` passaram.
-- A execução real do CLI e a consulta ao GitHub ficam no PR seguinte do detector.
+- `node scripts/detectar-lacunas.mjs --limite 6` listou 6 propostas e não criou issue.
