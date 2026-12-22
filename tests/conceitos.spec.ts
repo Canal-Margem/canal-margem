@@ -103,7 +103,7 @@ test('arquivo de redirects do Worker cobre todas as URLs antigas com 301', async
   const redirects = await readFile('dist/_redirects', 'utf8');
   for (const slug of ['', 'como-ler-os-dados', ...slugs]) {
     const origem = slug ? `/entenda/${slug}` : '/entenda';
-    const destino = slug ? `/conceitos/${slug}` : '/conceitos';
+    const destino = slug ? `/conceitos/${slug}/` : '/conceitos/';
     expect(redirects).toContain(`${origem} ${destino} 301`);
     expect(redirects).toContain(`${origem}/ ${destino} 301`);
   }
@@ -129,11 +129,11 @@ test('rotas antigas de Entenda redirecionam para Conceitos sem cadeia', async ({
   request,
 }) => {
   for (const [origem, destino] of [
-    ['/entenda', '/conceitos'],
-    ['/entenda/inflacao', '/conceitos/inflacao'],
-    ['/entenda/como-ler-os-dados', '/conceitos/como-ler-os-dados'],
-    ['/calculadora', '/conceitos'],
-    ['/indicador/inflacao', '/conceitos/inflacao'],
+    ['/entenda', '/conceitos/'],
+    ['/entenda/inflacao', '/conceitos/inflacao/'],
+    ['/entenda/como-ler-os-dados', '/conceitos/como-ler-os-dados/'],
+    ['/calculadora', '/conceitos/'],
+    ['/indicador/inflacao', '/conceitos/inflacao/'],
   ] as const) {
     const resposta = await request.get(origem);
     const html = await resposta.text();
@@ -141,7 +141,7 @@ test('rotas antigas de Entenda redirecionam para Conceitos sem cadeia', async ({
     expect(html).toContain('content="noindex"');
     expect(html).not.toContain('url=/entenda');
     await page.goto(origem);
-    await expect(page).toHaveURL(new RegExp(`${destino}/?$`));
+    await expect(page).toHaveURL(new RegExp(`${destino.replace(/\/$/, '')}/?$`));
   }
   const desconhecido = await request.get('/entenda/nao-existe');
   expect(desconhecido.status()).toBe(404);

@@ -8,5 +8,5 @@ export const getStaticPaths = (() =>
   }))) satisfies GetStaticPaths;
 
 const { slug } = Astro.params;
-return Astro.redirect(`/conceitos/${slug}`, 301);
+return Astro.redirect(`/conceitos/${slug}/`, 301);
 ---

@@ -50,7 +50,7 @@ Uniformidade é estrutura, não contagem de linhas.
 - Pelo menos 2 links internos contextuais no corpo.
 - Faixa-alvo de extensão a definir; exceção precisa de justificativa no card. Proposta inicial: 1.200 a 2.500 palavras.
 
-**Conceito (Conceitos):**
+**Conceito:**
 
 - Definição, relevância, interpretação, exemplo, limites e “o que acompanhar”.
 - Pelo menos 2 fontes externas específicas.

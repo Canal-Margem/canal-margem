@@ -23,7 +23,7 @@ Diferencie dado observado, exemplo didático e interpretação pelo contexto. Li
 
 Títulos e subtítulos em Bebas Neue usam o token `--leading-display`. Preserve essa entrelinha quando o texto quebrar linha: acentos em caixa alta precisam de espaço para não invadir a linha vizinha.
 
-As páginas de atualidades devem diferenciar o fato confirmado das interpretações e expectativas do debate. Informe quando a apuração foi atualizada e encaminhe a leitura para conceitos de **Conceitos**, análises de aprofundamento e temas relacionados. A linha do tempo segue a ordem cronológica inversa.
+As páginas de atualidades devem diferenciar o fato confirmado das interpretações e expectativas do debate. Informe quando a apuração foi atualizada e encaminhe a leitura para conceitos da seção **Conceitos**, análises de aprofundamento e temas relacionados. A linha do tempo segue a ordem cronológica inversa.
 
 ## Canais de vídeo
 
