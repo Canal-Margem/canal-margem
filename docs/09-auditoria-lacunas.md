@@ -96,6 +96,16 @@ A prioridade combina frequência, número de textos e cobertura do tema: **alta*
 - **Cobertura dos 7 temas e nome de “Entenda”:** já é escopo da issue #35; não gerar card duplicado.
 - **Automação do detector de lacunas:** já é escopo da issue #34; esta auditoria entrega a proposta manual que a antecede.
 
+## Detector recorrente
+
+O detector da issue #34 automatiza a leitura de links internos e menções sem criar issues:
+
+```bash
+node scripts/detectar-lacunas.mjs --limite 10
+```
+
+Ele lê as análises em `src/content/analises/`, as atualidades em `src/content/atualidades/`, os conceitos em `src/data/concepts.ts`, os assuntos acompanhados em `scripts/lacunas-assuntos.json` e consulta `gh issue list --state open` (até 1000 issues; se atingir o teto, aborta por possível truncamento) antes de propor. Requer `gh` autenticado. Lacunas com issue aberta correspondente são descartadas; a saída mostra no máximo `--limite` propostas ordenadas por prioridade e frequência, com o número de propostas omitidas no resumo e no campo `omitidas` do JSON (`--json`). Sem prioridade explícita no JSON, a regra é: **alta** para link sem nó, 8 ou mais ocorrências ou 3 ou mais arquivos; **média** para 2 ou mais ocorrências; **baixa** caso contrário. O nome do assunto também entra nos termos contados. As contagens seguem os termos configurados no JSON e podem diferir da auditoria manual porque o detector mascara menções dentro de links, imagens, código e comentários HTML, conta links como ocorrência própria e trata plurais/nomes próprios conforme os termos configurados. Se a consulta ao GitHub falhar, vier vazia/inválida ou um diretório/arquivo obrigatório faltar, o comando aborta sem gerar proposta; ele nunca chama `gh issue create` nem altera o repositório.
+
 ## Limites
 
 A contagem textual é um ponto de partida: nomes alternativos, plurais e termos correlatos podem alterar a frequência. Esta auditoria não cria issues, não altera verbetes nem decide prioridade final; cada proposta acima deve ser aprovada pelo Curador antes de virar card.

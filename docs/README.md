@@ -25,7 +25,7 @@
 - [ADR de arquitetura editorial](06-arquitetura-editorial.md): nós, arestas, funil, uniformidade, validação e backlog derivado.
 - [Runbooks operacionais](07-runbooks.md): deploy e rollback, ruleset, CI vermelha, rotação de tokens e incidente.
 - [Guia de uniformidade editorial](08-guia-editorial.md): estrutura, extensão, checklists e exemplos para análise, atualidade e conceito.
-- [Auditoria de lacunas do acervo](09-auditoria-lacunas.md): lacunas de conceitos, origens, destinos propostos e deduplicação com issues abertas.
+- [Auditoria de lacunas do acervo](09-auditoria-lacunas.md): lacunas de conceitos, origens, destinos propostos, deduplicação com issues abertas e detector recorrente.
 - [Manual de marca](brand/MARGEM_Manual_Marca_Conteudo_Site.md): identidade visual, linguagem e vídeos sociais.
 
 ## Referências operacionais
