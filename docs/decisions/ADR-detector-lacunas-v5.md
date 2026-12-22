@@ -1,7 +1,7 @@
-# ADR — robustez do detector de lacunas
+# ADR — núcleo do detector de lacunas
 
 - **Status:** implementado em 2026-12-22.
-- **Card:** #34 (detector recorrente de lacunas editoriais).
+- **Card:** #34 (núcleo puro do detector; CLI em PR próprio).
 - **Contexto:** o detector precisa contar menções em prosa sem confundir URLs,
   domínios ou marcação Markdown com conteúdo editorial.
 
@@ -18,8 +18,8 @@
 - `textoParaMencoes` nunca transforma URL ou domínio nu em menção editorial.
 - `contemRota` só reconhece a rota inteira delimitada, preservando rotas
   canônicas do site e evitando descarte falso de lacunas.
-- O detector continua puro e sem escrita: o CLI nunca chama `gh issue create` e
-  falha fechado quando a consulta ao GitHub é inválida ou truncada.
+- A biblioteca é pura e sem escrita; o CLI ficará em PR próprio, sem chamar
+  `gh issue create` e falhando fechado em consulta inválida ou truncada.
 
 ## Armadilhas descobertas
 
@@ -37,6 +37,6 @@
 
 ## Verificação
 
-- `pnpm test:unit -- tests/unit/detectar-lacunas.test.ts` passou com 178 testes.
+- `pnpm test:unit` passou com 167 testes, incluindo a biblioteca pura.
 - `pnpm check`, `pnpm build` e `pnpm audit:public` passaram.
-- `node scripts/detectar-lacunas.mjs --limite 6` listou 6 propostas e não criou issue.
+- A execução real do CLI e a consulta ao GitHub ficam no PR seguinte do detector.
