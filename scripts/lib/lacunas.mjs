@@ -13,7 +13,7 @@ const PESO_PRIORIDADE = { alta: 0, media: 1, baixa: 2 };
 const DEFINICAO_REFERENCIA =
   /^[ \t]{0,3}\[([^\]]+)\]:[ \t]*(?:<([^>\n]+)>|(\S+))(?:[ \t]+[^\n]*)?$/gm;
 const URL_SOLTA =
-  /(?<![\p{Letter}\p{Number}_-])(?:(?:https?:\/\/|\/\/)[^\s<]+|(?:[\p{Letter}\p{Number}-]+\.)+[a-z]{2,}(?::\d+)?(?:\/[^\s<]*)?)/giu;
+  /(?<![\p{Letter}\p{Number}_-])(?:(?:https?:\/\/|\/\/|www\.)[^\s<]+|(?:[\p{Letter}\p{Number}-]+\.)+[a-z]{2,}(?::\d+)?(?=[/?#])[/?#][^\s<]*)/giu;
 
 export function normalizarTexto(valor) {
   return String(valor ?? '')
@@ -86,7 +86,7 @@ function abreBlocoNaPosicao(texto, indice) {
   const fimLinha = texto.indexOf('\n', indice);
   const linha = texto.slice(indice, fimLinha === -1 ? texto.length : fimLinha);
   if (/^\s*$/.test(linha)) return true;
-  if (/^ {0,3}(?:[-*_][ \t]*){3,}$/.test(linha)) return true;
+  if (/^ {0,3}(?:(?:\*[ \t]*){3,}|(?:-[ \t]*){3,}|(?:_[ \t]*){3,})$/.test(linha)) return true;
   return /^ {0,3}(?:`{3,}|~{3,}|<!--|#{1,6}(?:[ \t]|$)|>|(?:[-+*]|\d{1,9}[.)])(?:[ \t]|$))/.test(
     linha,
   );
@@ -505,7 +505,7 @@ function contemRota(textoBruto, destino) {
     const antes = texto[posicao - 1] ?? ' ';
     const depois = texto[posicao + alvo.length] ?? ' ';
     const depoisProx = texto[posicao + alvo.length + 1] ?? ' ';
-    const antesOk = posicao === 0 || /[\s([{"'<]/u.test(antes);
+    const antesOk = posicao === 0 || /[\s([{"'<`*~>|]/u.test(antes);
     const depoisOk =
       !/[\p{Letter}\p{Number}_\-/]/u.test(depois) ||
       (depois === '/' && !/[\p{Letter}\p{Number}_-]/u.test(depoisProx));

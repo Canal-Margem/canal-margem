@@ -536,6 +536,62 @@ describe('detectarLacunas', () => {
     ]);
   });
 
+  it('reconhece rota entre backticks, ênfase ou tabela na deduplicação', () => {
+    const resultado = detectarLacunas({
+      arquivos: [
+        {
+          caminho: 'a.md',
+          corpo: [
+            '[a](/entenda/backtick)',
+            '[b](/entenda/negrito)',
+            '[c](/entenda/riscado)',
+            '[d](/entenda/tabela)',
+            '[e](/entenda/backtick-url)',
+          ].join(' '),
+        },
+      ],
+      rotasConhecidas: ['/analises/a'],
+      assuntos: [],
+      issuesAbertas: [
+        {
+          numero: 10,
+          titulo: 'rotas em Markdown',
+          corpo:
+            'Veja `/entenda/backtick`, **/entenda/negrito**, ~~/entenda/riscado~~ e | /entenda/tabela |.',
+        },
+        {
+          numero: 11,
+          titulo: 'URL canônica em code span',
+          corpo: 'Veja `https://canalmargem.com.br/entenda/backtick-url`.',
+        },
+      ],
+    });
+
+    expect(resultado.propostas).toEqual([]);
+    expect(resultado.descartadas.map((item) => [item.destino, item.issue]).sort()).toEqual([
+      ['/entenda/backtick', 10],
+      ['/entenda/backtick-url', 11],
+      ['/entenda/negrito', 10],
+      ['/entenda/riscado', 10],
+      ['/entenda/tabela', 10],
+    ]);
+  });
+
+  it('não mascara domínio falso em prosa sem espaço depois do ponto', () => {
+    const resultado = detectarLacunas({
+      arquivos: [{ caminho: 'a.md', corpo: 'renda.Trabalho em debate' }],
+      rotasConhecidas: ['/analises/a'],
+      assuntos: [{ assunto: 'Trabalho', destino: '/entenda/trabalho', termos: ['trabalho'] }],
+      issuesAbertas: [],
+    });
+
+    expect(resultado.propostas[0]).toMatchObject({
+      destino: '/entenda/trabalho',
+      frequencia: 1,
+      evidencias: ['a.md:1'],
+    });
+  });
+
   it('não descarta lacuna por menção incidental no corpo de issue não relacionada', () => {
     const resultado = detectarLacunas({
       arquivos: [{ caminho: 'a.md', corpo: 'jornada de trabalho' }],
