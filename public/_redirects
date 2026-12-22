@@ -1,0 +1,28 @@
+# Redirecionamentos permanentes da migração Entenda -> Conceitos.
+# Aplicados pelo Cloudflare Workers Static Assets antes de servir o HTML.
+/entenda /conceitos 301
+/entenda/ /conceitos 301
+/entenda/como-ler-os-dados /conceitos/como-ler-os-dados 301
+/entenda/como-ler-os-dados/ /conceitos/como-ler-os-dados 301
+/entenda/inflacao /conceitos/inflacao 301
+/entenda/inflacao/ /conceitos/inflacao 301
+/entenda/renda-real /conceitos/renda-real 301
+/entenda/renda-real/ /conceitos/renda-real 301
+/entenda/renda-nominal /conceitos/renda-nominal 301
+/entenda/renda-nominal/ /conceitos/renda-nominal 301
+/entenda/pib /conceitos/pib 301
+/entenda/pib/ /conceitos/pib 301
+/entenda/pib-per-capita /conceitos/pib-per-capita 301
+/entenda/pib-per-capita/ /conceitos/pib-per-capita 301
+/entenda/divida-publica /conceitos/divida-publica 301
+/entenda/divida-publica/ /conceitos/divida-publica 301
+/entenda/deficit /conceitos/deficit 301
+/entenda/deficit/ /conceitos/deficit 301
+/entenda/juros /conceitos/juros 301
+/entenda/juros/ /conceitos/juros 301
+/entenda/selic /conceitos/selic 301
+/entenda/selic/ /conceitos/selic 301
+/entenda/informalidade /conceitos/informalidade 301
+/entenda/informalidade/ /conceitos/informalidade 301
+/entenda/desigualdade /conceitos/desigualdade 301
+/entenda/desigualdade/ /conceitos/desigualdade 301

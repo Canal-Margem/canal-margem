@@ -4,9 +4,9 @@ dek: "O IPCA mede a variação média dos preços; a POF mostra como comida, mor
 author: "Redação MARGEM"
 tema: custo-de-vida
 aprofundamento:
-  - /entenda/desigualdade
-  - /entenda/inflacao
-  - /entenda/renda-real
+  - /conceitos/desigualdade
+  - /conceitos/inflacao
+  - /conceitos/renda-real
 publishedAt: 2026-11-17
 updatedAt: 2026-11-28
 cover: feira-peixe
@@ -25,7 +25,7 @@ Os primeiros resultados da [POF 2024–2025](https://www.ibge.gov.br/pof2024/) a
 
 O Índice Nacional de Preços ao Consumidor Amplo acompanha a variação de preços de uma cesta de produtos e serviços. Cada item tem um peso, calculado com base nos gastos da população de referência. O índice é indispensável para comparar a evolução dos preços no país; não é um retrato literal do carrinho de compras de cada pessoa.
 
-O verbete da MARGEM sobre [inflação explica o que entra nessa medida e o que ela não responde](/entenda/inflacao). Para avaliar o efeito no orçamento, também é preciso comparar a alta de preços com a [renda real](/entenda/renda-real).
+O verbete da MARGEM sobre [inflação explica o que entra nessa medida e o que ela não responde](/conceitos/inflacao). Para avaliar o efeito no orçamento, também é preciso comparar a alta de preços com a [renda real](/conceitos/renda-real).
 
 Isso importa porque a mesma alta de um item tem efeitos diferentes conforme o orçamento. Se comida, aluguel, energia e transporte já consomem quase toda a renda, uma elevação nesses preços obriga a família a reduzir outra necessidade, atrasar uma conta ou recorrer a crédito. Para quem dispõe de renda e patrimônio maiores, há mais margem para substituir produtos, usar poupança ou absorver a alta sem cortar o básico.
 
@@ -43,4 +43,4 @@ Os dados mostram que custo de vida não é uma experiência distribuída igualme
 
 Uma resposta pública precisa proteger o poder de compra de quem vive de salário e ampliar o acesso a alimentação, moradia, transporte e saúde. Isso passa por renda do trabalho, serviços públicos e políticas para os itens essenciais. A conclusão é direta: inflação deve ser lida junto com a desigualdade de renda e de patrimônio; tratar a taxa média como se descrevesse o peso para todos oculta quem está pagando a conta.
 
-Essa distribuição também depende de como o Estado arrecada e devolve recursos. Veja a análise sobre [quem financia o Estado](/analises/quem-paga-a-conta) e o verbete sobre [desigualdade](/entenda/desigualdade).
+Essa distribuição também depende de como o Estado arrecada e devolve recursos. Veja a análise sobre [quem financia o Estado](/analises/quem-paga-a-conta) e o verbete sobre [desigualdade](/conceitos/desigualdade).

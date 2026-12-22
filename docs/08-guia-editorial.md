@@ -27,7 +27,7 @@ Uma exceção precisa ser justificada no card ou no PR. Textos publicados antes 
 - **Links internos:** pelo menos 2 links contextuais no corpo, ligados a afirmações específicas do texto — não uma lista artificial no rodapé nem rótulos como “clique aqui”.
 - **Atualidade:** separa fato confirmado, interpretação e expectativa; informa a data de apuração e o período dos dados.
 
-### Conceito (Entenda)
+### Conceito (Conceitos)
 
 O verbete vive em `src/data/concepts.ts` e é renderizado pela página de conceito. A estrutura precisa cobrir:
 

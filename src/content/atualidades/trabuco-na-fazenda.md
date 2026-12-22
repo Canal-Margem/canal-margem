@@ -14,7 +14,7 @@ sources:
 relacionados:
   - /analises/quem-decide-a-politica-economica
   - /analises/como-o-orcamento-vira-politica
-  - /entenda/selic
+  - /conceitos/selic
 ---
 
 Em 26 de novembro, o Palácio do Planalto confirmou que Luiz Carlos Trabuco Cappi aceitou o convite de Lula para comandar o Ministério da Fazenda a partir de janeiro de 2027. Presidente do conselho de administração do Bradesco, Trabuco assumirá a pasta no próximo mandato. [A confirmação foi divulgada pela Agência Brasil](https://agenciabrasil.ebc.com.br/economia/noticia/2026-11/trabuco-aceita-convite-de-lula-para-comandar-fazenda-diz-planalto). A escolha abriu um debate que atravessa a esquerda: o que significa entregar a área econômica a um executivo com longa trajetória no sistema financeiro?
@@ -39,7 +39,7 @@ Uma leitura pragmática é que a nomeação pode reduzir tensões com investidor
 
 Em 1º de dezembro, durante um evento da Febraban, Trabuco afirmou que seus compromissos seriam cumprir as metas fiscais, conter o crescimento das despesas e estabilizar a dívida pública. Também defendeu que responsabilidade fiscal e crescimento caminhem juntos. A [Agência Brasil registrou a fala](https://agenciabrasil.ebc.com.br/radioagencia-nacional/economia/audio/2026-12/em-primeira-fala-trabuco-promete-cumprir-metas-fiscais-e-conter-gasto), e a [Febraban publicou os compromissos anunciados](https://febrabantech.febraban.org.br/temas/regulacao/trabuco-defende-responsabilidade-fiscal-e-harmonia-entre-politicas-fiscal-e-monetaria). São declarações públicas relevantes porque dão uma direção inicial para sua atuação, mas não detalham quais despesas, receitas ou políticas serão alteradas.
 
-“Conter o crescimento das despesas” não informa, por si só, quais gastos serão preservados, quais crescerão menos, se haverá aumento de receitas ou como os efeitos serão distribuídos. Para entender o que uma regra fiscal permite e quais são seus limites, vale ler sobre [déficit](/entenda/deficit) e [dívida pública](/entenda/divida-publica). O ponto decisivo está na composição das escolhas: orçamento para quais serviços, tributação sobre quais grupos e consequências para emprego, renda e direitos.
+“Conter o crescimento das despesas” não informa, por si só, quais gastos serão preservados, quais crescerão menos, se haverá aumento de receitas ou como os efeitos serão distribuídos. Para entender o que uma regra fiscal permite e quais são seus limites, vale ler sobre [déficit](/conceitos/deficit) e [dívida pública](/conceitos/divida-publica). O ponto decisivo está na composição das escolhas: orçamento para quais serviços, tributação sobre quais grupos e consequências para emprego, renda e direitos.
 
 ## O que o ministro decide — e o que depende de outros
 

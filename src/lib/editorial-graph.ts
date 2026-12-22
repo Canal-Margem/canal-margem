@@ -73,13 +73,13 @@ export function rotaAtualidade(id: string): string {
 }
 
 export function rotaConceito(slug: string): string {
-  return `/entenda/${slug}`;
+  return `/conceitos/${slug}`;
 }
 
-const ROTA_CONTEUDO = /^\/(?:analises|atualidades|entenda)\/[^/]+$/;
-// Mantenha em sincronia com páginas públicas sob /entenda/<slug> sem nó:
-// src/pages/entenda/[slug].astro (como-ler-os-dados) e scripts/audit-public-pages.mjs.
-const ROTAS_PUBLICAS_SEM_NO = new Set(['/entenda/como-ler-os-dados']);
+const ROTA_CONTEUDO = /^\/(?:analises|atualidades|conceitos)\/[^/]+$/;
+// Mantenha em sincronia com páginas públicas sob /conceitos/<slug> sem nó:
+// src/pages/conceitos/[slug].astro (como-ler-os-dados) e scripts/audit-public-pages.mjs.
+const ROTAS_PUBLICAS_SEM_NO = new Set(['/conceitos/como-ler-os-dados']);
 const DEFINICAO_REFERENCIA =
   /^[ \t]{0,3}\[([^\]]+)\]:[ \t]*(?:<([^>\n]+)>|(\S+))(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^)\n]*\)))?[ \t]*$/gm;
 const normalizarRotaInterna = (href: string): string | null => {

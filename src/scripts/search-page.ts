@@ -24,7 +24,7 @@ export function mountSearch() {
       ['type', item.type],
       ['title', item.title],
       ['meta', item.meta],
-      ...(item.type === 'Entenda' ? [['description', item.text]] : []),
+      ...(item.type === 'Conceitos' ? [['description', item.text]] : []),
     ]) {
       const span = document.createElement('span');
       span.className = `result__${className}`;

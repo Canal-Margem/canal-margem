@@ -44,7 +44,7 @@ const [temas, articles, atualidades] = await Promise.all([
         <option value="">Tudo</option>
         <option value="atualidades">Atualidades</option>
         <option value="analises">Análises</option>
-        <option value="entenda">Conceitos</option>
+        <option value="conceitos">Conceitos</option>
         <option value="temas">Temas</option>
       </select>
     </div>
@@ -74,8 +74,8 @@ const [temas, articles, atualidades] = await Promise.all([
       </ul>
       <h2>Conceitos</h2>
       <ul role="list" class="search__temas">
-        <li><a href="/entenda/como-ler-os-dados">Como ler índices econômicos</a></li>
-        {concepts.map((concept) => <li><a href={`/entenda/${concept.slug}`}>{concept.title}</a></li>)}
+        <li><a href="/conceitos/como-ler-os-dados">Como ler índices econômicos</a></li>
+        {concepts.map((concept) => <li><a href={`/conceitos/${concept.slug}`}>{concept.title}</a></li>)}
       </ul>
     </div>
   </section>

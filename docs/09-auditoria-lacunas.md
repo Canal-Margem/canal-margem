@@ -23,7 +23,7 @@ A prioridade combina frequência, número de textos e cobertura do tema: **alta*
   - `src/content/analises/duas-horas-por-dia.md:22` — “O tempo que fica fora da jornada”.
   - `src/content/analises/economia-e-gente.md:30` — “é preciso observar distribuição por faixas, mediana, emprego, jornada, renda real e acesso a serviços”.
 - **Frequência:** 12 ocorrências de `jornada(s)` no corpo de 4 análises.
-- **Destino proposto:** novo conceito `/entenda/jornada-de-trabalho`, explicando duração, escala, pausas e descanso, horas extras e negociação coletiva, com links para as análises acima.
+- **Destino proposto:** novo conceito `/conceitos/jornada-de-trabalho`, explicando duração, escala, pausas e descanso, horas extras e negociação coletiva, com links para as análises acima.
 - **Prioridade:** alta.
 - **Deduplicação:** nenhuma issue aberta propõe este verbete; a revisão dos 7 temas (#35), incluindo o hub Trabalho, não cria este nó.
 
@@ -35,7 +35,7 @@ A prioridade combina frequência, número de textos e cobertura do tema: **alta*
   - `src/content/analises/quem-decide-a-politica-economica.md:44` — “PPA, LDO e LOA seguem para análise do Congresso”.
   - `src/content/atualidades/trabuco-na-fazenda.md:46` — “o orçamento federal é proposto pelo Executivo, analisado e aprovado pelo Congresso”.
 - **Frequência:** 29 ocorrências do termo comum `orçamento(s)` no corpo de 7 textos (6 análises e 1 atualidade): 9 em `como-o-orcamento-vira-politica.md`, 6 em `quem-decide-a-politica-economica.md` (não conta o nome próprio “Ministério do Planejamento e Orçamento”), 4 em `trabuco-na-fazenda.md`, 4 em `a-inflacao-nao-pesa-igual.md`, 3 em `quem-paga-a-conta.md`, 2 em `duas-horas-por-dia.md` e 1 em `um-dia-de-descanso-nao-basta.md`; a contagem inclui plural regular e títulos de seção.
-- **Destino proposto:** novo conceito `/entenda/orcamento-publico`, cobrindo receitas, despesas, PPA/LDO/LOA, execução, fiscalização e escolhas distributivas; linkar a partir de `como-o-orcamento-vira-politica.md` e `quem-decide-a-politica-economica.md`.
+- **Destino proposto:** novo conceito `/conceitos/orcamento-publico`, cobrindo receitas, despesas, PPA/LDO/LOA, execução, fiscalização e escolhas distributivas; linkar a partir de `como-o-orcamento-vira-politica.md` e `quem-decide-a-politica-economica.md`.
 - **Prioridade:** alta.
 - **Deduplicação:** não há issue aberta correspondente; a revisão dos 7 temas (#35), incluindo o hub Tributação, pode absorver a navegação, mas não o verbete.
 
@@ -48,7 +48,7 @@ A prioridade combina frequência, número de textos e cobertura do tema: **alta*
   - `src/content/atualidades/trabuco-na-fazenda.md:46` — “O Ministério da Fazenda tem responsabilidades importantes sobre tributos…”.
   - `src/content/analises/como-o-orcamento-vira-politica.md:46` — “elevar um tributo sobre consumo tem efeitos distintos de cobrar mais de rendas e patrimônios elevados”.
 - **Frequência:** 20 ocorrências somando `tributo(s)` e `imposto(s)` no corpo de 5 textos; `regressividade` aparece de forma explícita em `quem-paga-a-conta.md:24`.
-- **Destino proposto:** novo conceito `/entenda/tributos` (alternativa de slug mais estreito: `/entenda/regressividade-tributaria`), distinguindo tributos diretos e indiretos, progressividade e regressividade, e ligando à análise `quem-paga-a-conta.md`.
+- **Destino proposto:** novo conceito `/conceitos/tributos` (alternativa de slug mais estreito: `/conceitos/regressividade-tributaria`), distinguindo tributos diretos e indiretos, progressividade e regressividade, e ligando à análise `quem-paga-a-conta.md`.
 - **Prioridade:** alta.
 - **Deduplicação:** não há issue aberta para o verbete; a revisão dos 7 temas (#35), incluindo o hub Tributação, não cria este nó.
 
@@ -61,7 +61,7 @@ A prioridade combina frequência, número de textos e cobertura do tema: **alta*
   - `src/content/analises/duas-horas-por-dia.md:18` — “Esse custo depende também de onde a moradia cabe no orçamento”.
   - `src/content/analises/a-inflacao-nao-pesa-igual.md:30` — “Se comida, aluguel, energia e transporte já consomem quase toda a renda…”.
 - **Frequência:** 12 ocorrências de `aluguel` em 3 análises e 17 de `moradia` em 5 análises; `déficit habitacional` aparece 2 vezes em `o-preco-do-aluguel.md`.
-- **Destino proposto:** novo conceito `/entenda/aluguel`, explicando ônus excessivo, reajuste, déficit habitacional e domicílios vagos como medidas distintas; absorver “déficit habitacional” como seção do verbete em vez de criar card separado.
+- **Destino proposto:** novo conceito `/conceitos/aluguel`, explicando ônus excessivo, reajuste, déficit habitacional e domicílios vagos como medidas distintas; absorver “déficit habitacional” como seção do verbete em vez de criar card separado.
 - **Prioridade:** média.
 - **Deduplicação:** não há issue aberta; a revisão dos 7 temas (#35), incluindo o hub Habitação, pode absorver a navegação.
 
@@ -72,7 +72,7 @@ A prioridade combina frequência, número de textos e cobertura do tema: **alta*
   - `src/content/analises/quem-controla-a-fila-do-app.md:26` — “a promessa de autonomia precisa ser avaliada junto com jornada, renda por hora e proteção social”.
   - `src/content/analises/quem-controla-a-fila-do-app.md:38` — “A classificação estatística do IBGE identifica trabalho realizado por meio de plataformas; ela não decide se há vínculo de emprego”.
 - **Frequência:** 11 ocorrências somando `aplicativo(s)` (4) e `plataforma(s)` (7) no corpo de 1 análise; o tema Tecnologia e trabalho tem apenas esse texto e nenhum conceito.
-- **Destino proposto:** novo conceito `/entenda/trabalho-por-aplicativo`, separando classificação estatística, controle algorítmico, custos do trabalho e vínculo; ligar à análise e ao verbete `informalidade`.
+- **Destino proposto:** novo conceito `/conceitos/trabalho-por-aplicativo`, separando classificação estatística, controle algorítmico, custos do trabalho e vínculo; ligar à análise e ao verbete `informalidade`.
 - **Prioridade:** média.
 - **Deduplicação:** não há issue aberta; a análise existente não é duplicata, mas o verbete cria o nó de aprofundamento que falta ao tema.
 
@@ -84,7 +84,7 @@ A prioridade combina frequência, número de textos e cobertura do tema: **alta*
   - `src/content/analises/economia-e-gente.md:36` — “a POF descreve como rendas e patrimônio aparecem nos domicílios; as Contas Nacionais registram produção e renda em outro sistema estatístico”.
   - `src/content/analises/quem-paga-a-conta.md:26` — “O Ipea analisou a distribuição dos tributos indiretos a partir de dados da POF 2017–2018.”
 - **Frequência:** 5 ocorrências de `POF` no corpo de 3 análises.
-- **Destino proposto:** novo conceito `/entenda/pof` ou seção metodológica equivalente em `/entenda/como-ler-os-dados`, explicando renda, despesa e patrimônio das famílias e a diferença em relação ao IPCA e às Contas Nacionais.
+- **Destino proposto:** novo conceito `/conceitos/pof` ou seção metodológica equivalente em `/conceitos/como-ler-os-dados`, explicando renda, despesa e patrimônio das famílias e a diferença em relação ao IPCA e às Contas Nacionais.
 - **Prioridade:** baixa.
 - **Deduplicação:** não há issue aberta; se o Curador preferir evitar verbete metodológico, o destino alternativo é `como-ler-os-dados`.
 
@@ -93,7 +93,7 @@ A prioridade combina frequência, número de textos e cobertura do tema: **alta*
 - **IPCA:** 3 ocorrências em `a-inflacao-nao-pesa-igual.md`, mas já explicado no verbete `inflacao` (`src/data/concepts.ts:65-80`) e sustentado pelo painel do IBGE. Proposta: manter como seção do verbete e reforçar o link interno quando houver atualização, sem página própria por enquanto.
 - **Meta de inflação e Copom:** 3 ocorrências de “meta de inflação” em 2 textos e 1 de “Copom” em `quem-decide-a-politica-economica.md`; o verbete `selic` já define Copom e meta da Selic. Proposta: ampliar a explicação dentro de `selic`/`inflacao`, sem novo nó por enquanto.
 - **Déficit habitacional:** 2 ocorrências em `o-preco-do-aluguel.md`; fica dentro da proposta de Aluguel e moradia para evitar página curta e sobreposição.
-- **Cobertura dos 7 temas e nome de “Entenda”:** já é escopo da issue #35; não gerar card duplicado.
+- **Cobertura dos 7 temas e nome da seção de conceitos:** já é escopo da issue #35; não gerar card duplicado.
 - **Automação do detector de lacunas:** já é escopo da issue #34; esta auditoria entrega a proposta manual que a antecede.
 
 ## Limites

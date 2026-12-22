@@ -4,8 +4,8 @@ dek: "Crescimento mede a expansão da produção. Para saber se a vida melhorou,
 author: "Redação MARGEM"
 tema: vida-cotidiana
 aprofundamento:
-  - /entenda/pib
-  - /entenda/pib-per-capita
+  - /conceitos/pib
+  - /conceitos/pib-per-capita
 publishedAt: 2026-10-03
 updatedAt: 2026-11-28
 cover: obra
@@ -21,7 +21,7 @@ O PIB pode crescer enquanto milhões seguem sem renda suficiente, moradia adequa
 
 O [IBGE define o PIB](https://www.ibge.gov.br/explica/pib.php) como medida do valor dos bens e serviços finais produzidos em um território durante certo período. É um indicador de atividade econômica. Ele não informa, por si, quanto cada trabalhador recebeu, quanto ficou com proprietários e credores, nem como o Estado transformou receitas em direitos.
 
-O verbete da MARGEM sobre [PIB detalha a pergunta que o indicador responde](/entenda/pib); o de [PIB per capita](/entenda/pib-per-capita) explica por que dividir a produção pela população não significa que cada pessoa recebeu aquele valor.
+O verbete da MARGEM sobre [PIB detalha a pergunta que o indicador responde](/conceitos/pib); o de [PIB per capita](/conceitos/pib-per-capita) explica por que dividir a produção pela população não significa que cada pessoa recebeu aquele valor.
 
 ## Produzir não é distribuir
 

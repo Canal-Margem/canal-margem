@@ -30,7 +30,7 @@ for (const slug of slugs) {
 test('análise exibe aprofundamento descritivo sem duplicar conexões', async ({ page }) => {
   await page.goto('/analises/a-inflacao-nao-pesa-igual');
   const aprofundar = page.locator('.conexoes__grupo[aria-labelledby="conexoes-aprofundar"]');
-  await expect(aprofundar.locator('.conexoes__card[href="/entenda/inflacao"]')).toContainText(
+  await expect(aprofundar.locator('.conexoes__card[href="/conceitos/inflacao"]')).toContainText(
     'Inflação',
   );
   const hrefs = await page

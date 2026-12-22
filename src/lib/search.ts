@@ -1,5 +1,5 @@
 /** Item do índice de busca gerado em /busca.json. */
-export const searchTypes = ['Atualidade', 'Análise', 'Tema', 'Entenda'] as const;
+export const searchTypes = ['Atualidade', 'Análise', 'Tema', 'Conceitos'] as const;
 
 export type SearchItem = {
   type: (typeof searchTypes)[number];
@@ -25,11 +25,15 @@ const stopWords = new Set(
   ),
 );
 
-export type SearchFilter = '' | 'atualidades' | 'entenda' | 'analises' | 'temas';
+export type SearchFilter = '' | 'atualidades' | 'conceitos' | 'analises' | 'temas';
 
 export function searchFilter(value: string | null): SearchFilter {
-  return value === 'atualidades' || value === 'entenda' || value === 'analises' || value === 'temas'
-    ? value
+  const normalized = value === 'entenda' ? 'conceitos' : value;
+  return normalized === 'atualidades' ||
+    normalized === 'conceitos' ||
+    normalized === 'analises' ||
+    normalized === 'temas'
+    ? normalized
     : '';
 }
 
@@ -59,13 +63,13 @@ export function searchItems(index: IndexedItem[], query: string, filter: SearchF
   return index
     .filter(({ item }) => {
       if (filter === 'atualidades') return item.type === 'Atualidade';
-      if (filter === 'entenda') return item.type === 'Entenda';
+      if (filter === 'conceitos') return item.type === 'Conceitos';
       if (filter === 'temas') return item.type === 'Tema';
       if (filter === 'analises') return item.type === 'Análise';
       return true;
     })
     .map((entry) => {
-      let score = entry.item.type === 'Entenda' ? 10 : 0;
+      let score = entry.item.type === 'Conceitos' ? 10 : 0;
       for (const term of terms) {
         const title = entry.title.includes(term);
         const alias = entry.aliases.includes(term);
