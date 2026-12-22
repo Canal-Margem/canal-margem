@@ -730,6 +730,8 @@ describe('detectarLacunas', () => {
           corpo: [
             '<a href=/entenda/real>real</a>',
             '<a data-href="/entenda/falso" title="href=\'/entenda/outro\'" href="/temas/trabalho">ligação</a>',
+            '<a title="a > b" href="/entenda/x?q=a>b">Real</A>',
+            '<A href="/entenda/maiuscula">Maiúscula</A>',
           ].join('\n'),
         },
       ],
@@ -738,7 +740,29 @@ describe('detectarLacunas', () => {
       issuesAbertas: [],
     });
 
-    expect(resultado.propostas.map((item) => item.destino)).toEqual(['/entenda/real']);
+    expect(resultado.propostas.map((item) => item.destino).sort()).toEqual([
+      '/entenda/maiuscula',
+      '/entenda/real',
+      '/entenda/x',
+    ]);
+    expect(resultado.propostas.find((item) => item.destino === '/entenda/maiuscula')?.assunto).toBe(
+      'Maiúscula',
+    );
+    expect(resultado.propostas.find((item) => item.destino === '/entenda/x')?.assunto).toBe('Real');
+  });
+
+  it('mantém a linha da menção com caractere astral antes no texto', () => {
+    const resultado = detectarLacunas({
+      arquivos: [{ caminho: 'a.md', corpo: '𝐀\nx\ny' }],
+      rotasConhecidas: ['/analises/a'],
+      assuntos: [{ assunto: 'X', destino: '/entenda/x', termos: ['x'] }],
+      issuesAbertas: [],
+    });
+
+    expect(resultado.propostas[0]).toMatchObject({
+      destino: '/entenda/x',
+      evidencias: ['a.md:2'],
+    });
   });
 
   it('aceita apóstrofo em destino de link sem contar o texto como menção', () => {

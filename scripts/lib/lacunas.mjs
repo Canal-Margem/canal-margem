@@ -314,6 +314,21 @@ function lerHrefDeTagHtml(tag) {
   return null;
 }
 
+function fimDaTagHtml(texto) {
+  let aspas = '';
+  for (let i = 1; i < texto.length; i++) {
+    const char = texto[i];
+    if (aspas) {
+      if (char === aspas) aspas = '';
+    } else if (char === '"' || char === "'") {
+      aspas = char;
+    } else if (char === '>') {
+      return i;
+    }
+  }
+  return -1;
+}
+
 function extrairLinks(corpo) {
   const texto = mascararCodigoMarkdown(corpo);
   const links = [];
@@ -435,14 +450,14 @@ function extrairLinks(corpo) {
 
   const html = /<a\b(?:[^>"']|"[^"]*"|'[^']*')*>[\s\S]*?<\/a>/gi;
   for (const match of texto.matchAll(html)) {
-    const fechamentoAbertura = match[0].indexOf('>');
+    const fechamentoAbertura = fimDaTagHtml(match[0]);
+    if (fechamentoAbertura < 0) continue;
     const href = lerHrefDeTagHtml(match[0].slice(0, fechamentoAbertura + 1));
     if (href === null) continue;
     const rota = normalizarRota(href);
-    const fechamento = match[0].lastIndexOf('</a>');
     links.push({
       rota,
-      texto: removerTagsHtml(match[0].slice(fechamentoAbertura + 1, fechamento)).trim(),
+      texto: removerTagsHtml(match[0].slice(fechamentoAbertura + 1, match[0].length - 4)).trim(),
       indice: match.index ?? 0,
       inicio: match.index ?? 0,
       fim: (match.index ?? 0) + match[0].length,
@@ -511,8 +526,8 @@ function normalizarComMapa(texto, linhaInicial) {
       normalizado += ' ';
       mapa.push(linhaInicial + i);
     }
-    for (const char of parte) {
-      normalizado += char;
+    for (let j = 0; j < parte.length; j++) {
+      normalizado += parte[j];
       mapa.push(linhaInicial + i);
     }
   }
@@ -730,17 +745,19 @@ export function detectarLacunas(entrada = {}) {
       }
     }
     const textoMencoes = textoParaMencoes(corpo, links);
-    const paragrafos = paragrafosComLinha(textoMencoes);
+    const paragrafos = paragrafosComLinha(textoMencoes).map((paragrafo) => ({
+      ...paragrafo,
+      ...normalizarComMapa(paragrafo.texto, paragrafo.linhaInicial),
+    }));
     for (const assunto of assuntos) {
       if (rotas.has(assunto.destino) || ROTAS_PUBLICAS_SEM_NO.has(assunto.destino)) continue;
       let ocorrencias = 0;
       let linhaEvidencia = 1;
       for (const paragrafo of paragrafos) {
-        const { normalizado, mapa } = normalizarComMapa(paragrafo.texto, paragrafo.linhaInicial);
-        const encontradas = ocorrenciasTermos(normalizado, assunto.termos);
+        const encontradas = ocorrenciasTermos(paragrafo.normalizado, assunto.termos);
         if (!encontradas.length) continue;
         if (ocorrencias === 0) {
-          linhaEvidencia = mapa[encontradas[0].index ?? 0] ?? paragrafo.linhaInicial;
+          linhaEvidencia = paragrafo.mapa[encontradas[0].index ?? 0] ?? paragrafo.linhaInicial;
         }
         ocorrencias += encontradas.length;
       }

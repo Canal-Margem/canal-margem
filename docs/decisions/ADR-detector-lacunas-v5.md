@@ -13,8 +13,10 @@
 - A deduplicação por rota reconhece ênfase Markdown com `_` e `__` somente em
   fronteiras de ênfase, sem aceitar prefixo dentro de slug ou palavra maior,
   inclusive com barra final e pontuação Unicode.
-- HTML de âncora é lido por parser de atributos, aceitando `href` sem aspas e
-  ignorando `href` dentro de outros atributos.
+- HTML de âncora é lido por parser de atributos, aceitando `href` sem aspas,
+  fechamento `</A>` maiúsculo e `>` dentro de valor entre aspas, sem capturar
+  `href` em outros atributos.
+- Evidência de menção usa mapa UTF-16, preservando linhas com caracteres astrais.
 
 ## Invariantes protegidas
 
@@ -45,6 +47,6 @@
 
 ## Verificação
 
-- `pnpm test:unit` passou com 172 testes, incluindo a biblioteca pura.
+- `pnpm test:unit` passou com 173 testes, incluindo a biblioteca pura.
 - `pnpm check`, `pnpm build` e `pnpm audit:public` passaram.
 - A execução real do CLI e a consulta ao GitHub ficam no PR seguinte do detector.
