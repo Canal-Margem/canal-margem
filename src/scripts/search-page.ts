@@ -9,6 +9,7 @@ export function mountSearch() {
   const status = document.querySelector<HTMLElement>('[data-search-status]');
   const suggest = document.querySelector<HTMLElement>('[data-search-suggest]');
   const retry = document.querySelector<HTMLButtonElement>('[data-search-retry]');
+  const clear = document.querySelector<HTMLButtonElement>('[data-search-clear]');
   if (!form || !input || !type || !list || !status || !suggest || !retry) return;
 
   const search = createSearch('/busca.json');
@@ -20,6 +21,10 @@ export function mountSearch() {
     li.className = 'result';
     const link = document.createElement('a');
     link.href = item.url;
+    const arrow = document.createElement('span');
+    arrow.className = 'result__arrow';
+    arrow.setAttribute('aria-hidden', 'true');
+    arrow.textContent = '→';
     for (const [className, text] of [
       ['type', item.type],
       ['title', item.title],
@@ -31,6 +36,7 @@ export function mountSearch() {
       span.textContent = text;
       link.append(span);
     }
+    link.append(arrow);
     li.append(link);
     return li;
   }
@@ -39,6 +45,7 @@ export function mountSearch() {
     if (!input || !type || !list || !status || !suggest || !retry) return;
     const current = ++revision;
     const query = input.value.trim();
+    if (clear) clear.hidden = query.length === 0;
     retry.hidden = true;
     list.replaceChildren();
     suggest.hidden = query.length > 0;
@@ -87,8 +94,20 @@ export function mountSearch() {
 
   input.addEventListener('input', () => {
     ++revision; // Invalida consultas pendentes antes do debounce.
+    if (clear) clear.hidden = input.value.length === 0;
     window.clearTimeout(timer);
     timer = window.setTimeout(update, 120);
+  });
+  input.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !input.value) return;
+    event.preventDefault();
+    input.value = '';
+    update();
+  });
+  clear?.addEventListener('click', () => {
+    input.value = '';
+    input.focus();
+    update();
   });
   type.addEventListener('change', update);
   form.addEventListener('submit', (event) => {

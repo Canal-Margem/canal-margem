@@ -37,6 +37,23 @@ test('filtros e parâmetros da busca acompanham a navegação', async ({ page })
   await expect(page.getByRole('status')).toBeEmpty();
 });
 
+test('limpar busca preserva o filtro e devolve o catálogo', async ({ page }) => {
+  await page.goto('/busca?q=sal%C3%A1rio&tipo=conceitos');
+  const input = page.getByRole('searchbox');
+  const clear = page.getByRole('button', { name: 'Limpar busca', exact: true });
+  const results = page.locator('[data-search-results]');
+  const catalog = page.locator('[data-search-suggest]');
+  await expect(results.locator('a[href="/conceitos/renda-real"]')).toBeVisible();
+  await expect(clear).toBeVisible();
+  await clear.click();
+  await expect(input).toHaveValue('');
+  await expect(input).toBeFocused();
+  await expect(page).toHaveURL(/\/busca\?tipo=conceitos$/);
+  await expect(clear).toBeHidden();
+  await expect(results.locator('li')).toHaveCount(0);
+  await expect(catalog).toBeVisible();
+});
+
 test('falha HTTP permite tentar novamente', async ({ page }) => {
   let requests = 0;
   await page.route('**/busca.json', async (route) => {
@@ -53,6 +70,8 @@ test('falha HTTP permite tentar novamente', async ({ page }) => {
 });
 
 test('resultados não interpretam HTML e a página mantém acessibilidade', async ({ page }) => {
+  await page.goto('/busca');
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.goto('/busca?q=aluguel');
   await expect(page.getByRole('status')).toContainText('resultados para');
   expect(

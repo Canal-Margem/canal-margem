@@ -1,82 +1,222 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/layout/PageHeader.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
 import Icon from '@/components/ui/Icon.astro';
-import { getArticles, getAtualidades, getTemas, routes } from '@/lib/content';
+import { getArticles, getAtualidades, getTemaCounts, getTemas, routes } from '@/lib/content';
 import { concepts } from '@/data/concepts';
+import { formatDateMono, padIndex } from '@/lib/format';
 import { plainHeadline } from '@/lib/headline';
 
-const [temas, articles, atualidades] = await Promise.all([
+const [temas, counts, articles, atualidades] = await Promise.all([
   getTemas(),
+  getTemaCounts(),
   getArticles(),
   getAtualidades(),
 ]);
+
+const conceptEntries = [
+  {
+    slug: 'como-ler-os-dados',
+    title: 'Como ler índices econômicos',
+    question: 'O que um índice mede e o que deixa de fora?',
+  },
+  ...concepts,
+];
+
+const totalEntries = temas.length + articles.length + atualidades.length + conceptEntries.length;
+const temaName = new Map(temas.map((tema) => [tema.id, tema.data.name]));
 ---
 
-<BaseLayout title="Busca" description="Encontre análises, temas e explicações sobre política, economia e vida cotidiana.">
-  <section class="search container" aria-labelledby="busca-titulo">
-    <p class="label search__label"><span class="search__mark" aria-hidden="true"></span>Busca</p>
-    <h1 id="busca-titulo">O que você quer entender?</h1>
-    <p class="search__intro" id="search-hint">Busque com suas palavras. Encontre textos, temas e conceitos explicados.</p>
+<BaseLayout
+  title="Busca"
+  description="Encontre análises, temas e explicações sobre política, economia e vida cotidiana."
+>
+  <PageHeader
+    label="Busca"
+    title="O que você quer [saber]?"
+    lede="Busque com suas palavras. Encontre atualidades, análises, temas e conceitos explicados."
+    aside={`${padIndex(totalEntries)} entradas`}
+  />
 
-    <form id="search-form" class="search__form" role="search" action="/busca" method="get" data-search-form>
-      <label for="q" class="visually-hidden">O que você procura?</label>
-      <input
-        id="q"
-        name="q"
-        type="search"
-        class="search__input"
-        placeholder="Ex.: aluguel"
-        aria-describedby="search-hint"
-        maxlength="200"
-        autocomplete="off"
-        spellcheck="false"
-        data-search-input
-      />
-      <button type="submit" class="search__submit">
-        <Icon name="search" size={28} />
-        <span class="visually-hidden">Buscar</span>
-      </button>
-    </form>
+  <section class="search" aria-label="Busca no acervo">
+    <div class="container">
+      <form id="search-form" class="search__form" role="search" action="/busca" method="get" data-search-form>
+        <label for="q" class="label search__field-label">O que você procura?</label>
+        <div class="search__field">
+          <input
+            id="q"
+            name="q"
+            type="search"
+            class="search__input"
+            placeholder="Ex.: aluguel"
+            aria-describedby="search-hint"
+            maxlength="200"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-input
+          />
+          <button type="button" class="search__clear" data-search-clear hidden>
+            <Icon name="close" size={20} />
+            <span class="visually-hidden">Limpar busca</span>
+          </button>
+          <button type="submit" class="search__submit" aria-label="Buscar">
+            <span class="search__submit-label">Buscar</span>
+            <Icon name="search" size={20} />
+          </button>
+        </div>
+      </form>
 
-    <div class="search__tools">
-      <label for="search-type">Buscar em</label>
-      <select id="search-type" name="tipo" form="search-form" data-search-type>
-        <option value="">Tudo</option>
-        <option value="atualidades">Atualidades</option>
-        <option value="analises">Análises</option>
-        <option value="conceitos">Conceitos</option>
-        <option value="temas">Temas</option>
-      </select>
-    </div>
-    <ul class="search__temas search__examples" role="list" aria-label="Experimente buscar">
-      {['inflação', 'salário', 'trabalho', 'aluguel', 'desigualdade'].map((word) => <li><a href={`/busca?q=${encodeURIComponent(word)}`} data-search-example={word}>{word}</a></li>)}
-    </ul>
-    <noscript><p class="search__intro">A pesquisa por palavras usa JavaScript. Você pode explorar os temas, textos e conceitos nos links abaixo.</p></noscript>
+      <div class="search__controls">
+        <div class="search__filter">
+          <label class="label" for="search-type">Buscar em</label>
+          <span class="search__select-wrap">
+            <select id="search-type" name="tipo" form="search-form" data-search-type>
+              <option value="">Tudo</option>
+              <option value="atualidades">Atualidades</option>
+              <option value="analises">Análises</option>
+              <option value="conceitos">Conceitos</option>
+              <option value="temas">Temas</option>
+            </select>
+            <Icon name="chevron-down" size={16} class="search__select-icon" />
+          </span>
+        </div>
 
-    <p class="search__status label" role="status" aria-live="polite" data-search-status></p>
+        <div class="search__examples">
+          <span class="label search__examples-label">Experimente</span>
+          <ul role="list" aria-label="Experimente buscar">
+            {
+              ['inflação', 'salário', 'trabalho', 'aluguel', 'desigualdade'].map((word) => (
+                <li>
+                  <a href={`/busca?q=${encodeURIComponent(word)}`} data-search-example={word}>
+                    {word}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
 
-    <button type="button" class="search__retry" data-search-retry hidden>Tentar novamente</button>
+      <p id="search-hint" class="search__hint">Busque por palavras do cotidiano, sem precisar saber o termo técnico.</p>
+      <noscript>
+        <p class="search__noscript">
+          A pesquisa por palavras usa JavaScript. Você pode explorar os temas, textos e conceitos nos links abaixo.
+        </p>
+      </noscript>
 
-    <ol class="search__results" role="list" data-search-results></ol>
+      <div class="search__feedback">
+        <p class="search__status label" role="status" aria-live="polite" data-search-status></p>
+        <button type="button" class="search__retry" data-search-retry hidden>Tentar novamente</button>
+      </div>
 
-    <div class="search__suggest" data-search-suggest>
-      <h2>Temas</h2>
-      <ul role="list" class="search__temas">
-        {temas.map((tema) => <li><a href={routes.tema(tema.id)}>{tema.data.name}</a></li>)}
-      </ul>
-      <h2>Atualidades</h2>
-      <ul role="list" class="search__temas">
-        {atualidades.map((item) => <li><a href={routes.atualidade(item)}>{plainHeadline(item.data.title)}</a></li>)}
-      </ul>
-      <h2>Análises</h2>
-      <ul role="list" class="search__temas">
-        {articles.map((article) => <li><a href={routes.article(article)}>{plainHeadline(article.data.title)}</a></li>)}
-      </ul>
-      <h2>Conceitos</h2>
-      <ul role="list" class="search__temas">
-        <li><a href="/conceitos/como-ler-os-dados">Como ler índices econômicos</a></li>
-        {concepts.map((concept) => <li><a href={`/conceitos/${concept.slug}`}>{concept.title}</a></li>)}
-      </ul>
+      <ol class="search__results" role="list" data-search-results></ol>
+
+      <section class="search__catalog" aria-labelledby="catalogo-titulo" data-search-suggest>
+        <SectionHeader label="Explore o acervo" />
+        <h2 id="catalogo-titulo" class="visually-hidden">Explore o acervo</h2>
+
+        <div class="search__catalog-blocks">
+          <section class="catalog-block" aria-labelledby="catalogo-temas">
+            <SectionHeader label="Temas" link={{ href: '/temas', label: 'Ver todos os temas' }} />
+            <h3 id="catalogo-temas" class="visually-hidden">Temas</h3>
+            <ol class="catalog-temas" role="list">
+              {
+                temas.map((tema, index) => {
+                  const count = counts.get(tema.id) ?? 0;
+                  return (
+                    <li>
+                      <a class="catalog-tema" href={routes.tema(tema.id)}>
+                        <span class="catalog-tema__num" aria-hidden="true">
+                          {padIndex(index + 1)}
+                        </span>
+                        <span class="catalog-tema__body">
+                          <span class="catalog-tema__name">{tema.data.name}</span>
+                          <span class="catalog-tema__q">{tema.data.question}</span>
+                        </span>
+                        <span class="catalog-tema__count label">
+                          {count > 0
+                            ? `${padIndex(count)} ${count === 1 ? 'texto' : 'textos'}`
+                            : 'Explorar'}
+                        </span>
+                      </a>
+                    </li>
+                  );
+                })
+              }
+            </ol>
+          </section>
+
+          <section class="catalog-block" aria-labelledby="catalogo-conceitos">
+            <SectionHeader
+              label="Conceitos"
+              link={{ href: '/conceitos', label: 'Ver todos os conceitos' }}
+            />
+            <h3 id="catalogo-conceitos" class="visually-hidden">Conceitos</h3>
+            <ul class="catalog-conceitos" role="list">
+              {
+                conceptEntries.map((concept) => (
+                  <li>
+                    <a href={`/conceitos/${concept.slug}`}>
+                      <span>
+                        <span class="catalog-conceito__title">{concept.title}</span>
+                        <span class="catalog-conceito__q">{concept.question}</span>
+                      </span>
+                      <Icon name="arrow-right" size={16} />
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </section>
+
+          <section class="catalog-block" aria-labelledby="catalogo-analises">
+            <SectionHeader
+              label="Análises"
+              link={{ href: '/analises', label: 'Ver todas as análises' }}
+            />
+            <h3 id="catalogo-analises" class="visually-hidden">Análises</h3>
+            <ul class="catalog-editorial" role="list">
+              {
+                articles.map((article) => (
+                  <li>
+                    <a href={routes.article(article)}>
+                      <span class="catalog-editorial__meta label">
+                        {temaName.get(article.data.tema.id)} / {formatDateMono(article.data.publishedAt)}
+                      </span>
+                      <span class="catalog-editorial__title">
+                        {plainHeadline(article.data.title)}
+                      </span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </section>
+
+          <section class="catalog-block" aria-labelledby="catalogo-atualidades">
+            <SectionHeader
+              label="Atualidades"
+              link={{ href: '/atualidades', label: 'Ver todas as atualidades' }}
+            />
+            <h3 id="catalogo-atualidades" class="visually-hidden">Atualidades</h3>
+            <ul class="catalog-editorial" role="list">
+              {
+                atualidades.map((item) => (
+                  <li>
+                    <a href={routes.atualidade(item)}>
+                      <span class="catalog-editorial__meta label">
+                        {temaName.get(item.data.tema.id)} / {formatDateMono(item.data.publishedAt)}
+                      </span>
+                      <span class="catalog-editorial__title">{plainHeadline(item.data.title)}</span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </section>
+        </div>
+      </section>
     </div>
   </section>
 </BaseLayout>
@@ -88,56 +228,41 @@ const [temas, articles, atualidades] = await Promise.all([
 
 <style>
   .search {
-    min-height: 70vh;
     padding-block: var(--space-xl) var(--section-y);
   }
 
-  h1 {
-    margin-top: var(--space-lg);
-    font-family: var(--font-display);
-    font-size: var(--display-md);
-    line-height: 1.1;
-  }
-
-  .search__intro { margin-top: var(--space-sm); max-width: var(--measure); }
-  .search__tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); margin-block: var(--space-md); }
-  .search__tools select { max-width: 100%; min-height: 44px; padding: var(--space-xs); border: var(--rule); background: var(--paper); }
-  .search__retry { min-height: 44px; text-decoration: underline; }
-  .search__suggest h2 { font-family: var(--font-display); font-size: var(--display-sm); margin-bottom: var(--space-sm); }
-  .search__results :global(.result__description) { max-width: var(--measure); }
-
-  .search__label {
-    display: flex;
-    align-items: center;
-    gap: 0.9em;
-    padding-bottom: var(--space-sm);
-    border-bottom: var(--rule);
-    font-weight: 600;
-    letter-spacing: var(--tracking-wide);
-  }
-
-  .search__mark {
-    width: 14px;
-    height: 7px;
-    background: var(--red);
-  }
-
+  /* ---------- campo de busca ---------- */
   .search__form {
-    display: flex;
-    align-items: center;
+    display: grid;
     gap: var(--space-sm);
-    margin-top: var(--space-xl);
-    border-bottom: 2px solid var(--charcoal);
+  }
+
+  .search__field-label {
+    color: var(--fg-muted);
+    font-weight: 600;
+  }
+
+  .search__field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: var(--space-xs);
+    border-bottom: var(--rule-strong);
+    transition: border-color var(--dur) var(--ease);
+  }
+
+  .search__field:focus-within {
+    border-bottom-color: var(--red);
   }
 
   .search__input {
-    flex: 1;
+    width: 100%;
     min-width: 0;
-    padding: 0.1em 0 0;
+    padding: 0 0 0.15em;
     border: 0;
     background: transparent;
     font-family: var(--font-display);
-    font-size: clamp(2rem, 7vw, 3.5rem);
+    font-size: clamp(2rem, 6vw, 4.5rem);
     line-height: 1;
     text-transform: uppercase;
     color: var(--charcoal);
@@ -145,39 +270,211 @@ const [temas, articles, atualidades] = await Promise.all([
 
   .search__input::placeholder {
     color: var(--fg-muted);
+    opacity: 0.8;
   }
 
   .search__input:focus-visible {
     outline: none;
   }
 
-  .search__form:focus-within {
-    border-bottom-color: var(--red);
-  }
-
   .search__input::-webkit-search-cancel-button {
     display: none;
   }
 
-  .search__submit {
-    display: grid;
+  .search__clear {
+    display: inline-grid;
     place-items: center;
-    width: 56px;
-    height: 56px;
+    width: 44px;
+    height: 44px;
+    color: var(--fg-muted);
+    transition:
+      color var(--dur-fast) var(--ease),
+      background-color var(--dur-fast) var(--ease);
   }
 
-  .search__submit:hover {
+  .search__clear:hover {
+    background: var(--paper-light);
     color: var(--red);
   }
 
-  .search__status {
-    margin-top: var(--space-md);
+  .search__submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65em;
+    min-height: 52px;
+    padding: 0 1.25rem;
+    border: 1px solid var(--charcoal);
+    background: var(--charcoal);
+    color: var(--paper-light);
+    font-family: var(--font-mono);
+    font-size: var(--label);
+    font-weight: 600;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    transition:
+      background-color var(--dur-fast) var(--ease),
+      border-color var(--dur-fast) var(--ease);
+  }
+
+  .search__submit:hover {
+    border-color: var(--red);
+    background: var(--red);
+  }
+
+  .search__submit-label {
+    padding-top: 0.08em;
+  }
+
+  /* ---------- filtro e exemplos ---------- */
+  .search__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md) var(--space-lg);
+    margin-top: var(--space-lg);
+    padding-bottom: var(--space-md);
+    border-bottom: var(--rule);
+  }
+
+  .search__filter {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .search__filter > label {
     color: var(--fg-muted);
-    min-height: 1.4em;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .search__select-wrap {
+    position: relative;
+    display: inline-grid;
+    align-items: center;
+  }
+
+  .search__select-wrap select {
+    min-height: 44px;
+    max-width: 100%;
+    padding: 0 2.75rem 0 0.9rem;
+    border: 1px solid var(--line);
+    appearance: none;
+    background: var(--paper-light);
+    font-family: var(--font-mono);
+    font-size: var(--label);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color var(--dur-fast) var(--ease);
+  }
+
+  .search__select-wrap select:hover {
+    border-color: var(--charcoal);
+  }
+
+  .search__select-wrap :global(.search__select-icon) {
+    position: absolute;
+    right: 0.8rem;
+    pointer-events: none;
+  }
+
+  .search__examples {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-sm);
+  }
+
+  .search__examples-label {
+    color: var(--fg-muted);
+  }
+
+  .search__examples ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-md);
+  }
+
+  .search__examples a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: var(--text-sm);
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-underline-offset: 0.3em;
+    transition:
+      color var(--dur-fast) var(--ease),
+      text-decoration-color var(--dur-fast) var(--ease);
+  }
+
+  .search__examples a:hover {
+    color: var(--red);
+    text-decoration-color: var(--red);
+  }
+
+  .search__hint {
+    margin-top: var(--space-sm);
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+    max-width: var(--measure);
+  }
+
+  .search__noscript {
+    margin-top: var(--space-md);
+    padding: var(--space-sm) var(--space-md);
+    border-left: 3px solid var(--red);
+    background: var(--paper-light);
+    max-width: var(--measure);
+  }
+
+  /* ---------- estado e resultados ---------- */
+  .search__feedback {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm) var(--space-md);
+  }
+
+  .search__feedback:has(.search__status:not(:empty)) {
+    margin-top: var(--space-lg);
+  }
+
+  .search__status {
+    color: var(--fg-muted);
+  }
+
+  .search__retry {
+    min-height: 44px;
+    padding: 0 1rem;
+    border: 1px solid var(--charcoal);
+    font-family: var(--font-mono);
+    font-size: var(--label);
+    font-weight: 600;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    transition:
+      background-color var(--dur-fast) var(--ease),
+      color var(--dur-fast) var(--ease);
+  }
+
+  .search__retry:hover {
+    background: var(--charcoal);
+    color: var(--paper-light);
   }
 
   .search__results {
-    margin-top: var(--space-lg);
+    display: grid;
+    margin-top: var(--space-md);
+    border-top: var(--rule-strong);
+  }
+
+  .search__results:empty {
+    display: none;
   }
 
   .search__results :global(.result) {
@@ -186,12 +483,20 @@ const [temas, articles, atualidades] = await Promise.all([
 
   .search__results :global(.result a) {
     display: grid;
-    gap: 4px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'type arrow'
+      'title arrow'
+      'meta arrow'
+      'description arrow';
+    column-gap: var(--space-md);
+    align-items: center;
     padding-block: var(--space-md);
     text-decoration: none;
   }
 
   .search__results :global(.result__type) {
+    grid-area: type;
     font-family: var(--font-mono);
     font-size: var(--label-sm);
     font-weight: 600;
@@ -201,17 +506,18 @@ const [temas, articles, atualidades] = await Promise.all([
   }
 
   .search__results :global(.result__title) {
+    grid-area: title;
+    margin-top: 4px;
     font-family: var(--font-display);
     font-size: var(--display-sm);
     line-height: var(--leading-display);
     text-transform: uppercase;
-  }
-
-  .search__results :global(.result a:hover .result__title) {
-    color: var(--red);
+    transition: color var(--dur-fast) var(--ease);
   }
 
   .search__results :global(.result__meta) {
+    grid-area: meta;
+    margin-top: 4px;
     font-family: var(--font-mono);
     font-size: var(--label);
     letter-spacing: 0.08em;
@@ -219,37 +525,262 @@ const [temas, articles, atualidades] = await Promise.all([
     color: var(--fg-muted);
   }
 
-  .search__suggest {
+  .search__results :global(.result__description) {
+    grid-area: description;
+    margin-top: var(--space-xs);
+    max-width: var(--measure);
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+  }
+
+  .search__results :global(.result__arrow) {
+    grid-area: arrow;
+    color: var(--fg-muted);
+    font-size: 1.5rem;
+    line-height: 1;
+    transition:
+      color var(--dur-fast) var(--ease),
+      transform var(--dur-fast) var(--ease);
+  }
+
+  .search__results :global(.result a:hover .result__title),
+  .search__results :global(.result a:hover .result__arrow) {
+    color: var(--red);
+  }
+
+  .search__results :global(.result a:hover .result__arrow) {
+    transform: translateX(4px);
+  }
+
+  /* ---------- catálogo ---------- */
+  .search__catalog {
     margin-top: var(--space-xl);
   }
 
-  .search__suggest-label {
-    color: var(--fg-muted);
-    margin-bottom: var(--space-sm);
+  .search__catalog-blocks {
+    display: grid;
+    gap: var(--space-xl);
   }
 
-  .search__temas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-xs);
+  .catalog-block :global(.section-header) {
+    margin-bottom: var(--space-md);
   }
 
-  .search__temas a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 40px;
-    padding: 0 0.9rem;
-    border: 1px solid var(--line);
-    font-family: var(--font-mono);
-    font-size: var(--label);
-    letter-spacing: 0.08em;
+  .catalog-temas {
+    display: grid;
+    border-top: var(--rule-strong);
+  }
+
+  .catalog-temas li {
+    border-bottom: var(--rule);
+  }
+
+  .catalog-tema {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+    grid-template-areas:
+      'num name count'
+      'num q q';
+    column-gap: var(--space-sm);
+    row-gap: 2px;
+    align-items: baseline;
+    padding: 0.85rem 0 0.75rem;
+    text-decoration: none;
+    transition:
+      background-color var(--dur-fast) var(--ease),
+      padding var(--dur-fast) var(--ease);
+  }
+
+  .catalog-tema__num {
+    grid-area: num;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--red);
+  }
+
+  .catalog-tema__body {
+    display: contents;
+  }
+
+  .catalog-tema__name {
+    grid-area: name;
+    font-family: var(--font-display);
+    font-size: clamp(1.625rem, 1.4rem + 0.9vw, 2rem);
+    line-height: var(--leading-display);
     text-transform: uppercase;
+    transition: color var(--dur-fast) var(--ease);
+  }
+
+  .catalog-tema__q {
+    grid-area: q;
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+  }
+
+  .catalog-tema__count {
+    grid-area: count;
+    color: var(--fg-muted);
+    font-size: var(--label-sm);
+    white-space: nowrap;
+  }
+
+  .catalog-tema:hover,
+  .catalog-tema:focus-visible {
+    background: var(--paper-light);
+    padding-inline: var(--space-sm);
+  }
+
+  .catalog-tema:hover .catalog-tema__name,
+  .catalog-tema:focus-visible .catalog-tema__name {
+    color: var(--red);
+  }
+
+  .catalog-tema:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .catalog-conceitos {
+    display: grid;
+    border-top: var(--rule-strong);
+  }
+
+  .catalog-conceitos li {
+    border-bottom: var(--rule);
+  }
+
+  .catalog-conceitos a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    min-height: 56px;
+    padding-block: 0.6rem;
     text-decoration: none;
   }
 
-  .search__temas a:hover {
-    background: var(--charcoal);
-    border-color: var(--charcoal);
-    color: var(--paper);
+  .catalog-conceitos a > span {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .catalog-conceito__title {
+    font-weight: 500;
+    transition: color var(--dur-fast) var(--ease);
+  }
+
+  .catalog-conceito__q {
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+  }
+
+  .catalog-conceitos :global(.icon) {
+    color: var(--fg-muted);
+    transition:
+      color var(--dur-fast) var(--ease),
+      transform var(--dur-fast) var(--ease);
+  }
+
+  .catalog-conceitos a:hover .catalog-conceito__title,
+  .catalog-conceitos a:hover :global(.icon) {
+    color: var(--red);
+  }
+
+  .catalog-conceitos a:hover :global(.icon) {
+    transform: translateX(3px);
+  }
+
+  .catalog-editorial {
+    display: grid;
+    border-top: var(--rule-strong);
+  }
+
+  .catalog-editorial li {
+    border-bottom: var(--rule);
+  }
+
+  .catalog-editorial a {
+    display: grid;
+    gap: 5px;
+    padding-block: var(--space-md);
+    text-decoration: none;
+  }
+
+  .catalog-editorial__meta {
+    color: var(--fg-muted);
+    font-size: var(--label-sm);
+  }
+
+  .catalog-editorial__title {
+    font-family: var(--font-display);
+    font-size: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem);
+    line-height: var(--leading-display);
+    text-transform: uppercase;
+    transition: color var(--dur-fast) var(--ease);
+  }
+
+  .catalog-editorial a:hover .catalog-editorial__title {
+    color: var(--red);
+  }
+
+  @media (min-width: 600px) {
+    .catalog-conceitos {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--column-gap);
+    }
+  }
+
+  @media (min-width: 720px) {
+    .catalog-temas {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--column-gap);
+    }
+  }
+
+  @media (min-width: 900px) {
+    .catalog-editorial {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--column-gap);
+    }
+  }
+
+  @media (min-width: 1080px) {
+    .catalog-conceitos {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 560px) {
+    .search__submit {
+      width: 52px;
+      padding: 0;
+    }
+
+    .search__submit-label {
+      display: none;
+    }
+
+    .search__filter {
+      width: 100%;
+    }
+
+    .search__select-wrap,
+    .search__select-wrap select {
+      flex: 1;
+      width: 100%;
+    }
+
+    .catalog-tema {
+      grid-template-columns: 2rem minmax(0, 1fr);
+      grid-template-areas:
+        'num name'
+        'num q'
+        'num count';
+    }
+
+    .catalog-tema__count {
+      margin-top: 4px;
+    }
   }
 </style>
