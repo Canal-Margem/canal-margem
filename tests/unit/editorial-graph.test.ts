@@ -37,25 +37,25 @@ describe('grafo editorial', () => {
   it('monta rotas e resolve alvos', () => {
     const resultado = validarGrafo({
       ...base,
-      analises: [analise('a', { aprofundamento: ['/entenda/inflacao'] })],
+      analises: [analise('a', { aprofundamento: ['/conceitos/inflacao'] })],
       conceitos: [conceito('inflacao')],
     });
 
     expect(resultado.erros).toEqual([]);
     expect(resultado.porRota.get('/analises/a')?.titulo).toBe('Análise a');
-    expect(resolver(resultado, ['/entenda/inflacao']).map((no) => no.rota)).toEqual([
-      '/entenda/inflacao',
+    expect(resolver(resultado, ['/conceitos/inflacao']).map((no) => no.rota)).toEqual([
+      '/conceitos/inflacao',
     ]);
   });
 
   it('acusa alvo inexistente', () => {
     const resultado = validarGrafo({
       ...base,
-      analises: [analise('a', { aprofundamento: ['/entenda/nao-existe'] })],
+      analises: [analise('a', { aprofundamento: ['/conceitos/nao-existe'] })],
       conceitos: [],
     });
 
-    expect(resultado.erros).toContain('/analises/a: alvo inexistente /entenda/nao-existe');
+    expect(resultado.erros).toContain('/analises/a: alvo inexistente /conceitos/nao-existe');
   });
 
   it('acusa ciclo em aprofundamento', () => {
@@ -99,7 +99,7 @@ describe('grafo editorial', () => {
     expect(r.lacunas).toEqual([]);
     expect(r.porRota.get('/analises/a')).toMatchObject({ aprofundamento: [], relacionados: [] });
     expect(r.porRota.get('/atualidades/b')?.aprofundamento).toEqual([]);
-    expect(r.porRota.get('/entenda/c')?.relacionados).toEqual([]);
+    expect(r.porRota.get('/conceitos/c')?.relacionados).toEqual([]);
   });
 
   it('avisa nó órfão', () => {
@@ -108,15 +108,15 @@ describe('grafo editorial', () => {
   });
 
   it('registra link do corpo para rota inexistente como lacuna, não erro', () => {
-    const body = 'Veja o [conceito futuro](/entenda/nao-existe) e o [hub](/temas/trabalho).';
+    const body = 'Veja o [conceito futuro](/conceitos/nao-existe) e o [hub](/temas/trabalho).';
     const r = validarGrafo({ ...base, analises: [analise('a', { body })], conceitos: [] });
     expect(r.erros).toEqual([]);
-    expect(r.lacunas).toEqual(['/analises/a: link para rota inexistente /entenda/nao-existe']);
+    expect(r.lacunas).toEqual(['/analises/a: link para rota inexistente /conceitos/nao-existe']);
   });
 
   it('não registra lacuna para nó existente, guia público ou link externo', () => {
     const body =
-      'Veja [inflação](/entenda/inflacao/) e [o guia](/entenda/como-ler-os-dados#periodo). Fonte [externa](https://example.org) e [âncora](#secao).';
+      'Veja [inflação](/conceitos/inflacao/) e [o guia](/conceitos/como-ler-os-dados#periodo). Fonte [externa](https://example.org) e [âncora](#secao).';
     const r = validarGrafo({
       ...base,
       analises: [analise('a', { body })],
@@ -137,25 +137,25 @@ describe('grafo editorial', () => {
 
   it('extrai imagem clicável, título, referência, espaços e HTML; ignora código e escape', () => {
     const body = [
-      '[![alt](/imagens/x.png)](/entenda/imagem-clicavel)',
+      '[![alt](/imagens/x.png)](/conceitos/imagem-clicavel)',
       '[com título](/analises/com-titulo (um título))',
       '[com espaços]( /analises/com-espacos )',
       '[texto][ref]',
-      '[ref]: /entenda/por-referencia',
-      '<a href="/entenda/em-html">HTML</a>',
-      '`[texto](/entenda/em-codigo)` e \\[escapado](/entenda/escapado)',
+      '[ref]: /conceitos/por-referencia',
+      '<a href="/conceitos/em-html">HTML</a>',
+      '`[texto](/conceitos/em-codigo)` e \\[escapado](/conceitos/escapado)',
       '```md',
-      '[bloco](/entenda/em-bloco)',
+      '[bloco](/conceitos/em-bloco)',
       '```',
     ].join('\n');
     const r = validarGrafo({ ...base, analises: [analise('a', { body })], conceitos: [] });
     expect(r.erros).toEqual([]);
     expect(r.lacunas).toEqual([
-      '/analises/a: link para rota inexistente /entenda/imagem-clicavel',
+      '/analises/a: link para rota inexistente /conceitos/imagem-clicavel',
       '/analises/a: link para rota inexistente /analises/com-titulo',
       '/analises/a: link para rota inexistente /analises/com-espacos',
-      '/analises/a: link para rota inexistente /entenda/por-referencia',
-      '/analises/a: link para rota inexistente /entenda/em-html',
+      '/analises/a: link para rota inexistente /conceitos/por-referencia',
+      '/analises/a: link para rota inexistente /conceitos/em-html',
     ]);
   });
 
@@ -166,8 +166,8 @@ describe('grafo editorial', () => {
       conceitos: [conceito('inflacao', { related: ['renda-real'], relatedArticles: ['a'] })],
     });
 
-    expect(resultado.porRota.get('/entenda/inflacao')?.relacionados).toEqual([
-      '/entenda/renda-real',
+    expect(resultado.porRota.get('/conceitos/inflacao')?.relacionados).toEqual([
+      '/conceitos/renda-real',
       '/analises/a',
     ]);
   });
@@ -176,12 +176,12 @@ describe('grafo editorial', () => {
     const resultado = validarGrafo({
       ...base,
       analises: [
-        analise('a', { aprofundamento: ['/entenda/inflacao'] }),
-        analise('b', { relacionados: ['/entenda/inflacao'] }),
+        analise('a', { aprofundamento: ['/conceitos/inflacao'] }),
+        analise('b', { relacionados: ['/conceitos/inflacao'] }),
       ],
       conceitos: [
         conceito('inflacao', {
-          aprofundamento: ['/entenda/selic', '/analises/a'],
+          aprofundamento: ['/conceitos/selic', '/analises/a'],
           related: ['renda-real'],
           relatedArticles: ['a'],
         }),
@@ -189,12 +189,12 @@ describe('grafo editorial', () => {
         conceito('selic'),
       ],
     });
-    const conexoes = conexoesDoConceito(resultado, '/entenda/inflacao', [
-      '/entenda/renda-real',
+    const conexoes = conexoesDoConceito(resultado, '/conceitos/inflacao', [
+      '/conceitos/renda-real',
       '/analises/a',
     ]);
 
-    expect(conexoes.aprofundamento.map((no) => no.rota)).toEqual(['/entenda/selic']);
+    expect(conexoes.aprofundamento.map((no) => no.rota)).toEqual(['/conceitos/selic']);
     expect(conexoes.citadoEm.map((no) => no.rota)).toEqual(['/analises/b']);
   });
 });

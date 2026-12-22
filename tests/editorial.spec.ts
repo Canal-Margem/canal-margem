@@ -10,7 +10,7 @@ test('menu mobile permite navegar por teclado e fecha ao sair', async ({ page })
   await expect(menu).toBeVisible();
   await expect(trigger).toHaveAttribute('aria-expanded', 'true');
   await expect(menu.getByRole('button', { name: 'Fechar menu' })).toBeFocused();
-  for (const name of ['Atualidades', 'Temas', 'Entenda', 'Análises', 'Manifesto', 'Busca']) {
+  for (const name of ['Atualidades', 'Temas', 'Conceitos', 'Análises', 'Manifesto', 'Busca']) {
     await page.keyboard.press('Tab');
     await expect(menu.getByRole('link', { name: new RegExp(name) })).toBeFocused();
   }

@@ -5,9 +5,9 @@
  * consulta issues abertas antes de propor e nunca cria issues.
  */
 
-const ROTA_CONTEUDO = /^\/(?:analises|atualidades|entenda)\/[^/]+$/;
-const ROTA_DESTINO = /^\/(?:analises|atualidades|entenda)\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const ROTAS_PUBLICAS_SEM_NO = new Set(['/entenda/como-ler-os-dados']);
+const ROTA_CONTEUDO = /^\/(?:analises|atualidades|conceitos)\/[^/]+$/;
+const ROTA_DESTINO = /^\/(?:analises|atualidades|conceitos)\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const ROTAS_PUBLICAS_SEM_NO = new Set(['/conceitos/como-ler-os-dados']);
 const PRIORIDADES = new Set(['alta', 'media', 'baixa']);
 const PESO_PRIORIDADE = { alta: 0, media: 1, baixa: 2 };
 const DEFINICAO_REFERENCIA =
@@ -554,7 +554,7 @@ function normalizarAssunto(item) {
   }
   const assunto = String(item.assunto ?? '').trim();
   if (!assunto && !item.destino) throw new Error('Assunto precisa de nome ou destino.');
-  const destino = normalizarRota(item.destino ?? `/entenda/${slugify(assunto)}`);
+  const destino = normalizarRota(item.destino ?? `/conceitos/${slugify(assunto)}`);
   if (!destino || !ROTA_DESTINO.test(destino)) {
     throw new Error(`Destino inválido para assunto: ${destino ?? '(vazio)'}`);
   }

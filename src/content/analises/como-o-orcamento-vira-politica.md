@@ -4,9 +4,9 @@ dek: "O orçamento conecta arrecadação, prioridades e serviços públicos. Ent
 author: "Redação MARGEM"
 tema: tributacao
 aprofundamento:
-  - /entenda/deficit
-  - /entenda/divida-publica
-  - /entenda/juros
+  - /conceitos/deficit
+  - /conceitos/divida-publica
+  - /conceitos/juros
 publishedAt: 2026-12-03
 cover: mercado-paulista
 sources:
@@ -37,7 +37,7 @@ Essa divisão mostra que uma decisão econômica não está concentrada em um ú
 
 Impostos e contribuições são fontes importantes de receita. Também entram outras receitas públicas, como dividendos e pagamentos por serviços ou concessões. Quando a arrecadação não cobre despesas e obrigações, o governo pode se financiar emitindo títulos, dentro das regras e condições do mercado.
 
-Por isso, falar em dívida pública não é o mesmo que dizer que todo gasto foi financiado por empréstimo. A dívida é um conjunto de obrigações financeiras acumuladas; o déficit compara receitas e despesas ao longo de um período. Juros pagos sobre a dívida também afetam o orçamento. Entenda esses conceitos em [Dívida pública](/entenda/divida-publica), [Déficit](/entenda/deficit) e [Juros](/entenda/juros).
+Por isso, falar em dívida pública não é o mesmo que dizer que todo gasto foi financiado por empréstimo. A dívida é um conjunto de obrigações financeiras acumuladas; o déficit compara receitas e despesas ao longo de um período. Juros pagos sobre a dívida também afetam o orçamento. Entenda esses conceitos em [Dívida pública](/conceitos/divida-publica), [Déficit](/conceitos/deficit) e [Juros](/conceitos/juros).
 
 ## Regras fiscais e escolhas
 

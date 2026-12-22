@@ -38,7 +38,7 @@ export type NavItem = { label: string; href: string };
 export const primaryNav: NavItem[] = [
   { label: 'Atualidades', href: '/atualidades' },
   { label: 'Temas', href: '/temas' },
-  { label: 'Entenda', href: '/entenda' },
+  { label: 'Conceitos', href: '/conceitos' },
   { label: 'Análises', href: '/analises' },
   { label: 'Manifesto', href: '/manifesto' },
 ];

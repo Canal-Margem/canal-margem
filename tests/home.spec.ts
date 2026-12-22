@@ -14,12 +14,12 @@ test('home apresenta o projeto editorial, navegação curta e metadados de desco
       .getByRole('dialog', { name: 'Menu' })
       .getByRole('navigation', { name: 'Menu principal' });
     await expect(navigation.getByRole('link')).toHaveCount(6);
-    for (const path of ['/atualidades', '/temas', '/entenda', '/analises', '/manifesto'])
+    for (const path of ['/atualidades', '/temas', '/conceitos', '/analises', '/manifesto'])
       await expect(navigation.locator(`a[href="${path}"]`)).toBeVisible();
   } else {
     const navigation = page.getByRole('navigation', { name: 'Principal' });
     await expect(navigation.getByRole('link')).toHaveCount(5);
-    for (const path of ['/atualidades', '/temas', '/entenda', '/analises', '/manifesto'])
+    for (const path of ['/atualidades', '/temas', '/conceitos', '/analises', '/manifesto'])
       await expect(navigation.locator(`a[href="${path}"]`)).toBeVisible();
   }
   await expect(page.locator('main a[href^="/analises/"]').first()).toBeVisible();

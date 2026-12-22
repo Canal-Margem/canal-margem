@@ -37,10 +37,10 @@ const catalog: SearchItem[] = [
   editorial,
   topic,
   ...concepts.map((concept) => ({
-    type: 'Entenda' as const,
+    type: 'Conceitos' as const,
     title: concept.title,
     text: `${concept.question} ${concept.definition} ${concept.importance}`,
-    url: `/entenda/${concept.slug}`,
+    url: `/conceitos/${concept.slug}`,
     meta: 'Conceito',
     aliases: conceptAliases[concept.slug] ?? [],
   })),
@@ -52,8 +52,8 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe('busca editorial em linguagem cotidiana', () => {
   it('usa aliases nos conceitos e texto nos artigos e temas', () => {
-    expect(urls('carestia')).toContain('/entenda/inflacao');
-    expect(urls('salário')).toContain('/entenda/renda-real');
+    expect(urls('carestia')).toContain('/conceitos/inflacao');
+    expect(urls('salário')).toContain('/conceitos/renda-real');
     expect(urls('aluguel')).toContain(editorial.url);
     expect(urls('aluguel')).toContain(topic.url);
   });
@@ -61,7 +61,7 @@ describe('busca editorial em linguagem cotidiana', () => {
   it('normaliza acentos, caixa, espaços e pontuação', () => {
     expect(urls('SALÁRIO!')).toEqual(urls('salario'));
     expect(normalizeSearch('  INFLAÇÃO — alimentação ')).toBe('inflacao alimentacao');
-    expect(urls('dívida pública')).toContain('/entenda/divida-publica');
+    expect(urls('dívida pública')).toContain('/conceitos/divida-publica');
   });
 
   it('exige todos os termos úteis e não inventa resultados', () => {
@@ -74,17 +74,18 @@ describe('busca editorial em linguagem cotidiana', () => {
     for (const [filter, type, query] of [
       ['analises', 'Análise', 'aluguel'],
       ['atualidades', 'Atualidade', 'trabuco'],
-      ['entenda', 'Entenda', 'salário'],
+      ['conceitos', 'Conceitos', 'salário'],
       ['temas', 'Tema', 'aluguel'],
     ] as const) {
       const results = searchItems(index, query, filter);
       expect(results.length).toBeGreaterThan(0);
       expect(results.every((item) => item.type === type)).toBe(true);
     }
-    expect(searchTypes).toEqual(['Atualidade', 'Análise', 'Tema', 'Entenda']);
+    expect(searchTypes).toEqual(['Atualidade', 'Análise', 'Tema', 'Conceitos']);
     expect(searchFilter('desconhecido')).toBe('');
     expect(searchFilter(null)).toBe('');
-    expect(searchFilter('entenda')).toBe('entenda');
+    expect(searchFilter('conceitos')).toBe('conceitos');
+    expect(searchFilter('entenda')).toBe('conceitos');
     expect(searchFilter('analises')).toBe('analises');
     expect(searchFilter('atualidades')).toBe('atualidades');
     expect(searchFilter('temas')).toBe('temas');
@@ -100,8 +101,8 @@ describe('carregamento do índice', () => {
     expect(request).not.toHaveBeenCalled();
     const results = await Promise.all([search('comida'), search('dívida')]);
     expect(results.every((items) => items.length > 0)).toBe(true);
-    expect(await search('salario', 'entenda')).toEqual(
-      searchItems(indexSearchItems(catalog), 'salario', 'entenda'),
+    expect(await search('salario', 'conceitos')).toEqual(
+      searchItems(indexSearchItems(catalog), 'salario', 'conceitos'),
     );
     expect(request).toHaveBeenCalledTimes(1);
   });

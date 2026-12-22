@@ -4,8 +4,8 @@ dek: "Presidência, Fazenda, Congresso e Banco Central têm responsabilidades di
 author: "Redação MARGEM"
 tema: vida-cotidiana
 aprofundamento:
-  - /entenda/juros
-  - /entenda/selic
+  - /conceitos/juros
+  - /conceitos/selic
 publishedAt: 2026-12-03
 cover: mercado-paulista
 sources:
@@ -37,7 +37,7 @@ Isso dá à Fazenda influência sobre a arrecadação, o funcionamento do sistem
 
 A taxa Selic é decidida pelo Comitê de Política Monetária, formado pelo presidente e pelos diretores do Banco Central. O Conselho Monetário Nacional estabelece a meta de inflação; o Banco Central conduz a política monetária para buscar essa meta, como explica o próprio [Banco Central](https://www.bcb.gov.br/controleinflacao/copom).
 
-O ministro da Fazenda participa do Conselho Monetário Nacional, mas não vota sozinho a meta de inflação nem decide a Selic. Essa distinção é importante: juros afetam crédito, preços, investimento e custo da dívida, mas a decisão imediata sobre a taxa cabe ao Copom. Veja também as explicações sobre [Selic](/entenda/selic) e [juros](/entenda/juros).
+O ministro da Fazenda participa do Conselho Monetário Nacional, mas não vota sozinho a meta de inflação nem decide a Selic. Essa distinção é importante: juros afetam crédito, preços, investimento e custo da dívida, mas a decisão imediata sobre a taxa cabe ao Copom. Veja também as explicações sobre [Selic](/conceitos/selic) e [juros](/conceitos/juros).
 
 ## O orçamento passa pelo Congresso
 

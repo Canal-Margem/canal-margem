@@ -188,7 +188,7 @@ for (const pageUrl of uniquePages) {
       fail(pageUrl.pathname, 'JSON-LD Article ausente');
   }
 
-  if (/^\/entenda\/[^/]+$/.test(pathname) && pathname !== '/entenda/como-ler-os-dados') {
+  if (/^\/conceitos\/[^/]+$/.test(pathname) && pathname !== '/conceitos/como-ler-os-dados') {
     const sourceSection =
       html.match(/<section[^>]*id="fontes"[^>]*>([\s\S]*?)<\/section>/i)?.[1] ?? '';
     const sourceLinks = linksWithin(sourceSection).filter(({ href }) => /^https:\/\//i.test(href));

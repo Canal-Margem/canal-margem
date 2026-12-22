@@ -7,11 +7,11 @@ describe('detectarLacunas', () => {
       arquivos: [
         {
           caminho: 'src/content/analises/a.md',
-          corpo: 'Veja [jornada](/entenda/jornada-de-trabalho) e [fonte](https://example.org).',
+          corpo: 'Veja [jornada](/conceitos/jornada-de-trabalho) e [fonte](https://example.org).',
         },
         {
           caminho: 'src/content/atualidades/b.md',
-          corpo: 'Outra [jornada de trabalho](/entenda/jornada-de-trabalho).',
+          corpo: 'Outra [jornada de trabalho](/conceitos/jornada-de-trabalho).',
         },
       ],
       rotasConhecidas: ['/analises/a', '/atualidades/b'],
@@ -22,7 +22,7 @@ describe('detectarLacunas', () => {
     expect(resultado.propostas).toEqual([
       {
         assunto: 'jornada',
-        destino: '/entenda/jornada-de-trabalho',
+        destino: '/conceitos/jornada-de-trabalho',
         frequencia: 2,
         arquivos: 2,
         prioridade: 'alta',
@@ -38,12 +38,12 @@ describe('detectarLacunas', () => {
         {
           caminho: 'src/content/analises/a.md',
           corpo: [
-            'Veja [inflação](/entenda/inflacao), [tema](/temas/trabalho) e [fora](https://example.org).',
-            'Também [guia](/entenda/como-ler-os-dados) e ![imagem](/entenda/ignorar).',
+            'Veja [inflação](/conceitos/inflacao), [tema](/temas/trabalho) e [fora](https://example.org).',
+            'Também [guia](/conceitos/como-ler-os-dados) e ![imagem](/conceitos/ignorar).',
           ].join(' '),
         },
       ],
-      rotasConhecidas: ['/analises/a', '/entenda/inflacao'],
+      rotasConhecidas: ['/analises/a', '/conceitos/inflacao'],
       assuntos: [],
       issuesAbertas: [],
     });
@@ -55,7 +55,7 @@ describe('detectarLacunas', () => {
     const resultado = detectarLacunas({
       arquivos: [{ caminho: 'a.md', corpo: 'Veja [tema](/temas/trabalho).' }],
       rotasConhecidas: ['/analises/a'],
-      assuntos: [{ assunto: 'Trabalho', destino: '/entenda/trabalho', termos: ['trabalho'] }],
+      assuntos: [{ assunto: 'Trabalho', destino: '/conceitos/trabalho', termos: ['trabalho'] }],
       issuesAbertas: [],
     });
 
@@ -73,9 +73,9 @@ describe('detectarLacunas', () => {
       ],
       rotasConhecidas: ['/analises/a'],
       assuntos: [
-        { assunto: 'Assunto A', destino: '/entenda/a', termos: ['termo a'], prioridade: 'media' },
-        { assunto: 'Assunto B', destino: '/entenda/b', termos: ['termo b'], prioridade: 'alta' },
-        { assunto: 'Assunto C', destino: '/entenda/c', termos: ['termo c'] },
+        { assunto: 'Assunto A', destino: '/conceitos/a', termos: ['termo a'], prioridade: 'media' },
+        { assunto: 'Assunto B', destino: '/conceitos/b', termos: ['termo b'], prioridade: 'alta' },
+        { assunto: 'Assunto C', destino: '/conceitos/c', termos: ['termo c'] },
       ],
       issuesAbertas: [],
     });
@@ -96,13 +96,13 @@ describe('detectarLacunas', () => {
       assuntos: [
         {
           assunto: 'Jornada de trabalho',
-          destino: '/entenda/jornada-de-trabalho',
+          destino: '/conceitos/jornada-de-trabalho',
           termos: ['jornada de trabalho'],
           prioridade: 'alta',
         },
         {
           assunto: 'Orçamento público',
-          destino: '/entenda/orcamento-publico',
+          destino: '/conceitos/orcamento-publico',
           termos: ['orçamento público'],
           prioridade: 'alta',
         },
@@ -116,7 +116,7 @@ describe('detectarLacunas', () => {
     expect(resultado.descartadas).toEqual([
       expect.objectContaining({
         assunto: 'Jornada de trabalho',
-        destino: '/entenda/jornada-de-trabalho',
+        destino: '/conceitos/jornada-de-trabalho',
         issue: 99,
       }),
     ]);
@@ -124,12 +124,14 @@ describe('detectarLacunas', () => {
 
   it('não duplica frequência quando o texto do link coincide com o termo configurado', () => {
     const resultado = detectarLacunas({
-      arquivos: [{ caminho: 'a.md', corpo: '[Jornada de trabalho](/entenda/jornada-de-trabalho)' }],
+      arquivos: [
+        { caminho: 'a.md', corpo: '[Jornada de trabalho](/conceitos/jornada-de-trabalho)' },
+      ],
       rotasConhecidas: ['/analises/a'],
       assuntos: [
         {
           assunto: 'Jornada de trabalho',
-          destino: '/entenda/jornada-de-trabalho',
+          destino: '/conceitos/jornada-de-trabalho',
           termos: ['jornada de trabalho', 'jornada'],
           prioridade: 'alta',
         },
@@ -147,12 +149,12 @@ describe('detectarLacunas', () => {
   it('extrai link HTML, preserva linha após código e reconhece parênteses no destino', () => {
     const corpo = [
       '```md',
-      '[bloco](/entenda/bloco)',
+      '[bloco](/conceitos/bloco)',
       '```',
-      '`[inline](/entenda/inline)`',
-      '<a href="/entenda/em-html"><strong>HTML</strong></a>',
-      '[link](/entenda/link_(x))',
-      'https://exemplo.org/entenda/tributos',
+      '`[inline](/conceitos/inline)`',
+      '<a href="/conceitos/em-html"><strong>HTML</strong></a>',
+      '[link](/conceitos/link_(x))',
+      'https://exemplo.org/conceitos/tributos',
     ].join('\n');
     const resultado = detectarLacunas({
       arquivos: [{ caminho: 'a.md', corpo }],
@@ -162,8 +164,8 @@ describe('detectarLacunas', () => {
     });
 
     expect(resultado.propostas.map((item) => [item.destino, item.evidencias[0]])).toEqual([
-      ['/entenda/em-html', 'a.md:5'],
-      ['/entenda/link_(x)', 'a.md:6'],
+      ['/conceitos/em-html', 'a.md:5'],
+      ['/conceitos/link_(x)', 'a.md:6'],
     ]);
   });
 
@@ -187,7 +189,7 @@ describe('detectarLacunas', () => {
     const resultado = detectarLacunas({
       arquivos: [{ caminho: 'a.md', corpo }],
       rotasConhecidas: ['/analises/a'],
-      assuntos: [{ assunto: 'Tributos', destino: '/entenda/tributos', termos: ['tributos'] }],
+      assuntos: [{ assunto: 'Tributos', destino: '/conceitos/tributos', termos: ['tributos'] }],
       issuesAbertas: [],
     });
 
@@ -196,23 +198,23 @@ describe('detectarLacunas', () => {
 
   it('ignora links em comentário HTML e código indentado, preservando linha', () => {
     const corpo = [
-      '    [codigo](/entenda/codigo)',
+      '    [codigo](/conceitos/codigo)',
       '    tributos no código',
       '',
-      '<!-- [rascunho](/entenda/rascunho) -->',
-      '[real](/entenda/real)',
+      '<!-- [rascunho](/conceitos/rascunho) -->',
+      '[real](/conceitos/real)',
       '<!-- `tributos` --> texto em debate',
     ].join('\n');
     const resultado = detectarLacunas({
       arquivos: [{ caminho: 'a.md', corpo }],
       rotasConhecidas: ['/analises/a'],
-      assuntos: [{ assunto: 'Tributos', destino: '/entenda/tributos', termos: ['tributos'] }],
+      assuntos: [{ assunto: 'Tributos', destino: '/conceitos/tributos', termos: ['tributos'] }],
       issuesAbertas: [],
     });
 
     expect(resultado.propostas).toEqual([
       expect.objectContaining({
-        destino: '/entenda/real',
+        destino: '/conceitos/real',
         evidencias: ['a.md:5'],
         frequencia: 1,
       }),
@@ -221,12 +223,12 @@ describe('detectarLacunas', () => {
 
   it('código com comentário HTML e fence com info string não escondem links reais', () => {
     const corpo = [
-      'Use `<!--` e [tributos](/entenda/tributos) --> fim',
+      'Use `<!--` e [tributos](/conceitos/tributos) --> fim',
       '```md',
       '```js',
-      '[falso](/entenda/falso)',
+      '[falso](/conceitos/falso)',
       '```',
-      '[real](/entenda/real)',
+      '[real](/conceitos/real)',
     ].join('\n');
     const resultado = detectarLacunas({
       arquivos: [{ caminho: 'a.md', corpo }],
@@ -236,8 +238,8 @@ describe('detectarLacunas', () => {
     });
 
     expect(resultado.propostas.map((item) => item.destino).sort()).toEqual([
-      '/entenda/real',
-      '/entenda/tributos',
+      '/conceitos/real',
+      '/conceitos/tributos',
     ]);
   });
 
@@ -246,33 +248,33 @@ describe('detectarLacunas', () => {
       arquivos: [
         {
           caminho: 'a.md',
-          corpo: '[x](/entenda/foo\\-bar) e [z](/entenda/query)',
+          corpo: '[x](/conceitos/foo\\-bar) e [z](/conceitos/query)',
         },
       ],
-      rotasConhecidas: ['/analises/a', '/entenda/foo-bar'],
+      rotasConhecidas: ['/analises/a', '/conceitos/foo-bar'],
       assuntos: [],
       issuesAbertas: [
         {
           numero: 9,
           titulo: 'docs: exemplo',
-          corpo: 'Veja https://exemplo.org/?u=/entenda/query#x.',
+          corpo: 'Veja https://exemplo.org/?u=/conceitos/query#x.',
         },
       ],
     });
 
-    expect(resultado.propostas.map((item) => item.destino)).toEqual(['/entenda/query']);
+    expect(resultado.propostas.map((item) => item.destino)).toEqual(['/conceitos/query']);
   });
 
   it('preserva menor literal seguido de tag HTML real', () => {
     const resultado = detectarLacunas({
       arquivos: [{ caminho: 'a.md', corpo: 'renda<salário e tributos <em>x</em>' }],
       rotasConhecidas: ['/analises/a'],
-      assuntos: [{ assunto: 'Tributos', destino: '/entenda/tributos', termos: ['tributos'] }],
+      assuntos: [{ assunto: 'Tributos', destino: '/conceitos/tributos', termos: ['tributos'] }],
       issuesAbertas: [],
     });
 
     expect(resultado.propostas[0]).toMatchObject({
-      destino: '/entenda/tributos',
+      destino: '/conceitos/tributos',
       frequencia: 1,
     });
   });
@@ -281,12 +283,12 @@ describe('detectarLacunas', () => {
     const resultado = detectarLacunas({
       arquivos: [{ caminho: 'a.md', corpo: '<!-- ` --> tributos em debate' }],
       rotasConhecidas: ['/analises/a'],
-      assuntos: [{ assunto: 'Tributos', destino: '/entenda/tributos', termos: ['tributos'] }],
+      assuntos: [{ assunto: 'Tributos', destino: '/conceitos/tributos', termos: ['tributos'] }],
       issuesAbertas: [],
     });
 
     expect(resultado.propostas[0]).toMatchObject({
-      destino: '/entenda/tributos',
+      destino: '/conceitos/tributos',
       frequencia: 1,
       evidencias: ['a.md:1'],
     });
@@ -297,15 +299,15 @@ describe('detectarLacunas', () => {
       arquivos: [
         {
           caminho: 'fence.md',
-          corpo: 'Use `solto e [real](/entenda/real)\n```md\n`\n```',
+          corpo: 'Use `solto e [real](/conceitos/real)\n```md\n`\n```',
         },
         {
           caminho: 'comentario.md',
-          corpo: 'Use `solto e [outro](/entenda/outro)\n<!-- ` -->',
+          corpo: 'Use `solto e [outro](/conceitos/outro)\n<!-- ` -->',
         },
         {
           caminho: 'paragrafo.md',
-          corpo: 'Use `solto\n\n[paragrafo](/entenda/paragrafo)\n\nfim `',
+          corpo: 'Use `solto\n\n[paragrafo](/conceitos/paragrafo)\n\nfim `',
         },
       ],
       rotasConhecidas: ['/analises/a'],
@@ -314,9 +316,9 @@ describe('detectarLacunas', () => {
     });
 
     expect(resultado.propostas.map((item) => item.destino).sort()).toEqual([
-      '/entenda/outro',
-      '/entenda/paragrafo',
-      '/entenda/real',
+      '/conceitos/outro',
+      '/conceitos/paragrafo',
+      '/conceitos/real',
     ]);
   });
 
@@ -325,20 +327,20 @@ describe('detectarLacunas', () => {
       arquivos: [
         {
           caminho: 'escape.md',
-          corpo: 'linha\\\n\n    [falso](/entenda/falso-escape)',
+          corpo: 'linha\\\n\n    [falso](/conceitos/falso-escape)',
         },
         {
           caminho: 'comentario.md',
-          corpo: '<!-- x -->\n    [falso](/entenda/falso-comentario)',
+          corpo: '<!-- x -->\n    [falso](/conceitos/falso-comentario)',
         },
-        { caminho: 'real.md', corpo: '[real](/entenda/real)' },
+        { caminho: 'real.md', corpo: '[real](/conceitos/real)' },
       ],
       rotasConhecidas: ['/analises/a'],
       assuntos: [],
       issuesAbertas: [],
     });
 
-    expect(resultado.propostas.map((item) => item.destino)).toEqual(['/entenda/real']);
+    expect(resultado.propostas.map((item) => item.destino)).toEqual(['/conceitos/real']);
   });
 
   it('mascara frontmatter na biblioteca e informa a linha da menção', () => {
@@ -346,12 +348,12 @@ describe('detectarLacunas', () => {
     const resultado = detectarLacunas({
       arquivos: [{ caminho: 'a.md', corpo }],
       rotasConhecidas: ['/analises/a'],
-      assuntos: [{ assunto: 'Tributos', destino: '/entenda/tributos', termos: ['tributos'] }],
+      assuntos: [{ assunto: 'Tributos', destino: '/conceitos/tributos', termos: ['tributos'] }],
       issuesAbertas: [],
     });
 
     expect(resultado.propostas[0]).toMatchObject({
-      destino: '/entenda/tributos',
+      destino: '/conceitos/tributos',
       frequencia: 1,
       evidencias: ['a.md:5'],
     });
@@ -360,8 +362,8 @@ describe('detectarLacunas', () => {
   it('detecta link interno por referência completa e abreviada', () => {
     const corpo = [
       '[texto][ref] e [rótulo]',
-      '[ref]: /entenda/nao-existe',
-      '[rótulo]: /entenda/outro',
+      '[ref]: /conceitos/nao-existe',
+      '[rótulo]: /conceitos/outro',
     ].join('\n');
     const resultado = detectarLacunas({
       arquivos: [{ caminho: 'a.md', corpo }],
@@ -371,8 +373,8 @@ describe('detectarLacunas', () => {
     });
 
     expect(resultado.propostas.map((item) => item.destino).sort()).toEqual([
-      '/entenda/nao-existe',
-      '/entenda/outro',
+      '/conceitos/nao-existe',
+      '/conceitos/outro',
     ]);
     expect(resultado.propostas.every((item) => item.frequencia === 1)).toBe(true);
   });
@@ -380,8 +382,8 @@ describe('detectarLacunas', () => {
   it('não gera lacuna para imagens por referência nem referência escapada', () => {
     const corpo = [
       '![foto][ref] e ![foto][] e ![foto] e \\[escapada][ref]',
-      '[ref]: /entenda/foto',
-      '[foto]: /entenda/foto',
+      '[ref]: /conceitos/foto',
+      '[foto]: /conceitos/foto',
     ].join('\n');
     const resultado = detectarLacunas({
       arquivos: [{ caminho: 'a.md', corpo }],
@@ -400,7 +402,7 @@ describe('detectarLacunas', () => {
       assuntos: [
         {
           assunto: 'Jornada de trabalho',
-          destino: '/entenda/jornada-de-trabalho',
+          destino: '/conceitos/jornada-de-trabalho',
           termos: ['jornada de trabalho'],
         },
       ],
@@ -420,7 +422,7 @@ describe('detectarLacunas', () => {
       assuntos: [
         {
           assunto: 'Jornada de trabalho',
-          destino: '/entenda/jornada-de-trabalho',
+          destino: '/conceitos/jornada-de-trabalho',
           termos: ['jornada de trabalho'],
         },
       ],
@@ -440,7 +442,7 @@ describe('detectarLacunas', () => {
       assuntos: [
         {
           assunto: 'Jornada de trabalho',
-          destino: '/entenda/jornada-de-trabalho',
+          destino: '/conceitos/jornada-de-trabalho',
           termos: ['jornada de trabalho'],
         },
       ],
@@ -457,7 +459,7 @@ describe('detectarLacunas', () => {
       assuntos: [
         {
           assunto: 'POF (Pesquisa de Orçamentos Familiares)',
-          destino: '/entenda/pof',
+          destino: '/conceitos/pof',
           termos: ['POF'],
           prioridade: 'baixa',
         },
@@ -472,7 +474,7 @@ describe('detectarLacunas', () => {
   it('não descarta lacuna por texto-pai nem por prefixo de rota em issue', () => {
     const resultado = detectarLacunas({
       arquivos: [
-        { caminho: 'a.md', corpo: '[aqui](/entenda/renda) e [jornada](/entenda/jornada)' },
+        { caminho: 'a.md', corpo: '[aqui](/conceitos/renda) e [jornada](/conceitos/jornada)' },
       ],
       rotasConhecidas: ['/analises/a'],
       assuntos: [],
@@ -480,39 +482,39 @@ describe('detectarLacunas', () => {
         {
           numero: 10,
           titulo: 'content: cria conceito de renda real',
-          corpo: 'Relacionado a /entenda/jornada-de-trabalho.',
+          corpo: 'Relacionado a /conceitos/jornada-de-trabalho.',
         },
       ],
     });
 
     expect(resultado.propostas.map((item) => item.destino).sort()).toEqual([
-      '/entenda/jornada',
-      '/entenda/renda',
+      '/conceitos/jornada',
+      '/conceitos/renda',
     ]);
     expect(resultado.descartadas).toEqual([]);
   });
 
   it('reconhece rota em URL absoluta do site na deduplicação, mas ignora outro host', () => {
     const resultado = detectarLacunas({
-      arquivos: [{ caminho: 'a.md', corpo: '[x](/entenda/tributos) e [y](/entenda/outro)' }],
+      arquivos: [{ caminho: 'a.md', corpo: '[x](/conceitos/tributos) e [y](/conceitos/outro)' }],
       rotasConhecidas: ['/analises/a'],
       assuntos: [],
       issuesAbertas: [
         {
           numero: 5,
           titulo: 'content: cria conceito de tributos',
-          corpo: 'Veja https://canalmargem.com.br/entenda/tributos/.',
+          corpo: 'Veja https://canalmargem.com.br/conceitos/tributos/.',
         },
         {
           numero: 6,
           titulo: 'outro assunto',
           corpo:
-            'Veja https://exemplo.org/entenda/outro e https://canalmargem.com.br.exemplo.org/entenda/outro.',
+            'Veja https://exemplo.org/conceitos/outro e https://canalmargem.com.br.exemplo.org/conceitos/outro.',
         },
       ],
     });
 
-    expect(resultado.propostas.map((item) => item.destino)).toEqual(['/entenda/outro']);
+    expect(resultado.propostas.map((item) => item.destino)).toEqual(['/conceitos/outro']);
     expect(resultado.descartadas[0]).toMatchObject({ issue: 5 });
   });
 
@@ -521,7 +523,7 @@ describe('detectarLacunas', () => {
       arquivos: [
         {
           caminho: 'a.md',
-          corpo: '[a](/entenda/tributos) [b](/entenda/outro) [c](/entenda/terceiro)',
+          corpo: '[a](/conceitos/tributos) [b](/conceitos/outro) [c](/conceitos/terceiro)',
         },
       ],
       rotasConhecidas: ['/analises/a'],
@@ -530,26 +532,26 @@ describe('detectarLacunas', () => {
         {
           numero: 5,
           titulo: 'content: cria conceito de tributos',
-          corpo: 'Veja canalmargem.com.br/entenda/tributos/.',
+          corpo: 'Veja canalmargem.com.br/conceitos/tributos/.',
         },
         {
           numero: 6,
           titulo: 'outro assunto',
           corpo:
-            'Veja outrocanalmargem.com.br/entenda/outro, sub.canalmargem.com.br/entenda/outro, canalmargem.com.br.exemplo.org/entenda/outro, exemplo.org/?u=/entenda/outro, exemplo.org/?redirect=canalmargem.com.br/entenda/outro, https://[bad]/entenda/outro e https://exemplo.org/?u=canalmargem.com.br/entenda/outro.',
+            'Veja outrocanalmargem.com.br/conceitos/outro, sub.canalmargem.com.br/conceitos/outro, canalmargem.com.br.exemplo.org/conceitos/outro, exemplo.org/?u=/conceitos/outro, exemplo.org/?redirect=canalmargem.com.br/conceitos/outro, https://[bad]/conceitos/outro e https://exemplo.org/?u=canalmargem.com.br/conceitos/outro.',
         },
         {
           numero: 7,
           titulo: 'terceiro assunto',
-          corpo: 'Veja www.canalmargem.com.br/entenda/terceiro.',
+          corpo: 'Veja www.canalmargem.com.br/conceitos/terceiro.',
         },
       ],
     });
 
-    expect(resultado.propostas.map((item) => item.destino)).toEqual(['/entenda/outro']);
+    expect(resultado.propostas.map((item) => item.destino)).toEqual(['/conceitos/outro']);
     expect(resultado.descartadas.map((item) => [item.destino, item.issue]).sort()).toEqual([
-      ['/entenda/terceiro', 7],
-      ['/entenda/tributos', 5],
+      ['/conceitos/terceiro', 7],
+      ['/conceitos/tributos', 5],
     ]);
   });
 
@@ -559,13 +561,13 @@ describe('detectarLacunas', () => {
         {
           caminho: 'a.md',
           corpo: [
-            '[a](/entenda/backtick)',
-            '[b](/entenda/negrito)',
-            '[c](/entenda/riscado)',
-            '[d](/entenda/tabela)',
-            '[e](/entenda/backtick-url)',
-            '[f](/entenda/enfase)',
-            '[g](/entenda/negrito-enfase)',
+            '[a](/conceitos/backtick)',
+            '[b](/conceitos/negrito)',
+            '[c](/conceitos/riscado)',
+            '[d](/conceitos/tabela)',
+            '[e](/conceitos/backtick-url)',
+            '[f](/conceitos/enfase)',
+            '[g](/conceitos/negrito-enfase)',
           ].join(' '),
         },
       ],
@@ -576,43 +578,43 @@ describe('detectarLacunas', () => {
           numero: 10,
           titulo: 'rotas em Markdown',
           corpo:
-            'Veja `/entenda/backtick`, **/entenda/negrito**, ~~/entenda/riscado~~, | /entenda/tabela |, _/entenda/enfase_ e __/entenda/negrito-enfase__.',
+            'Veja `/conceitos/backtick`, **/conceitos/negrito**, ~~/conceitos/riscado~~, | /conceitos/tabela |, _/conceitos/enfase_ e __/conceitos/negrito-enfase__.',
         },
         {
           numero: 11,
           titulo: 'URL canônica em code span',
-          corpo: 'Veja `https://canalmargem.com.br/entenda/backtick-url`.',
+          corpo: 'Veja `https://canalmargem.com.br/conceitos/backtick-url`.',
         },
       ],
     });
 
     expect(resultado.propostas).toEqual([]);
     expect(resultado.descartadas.map((item) => [item.destino, item.issue]).sort()).toEqual([
-      ['/entenda/backtick', 10],
-      ['/entenda/backtick-url', 11],
-      ['/entenda/enfase', 10],
-      ['/entenda/negrito', 10],
-      ['/entenda/negrito-enfase', 10],
-      ['/entenda/riscado', 10],
-      ['/entenda/tabela', 10],
+      ['/conceitos/backtick', 10],
+      ['/conceitos/backtick-url', 11],
+      ['/conceitos/enfase', 10],
+      ['/conceitos/negrito', 10],
+      ['/conceitos/negrito-enfase', 10],
+      ['/conceitos/riscado', 10],
+      ['/conceitos/tabela', 10],
     ]);
   });
 
   it('não descarta rota quando underscore faz parte de slug maior', () => {
     const resultado = detectarLacunas({
-      arquivos: [{ caminho: 'a.md', corpo: '[a](/entenda/outro)' }],
+      arquivos: [{ caminho: 'a.md', corpo: '[a](/conceitos/outro)' }],
       rotasConhecidas: ['/analises/a'],
       assuntos: [],
       issuesAbertas: [
         {
           numero: 12,
           titulo: 'outro assunto',
-          corpo: 'Veja /entenda/outro_extra e _/entenda/outro_extra_.',
+          corpo: 'Veja /conceitos/outro_extra e _/conceitos/outro_extra_.',
         },
       ],
     });
 
-    expect(resultado.propostas.map((item) => item.destino)).toEqual(['/entenda/outro']);
+    expect(resultado.propostas.map((item) => item.destino)).toEqual(['/conceitos/outro']);
     expect(resultado.descartadas).toEqual([]);
   });
 
@@ -627,16 +629,16 @@ describe('detectarLacunas', () => {
       ],
       rotasConhecidas: ['/analises/a'],
       assuntos: [
-        { assunto: 'Tributos', destino: '/entenda/tributos', termos: ['tributos'] },
-        { assunto: 'Exemplo', destino: '/entenda/exemplo', termos: ['exemplo'] },
-        { assunto: 'Trabalho', destino: '/entenda/trabalho', termos: ['trabalho'] },
+        { assunto: 'Tributos', destino: '/conceitos/tributos', termos: ['tributos'] },
+        { assunto: 'Exemplo', destino: '/conceitos/exemplo', termos: ['exemplo'] },
+        { assunto: 'Trabalho', destino: '/conceitos/trabalho', termos: ['trabalho'] },
       ],
       issuesAbertas: [],
     });
 
     expect(resultado.propostas.map((item) => [item.destino, item.frequencia])).toEqual([
-      ['/entenda/trabalho', 1],
-      ['/entenda/tributos', 1],
+      ['/conceitos/trabalho', 1],
+      ['/conceitos/tributos', 1],
     ]);
   });
 
@@ -646,31 +648,31 @@ describe('detectarLacunas', () => {
         {
           caminho: 'a.md',
           corpo:
-            '_exemplo.org_ __exemplo.org__ _https://exemplo.org/_ e tributos.com.br; tributos em debate\n[a](/entenda/url-enfase)',
+            '_exemplo.org_ __exemplo.org__ _https://exemplo.org/_ e tributos.com.br; tributos em debate\n[a](/conceitos/url-enfase)',
         },
-        { caminho: 'b.md', corpo: '[b](/entenda/outro)' },
+        { caminho: 'b.md', corpo: '[b](/conceitos/outro)' },
       ],
       rotasConhecidas: ['/analises/a'],
       assuntos: [
-        { assunto: 'Exemplo', destino: '/entenda/exemplo', termos: ['exemplo'] },
-        { assunto: 'Tributos', destino: '/entenda/tributos', termos: ['tributos'] },
+        { assunto: 'Exemplo', destino: '/conceitos/exemplo', termos: ['exemplo'] },
+        { assunto: 'Tributos', destino: '/conceitos/tributos', termos: ['tributos'] },
       ],
       issuesAbertas: [
         {
           numero: 13,
           titulo: 'URL canônica em ênfase',
           corpo:
-            'Veja _https://canalmargem.com.br/entenda/url-enfase_ e __canalmargem.com.br/entenda/url-enfase__.',
+            'Veja _https://canalmargem.com.br/conceitos/url-enfase_ e __canalmargem.com.br/conceitos/url-enfase__.',
         },
       ],
     });
 
     expect(resultado.propostas.map((item) => item.destino)).toEqual([
-      '/entenda/outro',
-      '/entenda/tributos',
+      '/conceitos/outro',
+      '/conceitos/tributos',
     ]);
     expect(resultado.descartadas.map((item) => [item.destino, item.issue])).toEqual([
-      ['/entenda/url-enfase', 13],
+      ['/conceitos/url-enfase', 13],
     ]);
   });
 
@@ -679,7 +681,7 @@ describe('detectarLacunas', () => {
       arquivos: [
         {
           caminho: 'a.md',
-          corpo: '[a](/entenda/rota) e [b](/entenda/outra) e [c](/entenda/terceira)',
+          corpo: '[a](/conceitos/rota) e [b](/conceitos/outra) e [c](/conceitos/terceira)',
         },
       ],
       rotasConhecidas: ['/analises/a'],
@@ -689,36 +691,36 @@ describe('detectarLacunas', () => {
           numero: 15,
           titulo: 'URLs canônicas em ênfase',
           corpo:
-            'Veja __https://canalmargem.com.br/entenda/rota/__. e __canalmargem.com.br/entenda/outra/__. e __https://canalmargem.com.br/entenda/terceira/__…',
+            'Veja __https://canalmargem.com.br/conceitos/rota/__. e __canalmargem.com.br/conceitos/outra/__. e __https://canalmargem.com.br/conceitos/terceira/__…',
         },
       ],
     });
 
     expect(resultado.propostas).toEqual([]);
     expect(resultado.descartadas.map((item) => [item.destino, item.issue]).sort()).toEqual([
-      ['/entenda/outra', 15],
-      ['/entenda/rota', 15],
-      ['/entenda/terceira', 15],
+      ['/conceitos/outra', 15],
+      ['/conceitos/rota', 15],
+      ['/conceitos/terceira', 15],
     ]);
   });
 
   it('reconhece rota com barra final dentro de ênfase e rejeita underscore seguido de palavra', () => {
     const resultado = detectarLacunas({
-      arquivos: [{ caminho: 'a.md', corpo: '[a](/entenda/barra) e [b](/entenda/negada)' }],
+      arquivos: [{ caminho: 'a.md', corpo: '[a](/conceitos/barra) e [b](/conceitos/negada)' }],
       rotasConhecidas: ['/analises/a'],
       assuntos: [],
       issuesAbertas: [
         {
           numero: 16,
           titulo: 'rotas com ênfase',
-          corpo: 'Veja _/entenda/barra/_, __/entenda/barra/__ e _/entenda/negada/_extra.',
+          corpo: 'Veja _/conceitos/barra/_, __/conceitos/barra/__ e _/conceitos/negada/_extra.',
         },
       ],
     });
 
-    expect(resultado.propostas.map((item) => item.destino)).toEqual(['/entenda/negada']);
+    expect(resultado.propostas.map((item) => item.destino)).toEqual(['/conceitos/negada']);
     expect(resultado.descartadas.map((item) => [item.destino, item.issue])).toEqual([
-      ['/entenda/barra', 16],
+      ['/conceitos/barra', 16],
     ]);
   });
 
@@ -728,39 +730,41 @@ describe('detectarLacunas', () => {
         {
           caminho: 'a.md',
           corpo: [
-            '<a href=/entenda/real>real</a>',
-            '<a data-href="/entenda/falso" title="href=\'/entenda/outro\'" href="/temas/trabalho">ligação</a>',
-            '<a title="a > b" href="/entenda/x?q=a>b">Real</A>',
-            '<A href="/entenda/maiuscula">Maiúscula</A>',
+            '<a href=/conceitos/real>real</a>',
+            '<a data-href="/conceitos/falso" title="href=\'/conceitos/outro\'" href="/temas/trabalho">ligação</a>',
+            '<a title="a > b" href="/conceitos/x?q=a>b">Real</A>',
+            '<A href="/conceitos/maiuscula">Maiúscula</A>',
           ].join('\n'),
         },
       ],
       rotasConhecidas: ['/analises/a'],
-      assuntos: [{ assunto: 'Menção real', destino: '/entenda/mencao', termos: ['real'] }],
+      assuntos: [{ assunto: 'Menção real', destino: '/conceitos/mencao', termos: ['real'] }],
       issuesAbertas: [],
     });
 
     expect(resultado.propostas.map((item) => item.destino).sort()).toEqual([
-      '/entenda/maiuscula',
-      '/entenda/real',
-      '/entenda/x',
+      '/conceitos/maiuscula',
+      '/conceitos/real',
+      '/conceitos/x',
     ]);
-    expect(resultado.propostas.find((item) => item.destino === '/entenda/maiuscula')?.assunto).toBe(
-      'Maiúscula',
+    expect(
+      resultado.propostas.find((item) => item.destino === '/conceitos/maiuscula')?.assunto,
+    ).toBe('Maiúscula');
+    expect(resultado.propostas.find((item) => item.destino === '/conceitos/x')?.assunto).toBe(
+      'Real',
     );
-    expect(resultado.propostas.find((item) => item.destino === '/entenda/x')?.assunto).toBe('Real');
   });
 
   it('mantém a linha da menção com caractere astral antes no texto', () => {
     const resultado = detectarLacunas({
       arquivos: [{ caminho: 'a.md', corpo: '𝐀\nx\ny' }],
       rotasConhecidas: ['/analises/a'],
-      assuntos: [{ assunto: 'X', destino: '/entenda/x', termos: ['x'] }],
+      assuntos: [{ assunto: 'X', destino: '/conceitos/x', termos: ['x'] }],
       issuesAbertas: [],
     });
 
     expect(resultado.propostas[0]).toMatchObject({
-      destino: '/entenda/x',
+      destino: '/conceitos/x',
       evidencias: ['a.md:2'],
     });
   });
@@ -770,35 +774,35 @@ describe('detectarLacunas', () => {
       arquivos: [
         {
           caminho: 'a.md',
-          corpo: "[tributos](https://exemplo.org/o'reilly) e [x](/entenda/o'reilly)",
+          corpo: "[tributos](https://exemplo.org/o'reilly) e [x](/conceitos/o'reilly)",
         },
       ],
       rotasConhecidas: ['/analises/a'],
-      assuntos: [{ assunto: 'Tributos', destino: '/entenda/tributos', termos: ['tributos'] }],
+      assuntos: [{ assunto: 'Tributos', destino: '/conceitos/tributos', termos: ['tributos'] }],
       issuesAbertas: [],
     });
 
-    expect(resultado.propostas.map((item) => item.destino)).toEqual(["/entenda/o'reilly"]);
+    expect(resultado.propostas.map((item) => item.destino)).toEqual(["/conceitos/o'reilly"]);
   });
 
   it('reconhece rota entre aspas tipográficas na deduplicação', () => {
     const resultado = detectarLacunas({
-      arquivos: [{ caminho: 'a.md', corpo: '[a](/entenda/aspas) e [b](/entenda/travessao)' }],
+      arquivos: [{ caminho: 'a.md', corpo: '[a](/conceitos/aspas) e [b](/conceitos/travessao)' }],
       rotasConhecidas: ['/analises/a'],
       assuntos: [],
       issuesAbertas: [
         {
           numero: 14,
           titulo: 'aspas em português',
-          corpo: 'Veja “/entenda/aspas” e —/entenda/travessao.',
+          corpo: 'Veja “/conceitos/aspas” e —/conceitos/travessao.',
         },
       ],
     });
 
     expect(resultado.propostas).toEqual([]);
     expect(resultado.descartadas.map((item) => [item.destino, item.issue]).sort()).toEqual([
-      ['/entenda/aspas', 14],
-      ['/entenda/travessao', 14],
+      ['/conceitos/aspas', 14],
+      ['/conceitos/travessao', 14],
     ]);
   });
 
@@ -806,7 +810,7 @@ describe('detectarLacunas', () => {
     const resultado = detectarLacunas({
       arquivos: [{ caminho: 'a.md', corpo: '<div\n class="x">\ntributos em debate' }],
       rotasConhecidas: ['/analises/a'],
-      assuntos: [{ assunto: 'Tributos', destino: '/entenda/tributos', termos: ['tributos'] }],
+      assuntos: [{ assunto: 'Tributos', destino: '/conceitos/tributos', termos: ['tributos'] }],
       issuesAbertas: [],
     });
 
@@ -817,12 +821,12 @@ describe('detectarLacunas', () => {
     const resultado = detectarLacunas({
       arquivos: [{ caminho: 'a.md', corpo: 'renda.Trabalho em debate' }],
       rotasConhecidas: ['/analises/a'],
-      assuntos: [{ assunto: 'Trabalho', destino: '/entenda/trabalho', termos: ['trabalho'] }],
+      assuntos: [{ assunto: 'Trabalho', destino: '/conceitos/trabalho', termos: ['trabalho'] }],
       issuesAbertas: [],
     });
 
     expect(resultado.propostas[0]).toMatchObject({
-      destino: '/entenda/trabalho',
+      destino: '/conceitos/trabalho',
       frequencia: 1,
       evidencias: ['a.md:1'],
     });
@@ -835,7 +839,7 @@ describe('detectarLacunas', () => {
       assuntos: [
         {
           assunto: 'Jornada de trabalho',
-          destino: '/entenda/jornada-de-trabalho',
+          destino: '/conceitos/jornada-de-trabalho',
           termos: ['jornada de trabalho'],
         },
       ],
@@ -849,7 +853,7 @@ describe('detectarLacunas', () => {
     });
 
     expect(resultado.propostas.map((item) => item.destino)).toEqual([
-      '/entenda/jornada-de-trabalho',
+      '/conceitos/jornada-de-trabalho',
     ]);
     expect(resultado.descartadas).toEqual([]);
   });
@@ -858,23 +862,23 @@ describe('detectarLacunas', () => {
     const resultado = detectarLacunas({
       arquivos: [{ caminho: 'a.md', corpo: 'renda<salário e tributos em debate' }],
       rotasConhecidas: ['/analises/a'],
-      assuntos: [{ assunto: 'Tributos', destino: '/entenda/tributos', termos: ['tributos'] }],
+      assuntos: [{ assunto: 'Tributos', destino: '/conceitos/tributos', termos: ['tributos'] }],
       issuesAbertas: [],
     });
 
-    expect(resultado.propostas[0]).toMatchObject({ destino: '/entenda/tributos', frequencia: 1 });
+    expect(resultado.propostas[0]).toMatchObject({ destino: '/conceitos/tributos', frequencia: 1 });
   });
 
   it('rejeita assuntos malformados', () => {
     expect(() => detectarLacunas({ assuntos: [null] as never })).toThrow(/Assunto inválido/);
     expect(() =>
       detectarLacunas({
-        assuntos: [{ assunto: 'X', destino: '/entenda/x', termos: 'x' }] as never,
+        assuntos: [{ assunto: 'X', destino: '/conceitos/x', termos: 'x' }] as never,
       }),
     ).toThrow(/lista de textos/);
     expect(() =>
       detectarLacunas({
-        assuntos: [{ assunto: 'X', destino: '/entenda/x', prioridade: 'urgente' }] as never,
+        assuntos: [{ assunto: 'X', destino: '/conceitos/x', prioridade: 'urgente' }] as never,
       }),
     ).toThrow(/Prioridade inválida/);
     expect(() => detectarLacunas({ assuntos: [{}] })).toThrow(/nome ou destino/);
@@ -885,13 +889,13 @@ describe('detectarLacunas', () => {
       /Destino inválido/,
     );
     expect(() =>
-      detectarLacunas({ assuntos: [{ assunto: 'X', destino: '/entenda/x/y' }] }),
+      detectarLacunas({ assuntos: [{ assunto: 'X', destino: '/conceitos/x/y' }] }),
     ).toThrow(/Destino inválido/);
-    expect(() => detectarLacunas({ assuntos: [{ assunto: 'X', destino: '/entenda/..' }] })).toThrow(
-      /Destino inválido/,
-    );
     expect(() =>
-      detectarLacunas({ assuntos: [{ assunto: 'X', destino: '/entenda/a b' }] }),
+      detectarLacunas({ assuntos: [{ assunto: 'X', destino: '/conceitos/..' }] }),
+    ).toThrow(/Destino inválido/);
+    expect(() =>
+      detectarLacunas({ assuntos: [{ assunto: 'X', destino: '/conceitos/a b' }] }),
     ).toThrow(/Destino inválido/);
     expect(() => detectarLacunas({ issuesAbertas: [{ titulo: 'sem número' }] as never })).toThrow(
       /número inteiro positivo/,
@@ -906,9 +910,9 @@ describe('detectarLacunas', () => {
       arquivos: [{ caminho: 'a.md', corpo: 'alfa beta gama' }],
       rotasConhecidas: ['/analises/a'],
       assuntos: [
-        { assunto: 'Alfa', destino: '/entenda/alfa', termos: ['alfa'], prioridade: 'baixa' },
-        { assunto: 'Beta', destino: '/entenda/beta', termos: ['beta'], prioridade: 'alta' },
-        { assunto: 'Gama', destino: '/entenda/gama', termos: ['gama'], prioridade: 'media' },
+        { assunto: 'Alfa', destino: '/conceitos/alfa', termos: ['alfa'], prioridade: 'baixa' },
+        { assunto: 'Beta', destino: '/conceitos/beta', termos: ['beta'], prioridade: 'alta' },
+        { assunto: 'Gama', destino: '/conceitos/gama', termos: ['gama'], prioridade: 'media' },
       ],
       issuesAbertas: [],
       limite: 2,

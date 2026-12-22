@@ -11,7 +11,7 @@ Use esta skill sempre que criar ou alterar uma página, conteúdo, layout, naveg
 ## 1. Identifique o tipo de página e a rota ativa
 
 - Confira as rotas públicas no sitemap gerado e as rotas legadas em `src/data/legacy-routes.ts` e `astro.config.mjs`. Um redirect não é uma página editorial ativa.
-- Identifique se a entrega é um artigo de análise/atualidade, conceito de Entenda, índice, página temática, institucional ou utilitária. Não force referências externas em navegação, manifesto, busca ou páginas utilitárias quando elas não ajudam o leitor.
+- Identifique se a entrega é um artigo de análise/atualidade, verbete de Conceitos, índice, página temática, institucional ou utilitária. Não force referências externas em navegação, manifesto, busca ou páginas utilitárias quando elas não ajudam o leitor.
 - Para rotas novas, preserve URLs estáveis. Se uma rota publicada precisar mudar, mantenha um redirecionamento permanente e atualize os links internos.
 
 ## 2. Artigos de análise e atualidade
@@ -23,9 +23,9 @@ Use esta skill sempre que criar ou alterar uma página, conteúdo, layout, naveg
 - Registre autoria, data de publicação e atualização quando houver mudança substantiva. Para fatos voláteis, confira a situação e a data antes de publicar.
 - Preserve `Article` JSON-LD, datas, imagem social, título, descrição e canonical da rota. Não invente revisão, atualização, autoria ou dado estruturado.
 
-## 3. Conceitos de Entenda
+## 3. Conceitos
 
-- Use `src/data/concepts.ts` como fonte editorial dos verbetes e `src/pages/entenda/[slug].astro` como template. Todo conceito deve explicar definição, relevância, interpretação, exemplo, limites e o que acompanhar.
+- Use `src/data/concepts.ts` como fonte editorial dos verbetes e `src/pages/conceitos/[slug].astro` como template. Todo conceito deve explicar definição, relevância, interpretação, exemplo, limites e o que acompanhar.
 - Mantenha ao menos duas fontes externas confiáveis e específicas ao conceito. Prefira páginas metodológicas ou estatísticas das instituições responsáveis; indique claramente o que a fonte sustenta.
 - Relacione o verbete com pelo menos duas análises internas específicas e com conceitos próximos quando isso ajudar a leitura. Os links devem permanecer no HTML sem JavaScript.
 - Diferencie taxa-meta e taxa observada, valores correntes e reais, períodos, universos e outros pares que possam confundir o leitor. Não apresente uma média como resultado individual.

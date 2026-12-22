@@ -1,17 +1,17 @@
 ---
-import EntendaLayout from '@/layouts/EntendaLayout.astro';
+import ConceitosLayout from '@/layouts/ConceitosLayout.astro';
 import { concepts } from '@/data/concepts';
 import Photo from '@/components/ui/Photo.astro';
 ---
 
-<EntendaLayout
-  title="Entenda política e economia"
+<ConceitosLayout
+  title="Conceitos de política e economia"
   description="Conceitos de política e economia para entender o que índices medem, seus limites e como produção, renda e poder se distribuem entre grupos sociais."
 >
-  <section class="entenda-intro" aria-label="Economia no cotidiano">
+  <section class="conceitos-intro" aria-label="Economia no cotidiano">
     <div>
       <p class="label">Economia é gente</p>
-      <p class="entenda-intro__title">Toda pergunta começa na vida real.</p>
+      <p class="conceitos-intro__title">Toda pergunta começa na vida real.</p>
       <p>Entenda inflação, PIB, renda, juros e outros termos para interpretar quem trabalha, quem recebe e como os indicadores são construídos.</p>
       <a href="#conceitos">Explore os conceitos <span aria-hidden="true">↓</span></a>
     </div>
@@ -23,7 +23,7 @@ import Photo from '@/components/ui/Photo.astro';
     <p>Leia definições, exemplos e limites. Um indicador descreve uma parte da economia; as condições de vida dependem também de como recursos e decisões são distribuídos.</p>
     <div class="concept-grid">
       {concepts.map((concept) => <article class="concept-card">
-        <h3><a href={`/entenda/${concept.slug}`}>{concept.title}</a></h3>
+        <h3><a href={`/conceitos/${concept.slug}`}>{concept.title}</a></h3>
         <p>{concept.question}</p>
         <p>{concept.definition}</p>
       </article>)}
@@ -33,21 +33,21 @@ import Photo from '@/components/ui/Photo.astro';
   <section aria-labelledby="leitura-title">
     <h2 id="leitura-title">Um índice não conta tudo</h2>
     <p>Antes de comparar números, confira a população, o período, o método e a distribuição. Depois pergunte quem produz, quem decide e quem se apropria dos resultados.</p>
-    <p><a href="/entenda/como-ler-os-dados">Como ler índices econômicos e seus limites</a></p>
+    <p><a href="/conceitos/como-ler-os-dados">Como ler índices econômicos e seus limites</a></p>
     <p><a href="/analises">Leia as análises da MARGEM</a></p>
   </section>
-</EntendaLayout>
+</ConceitosLayout>
 
 <style>
-  .entenda-intro { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; border-block: var(--rule); padding-block: var(--space-lg); }
-  .entenda-intro > div { display: grid; gap: var(--space-md); }
-  .entenda-intro__title { font-family: var(--font-display); font-size: clamp(2.3rem, 4vw, 4rem); text-transform: uppercase; line-height: var(--leading-display); max-width: 15ch; }
-  .entenda-intro a { justify-self: start; font-family: var(--font-mono); font-size: var(--text-sm); text-underline-offset: .3em; }
-  .entenda-intro a span { color: var(--red); }
+  .conceitos-intro { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; border-block: var(--rule); padding-block: var(--space-lg); }
+  .conceitos-intro > div { display: grid; gap: var(--space-md); }
+  .conceitos-intro__title { font-family: var(--font-display); font-size: clamp(2.3rem, 4vw, 4rem); text-transform: uppercase; line-height: var(--leading-display); max-width: 15ch; }
+  .conceitos-intro a { justify-self: start; font-family: var(--font-mono); font-size: var(--text-sm); text-underline-offset: .3em; }
+  .conceitos-intro a span { color: var(--red); }
   .concept-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-md); margin-top: var(--space-lg); }
   .concept-card { padding: var(--space-md); border: var(--rule); border-top: 3px solid var(--red); background: var(--paper-light); }
   .concept-card h3 { font-family: var(--font-display); font-size: var(--display-sm); text-transform: uppercase; }
   .concept-card h3 a { text-decoration: none; }
   .concept-card p { margin-top: var(--space-sm); }
-  @media (max-width: 760px) { .entenda-intro { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .conceitos-intro { grid-template-columns: 1fr; } }
 </style>

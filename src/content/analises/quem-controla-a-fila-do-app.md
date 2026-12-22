@@ -4,7 +4,7 @@ dek: "Aplicativos organizam tarefas, pagamentos e avaliações. Os dados do IBGE
 author: "Redação MARGEM"
 tema: tecnologia-e-trabalho
 aprofundamento:
-  - /entenda/informalidade
+  - /conceitos/informalidade
 publishedAt: 2026-11-17
 updatedAt: 2026-11-28
 cover: vendedor-rua
@@ -37,7 +37,7 @@ Uma corrida ou entrega pode exigir veículo, combustível, manutenção, telefon
 
 A classificação estatística do IBGE identifica trabalho realizado por meio de plataformas; ela não decide se há vínculo de emprego em cada relação. Essa questão depende das condições concretas e da legislação aplicável. Separar a definição estatística da discussão jurídica evita que a empresa use o rótulo “autônomo” como resposta automática sobre direitos.
 
-Essa forma de contratação também se relaciona à [informalidade e à proteção social](/entenda/informalidade). E o controle sobre a jornada conecta o trabalho por aplicativo à disputa mais ampla sobre [quem paga pelo tempo do trajeto](/analises/duas-horas-por-dia).
+Essa forma de contratação também se relaciona à [informalidade e à proteção social](/conceitos/informalidade). E o controle sobre a jornada conecta o trabalho por aplicativo à disputa mais ampla sobre [quem paga pelo tempo do trajeto](/analises/duas-horas-por-dia).
 
 ## A conclusão
 

@@ -31,7 +31,7 @@ Hoje o site tem tipos de conteúdo (`analises`, `atualidades`, `temas`, conceito
 Atualidade (porta de entrada)
   → Análise (nó da árvore)
     → Tema (hub de organização)
-      → Entenda (fundamento conceitual)
+      → Conceitos (fundamento conceitual)
         → Fonte externa (referência terminal)
 ```
 
@@ -50,7 +50,7 @@ Uniformidade é estrutura, não contagem de linhas.
 - Pelo menos 2 links internos contextuais no corpo.
 - Faixa-alvo de extensão a definir; exceção precisa de justificativa no card. Proposta inicial: 1.200 a 2.500 palavras.
 
-**Conceito (Entenda):**
+**Conceito:**
 
 - Definição, relevância, interpretação, exemplo, limites e “o que acompanhar”.
 - Pelo menos 2 fontes externas específicas.
@@ -73,7 +73,7 @@ Uniformidade é estrutura, não contagem de linhas.
 
 ### 2.5 Nomenclatura
 
-- `Entenda` mantém a URL `/entenda` nesta fase. Se o nome visível mudar para “Fundamentos” ou “Conceitos”, a mudança de rota será um card separado, com 301 e plano de SEO.
+- `Entenda` manteve a URL `/entenda` nesta fase; a decisão posterior do card #35 renomeou a seção para **Conceitos** em `/conceitos`, com migração 301 registrada em [Revisão dos temas](10-revisao-temas-entenda.md).
 - Os 7 temas serão revisados em card próprio; nenhum rename entra no M1.
 
 ### 2.6 Lacunas e backlog

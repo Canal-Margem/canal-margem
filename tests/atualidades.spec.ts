@@ -25,7 +25,7 @@ test('artigo de atualidades preserva contexto, fontes, SEO e ritmo editorial', a
   await expect(article.locator('.article__byline time')).toHaveCount(1);
   await expect(article.locator('.article__sources a')).toHaveCount(5);
   await expect(article.locator('.article__body a[href^="/analises/"]')).toHaveCount(4);
-  await expect(article.locator('.article__body a[href^="/entenda/"]')).toHaveCount(2);
+  await expect(article.locator('.article__body a[href^="/conceitos/"]')).toHaveCount(2);
 
   const spacing = await article.evaluate((element) => {
     const styleFor = (selector: string) => {

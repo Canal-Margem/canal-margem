@@ -6,10 +6,10 @@ test('busca conceitos e textos por palavras do cotidiano', async ({ page }) => {
   await page.goto(`/busca?q=${encodeURIComponent('carestia')}`);
   const results = page.locator('[data-search-results]');
   await expect(page.getByRole('status')).toContainText(/\d+ resultados? para/);
-  await expect(results.locator('a[href="/entenda/inflacao"]')).toBeVisible();
-  await expect(results.locator('.result__type').first()).toHaveText('Entenda');
-  await results.locator('a[href="/entenda/inflacao"]').click();
-  await expect(page).toHaveURL(/\/entenda\/inflacao\/?$/);
+  await expect(results.locator('a[href="/conceitos/inflacao"]')).toBeVisible();
+  await expect(results.locator('.result__type').first()).toHaveText('Conceitos');
+  await results.locator('a[href="/conceitos/inflacao"]').click();
+  await expect(page).toHaveURL(/\/conceitos\/inflacao\/?$/);
   await expect(page.locator('h1')).toHaveText('Inflação');
 });
 
@@ -19,10 +19,13 @@ test('filtros e parâmetros da busca acompanham a navegação', async ({ page })
   const input = page.getByRole('searchbox');
   await page.getByRole('link', { name: 'salário', exact: true }).click();
   await expect(input).toHaveValue('salário');
-  await type.selectOption('entenda');
-  await expect(page).toHaveURL(/tipo=entenda/);
-  await expect(page.locator('[data-search-results] .result__type').first()).toHaveText('Entenda');
-  await expect(page.locator('[data-search-results] a[href="/entenda/renda-real"]')).toBeVisible();
+  await type.selectOption('conceitos');
+  await expect(page).toHaveURL(/tipo=conceitos/);
+  await expect(page.locator('[data-search-results] .result__type').first()).toHaveText('Conceitos');
+  await expect(page.locator('[data-search-results] a[href="/conceitos/renda-real"]')).toBeVisible();
+  await page.goto('/busca?q=sal%C3%A1rio&tipo=entenda');
+  await expect(type).toHaveValue('conceitos');
+  await expect(page.locator('[data-search-results] .result__type').first()).toHaveText('Conceitos');
   await type.selectOption('analises');
   await expect(page).toHaveURL(/tipo=analises/);
   await expect(page.locator('[data-search-results] .result__type').first()).toHaveText('Análise');
@@ -74,7 +77,7 @@ test.describe('catálogo sem JavaScript', () => {
     await expect(catalog.locator('a[href^="/temas/"]')).toHaveCount(7);
     await expect(catalog.locator('a[href^="/atualidades/"]')).toHaveCount(1);
     await expect(catalog.locator('a[href^="/analises/"]')).toHaveCount(9);
-    await expect(catalog.locator('a[href^="/entenda/"]')).toHaveCount(12);
+    await expect(catalog.locator('a[href^="/conceitos/"]')).toHaveCount(12);
     await expect(catalog.locator('a[href^="/videos/"]')).toHaveCount(0);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',

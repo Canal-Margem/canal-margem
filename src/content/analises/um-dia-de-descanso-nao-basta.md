@@ -4,7 +4,7 @@ dek: "A redução gradual da jornada e as duas folgas semanais começam em dezem
 author: "Redação MARGEM"
 tema: trabalho
 aprofundamento:
-  - /entenda/informalidade
+  - /conceitos/informalidade
 publishedAt: 2026-11-17
 updatedAt: 2026-11-28
 cover: trabalhador-retrato
@@ -19,7 +19,7 @@ sources:
 
 O descanso não é um prêmio que a empresa concede quando a produção permite. É uma condição para que quem trabalha recupere o corpo, organize a vida e tenha tempo que não esteja subordinado ao expediente. A escala define quando esse tempo existe e se ele pode ser usado para dormir, cuidar de alguém, estudar ou simplesmente não trabalhar.
 
-Essa disputa faz parte do tema [Trabalho, que reúne textos sobre jornada, renda e poder de decisão](/temas/trabalho). Para quem vive de trabalho sem proteção, a previsibilidade do descanso também se cruza com a [informalidade](/entenda/informalidade).
+Essa disputa faz parte do tema [Trabalho, que reúne textos sobre jornada, renda e poder de decisão](/temas/trabalho). Para quem vive de trabalho sem proteção, a previsibilidade do descanso também se cruza com a [informalidade](/conceitos/informalidade).
 
 Em dezembro de 2025, 14,7 milhões de trabalhadores com carteira assinada estavam na escala 6x1, segundo o Ministério do Trabalho e Emprego. Um único dia de folga precisa acomodar necessidades que não desaparecem durante a semana: tarefas domésticas, consultas, deslocamentos e convivência. O resultado é que o descanso formal pode virar apenas o dia em que se tenta recuperar o desgaste acumulado.
 
