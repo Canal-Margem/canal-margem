@@ -12,7 +12,8 @@ const PRIORIDADES = new Set(['alta', 'media', 'baixa']);
 const PESO_PRIORIDADE = { alta: 0, media: 1, baixa: 2 };
 const DEFINICAO_REFERENCIA =
   /^[ \t]{0,3}\[([^\]]+)\]:[ \t]*(?:<([^>\n]+)>|(\S+))(?:[ \t]+[^\n]*)?$/gm;
-const URL_SOLTA = /(?:https?:\/\/|www\.)[^\s<]+/gi;
+const URL_SOLTA =
+  /(?<![\p{Letter}\p{Number}_-])(?:(?:https?:\/\/|\/\/)[^\s<]+|(?:[\p{Letter}\p{Number}-]+\.)+[a-z]{2,}(?::\d+)?(?:\/[^\s<]*)?)/giu;
 
 export function normalizarTexto(valor) {
   return String(valor ?? '')
@@ -84,7 +85,11 @@ function abreBlocoNaPosicao(texto, indice) {
   if (indice !== 0 && texto[indice - 1] !== '\n') return false;
   const fimLinha = texto.indexOf('\n', indice);
   const linha = texto.slice(indice, fimLinha === -1 ? texto.length : fimLinha);
-  return /^ {0,3}(?:`{3,}|~{3,}|<!--)/.test(linha);
+  if (/^\s*$/.test(linha)) return true;
+  if (/^ {0,3}(?:[-*_][ \t]*){3,}$/.test(linha)) return true;
+  return /^ {0,3}(?:`{3,}|~{3,}|<!--|#{1,6}(?:[ \t]|$)|>|(?:[-+*]|\d{1,9}[.)])(?:[ \t]|$))/.test(
+    linha,
+  );
 }
 
 function mascararCodigoMarkdown(texto) {
@@ -95,6 +100,21 @@ function mascararCodigoMarkdown(texto) {
   let linhaTemConteudo = false;
   let codigoIndentado = false;
   let i = 0;
+  const consumir = (trecho, modo = 'normal') => {
+    saida += trecho;
+    let posicao = 0;
+    while (posicao < trecho.length) {
+      const quebra = trecho.indexOf('\n', posicao);
+      const segmento = trecho.slice(posicao, quebra === -1 ? trecho.length : quebra);
+      if (modo === 'conteudo' && segmento.length > 0) linhaTemConteudo = true;
+      if (modo === 'normal' && segmento.trim() !== '') linhaTemConteudo = true;
+      if (quebra === -1) break;
+      linhaAnteriorVazia = !linhaTemConteudo;
+      linhaTemConteudo = false;
+      codigoIndentado = false;
+      posicao = quebra + 1;
+    }
+  };
   while (i < original.length) {
     const inicioLinha = i === 0 || original[i - 1] === '\n';
     if (inicioLinha) {
@@ -140,9 +160,8 @@ function mascararCodigoMarkdown(texto) {
     }
     const char = original[i];
     if (char === '\\' && i + 1 < original.length) {
-      saida += original.slice(i, i + 2);
+      consumir(original.slice(i, i + 2));
       i += 2;
-      linhaTemConteudo = true;
       continue;
     }
     if (char === '`') {
@@ -165,21 +184,19 @@ function mascararCodigoMarkdown(texto) {
         j += run;
       }
       if (fecha !== -1) {
-        saida += marcar(original.slice(i, fecha + n));
+        consumir(marcar(original.slice(i, fecha + n)), 'conteudo');
         i = fecha + n;
       } else {
-        saida += original.slice(i, i + n);
+        consumir(original.slice(i, i + n));
         i += n;
       }
-      linhaTemConteudo = true;
       continue;
     }
     if (original.startsWith('<!--', i)) {
       const fim = original.indexOf('-->', i + 4);
       const fimComentario = fim === -1 ? original.length : fim + 3;
-      saida += marcar(original.slice(i, fimComentario));
+      consumir(marcar(original.slice(i, fimComentario)), 'mascarado');
       i = fimComentario;
-      linhaTemConteudo = true;
       continue;
     }
     if (char === '\n') {
@@ -460,7 +477,7 @@ function prioridadeComputada(gap) {
 
 function normalizarUrlsDoSite(textoBruto) {
   const urls =
-    /(?<![\p{Letter}\p{Number}._-])(?:(?:(?:https?:)?\/\/|www\.)[^\s)]*|(?:www\.)?canalmargem\.com\.br(?![\p{Letter}\p{Number}._-])(?:\/[^\s)]*)?)/giu;
+    /(?<![\p{Letter}\p{Number}._=?!&@:/-])(?:(?:(?:https?:)?\/\/|www\.)[^\s)]*|(?:www\.)?canalmargem\.com\.br(?![\p{Letter}\p{Number}._-])(?:\/[^\s)]*)?)/giu;
   return textoBruto.replace(urls, (valor) => {
     try {
       const url = valor.startsWith('//')
@@ -473,7 +490,7 @@ function normalizarUrlsDoSite(textoBruto) {
         ? pathname
         : ' ';
     } catch {
-      return valor;
+      return ' ';
     }
   });
 }
@@ -488,7 +505,7 @@ function contemRota(textoBruto, destino) {
     const antes = texto[posicao - 1] ?? ' ';
     const depois = texto[posicao + alvo.length] ?? ' ';
     const depoisProx = texto[posicao + alvo.length + 1] ?? ' ';
-    const antesOk = !/[\p{Letter}\p{Number}_\-/]/u.test(antes);
+    const antesOk = posicao === 0 || /[\s([{"'<]/u.test(antes);
     const depoisOk =
       !/[\p{Letter}\p{Number}_\-/]/u.test(depois) ||
       (depois === '/' && !/[\p{Letter}\p{Number}_-]/u.test(depoisProx));
@@ -530,7 +547,7 @@ function issueRelacionada(gap, issuesAbertas) {
  * @param {{
  *   arquivos?: Array<{caminho: string, corpo?: string}>,
  *   rotasConhecidas?: Iterable<string>,
- *   assuntos?: Array<{assunto?: string, destino?: string, termos?: string[], aliases?: string[], prioridade?: string}>,
+ *   assuntos?: Array<{assunto?: string, destino?: string, termos?: string[], aliases?: string[], prioridade?: 'alta' | 'media' | 'baixa'}>,
  *   issuesAbertas?: Array<{numero: number, titulo: string, corpo?: string}>,
  *   limite?: number,
  * }} entrada

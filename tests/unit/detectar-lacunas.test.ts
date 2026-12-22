@@ -201,6 +201,7 @@ describe('detectarLacunas', () => {
       '[tributos]: https://exemplo.org/tributos',
       '![tributos](/img/tributos.png) e ![tributos]',
       '[veja](../tributos) e [x](//cdn/tributos)',
+      '//cdn/tributos e exemplo.org/tributos e canalmargem.com.br/endenta/tributos',
       '<a href="/temas/tributos">tributos</a>',
     ].join('\n');
     const resultado = detectarLacunas({
@@ -322,6 +323,10 @@ describe('detectarLacunas', () => {
           caminho: 'comentario.md',
           corpo: 'Use `solto e [outro](/entenda/outro)\n<!-- ` -->',
         },
+        {
+          caminho: 'paragrafo.md',
+          corpo: 'Use `solto\n\n[paragrafo](/entenda/paragrafo)\n\nfim `',
+        },
       ],
       rotasConhecidas: ['/analises/a'],
       assuntos: [],
@@ -330,8 +335,30 @@ describe('detectarLacunas', () => {
 
     expect(resultado.propostas.map((item) => item.destino).sort()).toEqual([
       '/entenda/outro',
+      '/entenda/paragrafo',
       '/entenda/real',
     ]);
+  });
+
+  it('estado de linha acompanha escape, comentário e código indentado', () => {
+    const resultado = detectarLacunas({
+      arquivos: [
+        {
+          caminho: 'escape.md',
+          corpo: 'linha\\\n\n    [falso](/entenda/falso-escape)',
+        },
+        {
+          caminho: 'comentario.md',
+          corpo: '<!-- x -->\n    [falso](/entenda/falso-comentario)',
+        },
+        { caminho: 'real.md', corpo: '[real](/entenda/real)' },
+      ],
+      rotasConhecidas: ['/analises/a'],
+      assuntos: [],
+      issuesAbertas: [],
+    });
+
+    expect(resultado.propostas.map((item) => item.destino)).toEqual(['/entenda/real']);
   });
 
   it('mascara frontmatter na biblioteca e informa a linha da menção', () => {
@@ -492,7 +519,7 @@ describe('detectarLacunas', () => {
           numero: 6,
           titulo: 'outro assunto',
           corpo:
-            'Veja outrocanalmargem.com.br/entenda/outro, canalmargem.com.br.exemplo.org/entenda/outro e https://exemplo.org/?u=canalmargem.com.br/entenda/outro.',
+            'Veja outrocanalmargem.com.br/entenda/outro, sub.canalmargem.com.br/entenda/outro, canalmargem.com.br.exemplo.org/entenda/outro, exemplo.org/?u=/entenda/outro, exemplo.org/?redirect=canalmargem.com.br/entenda/outro, https://[bad]/entenda/outro e https://exemplo.org/?u=canalmargem.com.br/entenda/outro.',
         },
         {
           numero: 7,
