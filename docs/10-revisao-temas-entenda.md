@@ -2,7 +2,7 @@
 
 - **Data:** 2026-12-22.
 - **Card:** #35.
-- **Insumos:** [visão editorial](01-project-vision.md), [experiência do site](02-product-design.md), [ADR de arquitetura editorial](06-arquitetura-editorial.md), [guia de uniformidade](08-guia-editorial.md), [manual de marca](brand/MARGEM_Manual_Marca_Conteudo_Site.md), `src/content/temas.json` e o acervo de análises e atualidades.
+- **Insumos:** [visão editorial](01-project-vision.md), [experiência do site](02-product-design.md), [ADR de arquitetura editorial](06-arquitetura-editorial.md), [guia de uniformidade](08-guia-editorial.md), [auditoria de lacunas](09-auditoria-lacunas.md), [manual de marca](brand/MARGEM_Manual_Marca_Conteudo_Site.md), `src/content/temas.json` e o acervo de análises e atualidades.
 - **Decisão:** manter os 7 temas e seus slugs; renomear a seção visível **Entenda** para **Conceitos**, migrando a rota `/entenda` para `/conceitos` em card próprio com redirecionamentos 301.
 
 ## Revisão dos 7 temas
@@ -27,7 +27,7 @@ O manual de marca já usa “Entenda os conceitos” como **chamada para ação*
 
 **Decisão:** o nome visível passa a ser **Conceitos** e a rota principal passa a ser **`/conceitos`**, com os verbetes em `/conceitos/<slug>`. A chamada editorial “Entenda os conceitos” pode continuar onde funciona como ação.
 
-Fundamento de clareza: “Conceitos” é substantivo plural, descritivo e paralelo a “Análises”, “Atualidades” e “Temas”; nomeia o que o leitor encontra em vez de descrever uma ação. A recomendação de arquitetura da informação é usar rótulos de navegação descritivos e reconhecíveis, evitando verbos genéricos ou termos abstratos como categoria (NN/g, _3 Common IA Mistakes_ e _5 Tips for Avoiding Confusing Category Names_).
+Fundamento de clareza: “Conceitos” é substantivo plural, descritivo e paralelo a “Análises”, “Atualidades” e “Temas”; nomeia o que o leitor encontra em vez de descrever uma ação. A recomendação de arquitetura da informação é usar rótulos de navegação descritivos e reconhecíveis, evitando verbos genéricos ou termos abstratos como nome de categoria — Nielsen Norman Group, [“3 Common IA Mistakes (that Are All Due to Low Information Scent)”](https://www.nngroup.com/articles/3-ia-mistakes/) (2023) e [“5 Tips for Avoiding Confusing Category Names”](https://www.nngroup.com/articles/category-names-suck/) (2013).
 
 ## Migração de URL e SEO
 
@@ -36,6 +36,7 @@ A mudança de rota publicada exige card próprio de risco alto, com:
 - redirecionamento permanente **301** de `/entenda` para `/conceitos`;
 - **301** de cada `/entenda/<slug>` existente para `/conceitos/<slug>`, incluindo `/entenda/como-ler-os-dados`;
 - atualização de navegação, breadcrumbs, canônicos, dados estruturados, busca, sitemap, links internos e referências de conteúdo;
+- revisão dos destinos fixos em `astro.config.mjs`, `src/data/legacy-routes.ts`, `src/pages/busca.json.ts`, `src/lib/editorial-graph.ts`, `scripts/audit-public-pages.mjs`, `scripts/lib/lacunas.mjs` e nos testes, para evitar cadeias como `/calculadora → /entenda → /conceitos`;
 - testes de navegação e auditoria pública cobrindo as URLs novas e os redirecionamentos antigos, sem cadeia ou loop;
 - preservação dos 7 temas e slugs atuais, portanto sem mudança nas URLs de temas.
 
@@ -44,5 +45,5 @@ A mudança de rota publicada exige card próprio de risco alto, com:
 - [x] Cada tema tem nome, pergunta e escopo justificados.
 - [x] Duplicidade ou sobreposição apontada e delimitada.
 - [x] Nome visível de “Entenda” decidido: **Conceitos**.
-- [x] Mudança de URL separada em card próprio, com 301 e plano de SEO.
+- [x] Mudança de URL separada em card próprio (PR de migração dedicado), com 301 e plano de SEO.
 - [x] Nenhuma URL de tema muda; a migração de `/entenda` fica registrada para o card próprio.
