@@ -11,7 +11,10 @@
 - Domínios nus aceitam porta e caminho opcionais, exigem TLD minúsculo plausível
   e removem o domínio completo antes da contagem de termos.
 - A deduplicação por rota reconhece ênfase Markdown com `_` e `__` somente em
-  fronteiras de ênfase, sem aceitar prefixo dentro de slug ou palavra maior.
+  fronteiras de ênfase, sem aceitar prefixo dentro de slug ou palavra maior,
+  inclusive com barra final e pontuação Unicode.
+- HTML de âncora é lido por parser de atributos, aceitando `href` sem aspas e
+  ignorando `href` dentro de outros atributos.
 
 ## Invariantes protegidas
 
@@ -36,9 +39,12 @@
   pontuação e o fechamento de ênfase precisam sair antes do `new URL`.
 - Tags HTML multilinha devem ser removidas preservando quebras de linha para não
   deslocar a evidência da menção.
+- Evidência de menção multi-palavra usa o deslocamento real do match, permitindo
+  quebra simples de linha, mas não travessia de parágrafos separados por linha
+  vazia.
 
 ## Verificação
 
-- `pnpm test:unit` passou com 167 testes, incluindo a biblioteca pura.
+- `pnpm test:unit` passou com 172 testes, incluindo a biblioteca pura.
 - `pnpm check`, `pnpm build` e `pnpm audit:public` passaram.
 - A execução real do CLI e a consulta ao GitHub ficam no PR seguinte do detector.

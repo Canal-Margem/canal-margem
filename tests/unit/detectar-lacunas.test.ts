@@ -413,6 +413,43 @@ describe('detectarLacunas', () => {
     });
   });
 
+  it('informa linha da frase mesmo quando a primeira palavra aparece antes', () => {
+    const resultado = detectarLacunas({
+      arquivos: [{ caminho: 'a.md', corpo: 'A jornada muda.\nOutra jornada\nde trabalho.' }],
+      rotasConhecidas: ['/analises/a'],
+      assuntos: [
+        {
+          assunto: 'Jornada de trabalho',
+          destino: '/entenda/jornada-de-trabalho',
+          termos: ['jornada de trabalho'],
+        },
+      ],
+      issuesAbertas: [],
+    });
+
+    expect(resultado.propostas[0]).toMatchObject({
+      frequencia: 1,
+      evidencias: ['a.md:2'],
+    });
+  });
+
+  it('não conta menção multi-palavra entre parágrafos separados por linha vazia', () => {
+    const resultado = detectarLacunas({
+      arquivos: [{ caminho: 'a.md', corpo: 'jornada\n\nde trabalho' }],
+      rotasConhecidas: ['/analises/a'],
+      assuntos: [
+        {
+          assunto: 'Jornada de trabalho',
+          destino: '/entenda/jornada-de-trabalho',
+          termos: ['jornada de trabalho'],
+        },
+      ],
+      issuesAbertas: [],
+    });
+
+    expect(resultado.propostas).toEqual([]);
+  });
+
   it('descarta issue aberta que cita termo configurado no título', () => {
     const resultado = detectarLacunas({
       arquivos: [{ caminho: 'a.md', corpo: 'POF em debate' }],
@@ -642,7 +679,7 @@ describe('detectarLacunas', () => {
       arquivos: [
         {
           caminho: 'a.md',
-          corpo: '[a](/entenda/rota) e [b](/entenda/outra)',
+          corpo: '[a](/entenda/rota) e [b](/entenda/outra) e [c](/entenda/terceira)',
         },
       ],
       rotasConhecidas: ['/analises/a'],
@@ -652,7 +689,7 @@ describe('detectarLacunas', () => {
           numero: 15,
           titulo: 'URLs canônicas em ênfase',
           corpo:
-            'Veja __https://canalmargem.com.br/entenda/rota/__. e __canalmargem.com.br/entenda/outra/__.',
+            'Veja __https://canalmargem.com.br/entenda/rota/__. e __canalmargem.com.br/entenda/outra/__. e __https://canalmargem.com.br/entenda/terceira/__…',
         },
       ],
     });
@@ -661,7 +698,47 @@ describe('detectarLacunas', () => {
     expect(resultado.descartadas.map((item) => [item.destino, item.issue]).sort()).toEqual([
       ['/entenda/outra', 15],
       ['/entenda/rota', 15],
+      ['/entenda/terceira', 15],
     ]);
+  });
+
+  it('reconhece rota com barra final dentro de ênfase e rejeita underscore seguido de palavra', () => {
+    const resultado = detectarLacunas({
+      arquivos: [{ caminho: 'a.md', corpo: '[a](/entenda/barra) e [b](/entenda/negada)' }],
+      rotasConhecidas: ['/analises/a'],
+      assuntos: [],
+      issuesAbertas: [
+        {
+          numero: 16,
+          titulo: 'rotas com ênfase',
+          corpo: 'Veja _/entenda/barra/_, __/entenda/barra/__ e _/entenda/negada/_extra.',
+        },
+      ],
+    });
+
+    expect(resultado.propostas.map((item) => item.destino)).toEqual(['/entenda/negada']);
+    expect(resultado.descartadas.map((item) => [item.destino, item.issue])).toEqual([
+      ['/entenda/barra', 16],
+    ]);
+  });
+
+  it('extrai href HTML sem aspas e ignora href dentro de outros atributos', () => {
+    const resultado = detectarLacunas({
+      arquivos: [
+        {
+          caminho: 'a.md',
+          corpo: [
+            '<a href=/entenda/real>real</a>',
+            '<a data-href="/entenda/falso" title="href=\'/entenda/outro\'" href="/temas/trabalho">ligação</a>',
+          ].join('\n'),
+        },
+      ],
+      rotasConhecidas: ['/analises/a'],
+      assuntos: [{ assunto: 'Menção real', destino: '/entenda/mencao', termos: ['real'] }],
+      issuesAbertas: [],
+    });
+
+    expect(resultado.propostas.map((item) => item.destino)).toEqual(['/entenda/real']);
   });
 
   it('aceita apóstrofo em destino de link sem contar o texto como menção', () => {
