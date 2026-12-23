@@ -14,4 +14,5 @@ export const conceptAliases: Record<string, string[]> = {
   'orcamento-publico': ['ppa', 'ldo', 'loa', 'lei orçamentária', 'gastos do governo'],
   'jornada-de-trabalho': ['carga horária', 'horário de trabalho', 'expediente', 'horas extras'],
   tributos: ['imposto', 'impostos', 'carga tributária', 'regressividade', 'arrecadação'],
+  propriedade: ['propriedades', 'domínio da terra', 'meios de produção'],
 };
