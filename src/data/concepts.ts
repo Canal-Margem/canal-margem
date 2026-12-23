@@ -876,4 +876,41 @@ export const concepts: Concept[] = [
       },
     ],
   },
+  {
+    slug: 'aluguel',
+    title: 'Aluguel e moradia',
+    question: 'Quanto do orçamento fica com o teto — e por quê?',
+    definition:
+      'Aluguel é o preço do uso temporário de um imóvel: paga-se por morar ou trabalhar nele por um prazo, sem transferir a propriedade. Ônus excessivo é quando esse preço passa de 30% da renda familiar, no recorte usado pelo déficit habitacional.',
+    importance:
+      'Para quem não é proprietário, o aluguel é a maior linha do orçamento — e a que mais pressiona comida, transporte e poupança. Entender as medidas de moradia evita somar fenômenos distintos como se fossem um só.',
+    interpretation:
+      'Separe quatro coisas. Aluguel é preço de uso, fixado em contrato e reajustado por índice e prazo. Ônus excessivo é proporção da renda: a Fundação João Pinheiro conta domicílios urbanos de até três salários mínimos gastando mais de 30% em aluguel — 3.587.777 em 2024, maior componente do déficit habitacional (5.773.983 domicílios, 7,4% dos ocupados). Déficit soma ônus excessivo, habitação precária e coabitação: mede famílias sem moradia adequada. Domicílio vago, no Censo 2022, é unidade sem morador habitual — pode estar em reforma, disputa ou fora do alcance da renda; vagos e déficit não se cancelam.',
+    example:
+      'Exemplo: família com renda de R$ 3.000 e aluguel de R$ 1.050 gasta 35% em moradia — ônus excessivo pelo recorte. Outra, com o mesmo aluguel sobre R$ 6.000, gasta 17,5%: o preço é igual, o ônus não.',
+    pitfalls: [
+      'Somar déficit e domicílios vagos como se se cancelassem: fenômenos diferentes, em lugares diferentes.',
+      'Tratar aluguel como preço de venda: um é uso por prazo; o outro, transferência da propriedade.',
+      'Usar a média nacional como preço da cidade: localização e condições do imóvel mudam o valor.',
+      'Concluir que imóvel vazio resolve o déficit: pode estar em disputa, reforma ou fora do alcance da renda.',
+    ],
+    related: ['inflacao', 'renda-real', 'desigualdade'],
+    relatedArticles: ['o-preco-do-aluguel', 'a-inflacao-nao-pesa-igual'],
+    monitoring:
+      'Acompanhe déficit e ônus excessivo (FJP), vagos (Censo/PNAD) e o peso do aluguel por faixa de renda.',
+    sources: [
+      {
+        name: 'Fundação João Pinheiro — Déficit Habitacional no Brasil 2024',
+        url: 'https://fjp.mg.gov.br/deficit-habitacional-recua-34-no-brasil-e-soma-5-773-983-domicilios/',
+      },
+      {
+        name: 'IBGE — Censo Demográfico 2022: domicílios vagos e de uso ocasional',
+        url: 'https://www.ibge.gov.br/biblioteca/visualizacao/livros/liv102011.pdf',
+      },
+      {
+        name: 'Estatuto da Cidade — Lei nº 10.257/2001',
+        url: 'https://www.planalto.gov.br/ccivil_03/leis/leis_2001/l10257.htm',
+      },
+    ],
+  },
 ];

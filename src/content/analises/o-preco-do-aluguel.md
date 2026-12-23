@@ -4,6 +4,7 @@ dek: "Déficit habitacional e domicílios vagos medem situações diferentes. Al
 author: "Redação MARGEM"
 tema: habitacao
 aprofundamento:
+  - /conceitos/aluguel
   - /conceitos/propriedade
 relacionados:
   - /analises/duas-horas-por-dia
