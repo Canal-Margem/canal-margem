@@ -770,11 +770,11 @@ export const concepts: Concept[] = [
     title: 'Trabalho',
     question: 'Trabalhar é só ter emprego com salário?',
     definition:
-      'Trabalho é produzir bens ou prestar serviços para si ou para terceiros — remunerado ou não. Emprego é uma forma: trabalho para outrem em troca de pagamento ou lucro. Cuidado, afazeres, produção para autoconsumo e voluntariado são trabalho, mas não são emprego.',
+      'Trabalho é produzir bens ou prestar serviços para si ou para terceiros — remunerado ou não. Emprego é uma forma: trabalho para outrem em troca de pagamento ou lucro. Cuidado e afazeres não remunerados, produção para autoconsumo e voluntariado são trabalho, mas não emprego.',
     importance:
-      'A taxa de desemprego mede só emprego e procura por ele. Quem trabalha sem salário — na casa, no cuidado, no autoconsumo — sustenta a vida e some dessa taxa: aumenta o trabalho real sem aparecer como ocupação.',
+      'A taxa de desemprego mede emprego e procura por ele. O trabalho sem salário — casa, cuidado, autoconsumo — sustenta a vida sem entrar na ocupação: a pessoa só é desocupada se disponível e procurando inserção.',
     interpretation:
-      'A PNAD Contínua mede o trabalho em ocupação: remunerado em dinheiro ou benefícios, ou sem remuneração direta em ajuda à atividade econômica de membro do domicílio. Separadamente, investiga outras formas — produção para o próprio consumo, afazeres domésticos e cuidado não remunerados, voluntariado (19ª CIET/OIT). Elas não entram na ocupação nem no desemprego, cuja taxa compara quem não tem trabalho, está disponível e o procura com a força de trabalho. Logo, "ocupado" não é sinônimo de "trabalhou": quem só fez trabalho não remunerado está fora da ocupação.',
+      'A PNAD Contínua mede o trabalho em ocupação: remunerado em dinheiro ou benefícios, ou sem remuneração direta em ajuda à atividade econômica de membro do domicílio. Separadamente, investiga outras formas — produção para o próprio consumo e construção para o próprio uso, afazeres domésticos e cuidado não remunerados, voluntariado (19ª CIET/OIT). Elas não entram na ocupação; na taxa de desemprego, contam as pessoas sem ocupação, disponíveis e procurando inserção — mesmo que façam trabalho não remunerado. Logo, "ocupado" não é sinônimo de "trabalhou": quem só fez trabalho não remunerado está fora da ocupação.',
     example:
       'Exemplo: quem cozinha, lava roupa e cuida dos filhos o dia todo, sem salário, trabalhou o dia inteiro — mas, sem procurar inserção remunerada, não é ocupada nem desocupada na PNAD: seu trabalho aparece em outras formas.',
     pitfalls: [
