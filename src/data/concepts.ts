@@ -394,15 +394,15 @@ export const concepts: Concept[] = [
   {
     slug: 'jornada-de-trabalho',
     title: 'Jornada de trabalho',
-    question: 'Quantas horas duram o trabalho — e o que a escala muda?',
+    question: 'Quanto dura o trabalho — e o que a escala muda?',
     definition:
-      'Jornada de trabalho é a duração do trabalho definida por contrato, lei ou negociação coletiva. Escala é outra coisa: ela organiza quando essas horas acontecem, em turnos e dias de trabalho e folga.',
+      'Jornada é a duração do trabalho fixada em contrato, lei ou negociação coletiva. Escala organiza quando essas horas ocorrem: turnos, trabalho e folga.',
     importance:
-      'A jornada limita o tempo à disposição do empregador e organiza salário, descanso e intensificação. Quem define sua duração e sua distribuição disputa o tempo de vida de quem trabalha, dentro e fora do expediente.',
+      'A jornada limita o tempo à disposição do empregador e organiza salário, descanso e intensificação: definir duração e distribuição é disputar o tempo de vida.',
     interpretation:
-      'Distinga quatro medidas. Jornada normal ou contratual: a fixada em lei, convenção ou contrato (a CLT limita a duração normal a oito horas diárias, salvo limite diverso). Horas efetivamente trabalhadas: tempo em atividades do trabalho na semana de referência, incluídas espera inerente e pausas curtas, excluídos deslocamento casa–trabalho, refeições longas e ausências. Horas pagas incluem feriados e férias pagos; extras são as além da jornada normal, no limite legal de duas por dia, salvo exceções. A PNAD Contínua registra horas habitualmente e efetivamente trabalhadas das pessoas ocupadas; deslocamento, cuidado não remunerado e disponibilidade fora da tarefa ficam fora desse recorte.',
+      'Distinga quatro medidas. Normal: fixada em lei ou convenção (a CLT limita a duração normal a oito horas diárias, salvo limite diverso). Contratual: a do contrato individual, que pode ser menor. Efetivamente trabalhadas: tempo no trabalho na semana de referência, incluídas espera inerente e pausas curtas, excluídos deslocamento, pausas para refeição e pausas longas e ausências. Extras: além da normal, até duas por dia por acordo individual, convenção ou acordo coletivo, ou compensadas em banco de horas. Horas pagas incluem feriados e férias pagos. Para quem está na informalidade, sem jornada contratual registrada, a PNAD observa horas habitualmente/efetivamente trabalhadas das pessoas ocupadas na semana de referência. Deslocamento, cuidado não remunerado e disponibilidade fora do local de trabalho ficam fora desse recorte — e a média semanal não conclui a jornada de cada pessoa.',
     example:
-      'Exemplo: contrato de 44 horas semanais em escala 5×2. Numa semana com um feriado pago de oito horas e quatro horas extras, as horas efetivamente trabalhadas são 40 (44 − 8 + 4), diferentes das horas pagas.',
+      'Exemplo: contrato de 40 horas semanais em escala 5×2. Numa semana com feriado pago e quatro extras, as trabalhadas são 36 (40 − 8 + 4) — diferentes das pagas.',
     pitfalls: [
       'Usar escala como sinônimo de jornada: a escala distribui as horas; a jornada as dura.',
       'Confundir horas pagas com horas trabalhadas: feriado pago não é trabalho, e hora extra não paga é trabalho sem pagamento no período.',
@@ -416,7 +416,7 @@ export const concepts: Concept[] = [
       'duas-horas-por-dia',
     ],
     monitoring:
-      'Compare jornada normal, horas habitualmente e efetivamente trabalhadas, horas pagas e horas extras, conferindo semana de referência, população ocupada e pausas incluídas. Mudança negociada de jornada só é redução efetiva se as horas trabalhadas caem sem intensificação compensatória.',
+      'Compare jornada normal, horas habitualmente e efetivamente trabalhadas, pagas e extras, conferindo semana de referência, população ocupada e pausas. Redução negociada só é efetiva se as horas trabalhadas caem sem intensificação.',
     sources: [
       {
         name: 'IBGE — PNAD Contínua: trabalho e rendimento',
