@@ -4,6 +4,7 @@ dek: "Aplicativos organizam tarefas, pagamentos e avaliações. Os dados do IBGE
 author: "Redação MARGEM"
 tema: tecnologia-e-trabalho
 aprofundamento:
+  - /conceitos/trabalho
   - /conceitos/jornada-de-trabalho
   - /conceitos/informalidade
 publishedAt: 2026-11-17
