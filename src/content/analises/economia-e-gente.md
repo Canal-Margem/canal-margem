@@ -6,6 +6,8 @@ tema: vida-cotidiana
 aprofundamento:
   - /conceitos/pib
   - /conceitos/pib-per-capita
+relacionados:
+  - /analises/quanto-do-que-se-produz-vira-salario
 publishedAt: 2026-10-03
 updatedAt: 2026-11-28
 cover: obra
