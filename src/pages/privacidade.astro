@@ -7,7 +7,7 @@ import { contact } from '@/config/site';
 
 <BaseLayout
   title="Política de Privacidade"
-  description="Como a MARGEM trata dados técnicos de acesso: ferramentas utilizadas, finalidades, cookies, retenção, transferência internacional e direitos de quem acessa o site."
+  description="Como a MARGEM trata dados técnicos de acesso, quais ferramentas usa e quais direitos você tem."
 >
   <PageHeader
     label="Política de Privacidade"
@@ -23,7 +23,9 @@ import { contact } from '@/config/site';
         <p>
           A MARGEM é um projeto editorial publicado em canalmargem.com.br. Para os dados técnicos de acesso
           descritos nesta página, o responsável pelo tratamento é o projeto MARGEM. Para qualquer pedido sobre
-          esses dados, escreva para <a href={`mailto:${contact.email}`}>{contact.email}</a>.
+          esses dados, escreva para <a href={`mailto:${contact.email}`}>{contact.email}</a>. Esta página é
+          publicada antes da ativação das ferramentas de medição: cada uma só trata dados depois de ativada no
+          respectivo painel.
         </p>
         <p>
           Não vendemos dados pessoais nem usamos este site para publicidade comportamental. Tratamos apenas os
@@ -41,21 +43,24 @@ import { contact } from '@/config/site';
           <li>
             <strong>Cloudflare — entrega, segurança e medição de audiência.</strong> Como o site é servido
             atrás da rede da Cloudflare, registros técnicos de borda podem incluir endereço IP, user agent do
-            navegador, URL acessada, referenciador, data e hora e país aproximado. O Cloudflare Web Analytics
-            usa esses registros para produzir estatísticas agregadas de visitas e páginas, sem cookies de
+            navegador, URL acessada, página de origem (referenciador), data e hora e país aproximado. O Cloudflare Web Analytics
+            usa esses registros para produzir estatísticas agregadas (somadas, sem identificar a pessoa) de visitas e páginas, sem cookies de
             analytics. O AI Crawl Control observa, em modo de observação, quais rastreadores acessam o site.
+            Veja a <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener" target="_blank">política de privacidade da Cloudflare</a>.
             Finalidades: entregar páginas, proteger contra abuso, medir audiência agregada e observar
             rastreadores de busca e de IA.
           </li>
           <li>
             <strong>Google — Search Console.</strong> Recebemos relatórios agregados de desempenho na Busca do
             Google (consultas, cliques, impressões e páginas), usados para saber se o conteúdo é encontrado e
-            indexado. O Search Console não mede a navegação individual neste site.
+            indexado (incluído nos resultados de busca). Por esse relatório, não recebemos dados de navegação
+            individual dos visitantes. Veja a <a href="https://policies.google.com/privacy" rel="noopener" target="_blank">política de privacidade do Google</a>.
           </li>
           <li>
             <strong>Microsoft — Bing Webmaster Tools.</strong> Recebemos relatórios agregados de indexação e
             citações do Bing e em recursos de IA parceiros, usados para acompanhar a descoberta do conteúdo
-            fora do Google. Também não mede a navegação individual neste site.
+            fora do Google. Por esses relatórios, também não recebemos dados de navegação individual dos
+            visitantes. Veja a <a href="https://www.microsoft.com/pt-br/privacy" rel="noopener" target="_blank">declaração de privacidade da Microsoft</a>.
           </li>
           <li>
             <strong>UptimeRobot — disponibilidade.</strong> Um serviço externo faz requisições periódicas de
@@ -74,7 +79,8 @@ import { contact } from '@/config/site';
           Não usamos cookies de analytics nem de marketing neste site. O Cloudflare Web Analytics mede visitas
           de forma agregada sem esses cookies. Isso não significa ausência absoluta de cookies: cookies
           estritamente necessários à segurança e ao funcionamento da rede da Cloudflare podem existir nas
-          requisições técnicas. Por não usarmos cookies de analytics, não apresentamos banner de cookies.
+          requisições técnicas. Como não usamos cookies de analytics ou marketing, não apresentamos banner de
+          cookies de analytics.
         </p>
       </div>
     </section>
@@ -102,12 +108,12 @@ import { contact } from '@/config/site';
         <SectionHeader label="Seus direitos" />
         <h2 id="direitos">Direitos de quem acessa</h2>
         <p>
-          Conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018), você pode pedir confirmação do
+          Conforme a <a href="https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2018/lei/L13709.htm" rel="noopener" target="_blank">Lei Geral de Proteção de Dados (Lei nº 13.709/2018)</a>, você pode pedir confirmação do
           tratamento, acesso, correção, anonimização, bloqueio ou eliminação de dados desnecessários ou
-          excessivos, portabilidade, eliminação de dados tratados com consentimento e informação sobre
-          compartilhamentos. Para exercer esses direitos, escreva para
-          <a href={`mailto:${contact.email}`}>{contact.email}</a>. Também é possível peticionar à Autoridade
-          Nacional de Proteção de Dados (ANPD).
+          excessivos, portabilidade, eliminação de dados tratados com consentimento, informação sobre
+          compartilhamentos, informação sobre a possibilidade de não fornecer consentimento e suas
+          consequências e revogação do consentimento. Para exercer esses direitos, escreva para
+          <a href={`mailto:${contact.email}`}>{contact.email}</a>. Também é possível peticionar à <a href="https://www.gov.br/anpd/pt-br" rel="noopener" target="_blank">Autoridade Nacional de Proteção de Dados (ANPD)</a>.
         </p>
         <p>
           Se esta página mudar — por exemplo, se uma nova ferramenta de medição for ativada —, a atualização
