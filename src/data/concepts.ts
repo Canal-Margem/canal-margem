@@ -1024,4 +1024,41 @@ export const concepts: Concept[] = [
       },
     ],
   },
+  {
+    slug: 'produtividade',
+    title: 'Produtividade',
+    question: 'Produzir mais por hora significa ganhar mais?',
+    definition:
+      'Produtividade do trabalho é a razão entre a produção — em valor ou volume — e o insumo de trabalho: horas trabalhadas ou pessoas ocupadas. Não é PIB per capita: esse divide a produção pela população inteira, ocupada ou não.',
+    importance:
+      'Ela qualifica a frase "é preciso produzir mais": produzir mais por hora pode vir de tecnologia, organização, jornada ou intensidade — e o ganho pode ficar com lucros, preços ou salários. Medir a razão não diz quem captura a diferença.',
+    interpretation:
+      'Medir por hora exige jornada consistente: horas habituais e efetivamente trabalhadas diferem, e PNAD e ILOSTAT têm recortes próprios — comparar séries exige a mesma definição. Produtividade total dos fatores é outra razão, que tenta separar o papel conjunto de capital e trabalho; aqui fica só o contraste com o PIB per capita. Ganho de produtividade não vira salário automaticamente: medeiam poder de negociação, informalidade, preços relativos e a parcela do excedente. Um setor pode elevar a produção por hora com demissão e intensificação, sem elevar o salário de quem ficou.',
+    example:
+      'Exemplo: se um grupo produz 100 unidades em 1.000 horas e passa a 120 em 1.000 horas, a produtividade por hora sobe 20%. Se a jornada cai para 800 horas com as mesmas 120 unidades, sobe 50% por hora — sem necessariamente produzir mais no total.',
+    pitfalls: [
+      'Confundir produtividade com PIB per capita: denominadores diferentes — horas e ocupados contra população total.',
+      'Tratar produtividade como esforço individual: tecnologia, capital e organização entram na razão.',
+      'Supor repasse automático ao salário: negociação, informalidade e preços medeiam a partilha.',
+      'Comparar horas de fontes distintas como se fossem uma só medida.',
+    ],
+    related: ['pib', 'renda-real'],
+    relatedArticles: ['economia-e-gente', 'quem-controla-a-fila-do-app'],
+    monitoring:
+      'Leia produtividade por hora junto de jornada habitual, salário real e informalidade: a razão sozinha não conta a partilha.',
+    sources: [
+      {
+        name: 'IBGE — Sistema de Contas Nacionais Trimestrais',
+        url: 'https://www.ibge.gov.br/estatisticas/economicas/contas-nacionais/9300-contas-nacionais-trimestrais.html',
+      },
+      {
+        name: 'IBGE — PNAD Contínua: trabalho e rendimento',
+        url: 'https://www.ibge.gov.br/estatisticas/sociais/trabalho/17270-pnad-continua.html',
+      },
+      {
+        name: 'ILOSTAT — Wages and Working Time Statistics: concepts and definitions',
+        url: 'https://ilostat.ilo.org/methods/concepts-and-definitions/description-wages-and-working-time-statistics',
+      },
+    ],
+  },
 ];
