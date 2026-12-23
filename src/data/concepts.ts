@@ -436,4 +436,41 @@ export const concepts: Concept[] = [
       },
     ],
   },
+  {
+    slug: 'tributos',
+    title: 'Tributos',
+    question: 'Quem paga a conta do Estado — e em que proporção?',
+    definition:
+      'Tributo é o pagamento obrigatório ao Estado para financiar serviços e transferências. Imposto não tem destino vinculado a um gasto específico; taxa remunera serviço público específico e divisível; contribuição financia um fim definido, como a seguridade social.',
+    importance:
+      'A forma de tributar decide quem sustenta o Estado. Se a arrecadação pesa sobre o consumo de quem ganha menos, essa parcela paga mais da própria renda — e pode receber menos de volta em serviços.',
+    interpretation:
+      'Quem recolhe nem sempre é quem arca: o imposto no preço sai do bolso do consumidor, ainda que recolhido pela empresa. O tributo é progressivo quando a alíquota efetiva sobe com a renda, proporcional quando se mantém, regressivo quando cai. Sobre o consumo, tende à regressividade: quem ganha menos gasta quase toda a renda. Sobre renda e patrimônio, pode ser progressivo, mas isenções no topo achatam a curva — o Ipea (2024) estimou máximo de cerca de 14% de IR efetivo, caindo acima de R$ 1 milhão/ano com dividendos isentos. A reforma do consumo (EC 132/2023; LC 214/2025) muda a cobrança sem garantir progressividade; "carga tributária" sozinha não mostra quem paga nem quem recebe.',
+    example:
+      'Exemplo: duas pessoas compram os mesmos R$ 900, com R$ 90 de imposto embutido. Para quem ganha R$ 1.000, são 9% da renda; para quem ganha R$ 10.000, 0,9%. O mesmo imposto pesa dez vezes mais sobre a menor renda.',
+    pitfalls: [
+      'Confundir alíquota legal com carga efetiva: isenções e deduções mudam quanto se paga de fato.',
+      'Tratar imposto como gasto voluntário: tributo é obrigação legal que financia o Estado.',
+      'Ler a "carga tributária" como resposta completa: ela não diz quem paga nem quem recebe.',
+      'Supor que quem recolhe é quem paga: no consumo, o custo recai sobre quem compra.',
+    ],
+    related: ['inflacao', 'desigualdade'],
+    relatedArticles: ['quem-paga-a-conta', 'como-o-orcamento-vira-politica'],
+    monitoring:
+      'Acompanhe a carga efetiva por faixa de renda — consumo, renda e patrimônio separados — e compare alíquota legal com efetiva na transição da reforma do consumo, sem prever resultados antes de medidos.',
+    sources: [
+      {
+        name: 'Ipea — Tributação indireta e distribuição da renda',
+        url: 'https://www.ipea.gov.br/cartadeconjuntura/wp-content/uploads/2023/07/230706_cc_60_nota_01_reforma_tributaria.pdf',
+      },
+      {
+        name: 'Ipea — Progressividade tributária: diagnóstico para uma proposta de reforma',
+        url: 'https://www.ipea.gov.br/cartadeconjuntura/index.php/2024/10/progressividade-tributaria-diagnostico-para-uma-proposta-de-reforma/',
+      },
+      {
+        name: 'Receita Federal — Reforma Tributária do Consumo: marcos regulatórios',
+        url: 'https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/reforma-tributaria-do-consumo/legislacao/principais-marcos-regulatorios/',
+      },
+    ],
+  },
 ];

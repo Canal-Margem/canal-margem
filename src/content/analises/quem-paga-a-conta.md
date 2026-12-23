@@ -4,6 +4,7 @@ dek: "Tributos embutidos nos preços pesam proporcionalmente mais para quem gast
 author: "Redação MARGEM"
 tema: tributacao
 aprofundamento:
+  - /conceitos/tributos
   - /conceitos/deficit
 publishedAt: 2026-09-19
 updatedAt: 2026-11-28
