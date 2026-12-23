@@ -15,4 +15,5 @@ export const conceptAliases: Record<string, string[]> = {
   'jornada-de-trabalho': ['carga horária', 'horário de trabalho', 'expediente', 'horas extras'],
   tributos: ['imposto', 'impostos', 'carga tributária', 'regressividade', 'arrecadação'],
   propriedade: ['propriedades', 'domínio da terra', 'meios de produção'],
+  lucro: ['lucros', 'excedente operacional bruto', 'sobra da empresa'],
 };
