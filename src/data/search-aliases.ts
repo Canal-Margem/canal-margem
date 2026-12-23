@@ -16,4 +16,5 @@ export const conceptAliases: Record<string, string[]> = {
   tributos: ['imposto', 'impostos', 'carga tributária', 'regressividade', 'arrecadação'],
   propriedade: ['propriedades', 'domínio da terra', 'meios de produção'],
   lucro: ['lucros', 'excedente operacional bruto', 'sobra da empresa'],
+  'mais-valia': ['mais-valias', 'trabalho não pago', 'trabalho excedente'],
 };
