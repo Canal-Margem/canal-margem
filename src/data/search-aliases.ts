@@ -23,4 +23,5 @@ export const conceptAliases: Record<string, string[]> = {
   privatizacao: ['privatizações', 'desestatização', 'venda de estatal'],
   federalismo: ['fpe', 'fpm', 'transferências constitucionais', 'pacto federativo'],
   trabalho: ['ocupação', 'trabalho não remunerado', 'autoconsumo', 'cuidado não remunerado'],
+  merito: ['méritos', 'merecimento', 'meritocracia'],
 };
