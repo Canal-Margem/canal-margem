@@ -839,4 +839,41 @@ export const concepts: Concept[] = [
       },
     ],
   },
+  {
+    slug: 'cuidado',
+    title: 'Cuidado',
+    question: 'Quem sustenta a vida diária — e por que isso não aparece no PIB?',
+    definition:
+      'Cuidado é o trabalho de produzir bem-estar a outras pessoas: alimentar, dar banho ou remédio, acompanhar à escola ou ao médico. Direto quando é atenção à pessoa; indireto, quando sustenta quem cuida — cozinhar, limpar, lavar. Pode ser remunerado ou não.',
+    importance:
+      'Sem cuidado não há quem estude, trabalhe ou descanse: ele reproduz a vida diária. Mas, sem salário, fica fora do PIB e recai desproporcionalmente sobre as mulheres.',
+    interpretation:
+      'O cuidado não remunerado fica fora da fronteira de produção das Contas Nacionais: o SCN 2008 conta serviços vendidos no mercado — inclusive o cuidado pago contratado —, mas não os serviços domésticos e de cuidado sem remuneração no domicílio ou para parentes. A PNAD Contínua mede essas outras formas à parte. Em 2025, entre quem realizou trabalho doméstico ou de cuidado não remunerado, as mulheres dedicaram 25,0 horas semanais e os homens, 12,9; o cuidado foi realizado por 29,0% das mulheres e 14,9% dos homens de 14 anos ou mais. Os dados mostram distribuição desigual de tempo, não intensidade nem qualidade.',
+    example:
+      'Exemplo: acompanhar uma criança à escola, dar remédio a um idoso e preparar a comida são cuidado direto e indireto — sem salário, não entram no PIB; com cuidadora contratada, entram como serviço pago.',
+    pitfalls: [
+      'Reduzir cuidado a carinho ou vocação: é trabalho com tarefas e desgaste, tenha ou não vínculo afetivo.',
+      'Chamar de "ajuda" o trabalho não remunerado: sustenta a casa e quem sai para o emprego.',
+      'Supor que só mulheres cuidam "naturalmente": a divisão é social, mensurável e varia por cor e renda.',
+      'Ler "fora do PIB" como "sem valor": a fronteira descreve a medida, não a importância.',
+    ],
+    related: ['informalidade', 'jornada-de-trabalho'],
+    relatedArticles: ['por-que-o-cuidado-nao-aparece-no-pib', 'duas-horas-por-dia'],
+    monitoring:
+      'Acompanhe horas e taxas de cuidado não remunerado por sexo e cor na PNAD: sem isso, o tempo de quem cuida segue invisível.',
+    sources: [
+      {
+        name: 'IBGE — PNAD Contínua: Outras formas de trabalho 2025 (informativo)',
+        url: 'https://biblioteca.ibge.gov.br/visualizacao/livros/liv102383_informativo.pdf',
+      },
+      {
+        name: 'IBGE — Agência de Notícias: trabalho doméstico e de cuidado em 2025',
+        url: 'https://agenciadenoticias.ibge.gov.br/agencia-noticias/2012-agencia-de-noticias/noticias/49093-mulheres-gastaram-12-horas-semanais-a-mais-que-os-homens-com-trabalho-domestico-e-de-cuidado-em-2025',
+      },
+      {
+        name: 'ILOSTAT — Measuring unpaid domestic and care work',
+        url: 'https://ilostat.ilo.org/topics/unpaid-work/measuring-unpaid-domestic-and-care-work',
+      },
+    ],
+  },
 ];

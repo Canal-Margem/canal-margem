@@ -24,4 +24,5 @@ export const conceptAliases: Record<string, string[]> = {
   federalismo: ['fpe', 'fpm', 'transferências constitucionais', 'pacto federativo'],
   trabalho: ['ocupação', 'trabalho não remunerado', 'autoconsumo', 'cuidado não remunerado'],
   merito: ['méritos', 'merecimento', 'meritocracia'],
+  cuidado: ['cuidadores', 'trabalho de cuidado', 'cuidado não remunerado'],
 };

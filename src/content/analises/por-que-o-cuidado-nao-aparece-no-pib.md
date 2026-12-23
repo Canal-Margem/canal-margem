@@ -4,6 +4,7 @@ dek: "O trabalho doméstico e de cuidado não remunerado sustenta a vida diária
 author: "Redação MARGEM"
 tema: trabalho
 aprofundamento:
+  - /conceitos/cuidado
   - /conceitos/pib
   - /conceitos/desigualdade
 relacionados:
