@@ -21,4 +21,5 @@ export const conceptAliases: Record<string, string[]> = {
   democracia: ['democracias', 'voto', 'eleições', 'soberania popular'],
   'servico-publico': ['serviços públicos', 'concessões', 'permissões'],
   privatizacao: ['privatizações', 'desestatização', 'venda de estatal'],
+  federalismo: ['fpe', 'fpm', 'transferências constitucionais', 'pacto federativo'],
 };

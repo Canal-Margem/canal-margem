@@ -728,4 +728,41 @@ export const concepts: Concept[] = [
       },
     ],
   },
+  {
+    slug: 'federalismo',
+    title: 'Federalismo',
+    question: 'Quem arrecada, quem recebe e quem executa o serviço?',
+    definition:
+      'Federalismo é o arranjo em que União, estados, Distrito Federal e municípios são autônomos, cada um com competências próprias e partilhadas sobre território, leis, tributos e serviços (CF, art. 18). Autonomia não é soberania separada: é autogoverno dentro de uma federação.',
+    importance:
+      'Ele decide quem arrecada, quem recebe transferências e quem executa saúde, escola e transporte. Sem entender a repartição, parece que o município "não fez" o serviço — quando faltou recurso transferido, não vontade local.',
+    interpretation:
+      'A Constituição atribui impostos a cada ente (arts. 153 a 156) e reparte receitas: a União entrega 21,5% da arrecadação de IR/IPI ao FPE e 22,5% ao FPM (art. 159, I), e estados transferem 25% do ICMS aos municípios (art. 158, IV). Competência tributária é o poder de instituir e cobrar o imposto; arrecadação é o que se recolhe na base econômica de cada ente; repartição é a parcela transferida por regra constitucional. Como a base econômica é desigual, quem arrecada mais não é quem mais precisa gastar: o município executa atenção básica e ensino fundamental com receita própria pequena e transferências grandes.',
+    example:
+      'Exemplo: uma UBS é mantida pelo município, mas financiada por transferências federais e estaduais e por receita própria repartida. Cobrar a prefeitura como se ela arrecadasse como a União ignora o desenho federativo.',
+    pitfalls: [
+      'Tratar descentralização como autonomia financeira: executar sem arrecadar na mesma proporção é descentralizar o gasto.',
+      'Supor que quem mais tributa é quem mais executa: a repartição existe porque a base é desigual.',
+      'Confundir competência tributária com arrecadação: ter o imposto não garante a mesma base econômica.',
+      'Ler transferência como favor: FPE e FPM são repartição constitucional, não repasse discricionário.',
+    ],
+    related: ['estado', 'tributos'],
+    relatedArticles: ['como-o-orcamento-vira-politica', 'quem-paga-a-conta'],
+    monitoring:
+      'Acompanhe, por ente, receita própria, transferências recebidas e gasto executado em saúde e educação: autonomia se mede nos três.',
+    sources: [
+      {
+        name: 'Constituição Federal — arts. 18 a 33 e 145 a 162',
+        url: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm',
+      },
+      {
+        name: 'Portal da Transparência — Orçamento Nacional',
+        url: 'https://www.gov.br/pt-br/temas/transparencia-fiscal-orcamento-nacional',
+      },
+      {
+        name: 'IBGE — Sistema de Contas Nacionais: Brasil',
+        url: 'https://www.ibge.gov.br/estatisticas/economicas/contas-nacionais/9052-sistema-de-contas-nacionais-brasil.html',
+      },
+    ],
+  },
 ];
