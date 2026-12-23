@@ -350,4 +350,41 @@ export const concepts: Concept[] = [
       },
     ],
   },
+  {
+    slug: 'orcamento-publico',
+    title: 'Orçamento público',
+    question: 'O que o orçamento público autoriza — e o que ele não é?',
+    definition:
+      'Orçamento público é a lei que estima as receitas e autoriza as despesas de um governo para um exercício. Não é dinheiro guardado nem gasto já realizado: é a programação aprovada que organiza quem pode gastar, em quê e até quanto.',
+    importance:
+      'O orçamento transforma prioridades de governo em valores por função e programa. Ele conecta arrecadação, serviços e investimento — e é onde se vê, em lei, quais compromissos disputam o mesmo bolo no ano.',
+    interpretation:
+      'Leia o ciclo em etapas: o PPA define diretrizes, objetivos e metas por quatro anos; a LDO fixa prioridades e a metodologia para a LOA do exercício; a LOA estima a receita e fixa a despesa anual. O Executivo propõe e executa; o Congresso aprova e fiscaliza, com apoio do TCU. Autorizado não é executado: entre a dotação e o serviço há empenho, liquidação e pagamento. O orçamento observa o programado e autorizado; não mostra, sozinho, o serviço entregue nem quem se beneficiou da execução.',
+    example:
+      'Exemplo: a LOA autoriza R$ 100 para merenda escolar. Se o governo empenhar e pagar só R$ 60, o gasto executado é R$ 60 — a autorização era o teto, não uma entrega.',
+    pitfalls: [
+      'Tratar o orçamento como cofre: autorização de gasto não é dinheiro separado nem aplicado.',
+      'Confundir autorizado com executado e pago.',
+      'Ler só a LOA do ano e perder PPA e LDO, que amarram prioridades, metas e regras fiscais.',
+      'Supor que o orçamento prova o resultado: ele programa e autoriza, mas não demonstra serviço entregue nem efeito da política.',
+    ],
+    related: ['deficit', 'divida-publica'],
+    relatedArticles: ['como-o-orcamento-vira-politica', 'quem-decide-a-politica-economica'],
+    monitoring:
+      'Acompanhe a tramitação do PPA, da LDO e da LOA, a execução por função e os relatórios bimestrais de avaliação fiscal; compare aprovado, empenhado, liquidado e pago antes de concluir que um serviço recebeu o valor anunciado.',
+    sources: [
+      {
+        name: 'Câmara dos Deputados — Orçamento (guia para jornalistas)',
+        url: 'https://www2.camara.leg.br/comunicacao/assessoria-de-imprensa/guia-para-jornalistas/orcamento',
+      },
+      {
+        name: 'Ministério do Planejamento e Orçamento — Plano Plurianual',
+        url: 'https://www.gov.br/planejamento/pt-br/assuntos/planejamento/plano-plurianual/',
+      },
+      {
+        name: 'Constituição Federal — arts. 165 a 167 (orçamentos)',
+        url: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm',
+      },
+    ],
+  },
 ];

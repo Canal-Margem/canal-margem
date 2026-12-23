@@ -4,6 +4,7 @@ dek: "O orçamento conecta arrecadação, prioridades e serviços públicos. Ent
 author: "Redação MARGEM"
 tema: tributacao
 aprofundamento:
+  - /conceitos/orcamento-publico
   - /conceitos/deficit
   - /conceitos/divida-publica
   - /conceitos/juros
