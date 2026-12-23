@@ -765,4 +765,41 @@ export const concepts: Concept[] = [
       },
     ],
   },
+  {
+    slug: 'trabalho',
+    title: 'Trabalho',
+    question: 'Trabalhar é só ter emprego com salário?',
+    definition:
+      'Trabalho é produzir bens ou prestar serviços para si ou para terceiros — remunerado ou não. Emprego é uma forma: trabalho para outrem em troca de pagamento ou lucro. Cuidado, afazeres, produção para autoconsumo e voluntariado são trabalho, mas não são emprego.',
+    importance:
+      'A taxa de desemprego mede só emprego e procura por ele. Quem trabalha sem salário — na casa, no cuidado, no autoconsumo — sustenta a vida e some dessa taxa: aumenta o trabalho real sem aparecer como ocupação.',
+    interpretation:
+      'A PNAD Contínua mede o trabalho em ocupação: remunerado em dinheiro ou benefícios, ou sem remuneração direta em ajuda à atividade econômica de membro do domicílio. Separadamente, investiga outras formas — produção para o próprio consumo, afazeres domésticos e cuidado não remunerados, voluntariado (19ª CIET/OIT). Elas não entram na ocupação nem no desemprego, cuja taxa compara quem não tem trabalho, está disponível e o procura com a força de trabalho. Logo, "ocupado" não é sinônimo de "trabalhou": quem só fez trabalho não remunerado está fora da ocupação.',
+    example:
+      'Exemplo: quem cozinha, lava roupa e cuida dos filhos o dia todo, sem salário, trabalhou o dia inteiro — mas, sem procurar inserção remunerada, não é ocupada nem desocupada na PNAD: seu trabalho aparece em outras formas.',
+    pitfalls: [
+      'Chamar de "não trabalha" quem faz cuidado e afazeres: é trabalho não remunerado, invisível só à taxa de emprego.',
+      'Confundir ocupação com emprego formal: conta própria e ajuda familiar sem remuneração direta também ocupam.',
+      'Ler a taxa de desemprego como termômetro do trabalho total: ela ignora autoconsumo e cuidado.',
+      'Supor uma forma por vez: a mesma pessoa combina emprego e trabalho não remunerado em casa.',
+    ],
+    related: ['informalidade', 'jornada-de-trabalho'],
+    relatedArticles: ['quem-controla-a-fila-do-app', 'duas-horas-por-dia'],
+    monitoring:
+      'Leia a ocupação junto das outras formas: horas de cuidado, afazeres e autoconsumo — o trabalho total é maior que o emprego.',
+    sources: [
+      {
+        name: 'IBGE — PNAD Contínua: trabalho e rendimento',
+        url: 'https://www.ibge.gov.br/estatisticas/sociais/trabalho/17270-pnad-continua.html',
+      },
+      {
+        name: 'IBGE — PNAD Contínua: Outras formas de trabalho 2025 (informativo)',
+        url: 'https://biblioteca.ibge.gov.br/visualizacao/livros/liv102383_informativo.pdf',
+      },
+      {
+        name: 'ILOSTAT — Measuring unpaid domestic and care work',
+        url: 'https://ilostat.ilo.org/topics/unpaid-work/measuring-unpaid-domestic-and-care-work',
+      },
+    ],
+  },
 ];
