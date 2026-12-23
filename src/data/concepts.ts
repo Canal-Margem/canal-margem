@@ -572,4 +572,45 @@ export const concepts: Concept[] = [
       },
     ],
   },
+  {
+    slug: 'estado',
+    title: 'Estado',
+    question: 'Quem decide — e com que poder sobre o território?',
+    definition:
+      'Estado é o conjunto de instituições que, num território, arrecada, legisla e impõe decisões — na formulação de Weber, reivindica o monopólio do uso legítimo da força. Não é o governo de plantão nem um bloco único.',
+    importance:
+      'Quem diz "o Estado" sem distinguir os órgãos esconde quem decidiu. Separar Estado, governo, país e nação permite cobrar a decisão certa — e ver arrecadação, serviço e coerção como funções disputadas, não de um prestador neutro.',
+    interpretation:
+      'A Constituição forma a República pela união de Estados e Municípios, funda-a na soberania e na cidadania (art. 1º) e reparte o poder entre Legislativo, Executivo e Judiciário (art. 2º). Governo é quem ocupa o Executivo num período e muda a cada eleição; o Estado permanece. País é território e população; nação é a comunidade política que se reconhece como tal — nenhum dos dois é sinônimo de Estado. Nem o Estado age como bloco: Congresso autoriza o orçamento, o Executivo o executa, o Judiciário pode invalidar atos. Nas Contas Nacionais, "governo" é o setor que arrecada e gasta; mas o Estado também define moeda, lei e coerção — não se resume ao gasto público.',
+    example:
+      'Exemplo: o orçamento anual vira lei no Congresso, é executado por ministérios e pago pelo Tesouro; se um órgão é omisso, outro pode ser cobrado judicialmente. Dizer "o Estado falhou" apaga essa cadeia — e quem nela falhou.',
+    pitfalls: [
+      'Confundir Estado com governo: o segundo passa; o primeiro é o arranjo institucional que permanece.',
+      'Tratar como bloco homogêneo: poderes e entes federativos divergem e se limitam.',
+      'Reduzir a prestador de serviços: além de serviços, tributa, legisla, regula e usa coerção.',
+      'Misturar país, nação e Estado: território, identidade e instituição política não são sinônimos.',
+    ],
+    related: ['divida-publica', 'deficit'],
+    relatedArticles: ['quem-decide-a-politica-economica', 'como-o-orcamento-vira-politica'],
+    monitoring:
+      'Diante de uma decisão pública, pergunte qual órgão decidiu, com que receita e sob qual lei — e siga o orçamento e a execução, não uma vontade única.',
+    sources: [
+      {
+        name: 'Constituição Federal — arts. 1º a 4º',
+        url: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm',
+      },
+      {
+        name: 'Stanford Encyclopedia of Philosophy — Max Weber (definição de Estado)',
+        url: 'https://plato.stanford.edu/entries/weber/',
+      },
+      {
+        name: 'IBGE — Sistema de Contas Nacionais: Brasil (setor institucional governo)',
+        url: 'https://www.ibge.gov.br/estatisticas/economicas/contas-nacionais/9052-sistema-de-contas-nacionais-brasil.html',
+      },
+      {
+        name: 'Portal da Transparência — Orçamento Nacional',
+        url: 'https://www.gov.br/pt-br/temas/transparencia-fiscal-orcamento-nacional',
+      },
+    ],
+  },
 ];
