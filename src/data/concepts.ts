@@ -391,4 +391,49 @@ export const concepts: Concept[] = [
       },
     ],
   },
+  {
+    slug: 'jornada-de-trabalho',
+    title: 'Jornada de trabalho',
+    question: 'Quantas horas duram o trabalho — e o que a escala muda?',
+    definition:
+      'Jornada de trabalho é a duração do trabalho definida por contrato, lei ou negociação coletiva. Escala é outra coisa: ela organiza quando essas horas acontecem, em turnos e dias de trabalho e folga.',
+    importance:
+      'A jornada limita o tempo à disposição do empregador e organiza salário, descanso e intensificação. Quem define sua duração e sua distribuição disputa o tempo de vida de quem trabalha, dentro e fora do expediente.',
+    interpretation:
+      'Distinga quatro medidas. Jornada normal ou contratual: a fixada em lei, convenção ou contrato (a CLT limita a duração normal a oito horas diárias, salvo limite diverso). Horas efetivamente trabalhadas: tempo em atividades do trabalho na semana de referência, incluídas espera inerente e pausas curtas, excluídos deslocamento casa–trabalho, refeições longas e ausências. Horas pagas incluem feriados e férias pagos; extras são as além da jornada normal, no limite legal de duas por dia, salvo exceções. A PNAD Contínua registra horas habitualmente e efetivamente trabalhadas das pessoas ocupadas; deslocamento, cuidado não remunerado e disponibilidade fora da tarefa ficam fora desse recorte.',
+    example:
+      'Exemplo: contrato de 44 horas semanais em escala 5×2. Numa semana com um feriado pago de oito horas e quatro horas extras, as horas efetivamente trabalhadas são 40 (44 − 8 + 4), diferentes das horas pagas.',
+    pitfalls: [
+      'Usar escala como sinônimo de jornada: a escala distribui as horas; a jornada as dura.',
+      'Confundir horas pagas com horas trabalhadas: feriado pago não é trabalho, e hora extra não paga é trabalho sem pagamento no período.',
+      'Ler a média semanal de horas trabalhadas como jornada contratual de todas as pessoas ocupadas.',
+      'Somar deslocamento e cuidado não remunerado como se fossem horas trabalhadas na mesma medida.',
+    ],
+    related: ['informalidade', 'renda-real'],
+    relatedArticles: [
+      'um-dia-de-descanso-nao-basta',
+      'quem-controla-a-fila-do-app',
+      'duas-horas-por-dia',
+    ],
+    monitoring:
+      'Compare jornada normal, horas habitualmente e efetivamente trabalhadas, horas pagas e horas extras, conferindo semana de referência, população ocupada e pausas incluídas. Mudança negociada de jornada só é redução efetiva se as horas trabalhadas caem sem intensificação compensatória.',
+    sources: [
+      {
+        name: 'IBGE — PNAD Contínua: trabalho e rendimento',
+        url: 'https://www.ibge.gov.br/estatisticas/sociais/trabalho/17270-pnad-continua.html',
+      },
+      {
+        name: 'OIT — Resolução sobre a medição do tempo de trabalho (18ª CIET)',
+        url: 'https://www.ilo.org/media/270681/download',
+      },
+      {
+        name: 'CLT — arts. 58–59 (duração normal e horas suplementares)',
+        url: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm',
+      },
+      {
+        name: 'ILOSTAT — Wages and Working Time Statistics: concepts and definitions',
+        url: 'https://ilostat.ilo.org/methods/concepts-and-definitions/description-wages-and-working-time-statistics',
+      },
+    ],
+  },
 ];
