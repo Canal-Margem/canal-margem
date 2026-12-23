@@ -19,4 +19,5 @@ export const conceptAliases: Record<string, string[]> = {
   'mais-valia': ['mais-valias', 'trabalho não pago', 'trabalho excedente'],
   estado: ['estados', 'poder público', 'governo federal'],
   democracia: ['democracias', 'voto', 'eleições', 'soberania popular'],
+  'servico-publico': ['serviços públicos', 'concessões', 'permissões'],
 };

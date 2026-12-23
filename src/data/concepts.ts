@@ -654,4 +654,41 @@ export const concepts: Concept[] = [
       },
     ],
   },
+  {
+    slug: 'servico-publico',
+    title: 'Serviço público',
+    question: 'Quem deve garantir — e quem paga a conta do serviço?',
+    definition:
+      'Serviço público é a atividade que a Constituição encarrega ao Poder Público prestar diretamente ou delegar por concessão ou permissão, sempre mediante licitação (art. 175). Público qualifica a incumbência e o regime: não quer dizer estatal, nem gratuito.',
+    importance:
+      'Saúde, saneamento, transporte e energia chegam à vida por essa categoria. Quem paga — tributo geral ou tarifa — e sob quais princípios muda quem consegue usar, com que continuidade e a que preço.',
+    interpretation:
+      'A lei exige serviço adequado: regularidade, continuidade, eficiência, segurança, atualidade, generalidade e modicidade das tarifas (Lei 8.987/95, art. 6º, § 1º). Na saúde, a Lei 8.080/90 impõe universalidade de acesso e integralidade (art. 7º, I e II). Financiado por tributos, o custo se distribui pela arrecadação — mais ou menos progressiva conforme o tributo; por tarifa, paga quem usa, o que pode excluir quem não pode pagar, salvo subsídio e tarifa social em lei e contrato. Atividade econômica estatal é outra coisa: explorada como empresa, via de regra pelo regime privado; serviço público, mesmo delegado, carrega deveres de continuidade e modicidade.',
+    example:
+      'Exemplo: o SUS atende qualquer pessoa sem cobrar no balcão — universalidade financiada por tributos; já o transporte coletivo delegado cobra tarifa. Nos dois casos a incumbência é pública; o pagamento muda.',
+    pitfalls: [
+      'Supor que público significa estatal: concessão e permissão são delegações previstas no art. 175.',
+      'Supor que público significa gratuito: serviço tarifado continua público sob regime legal.',
+      'Tratar concessão como venda: há prazo, fiscalização e caducidade previstos em lei e contrato.',
+      'Ignorar quem paga: tributo dilui o custo; tarifa concentra em quem usa.',
+    ],
+    related: ['estado', 'tributos'],
+    relatedArticles: ['como-o-orcamento-vira-politica', 'quem-paga-a-conta'],
+    monitoring:
+      'Acompanhe cobertura, continuidade, tarifas e subsídios por serviço: o princípio no papel só aparece no acesso real de cada grupo.',
+    sources: [
+      {
+        name: 'Constituição Federal — arts. 6º, 175 e 196 e seguintes',
+        url: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm',
+      },
+      {
+        name: 'Lei nº 8.987/1995 — concessões e permissões de serviços públicos',
+        url: 'https://www.planalto.gov.br/ccivil_03/leis/l8987cons.htm',
+      },
+      {
+        name: 'Lei nº 8.080/1990 — Lei Orgânica da Saúde (SUS)',
+        url: 'https://www.planalto.gov.br/ccivil_03/leis/l8080.htm',
+      },
+    ],
+  },
 ];
