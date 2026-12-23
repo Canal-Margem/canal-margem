@@ -691,4 +691,41 @@ export const concepts: Concept[] = [
       },
     ],
   },
+  {
+    slug: 'privatizacao',
+    title: 'Privatização',
+    question: 'Vendeu o controle, delegou o serviço — ou só abriu o capital?',
+    definition:
+      'Privatização é transferir ao setor privado o controle de uma estatal ou a execução de um serviço antes prestado pelo Estado. Desestatização é o nome legal do processo (Lei 9.491/97): alienar o controle acionário, abrir o capital ou delegar o serviço.',
+    importance:
+      'O formato decide o que muda: quem controla, quem recebe as receitas, quanto se paga e quais empregos ficam. Chamar tudo de "venda" mistura formatos com efeitos distintos sobre preço e regulação.',
+    interpretation:
+      'A lei do PND define desestatização como alienar os direitos que asseguram preponderância nas deliberações e maioria dos administradores, ou transferir a execução de serviços à iniciativa privada (art. 2º, § 1º). As modalidades incluem alienação de controle, abertura de capital e concessão de serviços (art. 4º, I, II e VI). Concessão comum não é privatização: o serviço continua público, delegado por prazo mediante licitação, com tarifa e fiscalização. PPP é concessão especial: a patrocinada soma contraprestação pública à tarifa; a administrativa é paga pelo Poder Público, não pelo usuário (Lei 11.079/2004, art. 2º). Na venda do controle mudam acionistas, receitas e gestão; regulação, contratos e lei trabalhista só mudam se a lei e o contrato mudarem.',
+    example:
+      'Exemplo: vender o controle de uma estatal transfere ações e gestão ao comprador; conceder uma rodovia mantém serviço público sob contrato, prazo e tarifa regulada. "Privatizou" sozinho não diz qual dos dois.',
+    pitfalls: [
+      'Chamar toda concessão de privatização: sem alienação de controle, há delegação, não venda.',
+      'Supor que vender dispensa regulação: setor regulado continua sob agência, lei e contrato.',
+      'Usar um caso como regra: controle, prazo, tarifa e emprego mudam caso a caso.',
+      'Confundir abertura de capital com venda do controle: pulverizar ações não é entregar maioria.',
+    ],
+    related: ['estado', 'servico-publico'],
+    relatedArticles: ['como-o-orcamento-vira-politica', 'quem-decide-a-politica-economica'],
+    monitoring:
+      'Identifique o formato no ato oficial — alienação, abertura, concessão, PPP — e acompanhe controle, tarifa, subsídio e empregos antes e depois.',
+    sources: [
+      {
+        name: 'Lei nº 9.491/1997 — Programa Nacional de Desestatização',
+        url: 'https://www.planalto.gov.br/ccivil_03/leis/l9491.htm',
+      },
+      {
+        name: 'Lei nº 8.987/1995 — concessões e permissões de serviços públicos',
+        url: 'https://www.planalto.gov.br/ccivil_03/leis/l8987cons.htm',
+      },
+      {
+        name: 'Lei nº 11.079/2004 — parcerias público-privadas',
+        url: 'https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l11079.htm',
+      },
+    ],
+  },
 ];
