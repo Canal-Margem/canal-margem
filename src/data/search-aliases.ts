@@ -11,4 +11,5 @@ export const conceptAliases: Record<string, string[]> = {
   selic: ['taxa básica de juros', 'Banco Central', 'Copom'],
   informalidade: ['bico', 'bicos', 'sem carteira', 'trabalho informal'],
   desigualdade: ['distribuição de renda', 'ricos e pobres', 'Gini'],
+  'orcamento-publico': ['ppa', 'ldo', 'loa', 'lei orçamentária', 'gastos do governo'],
 };
