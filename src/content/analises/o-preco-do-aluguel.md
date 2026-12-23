@@ -3,6 +3,8 @@ title: "Imóveis vazios, moradia [inacessível]"
 dek: "Déficit habitacional e domicílios vagos medem situações diferentes. Aluguel, localização, renda e condições do imóvel definem quem consegue morar na cidade."
 author: "Redação MARGEM"
 tema: habitacao
+aprofundamento:
+  - /conceitos/propriedade
 relacionados:
   - /analises/duas-horas-por-dia
 publishedAt: 2026-09-26

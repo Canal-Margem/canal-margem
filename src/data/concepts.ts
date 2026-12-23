@@ -473,4 +473,37 @@ export const concepts: Concept[] = [
       },
     ],
   },
+  {
+    slug: 'propriedade',
+    title: 'Propriedade',
+    question: 'Quem pode usar, excluir e decidir sobre o quê?',
+    definition:
+      'Propriedade é o feixe de direitos de usar, gozar (desfrutar), dispor de um bem e reavê-lo de quem o possua injustamente (CC, art. 1.228). Não é posse — usar de fato sem ser dono — nem só imóvel: alcança terra, empresa e meios de produção.',
+    importance:
+      'Quem detém meios de produção e terra decide onde investir, quanto cobrar de aluguel e quem fica de fora. Concentrada, vira renda de poucos e moradia cara.',
+    interpretation:
+      'A Constituição garante a propriedade (art. 5º, XXII), mas manda que ela atenda à função social (XXIII): na cidade, às exigências do plano diretor (art. 182, § 2º); no campo, ao aproveitamento racional, ao meio ambiente e às leis trabalhistas (art. 186). O Código Civil (§ 1º) exige exercício em consonância com finalidades econômicas e sociais. Distinga bens de consumo, que servem ao uso de quem os detém, de meios de produção — terra, máquinas, empresas —, cujo controle comanda a produção e a renda de outros. A concentração aparece na renda — aluguéis e lucros de quem detém —, no preço da moradia e no poder político: quem detém terra influencia zoneamento, plano diretor e os usos permitidos.',
+    example:
+      'Exemplo: duas famílias disputam o mesmo imóvel. O proprietário fixa o aluguel e escolhe o inquilino; o locatário paga para usar por prazo limitado, sem transferir o domínio. A diferença não é a casa — é quem detém os direitos.',
+    pitfalls: [
+      'Reduzir propriedade a imóvel: empresa e terra produtiva também são propriedade.',
+      'Confundir propriedade com contrato: alugar ou usar não transfere o domínio do bem.',
+      'Supor direito absoluto: função social, zoneamento e lei trabalhista limitam o exercício.',
+      'Tratar posse como propriedade: ocupar não torna o bem seu de imediato — usucapião é exceção com prazo e condições.',
+    ],
+    related: ['desigualdade'],
+    relatedArticles: ['o-preco-do-aluguel', 'quem-paga-a-conta'],
+    monitoring:
+      'Acompanhe a concentração de terra e imóveis, o peso do aluguel na renda e as regras de função social (plano diretor, IPTU progressivo): quem decide os usos da cidade e do campo.',
+    sources: [
+      {
+        name: 'Constituição Federal — arts. 5º, 182 e 186',
+        url: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm',
+      },
+      {
+        name: 'Código Civil — Lei nº 10.406/2002, art. 1.228 (função social da propriedade)',
+        url: 'https://www.planalto.gov.br/ccivil_03/leis/2002/l10406compilada.htm',
+      },
+    ],
+  },
 ];
