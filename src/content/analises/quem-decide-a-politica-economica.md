@@ -4,6 +4,7 @@ dek: "Presidência, Fazenda, Congresso e Banco Central têm responsabilidades di
 author: "Redação MARGEM"
 tema: vida-cotidiana
 aprofundamento:
+  - /conceitos/estado
   - /conceitos/juros
   - /conceitos/selic
 publishedAt: 2026-12-03
