@@ -216,6 +216,44 @@ describe('invariantes de governança', () => {
     expect(fluxo).toContain('sem exclusão remota pela skill');
   });
 
+  it('documenta a instrumentação edge-first com contas, ordem obrigatória e desligamento nos painéis', () => {
+    const runbook = ler('docs/07-runbooks.md').replace(/\s+/g, ' ');
+    for (const termo of [
+      'Instrumentação edge-first',
+      'Cloudflare Web Analytics',
+      'AI Crawl Control',
+      'Google Search Console',
+      'Bing Webmaster Tools',
+      'UptimeRobot',
+      'Contato.canalmargem@gmail.com',
+      'contato.canalmargem@gmail.com',
+      'recuperação',
+      'modo observação',
+      'auto-injeção',
+      'snippet manual',
+      'Ordem obrigatória: privacidade → release `site-*` → Web Analytics',
+      'revisar a política de privacidade antes',
+      'desligamento no painel',
+      'Smoke pós-rollback',
+    ]) {
+      expect(runbook).toContain(termo);
+    }
+
+    const adr = ler('docs/decisions/ADR-instrumentacao-edge-first.md');
+    for (const termo of [
+      'OPT-A',
+      'OPT-B',
+      'OPT-C',
+      'Invariantes protegidas',
+      'Armadilhas',
+      'Rollback',
+      'Verificação',
+    ]) {
+      expect(adr).toContain(termo);
+    }
+    expect(ler('docs/README.md')).toContain('ADR-instrumentacao-edge-first.md');
+  });
+
   it('mantém css-what corrigido no override e no lockfile', () => {
     const corrigida = ([major, minor, patch]: number[]) =>
       major > 8 || (major === 8 && (minor > 1 || (minor === 1 && patch >= 0)));
