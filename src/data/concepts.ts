@@ -539,4 +539,37 @@ export const concepts: Concept[] = [
       },
     ],
   },
+  {
+    slug: 'mais-valia',
+    title: 'Mais-valia',
+    question: 'Quem produz o valor — e quem fica com a sobra?',
+    definition:
+      'Mais-valia é o trabalho excedente: o tempo que produz valor acima do custo de reproduzir a força de trabalho — além do salário. É categoria analítica de Marx, não um xingamento a um empregador concreto.',
+    importance:
+      'Nomeia a diferença entre o que o trabalho produz e o que volta como salário — a pergunta de onde vem a sobra que financia lucros, juros e aluguéis.',
+    interpretation:
+      'Para Marx, o salário cobre a reprodução da força de trabalho. Mas um dia inteiro produz mais valor do que esses bens custam. O tempo necessário repõe o salário; o excedente, apropriado sem equivalente, é a mais-valia — fonte do lucro no marco marxiano. A crítica marginalista rejeita a teoria do valor-trabalho (o trabalho é heterogêneo; terra e matéria-prima têm preço sem produção) e lê o lucro como retorno ao capital e à produtividade. Cohen e Roemer respondem sem depender dela: exploração é a troca desigual — mais horas trabalhadas do que as incorporadas nos bens que o salário compra. As Contas Nacionais não a isolam: remuneração, rendimento misto e EOB não separam a origem da sobra. Mais-valia, assim, não é lucro contábil nem EOB: é a explicação proposta para a origem da sobra.',
+    example:
+      'Exemplo: se os bens de um dia de vida custam 4 horas de trabalho socialmente necessário, metade de uma jornada de 8 horas repõe o salário; a outra metade é trabalho excedente.',
+    pitfalls: [
+      'Tratar mais-valia como sinônimo de lucro: é a explicação marxiana da sobra, não a sobra medida.',
+      'Lê-la como acusação moral: descreve uma relação econômica, não a intenção de um patrão.',
+      'Confundir com salário baixo pontual: no marco, haveria excedente mesmo com salário de mercado.',
+      'Supor que as Contas Nacionais a medem: o EOB agrega fontes que o conceito separa analiticamente.',
+    ],
+    related: ['propriedade', 'lucro'],
+    relatedArticles: ['economia-e-gente', 'um-dia-de-descanso-nao-basta'],
+    monitoring:
+      'Acompanhe remuneração, rendimento misto e EOB nas Contas Nacionais e salários frente à produtividade: o conceito se discute na repartição, não num índice oficial.',
+    sources: [
+      {
+        name: 'Stanford Encyclopedia of Philosophy — Karl Marx (teoria do valor e exploração)',
+        url: 'https://plato.stanford.edu/entries/marx/',
+      },
+      {
+        name: 'IBGE — Sistema de Contas Nacionais: Brasil',
+        url: 'https://www.ibge.gov.br/estatisticas/economicas/contas-nacionais/9052-sistema-de-contas-nacionais-brasil.html',
+      },
+    ],
+  },
 ];
