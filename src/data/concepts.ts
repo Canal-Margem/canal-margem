@@ -950,4 +950,37 @@ export const concepts: Concept[] = [
       },
     ],
   },
+  {
+    slug: 'pof',
+    title: 'POF (Pesquisa de Orçamentos Familiares)',
+    question: 'Quem mede quanto as famílias gastam — e em quê?',
+    definition:
+      'POF é a Pesquisa de Orçamentos Familiares do IBGE: levanta rendimentos, despesas e condições de vida das famílias por um período, para saber como vivem e gastam — não para medir variação de preços.',
+    importance:
+      'É a base para saber quanto do orçamento vai para comida, moradia e saúde em cada faixa de renda — e para ponderar índices de preços como o IPCA. Sem ela, discutimos inflação média sem saber para quem ela pesa.',
+    interpretation:
+      'Separe as perguntas. A POF registra quanto as famílias ganham, gastam e em quê — participação de cada grupo no total, por faixa de renda. O IPCA mede quanto os preços mudaram no tempo. As Contas Nacionais somam produção e renda da economia inteira; o Censo conta população e domicílios. A edição 2017–2018 e os primeiros resultados de 2024–2025 não se misturam sem nota: a comparação publicada (alimentação de 13,1% para 14% da despesa total) é participação, não taxa de inflação. A POF descreve médias de grupos; não retrata cada domicílio nem prova causa.',
+    example:
+      'Exemplo: no grupo de menor rendimento, habitação e alimentação somavam 36,2% e 20,9% das despesas em 2024–2025; no de maior, 19,1% e 8,1%. O mesmo aumento do aluguel pesa diferente — a POF mostra o peso, o IPCA, a variação.',
+    pitfalls: [
+      'Usar a POF como IPCA: uma mede gasto e renda; o outro, variação de preços no tempo.',
+      'Tratar a despesa média como consumo de todos: médias de grupo escondem diferenças dentro do grupo.',
+      'Comparar edições sem nota metodológica: questionário e contexto mudam entre 2017–2018 e 2024–2025.',
+      'Ler participação no gasto como inflação do item: peso no orçamento não é taxa de variação de preço.',
+    ],
+    related: ['inflacao', 'renda-real', 'desigualdade'],
+    relatedArticles: ['a-inflacao-nao-pesa-igual', 'economia-e-gente', 'quem-paga-a-conta'],
+    monitoring:
+      'Ao citar a POF, fixe edição, faixa de renda e se é participação ou valor — e cruze com o IPCA quando a pergunta for preço.',
+    sources: [
+      {
+        name: 'IBGE — POF 2024–2025: primeiros resultados',
+        url: 'https://www.ibge.gov.br/pof2024/',
+      },
+      {
+        name: 'IBGE — POF 2017–2018: despesas com alimentação e habitação',
+        url: 'https://agenciadenoticias.ibge.gov.br/agencia-sala-de-imprensa/2013-agencia-de-noticias/releases/25598-pof-2017-2018-familias-com-ate-r-1-9-mil-destinam-61-2-de-seus-gastos-a-alimentacao-e-habitacao',
+      },
+    ],
+  },
 ];
