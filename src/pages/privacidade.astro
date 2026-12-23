@@ -1,0 +1,161 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/layout/PageHeader.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import { contact } from '@/config/site';
+---
+
+<BaseLayout
+  title="Política de Privacidade"
+  description="Como a MARGEM trata dados técnicos de acesso, quais ferramentas usa e quais direitos você tem."
+>
+  <PageHeader
+    label="Política de Privacidade"
+    title="Privacidade [no acesso]"
+    lede="Quais dados técnicos de acesso tratamos, por quais ferramentas, com que finalidades — e quais direitos você tem sobre eles."
+  />
+
+  <article class="privacy">
+    <section class="section" aria-labelledby="controlador">
+      <div class="container prose">
+        <SectionHeader label="Controlador" />
+        <h2 id="controlador">Quem é responsável</h2>
+        <p>
+          A MARGEM é um projeto editorial publicado em canalmargem.com.br. Para os dados técnicos de acesso
+          descritos nesta página, o responsável pelo tratamento é o projeto MARGEM. Para qualquer pedido sobre
+          esses dados, escreva para <a href={`mailto:${contact.email}`}>{contact.email}</a>. Esta página é
+          publicada antes da ativação das ferramentas de medição: cada uma só trata dados depois de ativada no
+          respectivo painel.
+        </p>
+        <p>
+          Não vendemos dados pessoais nem usamos este site para publicidade comportamental. Tratamos apenas os
+          dados técnicos necessários para entregar as páginas com segurança, medir audiência de forma agregada
+          (somada, sem identificar a pessoa), acompanhar a indexação (inclusão nos resultados de busca) em
+          buscadores e agentes de IA e verificar se o site está no ar.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="dados">
+      <div class="container prose">
+        <SectionHeader label="Ferramentas e dados" />
+        <h2 id="dados">Quais dados, de quais ferramentas</h2>
+        <ul>
+          <li>
+            <strong>Cloudflare — entrega, segurança e medição de audiência.</strong> Como o site é servido
+            atrás da rede da Cloudflare, registros técnicos das requisições recebidas (borda) podem incluir endereço IP, user agent do
+            navegador, URL acessada, página de origem (referenciador), data e hora e país aproximado. O Cloudflare Web Analytics
+            usa esses registros para produzir estatísticas agregadas (somadas, sem identificar a pessoa) de visitas e páginas, sem cookies de
+            analytics. O AI Crawl Control observa, em modo de observação, quais rastreadores acessam o site.
+            Veja a <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener" target="_blank">política de privacidade da Cloudflare</a>.
+            Finalidades: entregar páginas, proteger contra abuso, medir audiência agregada e observar
+            rastreadores de busca e de IA.
+          </li>
+          <li>
+            <strong>Google — Search Console.</strong> Recebemos relatórios agregados de desempenho na Busca do
+            Google (consultas, cliques, impressões e páginas), usados para saber se o conteúdo é encontrado e
+            indexado (incluído nos resultados de busca). Por esse relatório, não recebemos dados de navegação
+            individual dos visitantes. Veja a <a href="https://policies.google.com/privacy" rel="noopener" target="_blank">política de privacidade do Google</a>.
+          </li>
+          <li>
+            <strong>Microsoft — Bing Webmaster Tools.</strong> Recebemos relatórios agregados de indexação e
+            citações do Bing e em recursos de IA parceiros, usados para acompanhar a descoberta do conteúdo
+            fora do Google. Por esses relatórios, também não recebemos dados de navegação individual dos
+            visitantes. Veja a <a href="https://www.microsoft.com/pt-br/privacy" rel="noopener" target="_blank">página de privacidade da Microsoft</a>.
+          </li>
+          <li>
+            <strong>UptimeRobot — disponibilidade.</strong> Um serviço externo faz requisições periódicas de
+            verificação ao site (página inicial, sitemap e índice de busca) e avisa se algo sai do ar. Essas
+            requisições de monitoramento seguem os registros técnicos descritos acima. Veja a
+            <a href="https://uptimerobot.com/privacy/" rel="noopener" target="_blank">política de privacidade do UptimeRobot</a>.
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="cookies">
+      <div class="container prose">
+        <SectionHeader label="Cookies" />
+        <h2 id="cookies">Cookies</h2>
+        <p>
+          Não usamos cookies de analytics nem de marketing neste site. O Cloudflare Web Analytics mede visitas
+          de forma agregada sem esses cookies. Isso não significa ausência absoluta de cookies: cookies
+          estritamente necessários à segurança e ao funcionamento da rede da Cloudflare podem existir nas
+          requisições técnicas. Como não usamos cookies de analytics ou marketing, não apresentamos banner de
+          cookies de analytics.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="retencao">
+      <div class="container prose">
+        <SectionHeader label="Retenção e transferência" />
+        <h2 id="retencao">Por quanto tempo e onde ficam os dados</h2>
+        <p>
+          Os relatórios agregados do Web Analytics ficam acessíveis por até seis meses no painel, com agregação
+          posterior. Registros de segurança da Cloudflare e relatórios do Google e da Microsoft são mantidos
+          conforme as políticas de retenção de cada fornecedor, apenas pelo tempo necessário às finalidades
+          descritas nesta página.
+        </p>
+        <p>
+          Esses fornecedores podem processar dados técnicos fora do Brasil, inclusive nos Estados Unidos,
+          como parte de suas operações globais. A transferência internacional é feita pelos mecanismos
+          previstos nas políticas e contratos de cada fornecedor.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="direitos">
+      <div class="container prose">
+        <SectionHeader label="Seus direitos" />
+        <h2 id="direitos">Direitos de quem acessa</h2>
+        <p>
+          Conforme a <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm" rel="noopener" target="_blank">Lei Geral de Proteção de Dados (Lei nº 13.709/2018)</a>, você pode pedir confirmação do
+          tratamento, acesso, correção, anonimização, bloqueio ou eliminação de dados desnecessários ou
+          excessivos, portabilidade, eliminação de dados tratados com consentimento, informação sobre
+          compartilhamentos, informação sobre a possibilidade de não fornecer consentimento e suas
+          consequências e revogação do consentimento. Para exercer esses direitos, escreva para
+          <a href={`mailto:${contact.email}`}>{contact.email}</a>. Também é possível peticionar à <a href="https://www.gov.br/anpd/pt-br" rel="noopener" target="_blank">Autoridade Nacional de Proteção de Dados (ANPD)</a>.
+        </p>
+        <p>
+          Se esta página mudar — por exemplo, se uma nova ferramenta de medição for ativada —, a atualização
+          será publicada aqui antes da ativação. Última atualização: 23 de dezembro de 2026.
+        </p>
+      </div>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .privacy .section {
+    padding-block: var(--space-xl);
+  }
+
+  .prose {
+    display: grid;
+    gap: var(--space-md);
+    max-width: 68ch;
+    font-size: var(--text-md);
+    line-height: 1.65;
+  }
+
+  .prose h2 {
+    font-size: var(--display-lg);
+    line-height: var(--leading-display);
+  }
+
+  .prose p,
+  .prose li {
+    max-width: 62ch;
+  }
+
+  .prose ul {
+    display: grid;
+    gap: var(--space-md);
+    padding-left: 1.25rem;
+  }
+
+  .prose a {
+    text-decoration-color: var(--red);
+  }
+</style>
