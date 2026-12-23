@@ -913,4 +913,41 @@ export const concepts: Concept[] = [
       },
     ],
   },
+  {
+    slug: 'trabalho-por-aplicativo',
+    title: 'Trabalho por aplicativo',
+    question: 'Escolher quando abrir o app é o mesmo que controlar o trabalho?',
+    definition:
+      'Trabalho por aplicativo é aquele em que uma plataforma digital organiza o encontro entre quem presta o serviço e quem o procura: distribui tarefas, define preço e pagamento, registra avaliações e pode limitar o acesso às próximas chamadas. É classificação estatística e arranjo de controle — não decide, por si, se há vínculo de emprego.',
+    importance:
+      'Em 2025, plataformizados no trabalho principal trabalharam 44,7 horas semanais contra 39,3 dos não plataformizados do setor privado, com rendimento mensal médio praticamente igual (R$ 3.147 e R$ 3.148) — logo, menos por hora: R$ 16,20 contra R$ 18,40 (IBGE).',
+    interpretation:
+      'A plataforma controla acesso, preço, prazo e reputação; o trabalhador arca com veículo, combustível, manutenção, telefone e tempo de espera. Por isso a renda precisa ser lida depois dos custos e por hora, não só por mês ou por corrida. Nem "autonomia total" nem ausência de qualquer escolha: quem escolhe quando se conectar ainda pode ter pouco controle sobre preço, avaliação e desativação. A classificação do IBGE não se equipara à informalidade: há plataformizados com e sem proteção, e o rótulo estatístico não resolve a natureza jurídica de cada relação.',
+    example:
+      'Exemplo: um entregador fica duas horas conectado para completar dez entregas. Se o app paga por entrega, as horas de espera diluem o ganho por hora — invisível no valor mensal, visível na jornada.',
+    pitfalls: [
+      'Chamar de "autônomo" e encerrar a conversa: autonomia de horário não é controle sobre preço e regras.',
+      'Tratar o app como só um intermédio neutro: ele distribui tarefas e registra avaliações que afetam o acesso.',
+      'Ler o rendimento mensal sem dividir pelas horas e custos: a conta muda.',
+      'Confundir classificação estatística com vínculo jurídico: são perguntas diferentes.',
+    ],
+    related: ['informalidade', 'renda-real'],
+    relatedArticles: ['quem-controla-a-fila-do-app', 'um-dia-de-descanso-nao-basta'],
+    monitoring:
+      'Acompanhe jornada, rendimento por hora e custos do IBGE e as regras de distribuição e desativação das plataformas.',
+    sources: [
+      {
+        name: 'IBGE — PNAD Contínua: trabalho por meio de plataformas digitais 2025',
+        url: 'https://www.ibge.gov.br/estatisticas/sociais/trabalho/17270-pnad-continua.html?=&t=publicacoes',
+      },
+      {
+        name: 'IBGE — Trabalho por meio de plataformas digitais 2024',
+        url: 'https://agenciadenoticias.ibge.gov.br/media/com_mediaibge/arquivos/59722d4ac24bd853f52f54f12b9514f7.pdf',
+      },
+      {
+        name: 'OIT — Gestão algorítmica do trabalho',
+        url: 'https://www.ilo.org/publications/algorithmic-management-work-and-its-implications-different-contexts',
+      },
+    ],
+  },
 ];

@@ -26,4 +26,10 @@ export const conceptAliases: Record<string, string[]> = {
   merito: ['méritos', 'merecimento', 'meritocracia'],
   cuidado: ['cuidadores', 'trabalho de cuidado', 'cuidado não remunerado'],
   aluguel: ['aluguéis', 'moradia', 'ônus excessivo com aluguel'],
+  'trabalho-por-aplicativo': [
+    'aplicativos',
+    'motoristas de app',
+    'entregadores de app',
+    'plataformas digitais',
+  ],
 };
