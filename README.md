@@ -28,7 +28,7 @@
 - **Atualidades**: linha do tempo de decisões e debates recentes, com fontes e contexto.
 - **Temas**: pautas e textos publicados em cada uma.
 - **Análises**: textos de aprofundamento com autoria, data e fontes.
-- **Conceitos**: 26 conceitos e um guia de leitura de índices.
+- **Conceitos**: 27 conceitos e um guia de leitura de índices.
 - **Busca** por atualidades, análises, temas e conceitos, com catálogo navegável sem JavaScript.
 - **RSS** de atualidades e análises, além de páginas estáticas com links rastreáveis.
 
