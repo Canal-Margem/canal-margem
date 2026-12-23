@@ -53,7 +53,7 @@ gh api repos/Canal-Margem/canal-margem/rulesets/28819958 \
 4. Verifique o site publicado:
 
    ```bash
-   curl -fsS https://canal-margem.com.br/ -o /dev/null -w '%{http_code}\n'
+   curl -fsS https://canalmargem.com.br/ -o /dev/null -w '%{http_code}\n'
    ```
 
 ## Rollback de release
@@ -91,6 +91,100 @@ Nunca faça push direto na `main` nem use `--admin` para contornar o ruleset.
 
 Após revogar, publique uma release `site-*` para o Worker novo valer e verifique o site.
 Segredos nunca entram em issue, PR, log ou chat.
+
+## Instrumentação edge-first
+
+Procedimento das cinco ferramentas do épico #187, na opção OPT-A do
+[ADR de instrumentação](decisions/ADR-instrumentacao-edge-first.md). Nenhuma delas
+entra no bundle: a configuração fica nos painéis e a evidência datada (captura,
+saída de `curl` e baseline) é anexada ao card correspondente. Nenhum token,
+código de verificação ou segredo é escrito em issue, PR ou neste arquivo.
+
+**Ordem obrigatória: privacidade → release `site-*` → Web Analytics.** A página
+`/privacidade` e o link no rodapé precisam estar públicos antes do primeiro
+painel de coleta. Antes de ligar qualquer recurso novo de medição, revisar a
+política de privacidade antes de ativar — ferramenta nova exige atualização da
+política e, quando mudar o desenho, novo ADR.
+
+### Contas, titular e recuperação
+
+| Ferramenta                                   | Conta canônica                  | Titular e recuperação                                    |
+| -------------------------------------------- | ------------------------------- | -------------------------------------------------------- |
+| Cloudflare (Web Analytics, AI Crawl Control) | `Contato.canalmargem@gmail.com` | Responsável do projeto; recuperação pelo e-mail da conta |
+| Google Search Console                        | `contato.canalmargem@gmail.com` | Responsável do projeto; recuperação pelo e-mail da conta |
+| Bing Webmaster Tools                         | `contato.canalmargem@gmail.com` | Responsável do projeto; recuperação pelo e-mail da conta |
+| UptimeRobot                                  | `contato.canalmargem@gmail.com` | Responsável do projeto; recuperação pelo e-mail da conta |
+| GitHub (registro e evidência)                | `Acauhi99`                      | Responsável do projeto                                   |
+
+### Cloudflare Web Analytics
+
+- **Ativação:** no painel da conta do projeto, adicionar o site
+  `canalmargem.com.br` (já proxied) com o setup automático “Enable”. Existe um
+  único modo: auto-injeção pelo edge, sem snippet manual no `BaseLayout`.
+- **Verificação:** o HTML de produção tem exatamente um loader do beacon com
+  `integrity`, o navegador faz POST para `/cdn-cgi/rum` com status 2xx e os dados
+  aparecem no painel em até 15 minutos. O build local nunca mostra esse script.
+- **Limites:** 7 dias sem amostragem na coleta, agregação posterior, acesso a
+  6 meses, sem UTM nem eventos personalizados; bloqueadores podem obstruir o
+  beacon. `Cache-Control` com `no-transform` bloqueia a injeção.
+
+### Google Search Console
+
+- **Ativação:** auditar primeiro a propriedade de domínio existente
+  (`sc-domain:canalmargem.com.br`, verificação DNS já publicada) na conta
+  canônica; não criar propriedade nova nem meta HTML sem necessidade comprovada.
+  Confirmar a leitura de `https://canalmargem.com.br/sitemap-index.xml`.
+- **Baseline:** registrar data, status do sitemap, Pages/indexação, Performance e
+  disponibilidade do relatório de IA generativa (AI Overviews e AI Mode; não
+  inclui o app Gemini e pode estar vazio sem impressões).
+- **Desligamento:** remover a propriedade ou o acesso da conta no painel; sem
+  mudança no site.
+
+### Bing Webmaster Tools
+
+- **Ativação:** importar ou verificar a partir do Search Console na conta
+  canônica, sem tag HTML no site; conferir o sitemap e o Site Explorer.
+- **Baseline:** registrar AI Performance (citações, páginas citadas e grounding
+  queries) com data e captura, observando amostragem ou ausência de dados.
+- **Desligamento:** remover a propriedade ou o acesso no painel; sem mudança no site.
+
+### Cloudflare AI Crawl Control
+
+- **Ativação:** modo observação, executado depois da privacidade pública: todos
+  os crawlers em `Allow`, zero ações `Block`, robots.txt gerenciado desligado e
+  nenhuma regra de WAF bloqueando agentes de busca ou IA. Decisão sobre
+  treinamento versus busca/citação é só do responsável e exige decisão própria.
+- **Verificação:** `robots.txt` de produção idêntico a `public/robots.txt` e
+  requisições com User-Agents de buscador e de agente de IA retornando 200.
+- **Baseline e limites:** janela de 24 horas com operadores, crawlers, caminhos e
+  status; detecção por user agent, top referrers pago e sem histórico retroativo.
+
+### UptimeRobot
+
+- **Ativação:** conta canônica com monitores de 5 minutos e alerta por e-mail
+  para o responsável: home com palavra-chave estável do HTML publicado,
+  `/sitemap-index.xml` contendo `<sitemapindex` e `/busca.json` com
+  palavra-chave estável do JSON.
+- **Verificação:** alerta de teste efetivamente recebido, requisição do
+  UptimeRobot não bloqueada na borda e monitores verdes após a configuração.
+- **Limites:** intervalo de 5 minutos, sem executar JavaScript; disponibilidade
+  externa não substitui RUM nem prova qual versão está publicada.
+
+### Desligamento no painel e smoke pós-rollback
+
+O desligamento no painel é independente do rollback do Worker: desligar o Web
+Analytics, remover qualquer bloqueio do AI Crawl Control, pausar monitores do
+UptimeRobot ou remover propriedades de GSC/BWT não exige deploy. Smoke pós-rollback:
+
+```bash
+curl -fsS https://canalmargem.com.br/ -o /dev/null -w '%{http_code}\n'
+curl -fsS https://canalmargem.com.br/privacidade/ -o /dev/null -w '%{http_code}\n'
+curl -fsS https://canalmargem.com.br/robots.txt | diff -u public/robots.txt -
+```
+
+Se o rollback for de código, some o revert em PR e nova release `site-*`
+conforme “Rollback de release”; se for só de painel, basta o desligamento acima e
+a repetição do smoke. Ferramenta sem evidência anexada ao card não é considerada ativa.
 
 ## Resposta a incidente
 
