@@ -4,6 +4,7 @@ dek: "O IPCA mede a variação média dos preços; a POF mostra como comida, mor
 author: "Redação MARGEM"
 tema: custo-de-vida
 aprofundamento:
+  - /conceitos/endividamento
   - /conceitos/salario-minimo
   - /conceitos/pof
   - /conceitos/aluguel

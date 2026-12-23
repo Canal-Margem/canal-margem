@@ -1061,4 +1061,37 @@ export const concepts: Concept[] = [
       },
     ],
   },
+  {
+    slug: 'endividamento',
+    title: 'Endividamento',
+    question: 'Quanto da renda já tem dono antes do mês começar?',
+    definition:
+      'Endividamento das famílias é o estoque de dívidas com o sistema financeiro dividido pela renda acumulada em doze meses. Comprometimento de renda é o fluxo: quanto do salário mensal — em média móvel trimestral — vai para o serviço da dívida (parcelas de principal e juros).',
+    importance:
+      'Em setembro de 2026, o endividamento foi de 50,0% e o comprometimento, de 29,0% (BCB). Atrás da média, quem tem menos renda compromete proporção maior — e a taxa de juros decide quanta renda vira serviço em vez de consumo.',
+    interpretation:
+      'As razões do BCB comparam orçamentos diferentes: estoque contra renda anual acumulada, no endividamento; parcela mensal (principal + juros) contra renda mensal média, no comprometimento. Crédito habitacional alonga o prazo e reduz a parcela para o mesmo estoque; rotativo e pessoal não consignado, curtos e caros, pesam mais no fluxo mensal; consignado desconta na fonte. A média nacional esconde a desigualdade por renda e não mede superendividamento de nenhuma família: agregado alto pode conviver com famílias sem dívida, e vice-versa.',
+    example:
+      'Exemplo: com renda de R$ 3.000/mês e dívida total de R$ 18.000, o estoque equivale a 50% da renda de doze meses (R$ 36.000). Se as parcelas somam R$ 900/mês, o comprometimento é 30% da renda mensal.',
+    pitfalls: [
+      'Somar endividamento e comprometimento como um indicador só: um é estoque; o outro, fluxo mensal.',
+      'Ler a média nacional como a situação de cada família: ela esconde desigualdade por renda.',
+      'Ignorar juros e prazo: a mesma dívida pesa diferente conforme a parcela.',
+      'Tratar todo crédito como igual: habitacional longo não pesa no mês como rotativo curto.',
+    ],
+    related: ['juros', 'renda-real', 'inflacao'],
+    relatedArticles: ['a-inflacao-nao-pesa-igual', 'quem-decide-a-politica-economica'],
+    monitoring:
+      'Acompanhe endividamento e comprometimento do BCB por modalidade e a inadimplência das famílias: estoque, fluxo e atraso contam histórias diferentes.',
+    sources: [
+      {
+        name: 'Banco Central — Estatísticas monetárias e de crédito',
+        url: 'https://www.bcb.gov.br/estatisticas/estatisticasmonetariascredito',
+      },
+      {
+        name: 'Banco Central — Relatório de Estabilidade Financeira (outubro de 2026)',
+        url: 'https://www.bcb.gov.br/content/publicacoes/ref/202610/RELESTAB202610-refPub.pdf',
+      },
+    ],
+  },
 ];
