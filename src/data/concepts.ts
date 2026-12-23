@@ -983,4 +983,45 @@ export const concepts: Concept[] = [
       },
     ],
   },
+  {
+    slug: 'salario-minimo',
+    title: 'Salário mínimo',
+    question: 'Qual é o menor salário legal — e quanto ele vale de verdade?',
+    definition:
+      'Salário mínimo é o piso legal nacional de salário: quem trabalha em jornada integral não pode receber menos por mês — em 2026, R$ 1.621 (R$ 54,04/dia; R$ 7,37/hora). Difere do salário médio, do piso estadual e do piso de categoria, que só valem para seu grupo.',
+    importance:
+      'Ele é referência de milhões de salários e do piso de benefícios vinculados — por isso cada reajuste move renda e gasto público ao mesmo tempo. Mas é piso, não média: quem ganha acima dele não é descrito por ele.',
+    interpretation:
+      'O reajuste anual soma o INPC dos 12 meses até novembro, que repõe preços, e o crescimento real do PIB de dois anos antes, limitado pelo arcabouço fiscal a no máximo 2,5% de ganho real (Lei 14.663/2023; LC 200/2023). Se o PIB cai, vale só o INPC. Nominal é o número no contracheque; real é a parcela acima da inflação do período. O efeito sobre emprego e informalidade não sai da regra: depende de produtividade, demanda e custos — não se conclui que o reajuste, sozinho, reduz o emprego nem que é sem custo.',
+    example:
+      'Exemplo: com INPC de 4,18% e ganho real limitado a 2,5%, o piso de R$ 1.518 sobe 6,79% para R$ 1.621 em 2026. O salário vê 6,79%; o poder de compra, cerca de 2,5% acima da inflação.',
+    pitfalls: [
+      'Confundir piso com salário médio: é o menor valor legal, não o centro da distribuição.',
+      'Ler reajuste nominal como ganho real: sem descontar a inflação, não há ganho de poder de compra.',
+      'Tratar piso de categoria ou estadual como mínimo nacional: valem só para o grupo ou o estado.',
+      'Afirmar efeito único sobre o emprego: o piso interage com produtividade, demanda e informalidade.',
+    ],
+    related: ['renda-real', 'inflacao', 'informalidade'],
+    relatedArticles: ['a-inflacao-nao-pesa-igual', 'um-dia-de-descanso-nao-basta'],
+    monitoring:
+      'Acompanhe decreto anual, INPC, PIB de dois anos antes e o limite fiscal; e emprego e horas na PNAD após cada reajuste.',
+    sources: [
+      {
+        name: 'Constituição Federal — art. 7º, IV e V',
+        url: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm',
+      },
+      {
+        name: 'Decreto nº 12.797/2025 — salário mínimo em 2026 (R$ 1.621)',
+        url: 'https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/d12797.htm',
+      },
+      {
+        name: 'DIEESE — Impactos do salário mínimo (nota técnica)',
+        url: 'https://www.dieese.org.br/notatecnica/2026/notaTec294SM.pdf',
+      },
+      {
+        name: 'IBGE — PNAD Contínua: rendimentos e notas de deflação',
+        url: 'https://www.ibge.gov.br/estatisticas/sociais/trabalho/9173-pesquisa-nacional-por-amostra-de-domicilios-continua-trabalho-e-rendimento.html',
+      },
+    ],
+  },
 ];
