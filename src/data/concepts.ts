@@ -613,4 +613,45 @@ export const concepts: Concept[] = [
       },
     ],
   },
+  {
+    slug: 'democracia',
+    title: 'Democracia',
+    question: 'Quem decide — e quem pode contestar a decisão?',
+    definition:
+      'Democracia é o regime em que decisões coletivas são tomadas com igualdade política essencial: os governados elegem representantes, contestam o governo e podem substituí-lo. No Brasil, pelo sufrágio universal e voto direto e secreto, de igual valor — e também por plebiscito, referendo e iniciativa popular (CF, art. 14).',
+    importance:
+      'O regime decide como orçamento, serviços e juros são escolhidos e contestados. Sem ele, governantes não são trocados pelo voto; com ele, ainda é preciso que a igualdade do voto vire igualdade de influência.',
+    interpretation:
+      'Separe regime de resultado. Como regime, democracia exige eleições livres e periódicas, liberdades de expressão e associação, separação de poderes (CF, art. 2º) e oposição com chance real de vencer. Igualdade e bem-estar são resultados substantivos: um regime democrático pode não entregá-los, e um governo autoritário pode entregar um benefício pontual — nenhum dos dois fatos redefine o regime. Entre voto e decisão há mediações — representação, financiamento de campanha, informação — que pesam desigualmente; por isso o TSE divulga candidaturas e contas eleitorais. Eleições são necessárias, mas insuficientes: sem elas não há soberania popular (art. 14); com elas, quem vota pode seguir sem tempo, recursos ou informação para influenciar o orçamento entre pleitos.',
+    example:
+      'Exemplo: dois candidatos com o mesmo tempo de propaganda, mas orçamentos de campanha muito diferentes. O voto vale igual; ser ouvido, não. A prestação de contas do TSE torna essa distância mensurável.',
+    pitfalls: [
+      'Chamar de democrático só o resultado aprovado: regime e resultado não se confundem.',
+      'Reduzir democracia ao dia da eleição: contestação e controle entre pleitos são parte do regime.',
+      'Supor voto igual = influência igual: financiamento e informação distribuem a voz.',
+      'Confundir maioria eleitoral com maioria em cada política: a representação filtra decisões.',
+    ],
+    related: ['estado', 'desigualdade'],
+    relatedArticles: ['quem-decide-a-politica-economica', 'como-o-orcamento-vira-politica'],
+    monitoring:
+      'Acompanhe regras, financiamento e contas eleitorais (TSE) e quem é eleito: o regime se mede nas garantias de contestar, não num pleito isolado.',
+    sources: [
+      {
+        name: 'Constituição Federal — arts. 1º, 14 e 61',
+        url: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm',
+      },
+      {
+        name: 'Stanford Encyclopedia of Philosophy — Democracy',
+        url: 'https://plato.stanford.edu/entries/democracy/',
+      },
+      {
+        name: 'TSE — Portal de Dados Abertos',
+        url: 'https://dadosabertos.tse.jus.br/',
+      },
+      {
+        name: 'TSE — Divulgação de Candidaturas e Contas Eleitorais',
+        url: 'https://divulgacandcontas.tse.jus.br/',
+      },
+    ],
+  },
 ];
