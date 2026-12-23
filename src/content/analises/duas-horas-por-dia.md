@@ -5,6 +5,7 @@ author: "Redação MARGEM"
 tema: cidade
 relacionados:
   - /analises/o-preco-do-aluguel
+  - /analises/por-que-o-cuidado-nao-aparece-no-pib
 publishedAt: 2026-09-12
 updatedAt: 2026-11-28
 cover: metro-interior

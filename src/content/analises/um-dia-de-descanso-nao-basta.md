@@ -5,6 +5,8 @@ author: "Redação MARGEM"
 tema: trabalho
 aprofundamento:
   - /conceitos/informalidade
+relacionados:
+  - /analises/por-que-o-cuidado-nao-aparece-no-pib
 publishedAt: 2026-11-17
 updatedAt: 2026-11-28
 cover: trabalhador-retrato
