@@ -11,10 +11,14 @@ describe('contrato edge-first (fonte)', () => {
     const pkg = JSON.parse(ler('package.json')) as {
       dependencies?: Record<string, string>;
       devDependencies?: Record<string, string>;
+      optionalDependencies?: Record<string, string>;
+      peerDependencies?: Record<string, string>;
     };
     const nomes = [
       ...Object.keys(pkg.dependencies ?? {}),
       ...Object.keys(pkg.devDependencies ?? {}),
+      ...Object.keys(pkg.optionalDependencies ?? {}),
+      ...Object.keys(pkg.peerDependencies ?? {}),
     ].map((nome) => nome.toLowerCase());
     const proibidos = [
       'analytics',
@@ -28,6 +32,17 @@ describe('contrato edge-first (fonte)', () => {
       'gtag',
       'tagmanager',
       'cloudflareinsights',
+      'tracking',
+      'pixel',
+      'mixpanel',
+      'amplitude',
+      'segment',
+      'fathom',
+      'tiktok',
+      'facebook',
+      'linkedin',
+      'snap',
+      'beacon',
     ];
     for (const termo of proibidos) {
       expect(

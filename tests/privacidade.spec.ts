@@ -29,9 +29,28 @@ function footerPrivacyLinks(html: string): number {
   return [...footer.matchAll(/href="\/privacidade\/?"/g)].length;
 }
 
-test('dist não carrega script de analytics de terceiros em nenhum HTML', () => {
+function scriptSrcs(html: string): string[] {
+  return [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/gi)].map((match) => match[1]);
+}
+
+function sitemapRoutes(): string[] {
+  const index = readFileSync('dist/sitemap-index.xml', 'utf8');
+  const parts = [...index.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) =>
+    path.join('dist', new URL(match[1]).pathname.replace(/^\//, '')),
+  );
+  return parts.flatMap((file) =>
+    [...readFileSync(file, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) =>
+      match[1].replace('https://canalmargem.com.br', ''),
+    ),
+  );
+}
+
+test('dist não carrega script externo nem host de analytics em nenhum HTML', () => {
   for (const file of htmlFiles('dist')) {
     const html = readFileSync(file, 'utf8');
+    for (const src of scriptSrcs(html)) {
+      expect(src.startsWith('/') && !src.startsWith('//'), `${file}: ${src}`).toBe(true);
+    }
     for (const host of analyticsHosts) {
       expect(html.toLowerCase(), `${file} referencia ${host}`).not.toContain(host);
     }
@@ -39,10 +58,8 @@ test('dist não carrega script de analytics de terceiros em nenhum HTML', () => 
 });
 
 test('toda página do sitemap e a 404 têm exatamente um link de rodapé para /privacidade', () => {
-  const sitemap = readFileSync('dist/sitemap-0.xml', 'utf8');
-  const routes = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) =>
-    match[1].replace('https://canalmargem.com.br', ''),
-  );
+  const routes = sitemapRoutes();
+  expect(routes).toContain('/privacidade/');
   const files = [
     ...routes.map((route) =>
       path.join('dist', route === '/' ? 'index.html' : `${route.replace(/^\//, '')}index.html`),
@@ -57,9 +74,11 @@ test('toda página do sitemap e a 404 têm exatamente um link de rodapé para /p
 
 test('HTML de /privacidade no dist tem canonical, og:url, sem noindex e seções obrigatórias', () => {
   const html = readFileSync('dist/privacidade/index.html', 'utf8');
-  expect(html).toContain('href="https://canalmargem.com.br/privacidade/"');
-  expect(html).toContain('property="og:url" content="https://canalmargem.com.br/privacidade/"');
-  expect(html).not.toContain('noindex');
+  const canonical = html.match(/<link\b[^>]*rel="canonical"[^>]*>/i)?.[0] ?? '';
+  const ogUrl = html.match(/<meta\b[^>]*property="og:url"[^>]*>/i)?.[0] ?? '';
+  expect(canonical).toContain('href="https://canalmargem.com.br/privacidade/"');
+  expect(ogUrl).toContain('content="https://canalmargem.com.br/privacidade/"');
+  expect(html).not.toMatch(/noindex/i);
   expect([...html.matchAll(/<h1\b/gi)]).toHaveLength(1);
   expect([...html.matchAll(/<main\b/gi)]).toHaveLength(1);
   for (const id of ['controlador', 'dados', 'cookies', 'retencao', 'direitos']) {
@@ -87,19 +106,23 @@ test('link de privacidade do rodapé é único, focável por teclado e navega', 
   await page.goto('/');
   const link = page.locator('footer a[href="/privacidade"]');
   await expect(link).toHaveCount(1);
-  await link.focus();
+  await page.locator('footer a[href="/sobre#creditos"]').focus();
+  await page.keyboard.press('Shift+Tab');
   await expect(link).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/privacidade\/?$/);
   await expect(page.locator('footer a[href="/privacidade"]')).toHaveCount(1);
 });
 
-test('página de privacidade e rodapé funcionam sem JavaScript', async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false });
-  const page = await context.newPage();
-  await page.goto('/privacidade');
-  await expect(page.locator('h1')).toContainText('Privacidade');
-  await expect(page.locator('#direitos')).toBeVisible();
-  await expect(page.locator('footer a[href="/privacidade"]')).toBeVisible();
-  await context.close();
+test.describe('sem JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('página de privacidade e link do rodapé funcionam sem JavaScript', async ({ page }) => {
+    await page.goto('/privacidade');
+    await expect(page.locator('h1')).toContainText('Privacidade');
+    await expect(page.locator('#direitos')).toBeVisible();
+    await page.locator('footer a[href="/privacidade"]').click();
+    await expect(page).toHaveURL(/\/privacidade\/?$/);
+    await expect(page.locator('#direitos')).toBeVisible();
+  });
 });
