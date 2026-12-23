@@ -659,11 +659,11 @@ export const concepts: Concept[] = [
     title: 'Serviço público',
     question: 'Quem deve garantir — e quem paga a conta do serviço?',
     definition:
-      'Serviço público é a atividade que a Constituição encarrega ao Poder Público prestar diretamente ou delegar por concessão ou permissão, sempre mediante licitação (art. 175). Público qualifica a incumbência e o regime: não quer dizer estatal, nem gratuito.',
+      'Serviço público é a atividade que a Constituição encarrega ao Poder Público: prestá-la diretamente ou delegá-la por concessão ou permissão, delegação sempre mediante licitação (art. 175). Público qualifica a incumbência e o regime: não quer dizer estatal, nem gratuito.',
     importance:
       'Saúde, saneamento, transporte e energia chegam à vida por essa categoria. Quem paga — tributo geral ou tarifa — e sob quais princípios muda quem consegue usar, com que continuidade e a que preço.',
     interpretation:
-      'A lei exige serviço adequado: regularidade, continuidade, eficiência, segurança, atualidade, generalidade e modicidade das tarifas (Lei 8.987/95, art. 6º, § 1º). Na saúde, a Lei 8.080/90 impõe universalidade de acesso e integralidade (art. 7º, I e II). Financiado por tributos, o custo se distribui pela arrecadação — mais ou menos progressiva conforme o tributo; por tarifa, paga quem usa, o que pode excluir quem não pode pagar, salvo subsídio e tarifa social em lei e contrato. Atividade econômica estatal é outra coisa: explorada como empresa, via de regra pelo regime privado; serviço público, mesmo delegado, carrega deveres de continuidade e modicidade.',
+      'Toda concessão ou permissão pressupõe serviço adequado — regularidade, continuidade, eficiência, segurança, atualidade, generalidade, cortesia e modicidade das tarifas (Lei 8.987/95, art. 6º e § 1º). Na saúde, a Lei 8.080/90 impõe universalidade e integralidade (art. 7º, I e II) a um sistema que inclui serviços privados contratados ou conveniados. Financiado por tributos, o custo se distribui pela arrecadação — mais ou menos progressiva conforme o tributo; por tarifa, paga quem usa, o que pode excluir quem não pode pagar, salvo subsídio e tarifa social em lei e contrato. Atividade econômica explorada pelo Estado, por empresa pública ou sociedade de economia mista, submete-se em regra ao regime jurídico próprio das empresas privadas (CF, art. 173, § 1º, II); serviço público, mesmo delegado, carrega deveres de continuidade e modicidade.',
     example:
       'Exemplo: o SUS atende qualquer pessoa sem cobrar no balcão — universalidade financiada por tributos; já o transporte coletivo delegado cobra tarifa. Nos dois casos a incumbência é pública; o pagamento muda.',
     pitfalls: [
@@ -678,7 +678,7 @@ export const concepts: Concept[] = [
       'Acompanhe cobertura, continuidade, tarifas e subsídios por serviço: o princípio no papel só aparece no acesso real de cada grupo.',
     sources: [
       {
-        name: 'Constituição Federal — arts. 6º, 175 e 196 e seguintes',
+        name: 'Constituição Federal — arts. 6º, 173, 175 e 196 e seguintes',
         url: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm',
       },
       {
