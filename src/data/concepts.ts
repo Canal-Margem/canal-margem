@@ -1099,11 +1099,11 @@ export const concepts: Concept[] = [
     title: 'Tempo livre',
     question: 'Depois de trabalhar, deslocar e cuidar, o que sobra do dia?',
     definition:
-      'Tempo livre é o que resta depois do trabalho remunerado, do deslocamento, do trabalho não remunerado, do sono e das necessidades básicas. Não é todo tempo não trabalhado: o de quem procura emprego não é descanso escolhido.',
+      'Tempo livre é o que resta depois do trabalho remunerado, do deslocamento, do trabalho não remunerado, do sono e das necessidades básicas. Não é todo tempo não trabalhado: o de quem procura emprego não é descanso escolhido. Ócio é um uso possível desse resto — não o resto inteiro.',
     importance:
-      'A Declaração Universal garante repouso e lazer, com limitação razoável da jornada (art. 24). Mas o resto do dia é menor para quem tem trajeto longo, jornada extensa e cuidado sem ajuda — o direito é um, o tempo efetivo não.',
+      'A Declaração Universal reconhece repouso e lazer, com limitação razoável da jornada e férias periódicas remuneradas (art. 24). Mas o resto do dia é menor para quem tem trajeto longo, jornada extensa e cuidado sem ajuda — o direito é um, o tempo efetivo não.',
     interpretation:
-      'Separe três relógios. O da jornada mede horas habituais e efetivas (ILOSTAT). O da casa mede afazeres e cuidado não remunerados, investigados à parte pela PNAD: em 2025, entre quem os realizou, mulheres dedicaram 25,0 horas semanais e homens, 12,9. O do trajeto soma o deslocamento. Tempo livre é o resíduo dos três, mais sono e necessidades — por isso é desigualmente distribuído; e tempo não trabalhado por desemprego não é livre: falta renda e sobra procura.',
+      'Separe três relógios. O da jornada mede horas habituais e efetivas (ILOSTAT). O da casa mede afazeres e cuidado não remunerados, investigados à parte pela PNAD: em 2025, entre quem os realizou (14 anos ou mais), mulheres dedicaram, em média, 25,0 horas semanais e homens, 12,9. O do trajeto soma o deslocamento. Tempo livre é o resíduo dos três, mais sono e necessidades — por isso é desigualmente distribuído; e tempo não trabalhado por desemprego não é livre: falta renda e sobra procura.',
     example:
       'Exemplo: de 24 horas, 8 de sono, 8 de trabalho pago, 2 de deslocamento, 3 de cuidado e afazeres e 2 de comer, higiene e imprevistos sobram 1 hora. É uma conta didática, não dado populacional — com outros tempos, o resto muda.',
     pitfalls: [
