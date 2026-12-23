@@ -34,4 +34,5 @@ export const conceptAliases: Record<string, string[]> = {
   ],
   pof: ['pesquisa de orçamentos familiares', 'orçamento familiar', 'pof 2024'],
   'salario-minimo': ['salários mínimos', 'piso salarial', 'mínimo nacional'],
+  produtividade: ['produtividades', 'produção por hora', 'produto por trabalhador'],
 };
