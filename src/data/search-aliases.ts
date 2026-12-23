@@ -32,4 +32,5 @@ export const conceptAliases: Record<string, string[]> = {
     'entregadores de app',
     'plataformas digitais',
   ],
+  pof: ['pesquisa de orçamentos familiares', 'orçamento familiar', 'pof 2024'],
 };
