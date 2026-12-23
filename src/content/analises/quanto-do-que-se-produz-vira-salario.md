@@ -13,20 +13,20 @@ publishedAt: 2026-12-23
 cover: fachada-trabalho
 featured: false
 sources:
-  - { label: "IBGE — Sistema de Contas Nacionais: Brasil (Tabelas Sinóticas, Tabela 5)", url: "https://www.ibge.gov.br/estatisticas/economicas/contas-nacionais/9052-sistema-de-contas-nacionais-brasil.html" }
-  - { label: "IBGE — Sistema de Contas Nacionais Trimestrais", url: "https://www.ibge.gov.br/estatisticas/economicas/contas-nacionais/9300-contas-nacionais-trimestrais.html" }
+  - { label: "IBGE — Sistema de Contas Nacionais: Tabelas Sinóticas, Tabela 5 (ótica da renda)", url: "https://ftp.ibge.gov.br/Contas_Nacionais/Sistema_de_Contas_Nacionais/2024/tabelas_ods/sinoticas/tab05.ods" }
+  - { label: "IBGE — Sistema de Contas Nacionais: Brasil", url: "https://www.ibge.gov.br/estatisticas/economicas/contas-nacionais/9052-sistema-de-contas-nacionais-brasil.html" }
   - { label: "IBGE — Produto Interno Bruto", url: "https://www.ibge.gov.br/explica/pib.php" }
 ---
 
 O PIB cresceu nos últimos anos, mas quanto do valor produzido voltou como remuneração de quem trabalhou? A pergunta não é retórica: lido pela ótica da renda, o PIB se reparte em componentes que disputam o resultado da produção. Em 2021, o último ano com a abertura completa publicada nas Tabelas Sinóticas das Contas Nacionais, o PIB somou R$ 9,01 trilhões e a remuneração dos empregados ficou com 39,2% desse total. O excedente operacional bruto ficou com 37,5%, o rendimento misto com 7,8% e os impostos sobre a produção e a importação, líquidos de subsídios, com 15,5%.
 
-A tese deste texto é simples: dizer que o PIB cresceu sem dizer como a renda gerada se repartiu esconde a parte distributiva do crescimento. A análise “Quem ganha quando a economia cresce?”, publicada nesta seção, já levantava essa pergunta pela ótica das pessoas; aqui ela é respondida pela ótica da produção, com os componentes funcionais da renda.
+A tese deste texto é simples: dizer que o PIB cresceu sem dizer como a renda gerada se repartiu esconde a parte distributiva do crescimento. A análise [“Quem ganha quando a economia cresce?”](/analises/economia-e-gente) levantava essa pergunta pela ótica das pessoas; aqui ela é respondida pela ótica da produção, com os componentes funcionais da renda.
 
 ## Ler o PIB pela renda
 
-O [PIB em /conceitos/pib](/conceitos/pib) é o mesmo número nas três óticas das Contas Nacionais: produção, despesa e renda. Pela renda, ele é a soma da remuneração dos empregados, do rendimento misto bruto, do excedente operacional bruto e dos impostos sobre a produção e a importação, líquidos de subsídios. Essa leitura não mede quanto cada pessoa recebeu — isso é a distribuição pessoal da renda, tratada no verbete [/conceitos/desigualdade](/conceitos/desigualdade) — mas quanto do valor adicionado nasceu como salário e contribuição, como renda de autônomos ou como excedente de quem detém os meios de produção.
+O [PIB](/conceitos/pib) é o mesmo número nas três óticas das Contas Nacionais: produção, despesa e renda. Pela renda, ele é a soma da remuneração dos empregados, do rendimento misto bruto, do excedente operacional bruto e dos impostos sobre a produção e a importação, líquidos de subsídios. Essa leitura não mede quanto cada pessoa recebeu — isso é a distribuição pessoal da renda, tratada no verbete [desigualdade](/conceitos/desigualdade) — mas quanto do PIB nasceu como salário e contribuição, como renda de autônomos ou como excedente de quem detém os meios de produção.
 
-Um detalhe muda tudo: “remuneração dos empregados” não é sinônimo de salário líquido. Em 2021, dos R$ 3,53 trilhões de remuneração (39,2% do PIB), R$ 2,80 trilhões eram salários e ordenados (31,0% do PIB) e R$ 0,74 trilhão eram contribuições sociais efetivas e imputadas (8,2% do PIB). É o custo do trabalho para o empregador, não o valor que chega ao contracheque nem o poder de compra desse valor — o que só a [/conceitos/renda-real](/conceitos/renda-real), já descontada a inflação, permite avaliar.
+Um detalhe muda tudo: “remuneração dos empregados” não é sinônimo de salário líquido. Em 2021, dos R$ 3,53 trilhões de remuneração (39,2% do PIB), R$ 2,80 trilhões eram salários e ordenados (31,0% do PIB) e R$ 0,74 trilhão eram contribuições sociais efetivas e imputadas (8,2% do PIB; arredondados). É o custo do trabalho para o empregador, não o valor que chega ao contracheque nem o poder de compra desse valor — o que só a [renda real](/conceitos/renda-real), já descontada a inflação, permite avaliar.
 
 ## Três componentes que não se confundem
 
@@ -34,7 +34,7 @@ O **rendimento misto bruto** (7,8% do PIB em 2021) é a renda de quem trabalha p
 
 O **excedente operacional bruto** (37,5% do PIB) é o saldo da conta de geração da renda: o valor adicionado depois de pagas as remunerações, o rendimento misto e os impostos líquidos sobre a produção. Ele não é o lucro líquido das grandes empresas. É bruto porque inclui o consumo de capital fixo — a reposição das máquinas e estruturas desgastadas — e porque nasce antes de juros, dividendos e impostos sobre a renda serem decididos na distribuição primária e secundária. Confundi-lo com lucro distribuído infla qualquer conclusão sobre quem “ficou” com o resultado.
 
-A comparação entre 2019 e 2021 mostra por que a repartição importa. A remuneração dos empregados caiu de 43,5% para 39,2% do PIB (−4,3 pontos percentuais) e a soma do excedente operacional bruto com o rendimento misto subiu de 41,2% para 45,3%. Em dois anos, a fatia funcional do trabalho empregado encolheu enquanto o excedente crescia — um movimento que a manchete “o PIB cresceu” não revela.
+A comparação entre 2019 e 2021 — que inclui pandemia e recomposição — mostra por que a repartição importa. A remuneração dos empregados caiu de 43,5% para 39,2% do PIB (−4,3 pontos percentuais) e a soma do excedente operacional bruto com o rendimento misto subiu de 41,2% para 45,3%. Em dois anos, a fatia funcional do trabalho empregado encolheu enquanto o excedente crescia — um movimento que a manchete “o PIB cresceu” não revela.
 
 ## O que a participação não mostra
 
