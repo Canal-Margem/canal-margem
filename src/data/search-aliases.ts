@@ -36,4 +36,5 @@ export const conceptAliases: Record<string, string[]> = {
   'salario-minimo': ['salários mínimos', 'piso salarial', 'mínimo nacional'],
   produtividade: ['produtividades', 'produção por hora', 'produto por trabalhador'],
   endividamento: ['dívidas', 'comprometimento de renda', 'serviço da dívida'],
+  'tempo-livre': ['descanso', 'lazer', 'folga', 'repouso'],
 };
