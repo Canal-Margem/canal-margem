@@ -506,4 +506,37 @@ export const concepts: Concept[] = [
       },
     ],
   },
+  {
+    slug: 'lucro',
+    title: 'Lucro',
+    question: 'Depois de pagos custos e impostos, quem fica com a sobra?',
+    definition:
+      'Lucro é a sobra da empresa no período: receitas menos custos, despesas e impostos. Nas Contas Nacionais, o parente próximo é o excedente operacional bruto (EOB) — saldo do valor adicionado após remuneração dos empregados e impostos sobre a produção.',
+    importance:
+      'O lucro decide investimentos, preços e a repartição do que foi produzido. Onde nasce — trabalho, mercado cativo, posição financeira — muda quem ganha com o crescimento.',
+    interpretation:
+      'Separe a medida da empresa e a da economia. O lucro contábil é o resultado registrado pela firma. O EOB é o saldo da geração da renda das empresas: remuneração do capital após empregados e impostos sobre a produção. O rendimento misto é o saldo das famílias produtoras — autônomos e empregadores sem sociedade —, e mistura trabalho e capital próprios; daí o nome separado. O lucro não tem causa única: vem de inovação, escala, poder de mercado, posição financeira (juros, aluguel) e apropriação do trabalho alheio. Ele mostra a sobra, não as vias nem quem a apropriou.',
+    example:
+      'Exemplo: uma firma vende R$ 100 mil, paga R$ 60 mil de insumos e salários, R$ 10 mil de impostos e R$ 5 mil de juros. A sobra é R$ 25 mil — o lucro do período, não o faturamento de R$ 100 mil.',
+    pitfalls: [
+      'Confundir faturamento com lucro: receita alta com custo maior pode gerar sobra zero ou negativa.',
+      'Ler o lucro do dono como salário: no autônomo, o rendimento misto mistura trabalho e capital.',
+      'Atribuir todo lucro à eficiência: poder de mercado e posição financeira também geram sobra.',
+      'Supor que lucro alto é sempre produtividade: preço maior sem produzir mais também eleva a sobra.',
+    ],
+    related: ['propriedade', 'desigualdade'],
+    relatedArticles: ['economia-e-gente', 'quem-paga-a-conta'],
+    monitoring:
+      'Compare EOB, rendimento misto e remuneração dos empregados nas Contas Nacionais: a sobra agregada não diz, sozinha, se veio de produtividade, de preços ou de salários contidos.',
+    sources: [
+      {
+        name: 'IBGE — Sistema de Contas Nacionais: Brasil (geração e distribuição primária da renda)',
+        url: 'https://www.ibge.gov.br/estatisticas/economicas/contas-nacionais/9052-sistema-de-contas-nacionais-brasil.html',
+      },
+      {
+        name: 'IBGE — Produto Interno Bruto',
+        url: 'https://www.ibge.gov.br/explica/pib.php',
+      },
+    ],
+  },
 ];
