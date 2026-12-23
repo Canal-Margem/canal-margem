@@ -994,7 +994,7 @@ export const concepts: Concept[] = [
     interpretation:
       'O reajuste anual aplica em sequência o INPC dos 12 meses até novembro, que repõe preços, e o crescimento real do PIB de dois anos antes, limitado pelo arcabouço fiscal a no máximo 2,5% de ganho real (Lei 14.663/2023; LC 200/2023; Lei 15.077/2024). Se o PIB cai, vale só o INPC. Nominal é o número no contracheque; real é a parcela acima da inflação do período. O efeito sobre emprego e informalidade não sai da regra: depende de produtividade, demanda e custos — não se conclui que o reajuste, sozinho, reduz o emprego nem que é sem custo.',
     example:
-      'Exemplo: com INPC de 4,18% e ganho real limitado a 2,5% — percentuais arredondados —, aplicar os dois em sequência sobre R$ 1.518 dá 6,79% e R$ 1.621 em 2026, arredondado para cima. O salário vê 6,79%; o poder de compra, cerca de 2,5% acima da inflação.',
+      'Exemplo: com INPC de 4,18% e ganho real limitado a 2,5% — percentuais arredondados —, aplicar os dois em sequência sobre R$ 1.518 dá 6,7845% e R$ 1.620,99; arredondado para cima, R$ 1.621 em 2026 — alta efetiva de 6,79%. O salário vê 6,79%; o poder de compra, cerca de 2,5% acima da inflação.',
     pitfalls: [
       'Confundir piso com salário médio: é o menor valor legal, não o centro da distribuição.',
       'Ler nominal como ganho real: sem descontar a inflação, não há ganho de compra.',
