@@ -802,4 +802,41 @@ export const concepts: Concept[] = [
       },
     ],
   },
+  {
+    slug: 'merito',
+    title: 'Mérito',
+    question: 'Esforço basta para explicar quem ganha o quê?',
+    definition:
+      'Mérito é a combinação de esforço e talento que, numa distribuição, justificaria recompensar mais quem mais contribuiu. Merecer é ter direito a um resultado por agir de certo modo; como as recompensas são distribuídas é outra questão — de oportunidade, necessidade e poder.',
+    importance:
+      'A palavra aparece para justificar salário, vaga e nota: "mereceu". Sem separar esforço, talento e circunstâncias, o elogio vira explicação completa da desigualdade — e a crítica vira negação de que esforço conte.',
+    interpretation:
+      'Posições diferentes disputam o mesmo termo. Meritocratas leem mérito como esforço e talento aplicados, com largada igual para todos — na metáfora da corrida, medalha para quem chega primeiro sem vantagem de saída. Rawls objeta que talentos e família são loterias naturais e sociais: ninguém merece as bases do próprio merecimento. Os igualitaristas da sorte (Cohen, Roemer) distinguem circunstâncias — que a pessoa não escolhe: família, país, saúde, discriminação — de escolhas pelas quais responde; desigualdades legítimas viriam só das segundas. Nem por isso o esforço some: ele explica diferenças dentro de circunstâncias parecidas, mas não carrega sozinho a justificativa da distribuição inteira.',
+    example:
+      'Exemplo: numa corrida com largada igual, vencer por treino merece a medalha. Se alguns largam metros à frente por nascimento, a mesma vitória não prova esforço maior — prova também vantagem de saída.',
+    pitfalls: [
+      'Tratar mérito como número único: esforço, talento, contribuição e custo são bases diferentes de merecimento.',
+      'Atribuir o resultado inteiro ao esforço: ignora família, saúde, herança e discriminação.',
+      'Dizer "mobilidade zero": mobilidade existe e varia; o problema é quanto a origem prediz o destino.',
+      'Concluir "ninguém merece nada": negar qualquer papel do esforço apaga agência e escolhas reais.',
+    ],
+    related: ['desigualdade', 'renda-real'],
+    relatedArticles: ['economia-e-gente', 'quem-paga-a-conta'],
+    monitoring:
+      'Ao ler uma justificativa por mérito, pergunte: esforço de quem, medido como, a partir de qual largada — e o que a origem explica.',
+    sources: [
+      {
+        name: 'Stanford Encyclopedia of Philosophy — Meritocracy',
+        url: 'https://plato.stanford.edu/entries/meritocracy/',
+      },
+      {
+        name: 'Stanford Encyclopedia of Philosophy — Distributive Justice',
+        url: 'https://plato.stanford.edu/entries/justice-distributive/',
+      },
+      {
+        name: 'IBGE — PNAD Contínua: trabalho e rendimento',
+        url: 'https://www.ibge.gov.br/estatisticas/sociais/trabalho/17270-pnad-continua.html',
+      },
+    ],
+  },
 ];

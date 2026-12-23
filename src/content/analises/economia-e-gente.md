@@ -4,6 +4,7 @@ dek: "Crescimento mede a expansão da produção. Para saber se a vida melhorou,
 author: "Redação MARGEM"
 tema: vida-cotidiana
 aprofundamento:
+  - /conceitos/merito
   - /conceitos/mais-valia
   - /conceitos/lucro
   - /conceitos/pib
