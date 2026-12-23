@@ -8,6 +8,8 @@ aprofundamento:
   - /conceitos/deficit
   - /conceitos/divida-publica
   - /conceitos/juros
+relacionados:
+  - /analises/quem-decide-o-orcamento-na-pratica
 publishedAt: 2026-12-03
 cover: mercado-paulista
 sources:
