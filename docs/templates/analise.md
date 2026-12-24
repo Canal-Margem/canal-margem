@@ -11,7 +11,8 @@ tema: custo-de-vida
 aprofundamento: [] # rotas de nós existentes; deixe [] quando não houver
 relacionados: [] # rotas de nós existentes; deixe [] quando não houver
 publishedAt: 2026-01-01
-cover: feira-peixe
+cover: feira-peixe # chave única em src/data/photos.ts; nunca reusar a capa de outra análise — análise nova nasce com foto nova no banco (alt, crédito, creditUrl, assuntos e licença conferida)
+coverAssunto: alimentos # precisa constar em `assuntos` da foto escolhida; o teste tests/unit/fotos-analises.test.ts barra capa repetida ou assunto ausente
 featured: false
 sources:
   - { label: "Instituição — documento ou série", url: "https://exemplo.org/fonte-primaria" }
