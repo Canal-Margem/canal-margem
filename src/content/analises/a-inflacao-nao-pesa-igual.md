@@ -4,6 +4,7 @@ dek: "O IPCA mede a variação média dos preços; a POF mostra como comida, mor
 author: "Redação MARGEM"
 tema: custo-de-vida
 relacionados:
+  - /analises/salario-minimo-quem-paga-o-reajuste
   - /analises/por-que-o-dolar-mexe-com-o-preco-do-que-comemos
 aprofundamento:
   - /conceitos/necessidade
