@@ -1140,12 +1140,12 @@ export const concepts: Concept[] = [
     importance:
       'A cesta do "necessário" aparece em índices de preços, linhas de pobreza e no salário mínimo. Sem explicitar o padrão, a discussão vira troca de números: necessário para quem, medido como?',
     interpretation:
-      'Separe necessidade de desejo — e os dois do mínimo biológico. Necessidades são social e historicamente variáveis: telefone e internet viraram condição de trabalho e estudo. A POF registra quanto cada faixa de renda gasta de fato; o IPCA transforma esses gastos em pesos de uma cesta e mede a variação de preços dela. Em 2024–2025, no grupo de até dois salários mínimos, habitação e alimentação representavam, respectivamente, 36,2% e 20,9% das despesas; no de mais de 25 salários, 19,1% e 8,1%. São participações na POF, não pesos do IPCA — a mesma inflação pesa diferente conforme a renda. Tratar a cesta como universal naturaliza o padrão de um grupo; tratá-la como gosto individual apaga que necessidades são produzidas socialmente.',
+      'Separe necessidade de desejo — e os dois do mínimo biológico. Necessidades são social e historicamente variáveis: telefone e internet viraram condição de trabalho e estudo. A POF registra o gasto de cada faixa de renda; o IPCA o transforma em pesos de uma cesta e mede a variação de preços. Em 2024–2025, no grupo de até dois salários mínimos, habitação e alimentação representavam, respectivamente, 36,2% e 20,9% das despesas; no de mais de 25 salários, 19,1% e 8,1%. São participações na POF, não pesos do IPCA — a mesma inflação pesa diferente conforme a renda. Tratar a cesta como universal naturaliza o padrão de um grupo; tratá-la como gosto individual apaga que necessidades são produzidas socialmente.',
     example:
       'Exemplo: para uma família sem carro, ônibus é necessidade de acesso ao trabalho; para outra, o carro pode ser exigência do emprego. A necessidade não está no objeto, está na vida que se leva — por isso muda com lugar, época e renda.',
     pitfalls: [
       'Naturalizar a linha de pobreza como mínimo biológico: ela embute um padrão de vida, não só calorias.',
-      'Tratar consumo como escolha puramente individual: preço, oferta e jornada limitam o que se pode escolher.',
+      'Tratar consumo como escolha individual: preço, oferta e jornada limitam as opções.',
       'Usar a cesta do IPCA como a cesta de todos: ela é uma média ponderada por gasto, com pesos da POF.',
       'Confundir necessidade com desejo: nem tudo que se quer é condição de participação social.',
     ],
