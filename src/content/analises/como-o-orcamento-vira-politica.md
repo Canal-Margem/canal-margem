@@ -13,6 +13,7 @@ aprofundamento:
   - /conceitos/divida-publica
   - /conceitos/juros
 relacionados:
+  - /analises/o-que-se-vende-quando-se-privatiza
   - /analises/quem-recebe-os-juros-da-divida-publica
   - /analises/quem-decide-o-orcamento-na-pratica
 publishedAt: 2026-12-03
