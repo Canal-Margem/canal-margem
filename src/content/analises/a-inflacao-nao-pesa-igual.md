@@ -3,6 +3,8 @@ title: "A inflação [não pesa igual]"
 dek: "O IPCA mede a variação média dos preços; a POF mostra como comida, moradia e saúde ocupam orçamentos muito diferentes."
 author: "Redação MARGEM"
 tema: custo-de-vida
+relacionados:
+  - /analises/por-que-o-dolar-mexe-com-o-preco-do-que-comemos
 aprofundamento:
   - /conceitos/necessidade
   - /conceitos/endividamento
