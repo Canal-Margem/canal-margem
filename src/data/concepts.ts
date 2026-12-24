@@ -1131,4 +1131,41 @@ export const concepts: Concept[] = [
       },
     ],
   },
+  {
+    slug: 'necessidade',
+    title: 'Necessidade',
+    question: 'Necessário para quê — e para quem?',
+    definition:
+      'Necessidade é o que um padrão de vida considera indispensável para viver com dignidade num lugar e época — comida, moradia, saúde, transporte, educação. Não é só o mínimo fisiológico: inclui o que a sociedade espera para participar dela.',
+    importance:
+      'A cesta do "necessário" aparece em índices de preços, linhas de pobreza e no salário mínimo. Sem explicitar o padrão, a discussão vira troca de números: necessário para quem, medido como?',
+    interpretation:
+      'Separe necessidade de desejo — e os dois do mínimo biológico. Necessidades são social e historicamente variáveis: telefone e internet viraram condição de trabalho e estudo. A POF registra quanto cada faixa de renda gasta de fato; o IPCA transforma esses gastos em pesos de uma cesta e mede a variação de preços dela. Em 2024–2025, habitação e alimentação somavam 36,2% e 20,9% das despesas do menor rendimento, contra 19,1% e 8,1% no maior: a mesma cesta pesa diferente conforme a renda. Tratar a cesta como universal naturaliza o padrão de um grupo; tratá-la como gosto individual apaga que necessidades são produzidas socialmente.',
+    example:
+      'Exemplo: para uma família sem carro, ônibus é necessidade de acesso ao trabalho; para outra, o carro pode ser exigência do emprego. A necessidade não está no objeto, está na vida que se leva — por isso muda com lugar, época e renda.',
+    pitfalls: [
+      'Naturalizar a linha de pobreza como mínimo biológico: ela embute um padrão de vida, não só calorias.',
+      'Tratar consumo como escolha puramente individual: preço, oferta e jornada limitam o que se pode escolher.',
+      'Usar a cesta do IPCA como a cesta de todos: ela é uma média ponderada por gasto, com pesos da POF.',
+      'Confundir necessidade com desejo: nem tudo que se quer é condição de participação social.',
+    ],
+    related: ['inflacao', 'renda-real', 'desigualdade'],
+    relatedArticles: ['a-inflacao-nao-pesa-igual', 'quem-paga-a-conta'],
+    monitoring:
+      'Ao ler uma cesta ou linha de pobreza, pergunte: quais itens, de qual ano-base, para qual faixa de renda — e quem ficou fora.',
+    sources: [
+      {
+        name: 'IBGE — POF 2024–2025: primeiros resultados',
+        url: 'https://www.ibge.gov.br/pof2024/',
+      },
+      {
+        name: 'IBGE — IPCA: indicador e painel',
+        url: 'https://www.ibge.gov.br/indicadores/indices-precos/ipca.html',
+      },
+      {
+        name: 'IBGE — POF 2017–2018: despesas com alimentação e habitação',
+        url: 'https://agenciadenoticias.ibge.gov.br/agencia-sala-de-imprensa/2013-agencia-de-noticias/releases/25598-pof-2017-2018-familias-com-ate-r-1-9-mil-destinam-61-2-de-seus-gastos-a-alimentacao-e-habitacao',
+      },
+    ],
+  },
 ];
