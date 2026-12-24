@@ -37,4 +37,5 @@ export const conceptAliases: Record<string, string[]> = {
   produtividade: ['produtividades', 'produção por hora', 'produto por trabalhador'],
   endividamento: ['dívidas', 'comprometimento de renda', 'serviço da dívida'],
   'tempo-livre': ['descanso', 'lazer', 'folga', 'repouso'],
+  necessidade: ['necessidades', 'cesta de consumo', 'mínimo fisiológico'],
 };
