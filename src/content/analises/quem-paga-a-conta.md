@@ -4,6 +4,7 @@ dek: "Tributos embutidos nos preços pesam proporcionalmente mais para quem gast
 author: "Redação MARGEM"
 tema: tributacao
 relacionados:
+  - /analises/quem-usa-e-quem-paga-o-servico-publico
   - /analises/o-que-os-dados-de-raca-mostram-sobre-trabalho-e-renda
 aprofundamento:
   - /conceitos/tributos
