@@ -8,6 +8,7 @@ aprofundamento:
   - /conceitos/jornada-de-trabalho
   - /conceitos/informalidade
 relacionados:
+  - /analises/tempo-livre-e-sobra-ou-direito
   - /analises/por-que-o-cuidado-nao-aparece-no-pib
 publishedAt: 2026-11-17
 updatedAt: 2026-11-28
