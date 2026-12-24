@@ -17,7 +17,8 @@ relacionados:
   - /analises/quanto-do-que-se-produz-vira-salario
 publishedAt: 2026-10-03
 updatedAt: 2026-11-28
-cover: obra
+cover: vendedor-rua
+coverAssunto: comercio
 featured: true
 sources:
   - { label: "IBGE — Produto Interno Bruto", url: "https://www.ibge.gov.br/explica/pib.php" }

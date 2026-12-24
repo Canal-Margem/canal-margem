@@ -9,7 +9,8 @@ aprofundamento:
 relacionados:
   - /analises/a-inflacao-nao-pesa-igual
 publishedAt: 2026-12-23
-cover: feira-peixe
+cover: frutas-mercado
+coverAssunto: alimentos
 featured: false
 sources:
   - { label: "Banco Central — Taxas de câmbio (PTAX)", url: "https://www.bcb.gov.br/estabilidadefinanceira/todasmoedas" }

@@ -10,7 +10,8 @@ aprofundamento:
 relacionados:
   - /analises/economia-e-gente
 publishedAt: 2026-12-23
-cover: onibus-centro
+cover: fila-enem
+coverAssunto: educacao
 featured: false
 sources:
   - { label: "World Bank — Global Database on Intergenerational Mobility (GDIM)", url: "https://datacatalog.worldbank.org/search/dataset/0050771/global-database-on-intergenerational-mobility" }

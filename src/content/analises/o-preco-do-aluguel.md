@@ -10,7 +10,8 @@ relacionados:
   - /analises/duas-horas-por-dia
 publishedAt: 2026-09-26
 updatedAt: 2026-11-28
-cover: avenida-paulista
+cover: predio-bretagne
+coverAssunto: moradia
 sources:
   - { label: "Fundação João Pinheiro — Déficit Habitacional no Brasil 2024", url: "https://fjp.mg.gov.br/deficit-habitacional-recua-34-no-brasil-e-soma-5-773-983-domicilios/" }
   - { label: "IBGE — Censo Demográfico 2022: domicílios vagos e de uso ocasional", url: "https://www.ibge.gov.br/biblioteca/visualizacao/livros/liv102011.pdf" }

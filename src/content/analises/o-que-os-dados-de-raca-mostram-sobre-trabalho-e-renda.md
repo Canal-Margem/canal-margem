@@ -10,6 +10,7 @@ relacionados:
   - /analises/quem-paga-a-conta
 publishedAt: 2026-12-23
 cover: estacao-lotada
+coverAssunto: trabalho
 featured: false
 sources:
   - { label: "IBGE — Desigualdades Sociais por Cor ou Raça no Brasil (informativo 2026)", url: "https://biblioteca.ibge.gov.br/visualizacao/livros/liv102362_informativo.pdf" }

@@ -9,7 +9,8 @@ aprofundamento:
 relacionados:
   - /analises/quem-decide-a-politica-economica
 publishedAt: 2026-12-23
-cover: avenida-paulista
+cover: congresso-nacional
+coverAssunto: congresso
 featured: false
 sources:
   - { label: "TSE — Divulgação de Candidaturas e Contas Eleitorais", url: "https://divulgacandcontas.tse.jus.br/" }

@@ -6,7 +6,8 @@ tema: trabalho
 aprofundamento:
   - /conceitos/informalidade
 publishedAt: 2026-12-23
-cover: retrato-chapeu
+cover: marcha-sindical
+coverAssunto: sindicato
 featured: false
 sources:
   - { label: "Constituição Federal — arts. 8º e 9º", url: "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm" }

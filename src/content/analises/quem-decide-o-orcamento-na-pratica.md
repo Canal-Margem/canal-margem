@@ -9,7 +9,8 @@ aprofundamento:
 relacionados:
   - /analises/como-o-orcamento-vira-politica
 publishedAt: 2026-12-23
-cover: multidao-rua
+cover: plenaria-camara
+coverAssunto: orcamento
 featured: false
 sources:
   - { label: "Portal da Transparência — Emendas Parlamentares (consulta e dados abertos)", url: "https://portaldatransparencia.gov.br/entenda-a-gestao-publica/emendas-parlamentares" }

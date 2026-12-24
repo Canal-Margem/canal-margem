@@ -9,7 +9,8 @@ aprofundamento:
 relacionados:
   - /analises/economia-e-gente
 publishedAt: 2026-12-23
-cover: vagao-trem
+cover: fabrica-goiana
+coverAssunto: industria
 featured: false
 sources:
   - { label: "IBGE — Contas Nacionais Trimestrais 2024 (participação no valor adicionado)", url: "https://biblioteca.ibge.gov.br/visualizacao/periodicos/2121/cnt_2024_4tri.pdf" }

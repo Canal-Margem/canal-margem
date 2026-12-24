@@ -10,7 +10,8 @@ aprofundamento:
 relacionados:
   - /analises/como-o-orcamento-vira-politica
 publishedAt: 2026-12-23
-cover: morro-casas
+cover: familia-mesa
+coverAssunto: familia
 featured: false
 sources:
   - { label: "Tesouro Nacional — Relatório Mensal da Dívida Pública Federal, outubro de 2026", url: "https://cdn.tesouro.gov.br/sistemas-internos/apex/producao/sistemas/thot/arquivos/publicacoes/56354_1762166/Texto_RMD%20Outubro.pdf" }

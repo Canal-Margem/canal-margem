@@ -12,7 +12,8 @@ relacionados:
   - /analises/trabalho-ou-emprego
 publishedAt: 2026-11-17
 updatedAt: 2026-11-28
-cover: vendedor-rua
+cover: entregador-app
+coverAssunto: aplicativos
 sources:
   - { label: "IBGE — Trabalho por meio de plataformas digitais 2025", url: "https://www.ibge.gov.br/estatisticas/sociais/trabalho/17270-pnad-continua.html?=&t=publicacoes" }
   - { label: "IBGE — Trabalho por meio de plataformas digitais 2024", url: "https://agenciadenoticias.ibge.gov.br/media/com_mediaibge/arquivos/59722d4ac24bd853f52f54f12b9514f7.pdf" }

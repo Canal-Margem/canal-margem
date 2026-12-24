@@ -10,6 +10,7 @@ relacionados:
   - /analises/um-dia-de-descanso-nao-basta
 publishedAt: 2026-12-23
 cover: sombras-calcada
+coverAssunto: descanso
 featured: false
 sources:
   - { label: "ONU — Declaração Universal dos Direitos Humanos, art. 24", url: "https://www.un.org/en/about-us/universal-declaration-of-human-rights" }
