@@ -2,7 +2,7 @@
 
 - **Status:** implementado em 2026-12-23.
 - **Card:** #146 (épica do Mapa de expansão editorial) e tarefas #152–#186.
-- **Contexto:** o backlog editorial tinha 35 tarefas abertas (20 conceitos e 15 análises) com dependências em cadeia a partir de três raízes (#152, #156, #162). A decisão foi registrada no dossiê decision-cortex `expansao-editorial` (modo `feature`, verificado mecanicamente) antes da implementação.
+- **Contexto:** o backlog editorial tinha 35 tarefas abertas (20 conceitos e 15 análises) com dependências em cadeia a partir de três raízes (#152, #156, #162). A decisão foi registrada no dossiê decision-cortex `expansao-editorial` (modo `feature`, verificado mecanicamente; dossiê local não versionado) antes da implementação.
 
 ## Decisões
 
