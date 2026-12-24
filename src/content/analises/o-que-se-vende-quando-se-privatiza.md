@@ -9,7 +9,8 @@ aprofundamento:
 relacionados:
   - /analises/como-o-orcamento-vira-politica
 publishedAt: 2026-12-23
-cover: ponto-onibus-chuva
+cover: pedagio-dutra
+coverAssunto: concessao
 featured: false
 sources:
   - { label: "Lei nº 9.491/1997 — Programa Nacional de Desestatização", url: "https://www.planalto.gov.br/ccivil_03/leis/l9491.htm" }

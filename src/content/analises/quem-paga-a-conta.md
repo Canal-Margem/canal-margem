@@ -11,7 +11,8 @@ aprofundamento:
   - /conceitos/deficit
 publishedAt: 2026-09-19
 updatedAt: 2026-11-28
-cover: mercado-paulista
+cover: loterica-noite
+coverAssunto: consumo
 featured: true
 sources:
   - { label: "Ipea — Tributação indireta e distribuição da renda", url: "https://www.ipea.gov.br/cartadeconjuntura/wp-content/uploads/2023/07/230706_cc_60_nota_01_reforma_tributaria.pdf" }

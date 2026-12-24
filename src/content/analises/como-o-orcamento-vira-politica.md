@@ -18,7 +18,8 @@ relacionados:
   - /analises/quem-recebe-os-juros-da-divida-publica
   - /analises/quem-decide-o-orcamento-na-pratica
 publishedAt: 2026-12-03
-cover: mercado-paulista
+cover: tribuna-senado
+coverAssunto: orcamento
 sources:
   - { label: "Câmara dos Deputados — Orçamento", url: "https://www2.camara.leg.br/comunicacao/assessoria-de-imprensa/guia-para-jornalistas/orcamento" }
   - { label: "Ministério do Planejamento — Plano Plurianual", url: "https://www.gov.br/planejamento/pt-br/assuntos/planejamento/plano-plurianual/" }

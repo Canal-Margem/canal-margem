@@ -9,7 +9,8 @@ aprofundamento:
 relacionados:
   - /analises/economia-e-gente
 publishedAt: 2026-12-23
-cover: escada-metro
+cover: condominios-barra
+coverAssunto: patrimonio
 featured: false
 sources:
   - { label: "IBGE — POF 2024–2025: famílias de maior renda recebem, em média, 34 vezes mais (primeiros resultados)", url: "https://agenciadenoticias.ibge.gov.br/agencia-noticias/2012-agencia-de-noticias/noticias/48780-familias-de-maior-renda-recebem-em-media-34-vezes-mais-que-as-de-menor-renda" }

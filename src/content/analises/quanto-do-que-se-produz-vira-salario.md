@@ -10,7 +10,8 @@ aprofundamento:
 relacionados:
   - /analises/economia-e-gente
 publishedAt: 2026-12-23
-cover: fachada-trabalho
+cover: carteira-trabalho
+coverAssunto: salario
 featured: false
 sources:
   - { label: "IBGE — Sistema de Contas Nacionais: Tabelas Sinóticas, Tabela 5 (ótica da renda)", url: "https://ftp.ibge.gov.br/Contas_Nacionais/Sistema_de_Contas_Nacionais/2024/tabelas_ods/sinoticas/tab05.ods" }

@@ -9,7 +9,8 @@ aprofundamento:
 relacionados:
   - /analises/quem-paga-a-conta
 publishedAt: 2026-12-23
-cover: faixa-pedestre
+cover: motorista-onibus
+coverAssunto: servico-publico
 featured: false
 sources:
   - { label: "Constituição Federal — arts. 6º, 196 e seguintes e 205 e seguintes", url: "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm" }

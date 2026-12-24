@@ -58,6 +58,7 @@ const analises = defineCollection({
     publishedAt: z.coerce.date(),
     updatedAt: z.coerce.date().optional(),
     cover: photo,
+    coverAssunto: z.string().min(1),
     featured: z.boolean().default(false),
     sources: z.array(source).min(2),
     ...grafoEditorial,

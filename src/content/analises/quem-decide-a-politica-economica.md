@@ -12,7 +12,8 @@ aprofundamento:
   - /conceitos/juros
   - /conceitos/selic
 publishedAt: 2026-12-03
-cover: mercado-paulista
+cover: banco-central
+coverAssunto: politica-economica
 sources:
   - { label: "Lei nº 14.600/2023 — organização dos ministérios e competências da Fazenda", url: "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14600.htm" }
   - { label: "Banco Central — composição e atribuições do Conselho Monetário Nacional", url: "https://www.bcb.gov.br/detalhenoticia/14071/nota" }

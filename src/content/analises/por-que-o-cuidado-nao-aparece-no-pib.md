@@ -12,6 +12,7 @@ relacionados:
   - /analises/duas-horas-por-dia
 publishedAt: 2026-12-23
 cover: maos
+coverAssunto: cuidado
 featured: false
 sources:
   - { label: "IBGE — PNAD Contínua: Outras formas de trabalho 2025 (informativo)", url: "https://biblioteca.ibge.gov.br/visualizacao/livros/liv102383_informativo.pdf" }

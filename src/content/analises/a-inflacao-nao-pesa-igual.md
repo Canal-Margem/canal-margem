@@ -18,6 +18,7 @@ aprofundamento:
 publishedAt: 2026-11-17
 updatedAt: 2026-11-28
 cover: feira-peixe
+coverAssunto: inflacao
 sources:
   - { label: "IBGE — POF 2024–2025: primeiros resultados", url: "https://www.ibge.gov.br/pof2024/" }
   - { label: "IBGE — Texto sobre despesas com alimentação e saúde (reprodução da divulgação)", url: "https://ifz.org.br/despesas-com-alimentacao-e-saude-ganham-espaco-no-orcamento-das-familias/" }

@@ -13,6 +13,7 @@ relacionados:
 publishedAt: 2026-11-17
 updatedAt: 2026-11-28
 cover: trabalhador-retrato
+coverAssunto: descanso
 sources:
   - { label: "Emenda Constitucional nº 141/2026", url: "https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc141.htm" }
   - { label: "MTE — Regras para escala 5x2 e redução da jornada", url: "https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/perguntas-frequentes/escala-5x2/o-que-e-a-escala" }

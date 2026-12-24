@@ -10,6 +10,7 @@ relacionados:
   - /analises/quem-controla-a-fila-do-app
 publishedAt: 2026-12-23
 cover: fachada-trabalho
+coverAssunto: trabalho
 featured: false
 sources:
   - { label: "IBGE — PNAD Contínua: trabalho e rendimento", url: "https://www.ibge.gov.br/estatisticas/sociais/trabalho/17270-pnad-continua.html" }

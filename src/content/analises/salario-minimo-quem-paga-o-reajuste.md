@@ -11,6 +11,7 @@ relacionados:
   - /analises/a-inflacao-nao-pesa-igual
 publishedAt: 2026-12-23
 cover: obra
+coverAssunto: salario
 featured: false
 sources:
   - { label: "DIEESE — Impactos do aumento do salário mínimo para R$ 1.621,00 em 2026 (Nota Técnica 289)", url: "https://www.dieese.org.br/notatecnica/2025/notaTec289salarioMinimo.pdf" }

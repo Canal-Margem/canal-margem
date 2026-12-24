@@ -11,6 +11,7 @@ relacionados:
 publishedAt: 2026-09-12
 updatedAt: 2026-11-28
 cover: metro-interior
+coverAssunto: trajeto
 sources:
   - { label: "IBGE — Censo 2022: deslocamentos para trabalho e estudo", url: "https://www.ibge.gov.br/estatisticas/Sociais/populacao/22827-censo-demografico-2022.html?edicao=44665" }
   - { label: "IBGE — Como a população se desloca para estudar e trabalhar?", url: "https://educa.ibge.gov.br/jovens/materias-especiais/23064-censo-2022-como-a-populacao-se-desloca-para-estudar-e-trabalhar.html" }

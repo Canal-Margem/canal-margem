@@ -9,7 +9,8 @@ aprofundamento:
 relacionados:
   - /analises/quem-decide-a-politica-economica
 publishedAt: 2026-12-23
-cover: multidao-rua
+cover: agencia-caixa
+coverAssunto: credito
 featured: false
 sources:
   - { label: "Banco Central — Estatísticas monetárias e de crédito (outubro de 2026)", url: "https://www.bcb.gov.br/estatisticas/estatisticasmonetariascredito" }
