@@ -67,8 +67,9 @@ marcados com **`[PRE-EXISTING]`** e não bloqueiam o PR atual. Podem gerar issue
 ### Imagens e capas
 
 - [ ] A capa da análise é única entre as análises (nenhuma outra usa a mesma foto), o
-      `coverAssunto` declarado está em `assuntos` da foto e o par imagem–tema está justificado
-      no corpo do PR? Reuso de capa entre análises reprova, sem exceção.
+      `coverAssunto` declarado está em `assuntos` da foto e o corpo do PR traz uma frase
+      ligando o que o `alt` descreve visivelmente ao tema/`coverAssunto` da análise?
+      Reuso de capa entre análises reprova, sem exceção.
 - [ ] Foto nova ou trocada tem `alt` fiel ao conteúdo visível, crédito, `creditUrl` e licença
       conferida na página do arquivo (Unsplash ou Wikimedia Commons)?
 - [ ] Ilustração gerada, quando usada, está rotulada como ilustração no crédito — nunca

@@ -11,7 +11,9 @@
  *
  * Regra permanente: análise nova nasce com foto nova e única entre as análises. O campo
  * `assuntos` de cada foto precisa conter o `coverAssunto` declarado pela análise;
- * `tests/unit/fotos-analises.test.ts` e o `audit:public` barram capa repetida.
+ * `tests/unit/fotos-analises.test.ts` barra capa repetida ou assunto ausente, e o
+ * `audit:public` barra `og:image` repetida entre análises publicadas (rascunhos fora do
+ * sitemap dependem só do unitário).
  */
 
 export type Photo = {
