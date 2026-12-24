@@ -3,6 +3,8 @@ title: "Quem decide a [política econômica?]"
 dek: "Presidência, Fazenda, Congresso e Banco Central têm responsabilidades diferentes. Entender essa divisão ajuda a avaliar promessas e cobranças."
 author: "Redação MARGEM"
 tema: vida-cotidiana
+relacionados:
+  - /analises/o-credito-e-caro-por-causa-do-risco
 aprofundamento:
   - /conceitos/democracia
   - /conceitos/estado
