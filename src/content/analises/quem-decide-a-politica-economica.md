@@ -4,6 +4,7 @@ dek: "Presidência, Fazenda, Congresso e Banco Central têm responsabilidades di
 author: "Redação MARGEM"
 tema: vida-cotidiana
 relacionados:
+  - /analises/quem-tem-voz-no-congresso
   - /analises/o-credito-e-caro-por-causa-do-risco
 aprofundamento:
   - /conceitos/democracia
