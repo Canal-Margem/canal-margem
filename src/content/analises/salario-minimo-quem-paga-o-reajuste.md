@@ -1,6 +1,6 @@
 ---
 title: "Salário mínimo: quem paga o [reajuste?]"
-dek: "O reajuste de 2026 soma INPC de 4,18% e ganho real limitado a 2,5% — e alcança cerca de 61,9 milhões de pessoas. A conta se reparte entre folha, Previdência e preços."
+dek: "O reajuste de 2026 combina em sequência INPC de 4,18% e ganho real limitado a 2,5% — e alcança cerca de 61,9 milhões de pessoas. A conta se reparte entre folha, Previdência e preços."
 author: "Redação MARGEM"
 tema: trabalho
 aprofundamento:
@@ -17,6 +17,7 @@ sources:
   - { label: "Decreto nº 12.797/2025 — salário mínimo em 2026 (R$ 1.621)", url: "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/d12797.htm" }
   - { label: "DIEESE — Salário mínimo nominal e necessário", url: "https://www.dieese.org.br/analisecestabasica/salarioMinimo.html" }
   - { label: "IBGE — PNAD Contínua: trabalho e rendimento", url: "https://www.ibge.gov.br/estatisticas/sociais/trabalho/17270-pnad-continua.html" }
+  - { label: "Lei nº 14.663/2023 — política de valorização do salário mínimo", url: "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14663.htm" }
 ---
 
 Todo mês de janeiro, o salário mínimo muda — e três contas andam juntas, embora o debate trate cada uma sozinha: quanto sobe o piso, quem recebe esse valor e quem paga o aumento. Em 2026, o mínimo foi reajustado em 6,79%, de R$ 1.518 para R$ 1.621. A pergunta desta análise é a do título: quem paga esse reajuste — e o que as fontes permitem afirmar sobre emprego, informalidade e custo de vida?
@@ -29,7 +30,7 @@ Quem recebe vai muito além de quem tem carteira assinada ganhando o piso. O DIE
 
 ## Quem paga a conta
 
-A conta se reparte por três vias. A primeira é a folha: empregadores pagam o piso maior a empregados, domésticos e, indiretamente, à cadeia de quem recebe na base. A segunda é a Previdência: benefícios de até um salário mínimo são 46,0% da massa de benefícios e 70,8% dos beneficiários, e cada R$ 1,00 a mais no mínimo custa cerca de R$ 380,5 milhões ao ano à folha de benefícios — o reajuste de R$ 103,00 adiciona aproximadamente R$ 39,1 bilhões anuais. A terceira é difusa: preços de serviços e produtos intensivos em mão de obra tendem a repassar parte do custo, com intensidade diferente em cada setor. Nenhuma das três vias é "dinheiro que nasce no decreto": cada real a mais no piso é um real a menos em outra margem — lucro, preço, emprego ou gasto público futuro.
+A conta se reparte por três vias. A primeira é a folha: empregadores pagam o piso maior a empregados, domésticos e, indiretamente, à cadeia de quem recebe na base. A segunda é a Previdência: benefícios de até um salário mínimo são 46,0% da massa de benefícios e 70,8% dos beneficiários do INSS (Boletim Estatístico da Previdência, setembro de 2025), e cada R$ 1,00 a mais no mínimo custa cerca de R$ 380,5 milhões ao ano à folha de benefícios — o reajuste de R$ 103,00 adiciona aproximadamente R$ 39,1 bilhões anuais. A terceira é difusa: preços de serviços e produtos intensivos em mão de obra tendem a repassar parte do custo, com intensidade diferente em cada setor. Nenhuma das três vias é "dinheiro que nasce no decreto": cada real a mais no piso pressiona alguma margem — lucro, preço, emprego ou gasto público futuro.
 
 ## Emprego e informalidade: o debate honesto
 
