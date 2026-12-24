@@ -91,6 +91,9 @@ for (const sitemapUrl of sitemapFiles) {
 const uniquePages = [...new Map(pageUrls.map((url) => [url.href, url])).values()];
 if (uniquePages.length === 0) fail('sitemap', 'nenhuma página pública encontrada');
 
+// Segunda rede da unicidade de capa: nenhuma análise pode repetir a og:image de outra.
+const ogImagesAnalises = new Map();
+
 for (const pageUrl of uniquePages) {
   const htmlPath = routeHtmlPath(pageUrl.pathname);
   if (!(await exists(htmlPath))) {
@@ -167,6 +170,15 @@ for (const pageUrl of uniquePages) {
   }
 
   const pathname = pageUrl.pathname.replace(/\/$/, '');
+  if (/^\/analises\/[^/]+$/.test(pathname)) {
+    const ogImage = attr(og('og:image') ?? '', 'content')?.trim();
+    if (ogImage) {
+      const anterior = ogImagesAnalises.get(ogImage);
+      if (anterior) fail(pathname, `og:image duplicada com ${anterior}: ${ogImage}`);
+      else ogImagesAnalises.set(ogImage, pathname);
+    }
+  }
+
   if (/^\/(?:analises|atualidades)\/[^/]+$/.test(pathname)) {
     const sources =
       html.match(

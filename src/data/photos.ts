@@ -8,6 +8,12 @@
  * Fontes mistas: Unsplash (licença Unsplash) e Wikimedia Commons (licença de cada arquivo na
  * página indicada em `creditUrl`). Crédito e autoria exibidos no site; confira a licença
  * na página do arquivo antes de reutilizar.
+ *
+ * Regra permanente: análise nova nasce com foto nova e única entre as análises. O campo
+ * `assuntos` de cada foto precisa conter o `coverAssunto` declarado pela análise;
+ * `tests/unit/fotos-analises.test.ts` barra capa repetida ou assunto ausente, e o
+ * `audit:public` barra `og:image` repetida entre análises publicadas (rascunhos fora do
+ * sitemap dependem só do unitário).
  */
 
 export type Photo = {
