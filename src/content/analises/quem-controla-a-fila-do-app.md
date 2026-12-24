@@ -8,6 +8,8 @@ aprofundamento:
   - /conceitos/trabalho
   - /conceitos/jornada-de-trabalho
   - /conceitos/informalidade
+relacionados:
+  - /analises/trabalho-ou-emprego
 publishedAt: 2026-11-17
 updatedAt: 2026-11-28
 cover: vendedor-rua
