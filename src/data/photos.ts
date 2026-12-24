@@ -5,7 +5,9 @@
  * Para trocar uma foto por material próprio, basta alterar `src` aqui — por exemplo
  * para `/images/metro-interior.jpg` dentro de `public/`.
  *
- * Fotos atuais: Unsplash (licença Unsplash, uso livre). Crédito exibido no site.
+ * Fontes mistas: Unsplash (licença Unsplash) e Wikimedia Commons (licença de cada arquivo na
+ * página indicada em `creditUrl`). Crédito e autoria exibidos no site; confira a licença
+ * na página do arquivo antes de reutilizar.
  */
 
 export type Photo = {
@@ -34,7 +36,7 @@ export const photos = {
   'estacao-lotada': {
     src: unsplash('photo-1635509644020-cadfe77e8040'),
     alt: 'Plataforma de trem tomada por uma multidão de passageiros ao lado de um trem parado',
-    assuntos: ['transporte', 'cidade'],
+    assuntos: ['transporte', 'cidade', 'trabalho'],
     credit: 'Ray Alves',
     creditUrl: 'https://unsplash.com/@rayalvessouza_',
     focus: '50% 50%',
@@ -211,7 +213,7 @@ export const photos = {
     src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Plen%C3%A1rio_do_Congresso_%2849527905572%29.jpg/1280px-Plen%C3%A1rio_do_Congresso_%2849527905572%29.jpg',
     alt: 'Plenário da Câmara dos Deputados durante sessão, com parlamentares entre as bancadas',
     assuntos: ['orcamento', 'congresso'],
-    credit: 'Senado Federal  from Brasilia, Brazil',
+    credit: 'Jonas Pereira/Agência Senado',
     creditUrl:
       'https://commons.wikimedia.org/wiki/File:Plen%C3%A1rio_do_Congresso_(49527905572).jpg',
   },
@@ -219,7 +221,7 @@ export const photos = {
     src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Plen%C3%A1rio_do_Senado_%2847310717942%29.jpg/1280px-Plen%C3%A1rio_do_Senado_%2847310717942%29.jpg',
     alt: 'Senadores na mesa diretora durante sessão no plenário do Senado Federal, em Brasília',
     assuntos: ['orcamento', 'politica'],
-    credit: 'Senado Federal  from Brasilia, Brazil',
+    credit: 'Roque de Sá/Agência Senado',
     creditUrl: 'https://commons.wikimedia.org/wiki/File:Plen%C3%A1rio_do_Senado_(47310717942).jpg',
   },
   'fabrica-goiana': {
@@ -307,11 +309,18 @@ export const photos = {
     creditUrl: 'https://commons.wikimedia.org/wiki/File:Carteiradetrabalho.jpg',
   },
   'condominios-barra': {
-    src: 'https://upload.wikimedia.org/wikipedia/commons/2/2f/Barra_da_Tijuca.png',
-    alt: 'Vista aérea de condomínios residenciais na Barra da Tijuca, Rio de Janeiro, junto a uma lagoa',
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Barra_da_tijuca_condo.jpg/1280px-Barra_da_tijuca_condo.jpg',
+    alt: 'Condomínios de luxo com piscinas e quadras de tênis na Barra da Tijuca, Rio de Janeiro, perto da praia',
     assuntos: ['patrimonio', 'moradia'],
-    credit: 'FG fotos',
-    creditUrl: 'https://commons.wikimedia.org/wiki/File:Barra_da_Tijuca.png',
+    credit: 'Pedu0303',
+    creditUrl: 'https://commons.wikimedia.org/wiki/File:Barra_da_tijuca_condo.jpg',
+  },
+  'marcha-sindical': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Trade_union_demonstration_in_Brasilia.jpg/1280px-Trade_union_demonstration_in_Brasilia.jpg',
+    alt: 'Marcha de centrais sindicais com balões da CUT e da Força Sindical e multidão em avenida de Brasília',
+    assuntos: ['sindicato', 'trabalho'],
+    credit: 'Agência Brasil',
+    creditUrl: 'https://commons.wikimedia.org/wiki/File:Trade_union_demonstration_in_Brasilia.jpg',
   },
 } as const satisfies Record<string, Photo>;
 

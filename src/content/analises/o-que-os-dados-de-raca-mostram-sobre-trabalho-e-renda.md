@@ -9,7 +9,7 @@ aprofundamento:
 relacionados:
   - /analises/quem-paga-a-conta
 publishedAt: 2026-12-23
-cover: vendedores-rio
+cover: estacao-lotada
 coverAssunto: trabalho
 featured: false
 sources:

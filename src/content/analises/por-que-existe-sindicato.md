@@ -6,7 +6,7 @@ tema: trabalho
 aprofundamento:
   - /conceitos/informalidade
 publishedAt: 2026-12-23
-cover: greve-geral
+cover: marcha-sindical
 coverAssunto: sindicato
 featured: false
 sources:
