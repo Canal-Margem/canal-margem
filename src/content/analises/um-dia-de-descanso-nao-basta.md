@@ -4,6 +4,7 @@ dek: "A redução gradual da jornada e as duas folgas semanais começam em dezem
 author: "Redação MARGEM"
 tema: trabalho
 aprofundamento:
+  - /conceitos/tempo-livre
   - /conceitos/jornada-de-trabalho
   - /conceitos/informalidade
 relacionados:
