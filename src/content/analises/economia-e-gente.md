@@ -11,6 +11,7 @@ aprofundamento:
   - /conceitos/pib
   - /conceitos/pib-per-capita
 relacionados:
+  - /analises/por-que-a-industria-importa-para-o-emprego
   - /analises/o-que-e-riqueza
   - /analises/meritocracia-esforco-e-origem
   - /analises/quanto-do-que-se-produz-vira-salario
