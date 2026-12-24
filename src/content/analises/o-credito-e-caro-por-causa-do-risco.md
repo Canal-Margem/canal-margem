@@ -15,9 +15,10 @@ sources:
   - { label: "Banco Central — Estatísticas monetárias e de crédito (outubro de 2026)", url: "https://www.bcb.gov.br/estatisticas/estatisticasmonetariascredito" }
   - { label: "Banco Central — Relatório de Estabilidade Financeira (maio de 2026): decomposição do custo do crédito e do spread", url: "https://www.bcb.gov.br/content/publicacoes/ref/202605/RELESTAB202605-refPub.pdf" }
   - { label: "Banco Central — Taxas de juros por modalidade", url: "https://www.bcb.gov.br/estatisticas/txjuros" }
+  - { label: "Banco Central — Resolução CMN nº 4.881/2020 (Custo Efetivo Total)", url: "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?numero=4881&tipo=RESOLU%C3%87%C3%83O+CMN" }
 ---
 
-A taxa básica é de um dígito ou dois; a que chega ao consumidor, de três. Entre uma e outra há um intervalo que a resposta pronta chama de "risco". Ele existe — e cresceu em 2025. Mas é só uma parte do preço do crédito: captação, custos, tributos e margem dividem a conta com a inadimplência. Separar essas parcelas é o que este texto faz com os dados do Banco Central.
+A taxa básica é de um dígito ou dois; a que chega ao consumidor é muito maior. Entre uma e outra há um intervalo que a resposta pronta chama de "risco". Ele existe — e cresceu em 2025. Mas é só uma parte do preço do crédito: captação, custos, tributos e margem dividem a conta com a inadimplência. Separar essas parcelas é o que este texto faz com os dados do Banco Central.
 
 ## Três preços diferentes
 
@@ -29,7 +30,7 @@ Em outubro de 2026, nas novas operações de crédito livre para pessoas física
 
 ## De onde vem o spread
 
-O Banco Central decompõe o custo do crédito (ICC) em cinco parcelas. Em 2025, o ICC médio ajustado foi de 20,93% ao ano: custo de captação respondeu por 8,32 pontos percentuais (39,75%), inadimplência por 4,61 (22,03%), despesas administrativas por 2,89, tributos e FGC por 2,59 e margem financeira por 2,52. No spread — que exclui a captação —, a inadimplência é a maior parcela (36,61% em 2025), mas despesas administrativas, tributos/FGC e margem somam os outros 63,39%. Ou seja: mesmo num ano em que a inadimplência subiu e empurrou o spread para 12,62 pontos percentuais, a maior parte dele não é risco de calote. É estrutura de custo e de mercado — inclusive concentração, que limita a pressão competitiva sobre a margem.
+O Banco Central decompõe o custo do crédito (ICC) em cinco parcelas. Em 2025, o ICC médio ajustado (após o ajuste de capitalização do BCB) foi de 20,93% ao ano: custo de captação respondeu por 8,32 pontos percentuais (39,75%), inadimplência por 4,61 (22,03%), despesas administrativas por 2,89, tributos e Fundo Garantidor de Créditos (FGC) por 2,59 e margem financeira por 2,52. No spread — que exclui a captação —, a inadimplência é a maior parcela (36,61% em 2025), mas despesas administrativas, tributos/FGC e margem somam os outros 63,39%. Ou seja: mesmo num ano em que a inadimplência subiu e empurrou o spread para 12,62 pontos percentuais, a maior parte dele não é risco de calote. É estrutura de custo e de mercado — inclusive concentração, que limita a pressão competitiva sobre a margem.
 
 ## O que a média esconde
 
