@@ -30,6 +30,7 @@
 - [ADR do detector de lacunas](decisions/ADR-detector-lacunas-v5.md): decisões de mascaramento de domínios, deduplicação por rota e verificação.
 - [ADR da rota de Conceitos](decisions/ADR-conceitos-rota.md): migração de `/entenda` para `/conceitos`, redirecionamentos e compatibilidade da busca.
 - [ADR de instrumentação edge-first](decisions/ADR-instrumentacao-edge-first.md): medição por painéis externos sem script no bundle, ordem privacidade → release → coleta e rollback separado de código e painel.
+- [ADR da expansão editorial](decisions/ADR-expansao-editorial.md): PRs sequenciais por tarefa, slugs decididos, invariantes de medida e publicação gated.
 - [Manual de marca](brand/MARGEM_Manual_Marca_Conteudo_Site.md): identidade visual, linguagem e vídeos sociais.
 
 ## Referências operacionais
