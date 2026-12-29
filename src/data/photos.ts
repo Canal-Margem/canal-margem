@@ -361,6 +361,14 @@ export const photos = {
     creditUrl: 'https://commons.wikimedia.org/wiki/File:A_bus_stop_(Havana,_Cuba)._-_panoramio.jpg',
     focus: '50% 50%',
   },
+  'f-35-edwards': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/F-35_at_Edwards.jpg/1280px-F-35_at_Edwards.jpg',
+    alt: 'Caça F-35 Lightning II decola em uma base aérea de Edwards, nos Estados Unidos',
+    assuntos: ['estados-unidos', 'militar', 'industria'],
+    credit: 'U.S. Air Force/Senior Airman Julius Delos Reyes (domínio público)',
+    creditUrl: 'https://commons.wikimedia.org/wiki/File:F-35_at_Edwards.jpg',
+    focus: '50% 50%',
+  },
   'pentagono-cerimonia': {
     src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/201112-Z-DZ751-1020.jpg/1280px-201112-Z-DZ751-1020.jpg',
     alt: 'Militares e convidados durante cerimônia de promoção no Pentágono, em Arlington, Virgínia',
