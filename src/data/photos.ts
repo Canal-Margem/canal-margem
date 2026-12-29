@@ -363,7 +363,7 @@ export const photos = {
   },
   'chavez-che-havana': {
     src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Hugo_Ch%C3%A1vez_homage_in_La_Habana%2C_Cuba.JPG/1280px-Hugo_Ch%C3%A1vez_homage_in_La_Habana%2C_Cuba.JPG',
-    alt: 'Mural em uma rua de Havana com um cartaz de Hugo Chávez ao lado de um cartaz de Che Guevara',
+    alt: 'Cartazes em uma rua de Havana com Hugo Chávez ao lado de Che Guevara',
     assuntos: ['cuba', 'venezuela', 'historia'],
     credit: 'Eggenbergurbock23/Wikimedia Commons (CC BY-SA 3.0)',
     creditUrl:
