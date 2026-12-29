@@ -1327,4 +1327,42 @@ export const concepts: Concept[] = [
       },
     ],
   },
+  {
+    slug: 'nacionalizacao',
+    title: 'Nacionalização',
+    question: 'O que acontece quando o Estado assume uma empresa?',
+    definition:
+      'Nacionalização é a transferência ao Estado de empresas, terras ou recursos que estavam em mãos privadas. Pode ser ampla ou setorial e envolve a discussão sobre indenização, interesse público e soberania sobre os recursos naturais.',
+    importance:
+      'Em Cuba, a reforma agrária de 1959 e as nacionalizações de bancos, refinarias e empresas estrangeiras, incluindo as americanas, em 1960 mudaram a estrutura da propriedade e desencadearam a reação dos EUA que levaria ao bloqueio. A disputa sobre quem decide o uso da terra e dos recursos é o coração do episódio.',
+    interpretation:
+      'A Resolução 1803 da Assembleia Geral da ONU (1962) afirma o direito dos povos de dispor de seus recursos naturais e prevê indenização em caso de desapropriação, conforme as regras nacionais e o direito internacional. O alcance e a indenização variam em cada caso, e nacionalizar não é uma política automática de bem-estar: o resultado depende de como o Estado administra o ativo, da gestão e da distribuição dos ganhos.',
+    example:
+      'Exemplo: quando um governo assume uma companhia de eletricidade de capital estrangeiro e passa a decidir tarifas e investimentos, a pergunta política deixa de ser “quem lucra com a conta de luz?” e passa a ser “quem define a política energética?”.',
+    pitfalls: [
+      'Achar que toda nacionalização é igual: variam o alcance, a indenização e o controle público.',
+      'Supor que a indenização resolve sozinha a disputa política.',
+      'Tratar a nacionalização como garantia automática de serviço melhor ou mais barato.',
+      'Ignorar que a propriedade estatal também pode ser gerida em benefício de uma elite.',
+    ],
+    reviewedAt: '2026-12-29',
+    related: ['propriedade', 'soberania'],
+    relatedArticles: ['o-que-era-cuba-antes-da-revolucao', 'por-que-os-eua-bloquearam-cuba'],
+    monitoring:
+      'Acompanhe quais ativos são transferidos, qual o critério de indenização, quem passa a administrar e como os preços e serviços mudam depois: nacionalizar é uma decisão, não um resultado.',
+    sources: [
+      {
+        name: 'ONU — Resolução 1803 (XVII) da Assembleia Geral: soberania permanente sobre recursos naturais (1962)',
+        url: 'https://docs.un.org/en/A/RES/1803(XVII)',
+      },
+      {
+        name: 'BBC News — Cuba profile: Timeline',
+        url: 'https://www.bbc.com/news/world-latin-america-19576144',
+      },
+      {
+        name: 'Council on Foreign Relations — Timeline: U.S.-Cuba Relations',
+        url: 'https://www.cfr.org/articles/us-cuba-relations',
+      },
+    ],
+  },
 ];
