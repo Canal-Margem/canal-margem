@@ -1210,9 +1210,9 @@ export const concepts: Concept[] = [
     importance:
       'Sem soberania, leis, eleições, recursos naturais e política econômica podem ser decididos de fora. A disputa aparece quando uma potência impõe sanções, ocupa bases ou alega o direito de intervir em nome da segurança.',
     interpretation:
-      'A Carta da ONU proíbe a ameaça ou o uso da força contra a integridade territorial de outro Estado e a intervenção em assuntos internos (art. 2º). A Resolução 2625 da Assembleia Geral (1970) detalha a autodeterminação e a não intervenção. Soberania não é sinônimo de isolamento nem de imunidade a críticas: Estados são limitados por direitos humanos e pelo direito internacional, mas a força só é lícita em hipóteses restritas, como a legítima defesa ou a autorização do Conselho de Segurança.',
+      'A Carta da ONU determina que os Estados se abstenham da ameaça ou do uso da força contra a integridade territorial ou a independência política de outro Estado (art. 2º, §4º) e que a própria ONU não intervenha em assuntos essencialmente domésticos (art. 2º, §7º). A Resolução 2625 da Assembleia Geral (1970) detalha o dever de não intervenção entre os Estados e o direito à autodeterminação. Pela Carta, o uso da força só é admitido em legítima defesa (art. 51) ou com autorização do Conselho de Segurança; Estados também estão limitados pelo direito internacional dos direitos humanos.',
     example:
-      'Exemplo: quando um país impede outro de comprar combustível ou de receber alimentos para forçar a queda de seu governo, a discussão deixa de ser comercial e se torna uma disputa sobre quem decide o destino desse povo.',
+      'Exemplo: quando um governo estrangeiro decide quais dirigentes de outro país devem sair e ameaça represálias econômicas para forçar essa saída, ele age contra o princípio da não intervenção — ainda que não envie tropas.',
     pitfalls: [
       'Confundir soberania com independência formal no papel.',
       'Usar soberania para bloquear críticas a violações de direitos humanos.',
