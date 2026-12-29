@@ -344,6 +344,15 @@ export const photos = {
       'https://commons.wikimedia.org/wiki/File:Anti-war_protest_and_march_-_6247060627.jpg',
     focus: '50% 55%',
   },
+  'havana-anos-1940': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Caf%C3%A9_Vista_Alegre._San_Lazaro_y_Belaquain._Havana_Cuba_1940s.jpg/1280px-Caf%C3%A9_Vista_Alegre._San_Lazaro_y_Belaquain._Havana_Cuba_1940s.jpg',
+    alt: 'Avenida movimentada de Havana nos anos 1940, com carros antigos, ônibus e letreiros de cinema e refrigerante nas fachadas',
+    assuntos: ['cuba', 'havana', 'historia'],
+    credit: 'Autor desconhecido/Wikimedia Commons (domínio público)',
+    creditUrl:
+      'https://commons.wikimedia.org/wiki/File:Caf%C3%A9_Vista_Alegre._San_Lazaro_y_Belaquain._Havana_Cuba_1940s.jpg',
+    focus: '50% 50%',
+  },
 } as const satisfies Record<string, Photo>;
 
 export type PhotoKey = keyof typeof photos;
