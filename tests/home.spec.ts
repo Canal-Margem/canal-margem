@@ -23,6 +23,8 @@ test('home apresenta o projeto editorial, navegação curta e metadados de desco
       await expect(navigation.locator(`a[href="${path}"]`)).toBeVisible();
   }
   await expect(page.locator('main a[href^="/analises/"]').first()).toBeVisible();
+  await expect(page.locator('main')).toContainText('Oito temas.');
+  await expect(page.locator('[data-temas] a[href^="/temas/"]')).toHaveCount(8);
   await expect(page.locator('main a[href^="/videos"]').first()).toHaveCount(0);
   await expect(page.locator('main a[href^="/indicador"]').first()).toHaveCount(0);
   await expect(page).toHaveTitle('Política, economia e vida cotidiana | MARGEM');

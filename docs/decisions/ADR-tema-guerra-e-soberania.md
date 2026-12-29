@@ -13,11 +13,15 @@ A decisão registrada em [Revisão dos temas](../10-revisao-temas-entenda.md) de
 
 ### Fronteira com os demais temas
 
-| Tema           | Escopo                                                 | Fronteira com Guerra e soberania                                                                                                                |
-| -------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Trabalho       | Jornada, salários, informalidade, organização coletiva | Condições de trabalho em geral ficam aqui; a economia da indústria militar e a coerção estatal entram em Guerra e soberania                     |
-| Tributação     | Arrecadação, progressividade, orçamento público        | O orçamento militar é analisado como escolha política e econômica, ligado a `orcamento-publico`                                                 |
-| Vida cotidiana | Efeitos de decisões econômicas no cotidiano            | Guerra, bloqueio e soberania têm objeto próprio; quando o foco for a vida cotidiana sob sanções, o texto dialoga com este tema sem substituí-lo |
+| Tema                  | Escopo                                                        | Fronteira com Guerra e soberania                                                                                                                                           |
+| --------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Trabalho              | Jornada, salários, informalidade, organização coletiva        | Condições de trabalho em geral ficam aqui; a economia da indústria militar e a coerção estatal entram em Guerra e soberania                                                |
+| Custo de vida         | Preços, inflação, orçamento familiar e poder de compra        | Efeitos de bloqueios e sanções sobre preços podem ser tema de Custo de vida; a origem política do bloqueio, a soberania e a economia de guerra ficam em Guerra e soberania |
+| Habitação             | Aluguel, déficit habitacional, acesso à moradia               | Sem sobreposição temática; conflitos por terra e território entram em Guerra e soberania quando o objeto for soberania ou ocupação                                         |
+| Cidade                | Mobilidade, transporte, investimento urbano e acesso à cidade | Sem sobreposição temática; infraestrutura militar e territorial entra em Guerra e soberania                                                                                |
+| Tecnologia e trabalho | Plataformas, gestão algorítmica e remuneração por tarefa      | Tecnologia de uso civil e regras de trabalho ficam no tema próprio; tecnologia militar, drones e indústria bélica entram em Guerra e soberania                             |
+| Tributação            | Arrecadação, progressividade, orçamento público               | O orçamento militar é analisado como escolha política e econômica, ligado a `orcamento-publico`                                                                            |
+| Vida cotidiana        | Efeitos de decisões econômicas no cotidiano                   | Guerra, bloqueio e soberania têm objeto próprio; quando o foco for a vida cotidiana sob sanções, o texto dialoga com este tema sem substituí-lo                            |
 
 ## Consequências
 

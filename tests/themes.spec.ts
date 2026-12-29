@@ -56,6 +56,21 @@ for (const slug of topics) {
   });
 }
 
+test('tema Guerra e soberania lista a atualidade de Cuba, que aponta para o novo tema', async ({
+  page,
+}) => {
+  await page.goto('/temas/guerra-e-soberania');
+  await expect(
+    page.locator('main a[href="/atualidades/ataque-dos-eua-a-cuba"]').first(),
+  ).toBeVisible();
+
+  await page.goto('/temas/vida-cotidiana');
+  await expect(page.locator('main a[href="/atualidades/ataque-dos-eua-a-cuba"]')).toHaveCount(0);
+
+  await page.goto('/atualidades/ataque-dos-eua-a-cuba');
+  await expect(page.locator('main a[href="/temas/guerra-e-soberania"]').first()).toBeVisible();
+});
+
 test('rota antiga de tema encaminha para a página editorial correspondente', async ({ page }) => {
   await page.goto('/tema/custo-de-vida');
   await expect(page).toHaveURL(/\/temas\/custo-de-vida\/?$/);

@@ -337,7 +337,7 @@ export const photos = {
   },
   'guerra-e-soberania': {
     src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Anti-war_protest_and_march_-_6247060627.jpg/1280px-Anti-war_protest_and_march_-_6247060627.jpg',
-    alt: 'Manifestantes caminham em uma marcha contra a guerra com faixas pedindo a saída das tropas do Afeganistão e empregos em vez de guerra',
+    alt: 'Manifestantes caminham em uma marcha contra a guerra com faixas pedindo a saída das tropas do Afeganistão e empregos, não guerra',
     assuntos: ['guerra', 'protesto', 'soberania'],
     credit: 'Fibonacci Blue/Wikimedia Commons (CC BY 2.0)',
     creditUrl:
