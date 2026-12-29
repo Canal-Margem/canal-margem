@@ -16,7 +16,8 @@ sources:
   - { label: "Arquivo Nacional dos EUA — Presidente Dwight D. Eisenhower, Farewell Address (1961)", url: "https://www.archives.gov/milestone-documents/president-dwight-d-eisenhowers-farewell-address" }
   - { label: "SIPRI — Trends in World Military Expenditure, 2025 (fact sheet, 2026)", url: "https://www.sipri.org/publications/2026/sipri-fact-sheets/trends-world-military-expenditure-2025" }
   - { label: "SIPRI — The SIPRI Top 100 Arms-producing and Military Services Companies, 2025 (fact sheet, 2026)", url: "https://www.sipri.org/publications/2026/sipri-fact-sheets/sipri-top-100-arms-producing-and-military-services-companies-2025" }
-  - { label: "Brown University — Costs of War Project", url: "https://watson.brown.edu/costsofwar/" }
+  - { label: "Brown University — Costs of War Project: Human Costs", url: "https://watson.brown.edu/costsofwar/costs/human" }
+  - { label: "Brown University — Costs of War Project: Economic Costs", url: "https://watson.brown.edu/costsofwar/costs/economic" }
 ---
 
 A pergunta aparece com frequência quando os EUA bombardeiam outro país: a economia americana vive de guerra? A resposta curta é não — e a resposta longa explica por que a indústria militar continua sendo tão poderosa. Em 1961, no discurso de despedida, o presidente Dwight Eisenhower alertou contra a aquisição de influência “injustificada, buscada ou não” pelo “complexo militar-industrial”. O termo ficou. Ele não descreve uma conspiração secreta, mas uma rede estável de interesses entre Forças Armadas, empresas, Congresso e institutos de pesquisa.
@@ -25,17 +26,17 @@ A pergunta aparece com frequência quando os EUA bombardeiam outro país: a econ
 
 O gasto militar dos EUA foi de US$ 954 bilhões em 2025, segundo o SIPRI, uma queda de 7,5% em termos reais em relação a 2024, mas ainda de longe o maior do mundo. É uma fatia relevante do orçamento federal e algo em torno de 3% do PIB americano. O número é grande em termos absolutos; comparado ao conjunto da economia, porém, saúde, serviços financeiros, tecnologia civil e consumo das famílias pesam mais. Dizer que os EUA são uma “economia de guerra” exagera; dizer que a guerra é periférica esconde seu peso político.
 
-O dinheiro não some no ar: é gasto em salários, bases, manutenção, pesquisa e encomendas. O SIPRI calcula que as 100 maiores empresas de armas e serviços militares do mundo faturaram US$ 766 bilhões em 2025, alta de 7,7% em relação ao ano anterior. Empresas americanas lideram essa lista. Boa parte dessa receita vem de contratos com o próprio governo dos EUA, o que cria dependência mútua: as empresas precisam do orçamento federal e o Pentágono precisa da capacidade industrial e tecnológica delas.
+O dinheiro não some no ar: é gasto em salários, bases, manutenção, pesquisa e encomendas. O SIPRI calcula que as 100 maiores empresas de armas e serviços militares do mundo tiveram US$ 766 bilhões em receitas com armas e serviços militares em 2025, alta de 7,7% em relação ao ano anterior. Empresas americanas lideram essa lista.
 
 ## Onde o dinheiro aterrissa
 
 Os efeitos são regionais e políticos. Bases, estaleiros, fábricas e laboratórios empregam milhares de pessoas e movimentam cidades inteiras; por isso, cortar programas militares costuma enfrentar resistência de parlamentares de ambos os partidos, inclusive de alas que se dizem fiscalmente conservadoras. A pesquisa militar também alimenta setores civis — da aviação à computação e à biotecnologia —, o que embaralha a fronteira entre “defesa” e economia comum.
 
-O complexo militar-industrial não é o único setor que recebe dinheiro público, mas tem uma vantagem: a justificativa de segurança nacional torna o gasto difícil de contestar. Programas como o caça F-35 concentram contratos em poucos fornecedores e se arrastam por décadas, com custos que estouram previsões. Quem lucra são acionistas e executivos das contratistas; quem paga são contribuintes, inclusive trabalhadores que poderiam ter esses recursos em saúde, educação, transporte ou infraestrutura.
+O complexo militar-industrial não é o único setor que recebe dinheiro público, mas tem uma vantagem: a justificativa de segurança nacional torna o gasto difícil de contestar. Programas de longa duração concentram contratos em poucos fornecedores e criam dependência política. Quem lucra são acionistas e executivos das contratistas; quem paga são contribuintes, inclusive trabalhadores que poderiam ter esses recursos em saúde, educação, transporte ou infraestrutura.
 
 ## O custo de oportunidade
 
-O projeto Costs of War, da Universidade Brown, estima que as guerras posteriores ao 11 de Setembro custaram trilhões de dólares e deixaram cerca de 940 mil mortos diretos e milhões de indiretos. Parte desse dinheiro foi financiada por dívida pública e cortes em outros gastos; parte foi parar em empresas que continuam lucrando com a guerra.
+O projeto Costs of War, da Universidade Brown, estima que as guerras posteriores ao 11 de Setembro custaram trilhões de dólares, financiados em grande parte por dívida, e deixaram cerca de 940 mil mortos diretos e milhões de mortos indiretos.
 
 Há também o efeito econômico de destruir em vez de construir. Um bombardeio reduz estoque de capital, desloca população e interrompe produção; a reconstrução consome recursos que poderiam ter sido usados antes. O PIB pode até registrar gastos militares como atividade econômica — [o que se mede é o gasto, não o bem-estar](/conceitos/pib) —, mas destruir uma fábrica e reconstruí-la não torna um país mais rico.
 

@@ -363,7 +363,7 @@ export const photos = {
   },
   'f-35-edwards': {
     src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/F-35_at_Edwards.jpg/1280px-F-35_at_Edwards.jpg',
-    alt: 'Caça F-35 Lightning II decola em uma base aérea de Edwards, nos Estados Unidos',
+    alt: 'Caça F-35 Lightning II em operação na base aérea de Edwards, nos Estados Unidos',
     assuntos: ['estados-unidos', 'militar', 'industria'],
     credit: 'U.S. Air Force/Senior Airman Julius Delos Reyes (domínio público)',
     creditUrl: 'https://commons.wikimedia.org/wiki/File:F-35_at_Edwards.jpg',
