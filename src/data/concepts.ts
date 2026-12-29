@@ -1612,14 +1612,14 @@ export const concepts: Concept[] = [
     importance:
       'O conceito organizou partidos e governos no mundo inteiro, incluindo a Cuba revolucionária. Entender suas diferentes versões ajuda a debater igualdade, liberdade e propriedade sem reduzir tudo a um único exemplo.',
     interpretation:
-      'A tradição socialista reúne correntes que vão de reformas graduais a projetos revolucionários, com divergências sobre planejamento estatal, mercados, autogestão e democracia. Para a Stanford Encyclopedia of Philosophy, o socialismo se define em contraste com o capitalismo e abrange visões muito diferentes sobre economia, transformação e os ideais de liberdade, igualdade e solidariedade. Em Cuba, a revolução de 1959 nacionalizou empresas; em 1961, Fidel Castro proclamou o país comunista; e, em 2002, a Constituição tornou o sistema socialista permanente, segundo a cronologia da BBC. Após o colapso soviético em 1991, a ilha abriu espaço para cooperativas, trabalho autônomo e iniciativa privada, com novas reformas de mercado em 2011.',
+      'A tradição socialista reúne correntes que vão de reformas graduais a projetos revolucionários, com divergências sobre planejamento estatal, mercados, autogestão e democracia. Para a Stanford Encyclopedia of Philosophy, o socialismo se define em contraste com o capitalismo e abrange visões muito diferentes sobre economia, transformação e os ideais de liberdade, igualdade e solidariedade. Em Cuba, a revolução de 1959 levou Fidel Castro ao poder, segundo o CFR; em 1960, empresas americanas foram nacionalizadas, e em 1961 Castro proclamou o país comunista, enquanto em 2002 a Constituição tornou o sistema socialista permanente, segundo a cronologia da BBC. Após o colapso soviético em 1991, a ilha introduziu reformas de mercado a partir de 1993, com cooperativas e trabalho autônomo, e ampliou a iniciativa privada em 2011, também segundo a BBC.',
     example:
-      'Exemplo: quando um governo nacionaliza empresas e amplia direitos sociais, mas concentra as decisões políticas, a experiência mostra que igualdade econômica e liberdade política não caminham automaticamente juntas.',
+      'Exemplo: quando um governo nacionaliza empresas e amplia direitos sociais, mas concentra as decisões políticas, igualdade econômica e liberdade política precisam ser avaliadas separadamente.',
     pitfalls: [
       'Tratar socialismo como sinônimo de um único governo ou experiência histórica.',
       'Confundir socialismo com assistencialismo ou caridade.',
-      'Ignorar as diferenças entre teorias, partidos e Estados.',
-      'Achar que todos os socialistas defenderam os mesmos métodos.',
+      'Achar que a propriedade social resolve sozinha os problemas de liberdade e de poder.',
+      'Ler o termo como insulto ou elogio automático, em vez de conceito em disputa.',
     ],
     reviewedAt: '2026-12-29',
     related: ['propriedade', 'desigualdade', 'revolucao-socialista', 'economia-planificada'],
