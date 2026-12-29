@@ -16,6 +16,7 @@ sources:
   - { label: "EFE Verifica — Desinformación tras el ataque de Estados Unidos a Cuba", url: "https://verifica.efe.com/desinformacion-ataque-estados-unidos-cuba" }
   - { label: "El Heraldo (Fact Checking) — Los bulos que desató el ataque de Estados Unidos a Cuba", url: "https://elheraldo.hn/elheraldoplus/factchecking/analisis/bulos-desinformacion-ataque-estados-unidos-cuba-GE33040035" }
   - { label: "Newsweek — Cuba Becomes Battlefield in Fake News War", url: "https://www.newsweek.com/cuba-becomes-battlefield-fake-news-war-twitter-facebook-1611433" }
+  - { label: "PAHO/OMS — Cuba's Henry Reeve International Medical Brigade receives prestigious award (2017)", url: "https://paho.org/en/news/26-5-2017-cubas-henry-reeve-international-medical-brigade-receives-prestigious-award" }
 ---
 
 Poucas horas depois de os EUA bombardearem o porto de Havana, em 28 de dezembro de 2026, começaram a circular vídeos de explosões e imagens de destruição atribuídas ao ataque. Parte era verdadeira; parte não. O DW Fact Check rastreou vídeos antigos que reapareceram como se fossem daquele dia; a EFE Verifica encontrou imagens com sinais de geração por inteligência artificial. O episódio repetiu um padrão conhecido: em momentos de crise, a desinformação corre mais rápido que a apuração.
