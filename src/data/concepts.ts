@@ -1524,4 +1524,45 @@ export const concepts: Concept[] = [
       },
     ],
   },
+  {
+    slug: 'revolucao-socialista',
+    title: 'Revolução socialista',
+    question: 'O que muda quando trabalhadores tomam o poder?',
+    definition:
+      'Revolução socialista é um processo de ruptura política e econômica que busca substituir a propriedade privada dos meios de produção pela propriedade social e reorganizar o Estado em favor das classes trabalhadoras. Pode ser pensada como teoria e como experiências históricas concretas.',
+    importance:
+      'Cuba é um dos casos mais citados: a revolução de 1959 transformou a propriedade e a posição do país no mundo. Entender o conceito ajuda a discutir mudança social sem confundir projeto, processo e resultado.',
+    interpretation:
+      'Na tradição marxista, a revolução socialista aparece como resposta à exploração do trabalho e à concentração de riqueza, mas as estratégias variam: reformas graduais, partidos de massa ou vanguardas, insurreição e transformação do Estado. Em Cuba, a queda de Batista em 1959 abriu um processo de nacionalizações: em 1960, empresas americanas foram nacionalizadas sem compensação, e em 1961 Fidel Castro proclamou o país comunista, segundo a cronologia da BBC. O resultado combinou transformações sociais, restrições de liberdade e forte dependência de um aliado externo.',
+    example:
+      'Exemplo: quando um governo surgido de uma revolução nacionaliza terras e empresas e concentra o poder em um partido único, a experiência mostra que transformar a economia e transformar a política são processos diferentes.',
+    pitfalls: [
+      'Reduzir revolução socialista a golpe ou troca de governantes.',
+      'Confundir socialismo com qualquer política de redistribuição.',
+      'Ignorar os custos autoritários e as disputas internas de experiências concretas.',
+      'Achar que todas as revoluções socialistas seguiram o mesmo roteiro.',
+    ],
+    reviewedAt: '2026-12-29',
+    related: ['imperialismo', 'propriedade', 'estado', 'democracia'],
+    relatedArticles: [
+      'o-que-era-cuba-antes-da-revolucao',
+      'socialismo-e-mercado-o-que-cuba-revela',
+    ],
+    monitoring:
+      'Acompanhe quem controla a terra, as fábricas e o Estado, quais direitos são ampliados ou restringidos e como o país se relaciona com potências externas.',
+    sources: [
+      {
+        name: 'BBC News — Cuba profile: Timeline',
+        url: 'https://www.bbc.com/news/world-latin-america-19576144',
+      },
+      {
+        name: 'Council on Foreign Relations — Timeline: U.S.-Cuba Relations',
+        url: 'https://www.cfr.org/articles/us-cuba-relations',
+      },
+      {
+        name: 'Stanford Encyclopedia of Philosophy — Karl Marx',
+        url: 'https://plato.stanford.edu/entries/marx/',
+      },
+    ],
+  },
 ];
