@@ -10,6 +10,7 @@ export type Concept = {
   related: string[];
   relatedArticles: string[];
   aprofundamento?: string[];
+  reviewedAt?: string;
   monitoring: string;
   sources: { name: string; url: string }[];
 };
@@ -1186,7 +1187,7 @@ export const concepts: Concept[] = [
       'Ignorar a agência dos países periféricos e das elites locais que se beneficiam da dependência.',
       'Tratar o termo como insulto em vez de categoria de análise.',
     ],
-    related: ['estado', 'propriedade'],
+    related: ['estado', 'propriedade', 'bloqueio-economico'],
     relatedArticles: ['por-que-os-eua-bloquearam-cuba', 'o-que-era-cuba-antes-da-revolucao'],
     monitoring:
       'Acompanhe sanções, bases militares, dívida externa, controle de recursos e votos em organismos internacionais: o conceito se verifica nas relações concretas de poder.',
@@ -1219,7 +1220,7 @@ export const concepts: Concept[] = [
       'Achar que soberania autoriza qualquer uso da força contra outro Estado.',
       'Tratar intervenção econômica como se fosse simples cooperação.',
     ],
-    related: ['estado', 'imperialismo'],
+    related: ['estado', 'imperialismo', 'bloqueio-economico'],
     relatedArticles: ['por-que-os-eua-bloquearam-cuba', 'do-que-cuba-sobrevive-hoje'],
     monitoring:
       'Acompanhe sanções, bases militares, votos em organismos internacionais e tratados: a soberania se mede nas decisões que um Estado pode tomar sem coerção.',
@@ -1236,6 +1237,14 @@ export const concepts: Concept[] = [
         name: 'Itamaraty — Nota à imprensa nº 400: Ataque dos Estados Unidos a Cuba',
         url: 'https://www.gov.br/mre/pt-br/canais_atendimento/imprensa/notas-a-imprensa/ataque-dos-estados-unidos-a-cuba',
       },
+      {
+        name: 'CEPAL — Evolución macroeconómica de Cuba en 2025 y perspectivas para 2026',
+        url: 'https://repositorio.cepal.org/server/api/core/bitstreams/a0a99768-5340-4661-86a6-e3340a877dba/content',
+      },
+      {
+        name: 'BBC News Brasil — Ataque dos EUA a Cuba: cobertura ao vivo',
+        url: 'https://www.bbc.com/portuguese/live/cqm22yw9m1jpt',
+      },
     ],
   },
   {
@@ -1243,11 +1252,11 @@ export const concepts: Concept[] = [
     title: 'Bloqueio econômico',
     question: 'Qual a diferença entre embargo, bloqueio e sanções?',
     definition:
-      'Bloqueio econômico é o uso coordenado de restrições comerciais, financeiras e de transporte para coagir outro país a mudar seu comportamento. Pode ser unilateral ou multilateral, atingir só o país-alvo ou estender-se a empresas e bancos de terceiros países.',
+      'Bloqueio econômico é o uso coordenado de restrições comerciais, financeiras e de transporte para coagir outro país a mudar seu comportamento. Difere do embargo (proibição de comércio) e das sanções (punições econômicas e financeiras, setoriais ou individuais): o bloqueio enfatiza o cerco amplo e, no caso cubano, extraterritorial, atingindo empresas e bancos de terceiros países.',
     importance:
-      'Em vez de uma tarifa ou de uma disputa comercial comum, o bloqueio atinge a economia inteira: impede compras e vendas, encarece remessas, atrapalha remédios, alimentos e energia. Quem paga primeiro são trabalhadores e famílias, não necessariamente o governo visado.',
+      'Em vez de uma tarifa ou de uma disputa comercial comum, o bloqueio atinge comércio, finanças, transporte e serviços. No caso cubano, a CEPAL documenta a crise do sistema elétrico e a queda das importações, e a BBC relata escassez de combustível, alimentos e medicamentos.',
     interpretation:
-      'A palavra é usada de forma diferente pelos dois lados no caso cubano. Cuba fala em “bloqueio” para destacar o caráter total e extraterritorial das medidas; os EUA preferem “embargo”. A Lei Helms-Burton (1996) codificou sanções e penaliza empresas de outros países que tenham negócios com propriedades nacionalizadas em Cuba. A Assembleia Geral da ONU pede o fim do embargo desde 1992, mas suas resoluções não são vinculantes.',
+      'A palavra é usada de forma diferente pelos dois lados no caso cubano. Cuba fala em “bloqueio” para destacar o caráter total e extraterritorial das medidas; os EUA preferem “embargo”. A Lei Helms-Burton (1996), lei americana, ampliou as sanções a empresas de outros países com negócios em propriedades nacionalizadas em Cuba. A Assembleia Geral da ONU aprova resoluções pedindo o fim do embargo desde 1992; a de outubro de 2026 teve 130 votos a favor, 17 contra e 25 abstenções.',
     example:
       'Exemplo: se um país proíbe bancos de terceiros de processar pagamentos ligados a outro Estado, não está apenas deixando de comprar dele: está usando o sistema financeiro para fechar o comércio de um país inteiro.',
     pitfalls: [
@@ -1256,6 +1265,7 @@ export const concepts: Concept[] = [
       'Supor que sanções atingem apenas governantes e não a população.',
       'Ignorar o caráter extraterritorial das medidas americanas.',
     ],
+    reviewedAt: '2026-12-29',
     related: ['soberania', 'imperialismo'],
     relatedArticles: ['por-que-os-eua-bloquearam-cuba', 'do-que-cuba-sobrevive-hoje'],
     monitoring:
@@ -1272,6 +1282,14 @@ export const concepts: Concept[] = [
       {
         name: 'Itamaraty — Nota à imprensa nº 400: Ataque dos Estados Unidos a Cuba',
         url: 'https://www.gov.br/mre/pt-br/canais_atendimento/imprensa/notas-a-imprensa/ataque-dos-estados-unidos-a-cuba',
+      },
+      {
+        name: 'CEPAL — Evolución macroeconómica de Cuba en 2025 y perspectivas para 2026',
+        url: 'https://repositorio.cepal.org/server/api/core/bitstreams/a0a99768-5340-4661-86a6-e3340a877dba/content',
+      },
+      {
+        name: 'BBC News Brasil — Ataque dos EUA a Cuba: cobertura ao vivo',
+        url: 'https://www.bbc.com/portuguese/live/cqm22yw9m1jpt',
       },
     ],
   },

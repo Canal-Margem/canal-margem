@@ -81,7 +81,7 @@ const { aprofundamento, citadoEm } = grafo
     </section>}
     <section id="fontes">
       <h2>Fontes</h2>
-      <p>Texto revisado em <time datetime={conceptEditorial.reviewedAt}>{formatDateLong(new Date(`${conceptEditorial.reviewedAt}T00:00:00Z`))}</time>. A data se refere à explicação, não à atualização dos dados.</p>
+      <p>Texto revisado em <time datetime={conceptEditorial.reviewedAt}>{formatDateLong(new Date(`${concept.reviewedAt ?? conceptEditorial.reviewedAt}T00:00:00Z`))}</time>. A data se refere à explicação, não à atualização dos dados.</p>
       <ul>{concept.sources.map((source) => <li><a href={source.url} rel="noopener" target="_blank">{source.name}</a></li>)}</ul>
     </section>
     <section id="aprofundar" aria-labelledby="leitura-ampliada">
