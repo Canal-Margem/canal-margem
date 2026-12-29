@@ -74,3 +74,33 @@ test('texto, referências e aprofundamentos continuam no HTML sem JavaScript', a
   ).toBeVisible();
   await context.close();
 });
+
+test('atualidade sobre o ataque dos EUA a Cuba preserva fontes, links internos e SEO', async ({
+  page,
+}) => {
+  await page.goto('/atualidades/ataque-dos-eua-a-cuba');
+
+  const article = page.locator('article.article');
+  await expect(article.locator('h1')).toHaveText('Por que os EUA bombardearam Cuba?');
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    /Ataque na madrugada de 28 de dezembro/,
+  );
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    'https://canalmargem.com.br/atualidades/ataque-dos-eua-a-cuba/',
+  );
+  const schema = await page
+    .locator('script[type="application/ld+json"]')
+    .evaluate((element) => JSON.parse(element.textContent ?? '{}'));
+  expect(schema['@type']).toBe('Article');
+  expect(schema.datePublished).toBe('2026-12-29T00:00:00.000Z');
+
+  await expect(article.locator('.article__cover img')).toHaveAttribute('alt', /Malecón/);
+  await expect(article.locator('.article__byline time')).toHaveText('29 de dezembro de 2026');
+  await expect(article.locator('.article__sources a')).toHaveCount(7);
+  await expect(article.locator('.article__body a[href="/conceitos/estado"]')).toHaveCount(1);
+  await expect(article.locator('.article__body a[href="/conceitos/democracia"]')).toHaveCount(1);
+  await expect(page.locator('.conexoes__card[href="/conceitos/estado"]')).toBeVisible();
+  await expect(page.locator('.conexoes__card[href="/conceitos/democracia"]')).toBeVisible();
+});

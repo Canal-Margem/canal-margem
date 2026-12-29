@@ -328,6 +328,13 @@ export const photos = {
     credit: 'Agência Brasil',
     creditUrl: 'https://commons.wikimedia.org/wiki/File:Trade_union_demonstration_in_Brasilia.jpg',
   },
+  'malecon-havana': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/AvMalecon-LaHabanaCuba-04735.jpg/1280px-AvMalecon-LaHabanaCuba-04735.jpg',
+    alt: 'Carro antigo azul-turquesa trafega pela avenida Malecón, em Havana, com o mar e prédios ao fundo',
+    assuntos: ['cuba', 'havana'],
+    credit: 'Ezarate/Wikimedia Commons (CC BY-SA 4.0)',
+    creditUrl: 'https://commons.wikimedia.org/wiki/File:AvMalecon-LaHabanaCuba-04735.jpg',
+  },
 } as const satisfies Record<string, Photo>;
 
 export type PhotoKey = keyof typeof photos;
