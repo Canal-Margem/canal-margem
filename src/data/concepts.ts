@@ -1531,11 +1531,11 @@ export const concepts: Concept[] = [
     definition:
       'Revolução socialista é um processo de ruptura política e econômica que busca substituir a propriedade privada dos meios de produção pela propriedade social e reorganizar o Estado em favor das classes trabalhadoras. Pode ser pensada como teoria e como experiências históricas concretas.',
     importance:
-      'Cuba é um dos casos mais citados: a revolução de 1959 transformou propriedade, saúde, educação e a posição do país no mundo. Entender o conceito ajuda a discutir mudança social sem confundir projeto, processo e resultado.',
+      'Cuba é um dos casos mais citados: a revolução de 1959 transformou a propriedade e a posição do país no mundo. Entender o conceito ajuda a discutir mudança social sem confundir projeto, processo e resultado.',
     interpretation:
-      'Na tradição marxista, a revolução socialista aparece como resposta à exploração do trabalho e à concentração de riqueza, mas as estratégias variam: reformas graduais, partidos de massa ou vanguardas, insurreição e transformação do Estado. Em Cuba, a queda de Batista em 1959 abriu um processo de reforma agrária e nacionalizações; em 1960, empresas americanas foram nacionalizadas sem compensação, e em 1961 Fidel Castro proclamou o país comunista, segundo a cronologia da BBC. O resultado combinou conquistas sociais, restrições de liberdade e forte dependência de um aliado externo.',
+      'Na tradição marxista, a revolução socialista aparece como resposta à exploração do trabalho e à concentração de riqueza, mas as estratégias variam: reformas graduais, partidos de massa ou vanguardas, insurreição e transformação do Estado. Em Cuba, a queda de Batista em 1959 abriu um processo de nacionalizações: em 1960, empresas americanas foram nacionalizadas sem compensação, e em 1961 Fidel Castro proclamou o país comunista, segundo a cronologia da BBC. O resultado combinou transformações sociais, restrições de liberdade e forte dependência de um aliado externo.',
     example:
-      'Exemplo: quando um governo surgido de uma revolução nacionaliza terras e indústrias, cria serviços públicos universais e concentra o poder em um partido único, a experiência mostra que transformar a economia e transformar a política são processos diferentes.',
+      'Exemplo: quando um governo surgido de uma revolução nacionaliza terras e empresas e concentra o poder em um partido único, a experiência mostra que transformar a economia e transformar a política são processos diferentes.',
     pitfalls: [
       'Reduzir revolução socialista a golpe ou troca de governantes.',
       'Confundir socialismo com qualquer política de redistribuição.',
