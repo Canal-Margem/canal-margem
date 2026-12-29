@@ -8,8 +8,9 @@ aprofundamento:
   - /conceitos/estado
   - /conceitos/bloqueio-economico
 relacionados:
-  - /analises/por-que-os-eua-bloquearam-cuba
   - /analises/do-que-cuba-sobrevive-hoje
+  - /analises/o-que-era-cuba-antes-da-revolucao
+  - /analises/quem-foram-os-parceiros-de-cuba
 publishedAt: 2026-12-29
 cover: havana-2025
 coverAssunto: cuba

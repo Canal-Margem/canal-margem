@@ -7,7 +7,11 @@ aprofundamento:
   - /conceitos/necessidade
   - /conceitos/inflacao
   - /conceitos/pib
-relacionados: []
+relacionados:
+  - /analises/por-que-os-eua-bloquearam-cuba
+  - /analises/quem-foram-os-parceiros-de-cuba
+  - /analises/socialismo-e-mercado-o-que-cuba-revela
+  - /analises/fake-news-sobre-cuba
 publishedAt: 2026-12-29
 cover: havana-ponto-onibus
 coverAssunto: cuba

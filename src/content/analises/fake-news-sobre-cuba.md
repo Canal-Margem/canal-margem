@@ -6,7 +6,9 @@ tema: guerra-e-soberania
 aprofundamento:
   - /conceitos/democracia
   - /conceitos/estado
-relacionados: []
+relacionados:
+  - /analises/do-que-cuba-sobrevive-hoje
+  - /analises/por-que-os-eua-entram-em-guerra
 publishedAt: 2026-12-29
 cover: smartphone-tela
 coverAssunto: desinformacao

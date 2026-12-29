@@ -7,7 +7,9 @@ aprofundamento:
   - /conceitos/imperialismo
   - /conceitos/pib
   - /conceitos/orcamento-publico
-relacionados: []
+relacionados:
+  - /analises/por-que-os-eua-entram-em-guerra
+  - /analises/por-que-os-eua-bloquearam-cuba
 publishedAt: 2026-12-29
 cover: f-35-edwards
 coverAssunto: estados-unidos

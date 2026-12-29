@@ -7,7 +7,11 @@ aprofundamento:
   - /conceitos/imperialismo
   - /conceitos/doutrina-monroe
   - /conceitos/estado
-relacionados: []
+relacionados:
+  - /analises/por-que-os-eua-bloquearam-cuba
+  - /analises/quanto-a-industria-militar-pesa-na-economia-dos-eua
+  - /analises/fake-news-sobre-cuba
+  - /analises/quem-foram-os-parceiros-de-cuba
 publishedAt: 2026-12-29
 cover: pentagono-cerimonia
 coverAssunto: estados-unidos
