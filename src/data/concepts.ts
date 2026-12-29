@@ -1603,4 +1603,45 @@ export const concepts: Concept[] = [
       },
     ],
   },
+  {
+    slug: 'socialismo',
+    title: 'Socialismo',
+    question: 'O que diferentes correntes chamam de socialismo?',
+    definition:
+      'Socialismo é uma tradição de teorias e práticas que critica a apropriação capitalista da riqueza e defende que a maior parte dos meios de produção fique sob controle efetivo dos próprios trabalhadores, e não de uma classe proprietária. As correntes divergem sobre métodos, instituições e fins.',
+    importance:
+      'O conceito organizou partidos e governos no mundo inteiro, incluindo a Cuba revolucionária. Entender suas diferentes versões ajuda a debater igualdade, liberdade e propriedade sem reduzir tudo a um único exemplo.',
+    interpretation:
+      'A tradição socialista reúne correntes que vão de reformas graduais a projetos revolucionários, com divergências sobre planejamento estatal, mercados, autogestão e democracia. Para a Stanford Encyclopedia of Philosophy, o socialismo se define em contraste com o capitalismo e abrange visões muito diferentes sobre economia, transformação e os ideais de liberdade, igualdade e solidariedade. Em Cuba, a revolução de 1959 nacionalizou empresas; em 1961, Fidel Castro proclamou o país comunista; e, em 2002, a Constituição tornou o sistema socialista permanente, segundo a cronologia da BBC. Após o colapso soviético em 1991, a ilha abriu espaço para cooperativas, trabalho autônomo e iniciativa privada, com novas reformas de mercado em 2011.',
+    example:
+      'Exemplo: quando um governo nacionaliza empresas e amplia direitos sociais, mas concentra as decisões políticas, a experiência mostra que igualdade econômica e liberdade política não caminham automaticamente juntas.',
+    pitfalls: [
+      'Tratar socialismo como sinônimo de um único governo ou experiência histórica.',
+      'Confundir socialismo com assistencialismo ou caridade.',
+      'Ignorar as diferenças entre teorias, partidos e Estados.',
+      'Achar que todos os socialistas defenderam os mesmos métodos.',
+    ],
+    reviewedAt: '2026-12-29',
+    related: ['propriedade', 'desigualdade', 'revolucao-socialista', 'economia-planificada'],
+    relatedArticles: [
+      'socialismo-e-mercado-o-que-cuba-revela',
+      'o-que-era-cuba-antes-da-revolucao',
+    ],
+    monitoring:
+      'Observe quem controla os meios de produção, como se decide o investimento, o peso dos serviços públicos e quais liberdades civis existem: o socialismo se verifica nessas instituições, não só no discurso.',
+    sources: [
+      {
+        name: 'Stanford Encyclopedia of Philosophy — Socialism',
+        url: 'https://plato.stanford.edu/entries/socialism/',
+      },
+      {
+        name: 'BBC News — Cuba profile: Timeline',
+        url: 'https://www.bbc.com/news/world-latin-america-19576144',
+      },
+      {
+        name: 'Council on Foreign Relations — Timeline: U.S.-Cuba Relations',
+        url: 'https://www.cfr.org/articles/us-cuba-relations',
+      },
+    ],
+  },
 ];
