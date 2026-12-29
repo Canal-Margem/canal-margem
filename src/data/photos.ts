@@ -335,6 +335,15 @@ export const photos = {
     credit: 'Ezarate/Wikimedia Commons (CC BY-SA 4.0)',
     creditUrl: 'https://commons.wikimedia.org/wiki/File:AvMalecon-LaHabanaCuba-04735.jpg',
   },
+  'guerra-e-soberania': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Anti-war_protest_and_march_-_6247060627.jpg/1280px-Anti-war_protest_and_march_-_6247060627.jpg',
+    alt: 'Manifestantes caminham em uma marcha contra a guerra com faixas pedindo a saída das tropas do Afeganistão e empregos em vez de guerra',
+    assuntos: ['guerra', 'protesto', 'soberania'],
+    credit: 'Fibonacci Blue/Wikimedia Commons (CC BY 2.0)',
+    creditUrl:
+      'https://commons.wikimedia.org/wiki/File:Anti-war_protest_and_march_-_6247060627.jpg',
+    focus: '50% 55%',
+  },
 } as const satisfies Record<string, Photo>;
 
 export type PhotoKey = keyof typeof photos;

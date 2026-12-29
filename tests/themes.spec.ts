@@ -9,6 +9,7 @@ const topics = [
   'tecnologia-e-trabalho',
   'tributacao',
   'vida-cotidiana',
+  'guerra-e-soberania',
 ] as const;
 
 test('índice apresenta os temas editoriais e links rastreáveis', async ({ page }) => {

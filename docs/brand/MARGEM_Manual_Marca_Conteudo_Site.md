@@ -46,6 +46,7 @@ Os temas de navegação do site são:
 5. Tecnologia e trabalho
 6. Tributação
 7. Vida cotidiana
+8. Guerra e soberania
 
 Renda, indústria, descanso, serviços públicos, democracia, desigualdade e poder econômico atravessam esses temas; não exigem uma página própria.
 

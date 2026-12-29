@@ -93,7 +93,7 @@ test.describe('catálogo sem JavaScript', () => {
     await page.goto('/busca');
     await expect(page.locator('noscript p')).toContainText('explorar os temas, textos e conceitos');
     const catalog = page.locator('[data-search-suggest]');
-    await expect(catalog.locator('a[href^="/temas/"]')).toHaveCount(7);
+    await expect(catalog.locator('a[href^="/temas/"]')).toHaveCount(8);
     await expect(catalog.locator('a[href^="/atualidades/"]')).toHaveCount(2);
     await expect(catalog.locator('a[href^="/analises/"]')).toHaveCount(27);
     await expect(catalog.locator('a[href^="/conceitos/"]')).toHaveCount(34);
