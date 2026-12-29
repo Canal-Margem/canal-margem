@@ -1372,7 +1372,7 @@ export const concepts: Concept[] = [
     definition:
       'A Doutrina Monroe foi uma declaração de política externa dos EUA feita pelo presidente James Monroe em 1823. Ela afirmava que o continente americano não seria mais aberto à colonização europeia e que intervenções europeias nas Américas seriam tratadas como ameaça aos Estados Unidos.',
     importance:
-      'A doutrina ajudou a construir a ideia de que o hemisfério ocidental era uma área de influência de Washington. No século XX, foi invocada para justificar intervenções no Caribe e na América Latina, incluindo a tutela sobre Cuba pela Emenda Platt e a base de Guantánamo.',
+      'A doutrina ajudou a construir a ideia de que o hemisfério ocidental era uma área de influência de Washington. No século XX, governos dos EUA invocaram essa lógica para justificar intervenções no Caribe e na América Latina; a Emenda Platt (1901), por exemplo, deu aos EUA o direito de intervir em Cuba e manteve a base de Guantánamo.',
     interpretation:
       'A frase “América para os americanos” resume uma política de esfera de influência, não um programa anti-imperialista: Washington reservava para si o direito de agir no continente e não reconhecia a mesma autonomia aos vizinhos. No início do século XX, governos dos EUA ampliaram essa lógica para justificar intervenções no Caribe e na América Latina, como a tutela sobre Cuba prevista na Emenda Platt (1901) e a manutenção da base de Guantánamo após 1934. A doutrina nunca foi lei internacional nem consenso latino-americano; foi contestada por governos que defendiam a não intervenção.',
     example:
