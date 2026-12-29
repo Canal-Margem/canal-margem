@@ -58,8 +58,8 @@ Se você está chegando agora, comece por [Do pedido à publicação](docs/04-de
 o guia mostra o caminho completo de um pedido, da conversa inicial ao merge e à release.
 
 O fluxo do projeto roda localmente pelas sessões do OpenCode do responsável. A fábrica
-remota está pausada e o código de orquestração foi removido da `main` em PR dedicado; a
-decisão está em [docs/05-adr-fim-da-fabrica.md](docs/05-adr-fim-da-fabrica.md).
+remota foi encerrada, seus recursos excluídos e o código de orquestração removido da `main`
+em PR dedicado; a decisão está em [docs/05-adr-fim-da-fabrica.md](docs/05-adr-fim-da-fabrica.md).
 
 Agentes e skills locais ficam em `.opencode/` e `.agents/`. As regras binárias recorrentes
 de revisão ficam em [REVIEW.md](REVIEW.md).

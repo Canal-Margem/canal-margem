@@ -240,6 +240,5 @@ fluxo normal de autorização, PR, revisão independente e checks.
 ## Histórico da fábrica
 
 O código da antiga fábrica (Worker, Durable Objects, sandbox, Discord e automações) foi
-removido da `main` em PR dedicado. O Worker remoto foi pausado pelo kill switch e seus
-dados foram preservados para eventual decisão futura. O histórico Git continua disponível
-para consulta.
+removido da `main` em PR dedicado. Em 2026-12-29 os recursos remotos foram excluídos e o
+plano Workers Paid foi cancelado. O histórico Git continua disponível para consulta.

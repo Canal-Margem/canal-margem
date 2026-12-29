@@ -8,17 +8,13 @@ pnpm exec wrangler whoami   # conta do projeto (Contato.canalmargem@gmail.com)
 gh auth status              # Acauhi99
 ```
 
-## Fábrica remota pausada
+## Fábrica remota encerrada
 
-Em 2026-12-19 o Worker da fábrica foi pausado pelo controle `kill_switch` no D1
-`canal-margem-fabrica`, sem exclusão de dados. Os recursos remotos (Worker, sandbox, D1, R2
-e GitHub App) foram preservados para decisão futura; o código foi removido da `main` e permanece
-no histórico Git. Enquanto o recurso existir, pode gerar custo do plano
-Workers Paid.
-
-Para conferir o estado do controle, consulte o D1 `canal-margem-fabrica` pela API da
-Cloudflare com `SELECT name, value, updated_at, updated_by FROM controls WHERE name =
-'kill_switch'`. O `factory/wrangler.jsonc` usado anteriormente está no histórico Git.
+A fábrica remota foi encerrada em 2026-12-29: os Workers, o container, os Durable Objects,
+o D1, o R2, o cron e o domínio `fabrica.canalmargem.com.br` foram excluídos, e o plano
+Workers Paid foi cancelado. O código antigo permanece no histórico Git. O Worker
+`canal-margem` e o domínio `canalmargem.com.br` seguem sendo a publicação do site; não há
+procedimento operacional da fábrica.
 
 ## Ruleset da main
 
