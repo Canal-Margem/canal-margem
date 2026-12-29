@@ -54,4 +54,5 @@ export const conceptAliases: Record<string, string[]> = {
   desinformacao: ['fake news', 'notícias falsas', 'boatos', 'pós-verdade'],
   'revolucao-socialista': ['revolução socialista', 'revolução proletária', 'revolução marxista'],
   'economia-planificada': ['planejamento estatal', 'economia de comando', 'plano econômico'],
+  socialismo: ['socialista', 'socialistas', 'sistema socialista', 'socialismo e mercado'],
 };
