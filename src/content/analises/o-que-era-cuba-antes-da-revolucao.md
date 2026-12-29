@@ -6,7 +6,10 @@ tema: guerra-e-soberania
 aprofundamento:
   - /conceitos/propriedade
   - /conceitos/desigualdade
-relacionados: []
+relacionados:
+  - /analises/por-que-os-eua-bloquearam-cuba
+  - /analises/quem-foram-os-parceiros-de-cuba
+  - /analises/socialismo-e-mercado-o-que-cuba-revela
 publishedAt: 2026-12-29
 cover: havana-anos-1940
 coverAssunto: cuba

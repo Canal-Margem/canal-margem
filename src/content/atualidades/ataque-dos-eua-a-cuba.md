@@ -14,9 +14,24 @@ sources:
   - { label: "O TEMPO (Folhapress/AFP) — Ataque dos EUA a Cuba: tudo o que se sabe até agora sobre o bombardeio em Havana", url: "https://www.otempo.com.br/mundo/2026/12/28/ataque-dos-eua-a-cuba-tudo-o-que-se-sabe-ate-agora-sobre-o-bombardeio-em-havana" }
   - { label: "G1/Jornal Nacional — Ataque dos EUA a Cuba divide governos da América Latina", url: "https://g1.globo.com/jornal-nacional/noticia/2026/12/28/ataque-dos-eua-a-cuba-divide-governos-da-america-latina.ghtml" }
   - { label: "Revista Opera — Vijay Prashad: Cuba não está sozinha", url: "https://revistaopera.operamundi.uol.com.br/2026/12/28/vijay-prashad-cuba-nao-esta-sozinha/" }
+aprofundamento:
+  - /analises/o-que-era-cuba-antes-da-revolucao
+  - /analises/do-que-cuba-sobrevive-hoje
+  - /analises/por-que-os-eua-bloquearam-cuba
+  - /analises/por-que-os-eua-entram-em-guerra
+  - /analises/quanto-a-industria-militar-pesa-na-economia-dos-eua
+  - /analises/quem-foram-os-parceiros-de-cuba
+  - /analises/fake-news-sobre-cuba
+  - /analises/socialismo-e-mercado-o-que-cuba-revela
 relacionados:
   - /conceitos/estado
   - /conceitos/democracia
+  - /conceitos/soberania
+  - /conceitos/bloqueio-economico
+  - /conceitos/imperialismo
+  - /conceitos/doutrina-monroe
+  - /conceitos/guerra-fria
+  - /conceitos/desinformacao
 ---
 
 Na madrugada de 28 de dezembro, aviões militares dos Estados Unidos bombardearam instalações no porto de Havana, capital de Cuba. O governo de Donald Trump afirmou que o objetivo era destruir um suposto programa cubano de drones e mísseis ofensivos; o governo de Miguel Díaz-Canel negou a existência desse armamento, confirmou um ferido e classificou a operação como violação do direito internacional. Horas depois, Cuba anunciou o rompimento das relações diplomáticas com Washington. Segundo a BBC, foi o maior ataque militar dos EUA contra a ilha desde a fracassada invasão da Baía dos Porcos, em 1961.

@@ -1188,7 +1188,12 @@ export const concepts: Concept[] = [
       'Tratar o termo como insulto em vez de categoria de análise.',
     ],
     related: ['estado', 'propriedade', 'bloqueio-economico', 'doutrina-monroe'],
-    relatedArticles: ['por-que-os-eua-bloquearam-cuba', 'o-que-era-cuba-antes-da-revolucao'],
+    relatedArticles: [
+      'por-que-os-eua-bloquearam-cuba',
+      'o-que-era-cuba-antes-da-revolucao',
+      'por-que-os-eua-entram-em-guerra',
+      'quanto-a-industria-militar-pesa-na-economia-dos-eua',
+    ],
     monitoring:
       'Acompanhe sanções, bases militares, dívida externa, controle de recursos e votos em organismos internacionais: o conceito se verifica nas relações concretas de poder.',
     sources: [
@@ -1221,7 +1226,11 @@ export const concepts: Concept[] = [
       'Tratar intervenção econômica como se fosse simples cooperação.',
     ],
     related: ['estado', 'imperialismo', 'bloqueio-economico', 'doutrina-monroe'],
-    relatedArticles: ['por-que-os-eua-bloquearam-cuba', 'do-que-cuba-sobrevive-hoje'],
+    relatedArticles: [
+      'por-que-os-eua-bloquearam-cuba',
+      'do-que-cuba-sobrevive-hoje',
+      'por-que-os-eua-entram-em-guerra',
+    ],
     monitoring:
       'Acompanhe sanções, bases militares, votos em organismos internacionais e tratados: a soberania se mede nas decisões que um Estado pode tomar sem coerção.',
     sources: [
@@ -1259,7 +1268,11 @@ export const concepts: Concept[] = [
     ],
     reviewedAt: '2026-12-29',
     related: ['soberania', 'imperialismo'],
-    relatedArticles: ['por-que-os-eua-bloquearam-cuba', 'do-que-cuba-sobrevive-hoje'],
+    relatedArticles: [
+      'por-que-os-eua-bloquearam-cuba',
+      'do-que-cuba-sobrevive-hoje',
+      'socialismo-e-mercado-o-que-cuba-revela',
+    ],
     monitoring:
       'Acompanhe votos na ONU, decisões do Tesouro americano, multas a empresas estrangeiras e dados de importação de alimentos, remédios e combustível.',
     sources: [
@@ -1305,7 +1318,11 @@ export const concepts: Concept[] = [
     ],
     reviewedAt: '2026-12-29',
     related: ['imperialismo', 'propriedade'],
-    relatedArticles: ['o-que-era-cuba-antes-da-revolucao', 'por-que-os-eua-bloquearam-cuba'],
+    relatedArticles: [
+      'o-que-era-cuba-antes-da-revolucao',
+      'por-que-os-eua-bloquearam-cuba',
+      'quem-foram-os-parceiros-de-cuba',
+    ],
     monitoring:
       'Acompanhe propriedade estrangeira dos setores-chave, concentração das exportações, dívida externa, bases militares e cláusulas de tratados: a autonomia se mede nessas relações.',
     sources: [
@@ -1347,7 +1364,11 @@ export const concepts: Concept[] = [
     ],
     reviewedAt: '2026-12-29',
     related: ['propriedade', 'soberania'],
-    relatedArticles: ['o-que-era-cuba-antes-da-revolucao', 'por-que-os-eua-bloquearam-cuba'],
+    relatedArticles: [
+      'o-que-era-cuba-antes-da-revolucao',
+      'por-que-os-eua-bloquearam-cuba',
+      'socialismo-e-mercado-o-que-cuba-revela',
+    ],
     monitoring:
       'Acompanhe quais ativos são transferidos, qual o critério de indenização, quem passa a administrar e como os preços e serviços mudam depois: nacionalizar é uma decisão, não um resultado.',
     sources: [
@@ -1385,7 +1406,11 @@ export const concepts: Concept[] = [
     ],
     reviewedAt: '2026-12-29',
     related: ['imperialismo', 'soberania'],
-    relatedArticles: ['por-que-os-eua-bloquearam-cuba', 'o-que-era-cuba-antes-da-revolucao'],
+    relatedArticles: [
+      'por-que-os-eua-bloquearam-cuba',
+      'o-que-era-cuba-antes-da-revolucao',
+      'por-que-os-eua-entram-em-guerra',
+    ],
     monitoring:
       'Observe discursos presidenciais, doutrinas de política externa, intervenções e bases militares: a doutrina se atualiza conforme os interesses de Washington mudam.',
     sources: [
@@ -1422,10 +1447,11 @@ export const concepts: Concept[] = [
       'Achar que só militares lucram, esquecendo empresas privadas e políticos.',
     ],
     reviewedAt: '2026-12-29',
-    related: ['imperialismo', 'soberania', 'orcamento-publico'],
+    related: ['imperialismo', 'soberania', 'orcamento-publico', 'guerra-fria'],
     relatedArticles: [
       'quanto-a-industria-militar-pesa-na-economia-dos-eua',
       'por-que-os-eua-entram-em-guerra',
+      'por-que-os-eua-bloquearam-cuba',
     ],
     monitoring:
       'Acompanhe o orçamento de defesa, contratos, fusões, lobbying e a lista SIPRI das maiores empresas de armas: o conceito se verifica nos números e nas decisões do Congresso.',
@@ -1468,6 +1494,7 @@ export const concepts: Concept[] = [
       'por-que-os-eua-bloquearam-cuba',
       'quem-foram-os-parceiros-de-cuba',
       'o-que-era-cuba-antes-da-revolucao',
+      'por-que-os-eua-entram-em-guerra',
     ],
     monitoring:
       'Acompanhe sanções, alianças militares, ajuda externa e discursos de segurança: a lógica de blocos reaparece quando potências tratam conflitos locais como parte de uma disputa global.',
@@ -1506,7 +1533,11 @@ export const concepts: Concept[] = [
     ],
     reviewedAt: '2026-12-29',
     related: ['imperialismo', 'soberania', 'democracia'],
-    relatedArticles: ['fake-news-sobre-cuba', 'por-que-os-eua-entram-em-guerra'],
+    relatedArticles: [
+      'fake-news-sobre-cuba',
+      'por-que-os-eua-entram-em-guerra',
+      'por-que-os-eua-bloquearam-cuba',
+    ],
     monitoring:
       'Antes de compartilhar, confira data, local, fonte primária e autoria; acompanhe o trabalho de agências de checagem e pergunte a quem interessa a narrativa.',
     sources: [
@@ -1543,10 +1574,11 @@ export const concepts: Concept[] = [
       'Achar que todas as revoluções socialistas seguiram o mesmo roteiro.',
     ],
     reviewedAt: '2026-12-29',
-    related: ['imperialismo', 'propriedade', 'estado', 'democracia'],
+    related: ['imperialismo', 'propriedade', 'estado', 'democracia', 'socialismo'],
     relatedArticles: [
       'o-que-era-cuba-antes-da-revolucao',
       'socialismo-e-mercado-o-que-cuba-revela',
+      'quem-foram-os-parceiros-de-cuba',
     ],
     monitoring:
       'Acompanhe quem controla a terra, as fábricas e o Estado, quais direitos são ampliados ou restringidos e como o país se relaciona com potências externas.',
@@ -1584,8 +1616,12 @@ export const concepts: Concept[] = [
       'Atribuir todos os problemas de Cuba só ao bloqueio ou só ao planejamento.',
     ],
     reviewedAt: '2026-12-29',
-    related: ['estado', 'propriedade', 'bloqueio-economico', 'pib'],
-    relatedArticles: ['socialismo-e-mercado-o-que-cuba-revela', 'do-que-cuba-sobrevive-hoje'],
+    related: ['estado', 'propriedade', 'bloqueio-economico', 'pib', 'socialismo'],
+    relatedArticles: [
+      'socialismo-e-mercado-o-que-cuba-revela',
+      'do-que-cuba-sobrevive-hoje',
+      'o-que-era-cuba-antes-da-revolucao',
+    ],
     monitoring:
       'Acompanhe metas de produção, preços administrados, reformas, dados do PIB e indicadores de escassez: o planejamento se avalia pelas prioridades que define e pelos resultados que entrega.',
     sources: [
@@ -1626,6 +1662,7 @@ export const concepts: Concept[] = [
     relatedArticles: [
       'socialismo-e-mercado-o-que-cuba-revela',
       'o-que-era-cuba-antes-da-revolucao',
+      'do-que-cuba-sobrevive-hoje',
     ],
     monitoring:
       'Observe quem controla os meios de produção, como se decide o investimento, o peso dos serviços públicos e quais liberdades civis existem: o socialismo se verifica nessas instituições, não só no discurso.',

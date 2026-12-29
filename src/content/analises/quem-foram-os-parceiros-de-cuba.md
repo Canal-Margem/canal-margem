@@ -6,7 +6,10 @@ tema: guerra-e-soberania
 aprofundamento:
   - /conceitos/soberania
   - /conceitos/imperialismo
-relacionados: []
+relacionados:
+  - /analises/por-que-os-eua-bloquearam-cuba
+  - /analises/do-que-cuba-sobrevive-hoje
+  - /analises/por-que-os-eua-entram-em-guerra
 publishedAt: 2026-12-29
 cover: chavez-che-havana
 coverAssunto: cuba

@@ -6,7 +6,11 @@ tema: guerra-e-soberania
 aprofundamento:
   - /conceitos/estado
   - /conceitos/propriedade
-relacionados: []
+relacionados:
+  - /analises/o-que-era-cuba-antes-da-revolucao
+  - /analises/do-que-cuba-sobrevive-hoje
+  - /analises/por-que-os-eua-entram-em-guerra
+  - /analises/quem-foram-os-parceiros-de-cuba
 publishedAt: 2026-12-29
 cover: embaixada-eua-havana
 coverAssunto: cuba
