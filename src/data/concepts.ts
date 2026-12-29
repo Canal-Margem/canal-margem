@@ -1444,4 +1444,46 @@ export const concepts: Concept[] = [
       },
     ],
   },
+  {
+    slug: 'guerra-fria',
+    title: 'Guerra Fria',
+    question: 'Como a rivalidade entre EUA e URSS moldou o mundo depois de 1945?',
+    definition:
+      'Guerra Fria é a rivalidade política, econômica, ideológica e militar entre os Estados Unidos e a União Soviética e seus aliados, iniciada depois da Segunda Guerra Mundial e encerrada com o colapso soviético em 1991. Foi marcada por corrida armamentista, propaganda, alianças e guerras por procuração, sem confronto armado direto entre as duas superpotências.',
+    importance:
+      'A Guerra Fria reorganizou a política mundial por quase meio século, dividiu a Europa e moldou intervenções na América Latina, na Ásia e na África. Cuba ocupou lugar central nesse tabuleiro, e o alinhamento a Moscou ajuda a explicar o embargo, a crise dos mísseis e a dependência econômica da ilha.',
+    interpretation:
+      'Depois de 1945, Washington adotou a política de contenção, formulada por George Kennan em 1947, para limitar a expansão soviética. A disputa ia de alianças militares e corrida nuclear a propaganda e apoio a governos e movimentos armados. Em 1962, a instalação de mísseis soviéticos em Cuba levou o mundo à beira de uma guerra nuclear; a crise terminou com a retirada dos mísseis da ilha em troca da retirada de mísseis americanos da Turquia. Em 1991, a dissolução da URSS encerrou a rivalidade — e deixou Cuba sem seu principal parceiro.',
+    example:
+      'Exemplo: quando os EUA e a URSS negociaram a saída de mísseis nucleares de Cuba em 1962, um conflito regional transformou-se em peça de uma disputa global — e a ilha pagou parte do preço.',
+    pitfalls: [
+      'Tratar a Guerra Fria como um conflito só entre Moscou e Washington, ignorando países do Sul Global.',
+      'Achar que ela terminou em 1962, com a crise dos mísseis.',
+      'Reduzi-la a propaganda, sem as dimensões militar e econômica.',
+      'Ignorar que governos e elites locais também usaram a disputa em benefício próprio.',
+    ],
+    reviewedAt: '2026-12-29',
+    related: ['imperialismo', 'soberania', 'complexo-militar-industrial'],
+    relatedArticles: [
+      'por-que-os-eua-bloquearam-cuba',
+      'quem-foram-os-parceiros-de-cuba',
+      'o-que-era-cuba-antes-da-revolucao',
+    ],
+    monitoring:
+      'Acompanhe sanções, alianças militares, ajuda externa e discursos de segurança: a lógica de blocos reaparece quando potências tratam conflitos locais como parte de uma disputa global.',
+    sources: [
+      {
+        name: 'Office of the Historian (EUA) — Kennan and Containment, 1947',
+        url: 'https://history.state.gov/milestones/1945-1952/kennan',
+      },
+      {
+        name: 'Office of the Historian (EUA) — The Cuban Missile Crisis, October 1962',
+        url: 'https://history.state.gov/milestones/1961-1968/cuban-missile-crisis',
+      },
+      {
+        name: 'BBC News — Cuba profile: Timeline',
+        url: 'https://www.bbc.com/news/world-latin-america-19576144',
+      },
+    ],
+  },
 ];
