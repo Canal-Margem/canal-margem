@@ -1403,4 +1403,45 @@ export const concepts: Concept[] = [
       },
     ],
   },
+  {
+    slug: 'complexo-militar-industrial',
+    title: 'Complexo militar-industrial',
+    question: 'Quem lucra quando a guerra se torna um negócio permanente?',
+    definition:
+      'Complexo militar-industrial é a rede de interesses entrelaçados entre Forças Armadas, empresas contratadas, Congresso e centros de pesquisa que influencia gastos, programas de armas e decisões de guerra. O termo foi popularizado pelo presidente dos EUA Dwight Eisenhower em 1961.',
+    importance:
+      'Nomear essa rede ajuda a entender por que orçamentos militares resistem a cortes, por que programas caros se perpetuam e por que empresas, regiões e políticos têm interesse ativo em conflitos.',
+    interpretation:
+      'No discurso de despedida, em 17 de janeiro de 1961, Eisenhower alertou contra a aquisição de influência “injustificada, buscada ou não” pelo complexo militar-industrial. Não se trata de uma conspiração secreta, mas de um sistema de incentivos: contratos federais sustentam empresas, empregos e cidades, e criam dependência mútua entre o Pentágono, o Congresso e as contratistas. O gasto militar mundial chegou a US$ 2,887 trilhões em 2025, segundo o SIPRI, e as 100 maiores empresas de armas tiveram US$ 766 bilhões em receitas com armas e serviços militares no mesmo ano.',
+    example:
+      'Exemplo: quando um programa de caça ou uma base naval é justificado por segurança nacional, parlamentares e trabalhadores de uma região temem perder contratos e votam por mantê-lo, mesmo quando chefes militares defendem cortes.',
+    pitfalls: [
+      'Tratar o termo como prova de uma conspiração secreta.',
+      'Reduzir a economia dos EUA a uma “economia de guerra”.',
+      'Ignorar que gastos militares também geram empregos e pesquisa.',
+      'Achar que só militares lucram, esquecendo empresas privadas e políticos.',
+    ],
+    reviewedAt: '2026-12-29',
+    related: ['imperialismo', 'soberania', 'orcamento-publico'],
+    relatedArticles: [
+      'quanto-a-industria-militar-pesa-na-economia-dos-eua',
+      'por-que-os-eua-entram-em-guerra',
+    ],
+    monitoring:
+      'Acompanhe o orçamento de defesa, contratos, fusões, lobbying e a lista SIPRI das maiores empresas de armas: o conceito se verifica nos números e nas decisões do Congresso.',
+    sources: [
+      {
+        name: 'Arquivo Nacional dos EUA — Presidente Dwight D. Eisenhower, Farewell Address (1961)',
+        url: 'https://www.archives.gov/milestone-documents/president-dwight-d-eisenhowers-farewell-address',
+      },
+      {
+        name: 'SIPRI — Trends in World Military Expenditure, 2025 (fact sheet, 2026)',
+        url: 'https://www.sipri.org/publications/2026/sipri-fact-sheets/trends-world-military-expenditure-2025',
+      },
+      {
+        name: 'SIPRI — The SIPRI Top 100 Arms-producing and Military Services Companies, 2025 (fact sheet, 2026)',
+        url: 'https://www.sipri.org/publications/2026/sipri-fact-sheets/sipri-top-100-arms-producing-and-military-services-companies-2025',
+      },
+    ],
+  },
 ];

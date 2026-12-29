@@ -44,4 +44,10 @@ export const conceptAliases: Record<string, string[]> = {
   neocolonialismo: ['neocolonial', 'neocolônia', 'dependência econômica'],
   nacionalizacao: ['nacionalizar', 'estatização', 'expropriação', 'soberania sobre recursos'],
   'doutrina-monroe': ['monroe', 'américa para os americanos', 'esfera de influência'],
+  'complexo-militar-industrial': [
+    'complexo militar industrial',
+    'militar-industrial',
+    'indústria de defesa',
+    'contratistas militares',
+  ],
 };
