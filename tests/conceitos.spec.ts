@@ -38,6 +38,7 @@ const slugs = [
   'necessidade',
   'imperialismo',
   'soberania',
+  'bloqueio-economico',
 ];
 
 test('índice Conceitos lista conceitos e o guia sem JavaScript', async ({ browser }) => {
@@ -45,7 +46,7 @@ test('índice Conceitos lista conceitos e o guia sem JavaScript', async ({ brows
   const page = await context.newPage();
   await page.goto('/conceitos');
   await expect(page.locator('h1')).toHaveText('Conceitos de política e economia');
-  await expect(page.locator('.concept-card')).toHaveCount(35);
+  await expect(page.locator('.concept-card')).toHaveCount(36);
   for (const slug of slugs)
     await expect(page.locator(`main a[href="/conceitos/${slug}"]`).first()).toBeVisible();
   await expect(page.locator('main a[href="/conceitos/como-ler-os-dados"]')).toBeVisible();
@@ -248,4 +249,11 @@ test('verbete da Selic preserva hierarquia e respiro do design system', async ({
   expect(metrics.sectionPadding).toBeGreaterThanOrEqual(40);
   expect(metrics.headingFont).toContain('Bebas Neue');
   expect(metrics.relatedGap).toBeGreaterThanOrEqual(24);
+});
+
+test('conceito com data de revisão própria exibe datetime coerente', async ({ page }) => {
+  await page.goto('/conceitos/bloqueio-economico');
+  const time = page.locator('#fontes time');
+  await expect(time).toHaveAttribute('datetime', '2026-12-29');
+  await expect(time).toHaveText('29 de dezembro de 2026');
 });
