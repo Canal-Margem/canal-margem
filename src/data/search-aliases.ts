@@ -52,4 +52,10 @@ export const conceptAliases: Record<string, string[]> = {
   ],
   'guerra-fria': ['guerra fria', 'blocos', 'bipolaridade', 'contenção'],
   desinformacao: ['fake news', 'notícias falsas', 'boatos', 'pós-verdade'],
+  'revolucao-socialista': [
+    'revolução socialista',
+    'revolução cubana',
+    'revolução marxista',
+    'insurreição',
+  ],
 };
