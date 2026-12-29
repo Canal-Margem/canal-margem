@@ -7,7 +7,9 @@ aprofundamento:
   - /conceitos/propriedade
   - /conceitos/estado
   - /conceitos/bloqueio-economico
-relacionados: []
+relacionados:
+  - /analises/por-que-os-eua-bloquearam-cuba
+  - /analises/do-que-cuba-sobrevive-hoje
 publishedAt: 2026-12-29
 cover: havana-2025
 coverAssunto: cuba
@@ -31,13 +33,13 @@ Para uma ilha pobre e dependente do açúcar, isso significou uma transformaçã
 
 O modelo funcionou por décadas apoiado em comércio preferencial com a União Soviética. Com o colapso soviético em 1991, Cuba perdeu seu principal parceiro e entrou no “Período Especial”: queda do PIB, apagões, fome e reformas de emergência. O país abriu espaço para trabalho autônomo, empresas mistas e investimento estrangeiro, sem abandonar o controle estatal sobre setores estratégicos.
 
-Em 2026, o governo anunciou um pacote de 176 transformações: mais espaço para o setor privado, conversão de estatais em sociedades mercantis, descentralização de preços e salários, flexibilização do uso da terra e substituição de subsídios generalizados por programas focalizados. A CEPAL registra que a economia caiu 3,8% em 2025 e projeta nova contração em 2026, com inflação em alta e forte restrição externa. As reformas são uma tentativa de responder à escassez; sua implementação depende de recursos, capacidade estatal e do desgaste político.
+Em junho de 2026, o governo anunciou um pacote de 176 transformações: mais espaço para o setor privado, conversão de estatais em sociedades mercantis, descentralização de preços e salários, flexibilização do uso da terra e substituição de subsídios generalizados por programas focalizados. A CEPAL registra que a economia caiu 3,8% em 2025 e projeta nova contração em 2026, com inflação em alta e forte restrição externa. As reformas são uma tentativa de responder à escassez; sua implementação depende de recursos, capacidade estatal e do desgaste político.
 
 ## Bloqueio e escolhas internas
 
-Não se pode entender Cuba sem o [bloqueio econômico](/conceitos/bloqueio-economico) dos EUA, reforçado em 2026 com o cerco ao petróleo. Ele encarece importações, limita financiamento e atinge medicamentos, alimentos e energia. Atribuir tudo ao bloqueio, porém, esconde problemas internos: a indústria açucareira entrou em colapso depois de décadas de má administração e subinvestimento; a infraestrutura elétrica se deteriorou; a burocracia e a centralização freiam iniciativas; e a emigração de jovens reduz a força de trabalho.
+Não se pode entender Cuba sem o [bloqueio econômico](/conceitos/bloqueio-economico) dos EUA, reforçado em 2026 com o cerco ao petróleo. Ele encarece importações, limita financiamento e atinge medicamentos, alimentos e energia. Atribuir tudo ao bloqueio, porém, esconde problemas internos: como registra a CEPAL, a indústria açucareira está em declínio, a infraestrutura está deteriorada e as sanções se somam a restrições de financiamento; a burocracia e a centralização também freiam iniciativas.
 
-O sistema político é de partido único. Washington condiciona o fim do embargo a eleições livres, imprensa livre e libertação de presos políticos, condições que a Havana rejeita como interferência. A discussão sobre [democracia](/conceitos/democracia) e [Estado](/conceitos/estado) não é externa ao debate econômico: sem mecanismos de contestação, erros de planejamento podem se prolongar por anos.
+O sistema político é de partido único. A Lei Helms-Burton, de 1996, condiciona a suspensão do embargo a uma transição política — saída dos irmãos Castro do governo, eleições livres, imprensa livre e libertação de presos políticos — e busca proteger reivindicações de propriedades nacionalizadas, condições que Havana rejeita como interferência. A discussão sobre [democracia](/conceitos/democracia) e [Estado](/conceitos/estado) não é externa ao debate econômico: sem mecanismos de contestação, erros de planejamento podem se prolongar por anos.
 
 ## O que fica para o debate
 

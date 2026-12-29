@@ -363,7 +363,7 @@ export const photos = {
   },
   'havana-2025': {
     src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/2025-06_-_La_Habana_56.jpg/1280px-2025-06_-_La_Habana_56.jpg',
-    alt: 'Vista de uma rua de Havana, em Cuba, em 2025',
+    alt: 'Jardim em Havana com árvores, bancos de pedra, piso de tijolos e uma bandeira cubana',
     assuntos: ['cuba', 'havana', 'cidade'],
     credit: 'BenjiPill/Wikimedia Commons (CC BY-SA 4.0)',
     creditUrl: 'https://commons.wikimedia.org/wiki/File:2025-06_-_La_Habana_56.jpg',
