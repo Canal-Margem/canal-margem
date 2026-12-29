@@ -43,4 +43,10 @@ export const conceptAliases: Record<string, string[]> = {
   'bloqueio-economico': ['bloqueio', 'embargo', 'sanções', 'bloqueio dos EUA', 'helms-burton'],
   neocolonialismo: ['neocolonial', 'neocolônia', 'dependência econômica'],
   nacionalizacao: ['nacionalizar', 'estatização', 'expropriação', 'soberania sobre recursos'],
+  'doutrina-monroe': [
+    'monroe',
+    'américa para os americanos',
+    'corolário roosevelt',
+    'esfera de influência',
+  ],
 };

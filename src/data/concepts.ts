@@ -1187,7 +1187,7 @@ export const concepts: Concept[] = [
       'Ignorar a agência dos países periféricos e das elites locais que se beneficiam da dependência.',
       'Tratar o termo como insulto em vez de categoria de análise.',
     ],
-    related: ['estado', 'propriedade', 'bloqueio-economico'],
+    related: ['estado', 'propriedade', 'bloqueio-economico', 'doutrina-monroe'],
     relatedArticles: ['por-que-os-eua-bloquearam-cuba', 'o-que-era-cuba-antes-da-revolucao'],
     monitoring:
       'Acompanhe sanções, bases militares, dívida externa, controle de recursos e votos em organismos internacionais: o conceito se verifica nas relações concretas de poder.',
@@ -1220,7 +1220,7 @@ export const concepts: Concept[] = [
       'Achar que soberania autoriza qualquer uso da força contra outro Estado.',
       'Tratar intervenção econômica como se fosse simples cooperação.',
     ],
-    related: ['estado', 'imperialismo', 'bloqueio-economico'],
+    related: ['estado', 'imperialismo', 'bloqueio-economico', 'doutrina-monroe'],
     relatedArticles: ['por-que-os-eua-bloquearam-cuba', 'do-que-cuba-sobrevive-hoje'],
     monitoring:
       'Acompanhe sanções, bases militares, votos em organismos internacionais e tratados: a soberania se mede nas decisões que um Estado pode tomar sem coerção.',
@@ -1362,6 +1362,40 @@ export const concepts: Concept[] = [
       {
         name: 'Council on Foreign Relations — Timeline: U.S.-Cuba Relations',
         url: 'https://www.cfr.org/articles/us-cuba-relations',
+      },
+    ],
+  },
+  {
+    slug: 'doutrina-monroe',
+    title: 'Doutrina Monroe',
+    question: 'O que foi a política “América para os americanos”?',
+    definition:
+      'A Doutrina Monroe foi uma declaração de política externa dos EUA feita pelo presidente James Monroe em 1823. Ela afirmava que o continente americano não seria mais aberto à colonização europeia e que intervenções europeias nas Américas seriam tratadas como ameaça aos Estados Unidos.',
+    importance:
+      'A doutrina ajudou a construir a ideia de que o hemisfério ocidental era uma área de influência de Washington. No século XX, foi invocada para justificar intervenções no Caribe e na América Latina, incluindo a tutela sobre Cuba pela Emenda Platt e a base de Guantánamo.',
+    interpretation:
+      'A frase “América para os americanos” resume uma política de esfera de influência, não um programa anti-imperialista: Washington reservava para si o direito de agir no continente e não reconhecia a mesma autonomia aos vizinhos. Em 1904, o Corolário Roosevelt reivindicou o direito de intervenção dos EUA para “manter a ordem” na região. A doutrina nunca foi lei internacional nem consenso latino-americano; foi contestada por governos que defendiam a não intervenção.',
+    example:
+      'Exemplo: quando um governo dos EUA justifica agir militarmente ou economicamente em um país latino-americano em nome da estabilidade do hemisfério, está acionando uma lógica que remonta à Doutrina Monroe.',
+    pitfalls: [
+      'Ler a doutrina como defesa da soberania dos países latino-americanos.',
+      'Tratá-la como política isolacionista: ela combinava não intervenção europeia com expansão da influência americana.',
+      'Ignorar o Corolário Roosevelt e as práticas de intervenção do século XX.',
+      'Achar que a política externa dos EUA no continente foi sempre igual desde 1823.',
+    ],
+    reviewedAt: '2026-12-29',
+    related: ['imperialismo', 'soberania'],
+    relatedArticles: ['por-que-os-eua-bloquearam-cuba', 'o-que-era-cuba-antes-da-revolucao'],
+    monitoring:
+      'Observe discursos presidenciais, doutrinas de política externa, intervenções e bases militares: a doutrina se atualiza conforme os interesses de Washington mudam.',
+    sources: [
+      {
+        name: 'Arquivo Nacional dos EUA — Monroe Doctrine (1823)',
+        url: 'https://www.archives.gov/milestone-documents/monroe-doctrine',
+      },
+      {
+        name: 'Our Documents — Monroe Doctrine (1823)',
+        url: 'https://www.ourdocuments.gov/doc.php?flash=false&doc=23',
       },
     ],
   },
