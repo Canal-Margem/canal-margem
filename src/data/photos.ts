@@ -361,6 +361,14 @@ export const photos = {
     creditUrl: 'https://commons.wikimedia.org/wiki/File:A_bus_stop_(Havana,_Cuba)._-_panoramio.jpg',
     focus: '50% 50%',
   },
+  'havana-2025': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/2025-06_-_La_Habana_56.jpg/1280px-2025-06_-_La_Habana_56.jpg',
+    alt: 'Vista de uma rua de Havana, em Cuba, em 2025',
+    assuntos: ['cuba', 'havana', 'cidade'],
+    credit: 'BenjiPill/Wikimedia Commons (CC BY-SA 4.0)',
+    creditUrl: 'https://commons.wikimedia.org/wiki/File:2025-06_-_La_Habana_56.jpg',
+    focus: '50% 50%',
+  },
   'smartphone-tela': {
     src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Blackview_A60_Smartphone_Android_mobile_phone_front_face_logged_in_screen.jpg/1280px-Blackview_A60_Smartphone_Android_mobile_phone_front_face_logged_in_screen.jpg',
     alt: 'Smartphone Blackview com a tela inicial acesa após login, apoiado em uma superfície clara',
