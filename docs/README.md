@@ -27,6 +27,7 @@
 - [Guia de uniformidade editorial](08-guia-editorial.md): estrutura, extensão, checklists e exemplos para análise, atualidade e conceito.
 - [Auditoria de lacunas do acervo](09-auditoria-lacunas.md): lacunas de conceitos, origens, destinos propostos, deduplicação com issues abertas e detector recorrente.
 - [Revisão dos temas e nomenclatura de Entenda](10-revisao-temas-entenda.md): justificativa dos 7 temas, fronteiras e decisão de renomear a seção para Conceitos.
+- [ADR do tema Guerra e soberania](decisions/ADR-tema-guerra-e-soberania.md): criação do oitavo tema, fronteira com os demais e migração da atualidade sobre Cuba.
 - [ADR do detector de lacunas](decisions/ADR-detector-lacunas-v5.md): decisões de mascaramento de domínios, deduplicação por rota e verificação.
 - [ADR da rota de Conceitos](decisions/ADR-conceitos-rota.md): migração de `/entenda` para `/conceitos`, redirecionamentos e compatibilidade da busca.
 - [ADR de instrumentação edge-first](decisions/ADR-instrumentacao-edge-first.md): medição por painéis externos sem script no bundle, ordem privacidade → release → coleta e rollback separado de código e painel.

@@ -54,5 +54,13 @@
     "question": "Como decisões econômicas mudam a vida de quem trabalha?",
     "summary": "Como preços, salários, serviços e políticas públicas distribuem renda, tempo e segurança no cotidiano.",
     "cover": "sombras-calcada"
+  },
+  {
+    "id": "guerra-e-soberania",
+    "order": 8,
+    "name": "Guerra e soberania",
+    "question": "Quem decide a guerra — e quem paga por ela?",
+    "summary": "Militarismo, imperialismo, bloqueios e resistência: como a força organiza a economia, a política e a vida de quem trabalha.",
+    "cover": "guerra-e-soberania"
   }
 ]

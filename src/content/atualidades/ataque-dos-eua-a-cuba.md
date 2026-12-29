@@ -2,7 +2,7 @@
 title: "Por que os EUA [bombardearam Cuba]?"
 dek: "Ataque dos EUA ao porto de Havana em 28 de dezembro reabre o confronto direto com Cuba. O que está confirmado, o que está em disputa e o que acompanhar."
 author: "Redação MARGEM"
-tema: vida-cotidiana
+tema: guerra-e-soberania
 publishedAt: 2026-12-29
 cover: malecon-havana
 sources:
