@@ -49,3 +49,14 @@ mudança de UI/SEO/código, produção editorial, revisão e publicação.
 
 Reativação da automação remota, se acontecer, exige novo ADR com evidência de tempo de ciclo
 e qualidade dos fluxos locais. Mudança nas regras deste fluxo é `risk:high`.
+
+## Atualização operacional (2026-12-29)
+
+A pendência operacional registrada na decisão 2 foi encerrada pelo responsável. Em
+2026-12-29 foram excluídos os Workers `canal-margem-fabrica` e
+`canal-margem-fabrica-sandbox`, o container, os Durable Objects, o D1, o R2, o cron e o
+domínio `fabrica.canalmargem.com.br`; o plano Workers Paid foi cancelado com término em
+2027-01-08. O Worker `canal-margem`, o domínio `canalmargem.com.br` e os demais recursos do
+site permanecem inalterados. A remoção das credenciais externas (GitHub App e Discord)
+ainda depende de ação manual do responsável nos painéis de cada serviço. O texto acima
+registra a decisão da época e não descreve mais o estado da infraestrutura.
