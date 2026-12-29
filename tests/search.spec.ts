@@ -96,7 +96,7 @@ test.describe('catálogo sem JavaScript', () => {
     await expect(catalog.locator('a[href^="/temas/"]')).toHaveCount(8);
     await expect(catalog.locator('a[href^="/atualidades/"]')).toHaveCount(2);
     await expect(catalog.locator('a[href^="/analises/"]')).toHaveCount(30);
-    await expect(catalog.locator('a[href^="/conceitos/"]')).toHaveCount(35);
+    await expect(catalog.locator('a[href^="/conceitos/"]')).toHaveCount(36);
     await expect(catalog.locator('a[href^="/videos/"]')).toHaveCount(0);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',

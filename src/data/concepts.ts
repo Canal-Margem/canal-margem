@@ -1201,4 +1201,41 @@ export const concepts: Concept[] = [
       },
     ],
   },
+  {
+    slug: 'soberania',
+    title: 'Soberania',
+    question: 'Quem decide os rumos de um território?',
+    definition:
+      'Soberania é a autoridade de um Estado para decidir sobre seu território e sua população sem subordinação a outro poder. Na ordem internacional, envolve independência, igualdade jurídica entre Estados, não intervenção e autodeterminação dos povos.',
+    importance:
+      'Sem soberania, leis, eleições, recursos naturais e política econômica podem ser decididos de fora. A disputa aparece quando uma potência impõe sanções, ocupa bases ou alega o direito de intervir em nome da segurança.',
+    interpretation:
+      'A Carta da ONU proíbe a ameaça ou o uso da força contra a integridade territorial de outro Estado e a intervenção em assuntos internos (art. 2º). A Resolução 2625 da Assembleia Geral (1970) detalha a autodeterminação e a não intervenção. Soberania não é sinônimo de isolamento nem de imunidade a críticas: Estados são limitados por direitos humanos e pelo direito internacional, mas a força só é lícita em hipóteses restritas, como a legítima defesa ou a autorização do Conselho de Segurança.',
+    example:
+      'Exemplo: quando um país impede outro de comprar combustível ou de receber alimentos para forçar a queda de seu governo, a discussão deixa de ser comercial e se torna uma disputa sobre quem decide o destino desse povo.',
+    pitfalls: [
+      'Confundir soberania com independência formal no papel.',
+      'Usar soberania para bloquear críticas a violações de direitos humanos.',
+      'Achar que soberania autoriza qualquer uso da força contra outro Estado.',
+      'Tratar intervenção econômica como se fosse simples cooperação.',
+    ],
+    related: ['estado', 'imperialismo'],
+    relatedArticles: ['por-que-os-eua-bloquearam-cuba', 'do-que-cuba-sobrevive-hoje'],
+    monitoring:
+      'Acompanhe sanções, bases militares, votos em organismos internacionais e tratados: a soberania se mede nas decisões que um Estado pode tomar sem coerção.',
+    sources: [
+      {
+        name: 'ONU — Carta das Nações Unidas (art. 2º)',
+        url: 'https://www.un.org/en/about-us/un-charter',
+      },
+      {
+        name: 'ONU — Resolução 2625 (XXV) da Assembleia Geral (1970)',
+        url: 'https://www.un.org/en/ga/search/view_doc.asp?symbol=A/RES/2625(XXV)',
+      },
+      {
+        name: 'Itamaraty — Nota à imprensa nº 400: Ataque dos Estados Unidos a Cuba',
+        url: 'https://www.gov.br/mre/pt-br/canais_atendimento/imprensa/notas-a-imprensa/ataque-dos-estados-unidos-a-cuba',
+      },
+    ],
+  },
 ];
