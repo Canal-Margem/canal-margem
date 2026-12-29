@@ -1565,4 +1565,42 @@ export const concepts: Concept[] = [
       },
     ],
   },
+  {
+    slug: 'economia-planificada',
+    title: 'Economia planificada',
+    question: 'Quem decide o que a economia deve produzir?',
+    definition:
+      'Economia planificada é um sistema em que o Estado define metas de produção, investimentos, preços e salários por meio de planos, em vez de deixar essas decisões ao mercado. Pode combinar empresas estatais, controles administrativos e espaços limitados de mercado.',
+    importance:
+      'Foi o modelo adotado em Cuba depois da revolução de 1959, e entender seus mecanismos ajuda a explicar a crise atual, as reformas de mercado e o peso do Estado na distribuição de recursos.',
+    interpretation:
+      'Na economia planificada, agências estatais decidem o que produzir, quanto investir e como distribuir bens e serviços; na prática, o plano pode conviver com mercados paralelos, escassez e ajustes. Em Cuba, o modelo se apoiou no comércio com o bloco soviético — o país entrou no Comecon em 1972 — e no controle estatal; após o colapso soviético de 1991, a ilha introduziu reformas de mercado, como cooperativas e trabalho autônomo, e em 2011 aprovou medidas para ampliar a iniciativa privada, segundo a BBC. Segundo a CEPAL, em junho de 2026 o governo anunciou 176 transformações econômicas, com mais espaço para o setor privado, conversão de estatais em sociedades mercantis e descentralização de preços e salários; a economia havia caído 3,8% em 2025.',
+    example:
+      'Exemplo: quando o Estado fixa preços e cotas de produção sem acompanhar oferta e demanda, pode surgir escassez — e um mercado paralelo para contorná-la.',
+    pitfalls: [
+      'Achar que planejamento e mercado são opostos absolutos.',
+      'Confundir economia planificada com qualquer regulação pública.',
+      'Ignorar que planos dependem de informação confiável e instituições capazes.',
+      'Atribuir todos os problemas de Cuba só ao bloqueio ou só ao planejamento.',
+    ],
+    reviewedAt: '2026-12-29',
+    related: ['estado', 'propriedade', 'bloqueio-economico', 'pib'],
+    relatedArticles: ['socialismo-e-mercado-o-que-cuba-revela', 'do-que-cuba-sobrevive-hoje'],
+    monitoring:
+      'Acompanhe metas de produção, preços administrados, reformas, dados do PIB e indicadores de escassez: o planejamento se avalia pelas prioridades que define e pelos resultados que entrega.',
+    sources: [
+      {
+        name: 'CEPAL — Evolución macroeconómica de Cuba en 2025 y perspectivas para 2026',
+        url: 'https://repositorio.cepal.org/server/api/core/bitstreams/a0a99768-5340-4661-86a6-e3340a877dba/content',
+      },
+      {
+        name: 'BBC News — Cuba profile: Timeline',
+        url: 'https://www.bbc.com/news/world-latin-america-19576144',
+      },
+      {
+        name: 'Council on Foreign Relations — Timeline: U.S.-Cuba Relations',
+        url: 'https://www.cfr.org/articles/us-cuba-relations',
+      },
+    ],
+  },
 ];
