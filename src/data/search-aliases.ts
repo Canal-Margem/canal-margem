@@ -40,4 +40,5 @@ export const conceptAliases: Record<string, string[]> = {
   necessidade: ['necessidades', 'cesta de consumo', 'mínimo fisiológico'],
   imperialismo: ['imperialista', 'imperialismos', 'império', 'dominação'],
   soberania: ['soberano', 'autodeterminação', 'não intervenção', 'integridade territorial'],
+  'bloqueio-economico': ['bloqueio', 'embargo', 'sanções', 'bloqueio dos EUA', 'helms-burton'],
 };

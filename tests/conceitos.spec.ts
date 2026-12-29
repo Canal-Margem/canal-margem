@@ -38,6 +38,7 @@ const slugs = [
   'necessidade',
   'imperialismo',
   'soberania',
+  'bloqueio-economico',
 ];
 
 test('índice Conceitos lista conceitos e o guia sem JavaScript', async ({ browser }) => {
@@ -45,7 +46,7 @@ test('índice Conceitos lista conceitos e o guia sem JavaScript', async ({ brows
   const page = await context.newPage();
   await page.goto('/conceitos');
   await expect(page.locator('h1')).toHaveText('Conceitos de política e economia');
-  await expect(page.locator('.concept-card')).toHaveCount(35);
+  await expect(page.locator('.concept-card')).toHaveCount(36);
   for (const slug of slugs)
     await expect(page.locator(`main a[href="/conceitos/${slug}"]`).first()).toBeVisible();
   await expect(page.locator('main a[href="/conceitos/como-ler-os-dados"]')).toBeVisible();

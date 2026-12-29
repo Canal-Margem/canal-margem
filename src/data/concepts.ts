@@ -1238,4 +1238,41 @@ export const concepts: Concept[] = [
       },
     ],
   },
+  {
+    slug: 'bloqueio-economico',
+    title: 'Bloqueio econômico',
+    question: 'Qual a diferença entre embargo, bloqueio e sanções?',
+    definition:
+      'Bloqueio econômico é o uso coordenado de restrições comerciais, financeiras e de transporte para coagir outro país a mudar seu comportamento. Pode ser unilateral ou multilateral, atingir só o país-alvo ou estender-se a empresas e bancos de terceiros países.',
+    importance:
+      'Em vez de uma tarifa ou de uma disputa comercial comum, o bloqueio atinge a economia inteira: impede compras e vendas, encarece remessas, atrapalha remédios, alimentos e energia. Quem paga primeiro são trabalhadores e famílias, não necessariamente o governo visado.',
+    interpretation:
+      'A palavra é usada de forma diferente pelos dois lados no caso cubano. Cuba fala em “bloqueio” para destacar o caráter total e extraterritorial das medidas; os EUA preferem “embargo”. A Lei Helms-Burton (1996) codificou sanções e penaliza empresas de outros países que tenham negócios com propriedades nacionalizadas em Cuba. A Assembleia Geral da ONU pede o fim do embargo desde 1992, mas suas resoluções não são vinculantes.',
+    example:
+      'Exemplo: se um país proíbe bancos de terceiros de processar pagamentos ligados a outro Estado, não está apenas deixando de comprar dele: está usando o sistema financeiro para fechar o comércio de um país inteiro.',
+    pitfalls: [
+      'Tratar bloqueio, embargo e sanções como sinônimos.',
+      'Dizer que o bloqueio explica sozinho toda a crise econômica de Cuba.',
+      'Supor que sanções atingem apenas governantes e não a população.',
+      'Ignorar o caráter extraterritorial das medidas americanas.',
+    ],
+    related: ['soberania', 'imperialismo'],
+    relatedArticles: ['por-que-os-eua-bloquearam-cuba', 'do-que-cuba-sobrevive-hoje'],
+    monitoring:
+      'Acompanhe votos na ONU, decisões do Tesouro americano, multas a empresas estrangeiras e dados de importação de alimentos, remédios e combustível.',
+    sources: [
+      {
+        name: 'ONU — General Assembly Adopts Resolution to Lift United States Embargo of Cuba (28/10/2026)',
+        url: 'https://press.un.org/en/2026/ga12801.doc.htm',
+      },
+      {
+        name: 'Council on Foreign Relations — Timeline: U.S.-Cuba Relations',
+        url: 'https://www.cfr.org/articles/us-cuba-relations',
+      },
+      {
+        name: 'Itamaraty — Nota à imprensa nº 400: Ataque dos Estados Unidos a Cuba',
+        url: 'https://www.gov.br/mre/pt-br/canais_atendimento/imprensa/notas-a-imprensa/ataque-dos-estados-unidos-a-cuba',
+      },
+    ],
+  },
 ];
