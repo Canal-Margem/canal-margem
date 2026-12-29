@@ -353,6 +353,14 @@ export const photos = {
       'https://commons.wikimedia.org/wiki/File:Caf%C3%A9_Vista_Alegre._San_Lazaro_y_Belaquain._Havana_Cuba_1940s.jpg',
     focus: '50% 50%',
   },
+  'havana-ponto-onibus': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/A_bus_stop_%28Havana%2C_Cuba%29._-_panoramio.jpg/1280px-A_bus_stop_%28Havana%2C_Cuba%29._-_panoramio.jpg',
+    alt: 'Pessoas esperam em uma calçada de Havana junto a uma passarela com placas para Malecón e Ave Puerto, com carros passando na avenida',
+    assuntos: ['cuba', 'havana', 'transporte'],
+    credit: 'Alexander Berezhnoy/Wikimedia Commons (CC BY 3.0)',
+    creditUrl: 'https://commons.wikimedia.org/wiki/File:A_bus_stop_(Havana,_Cuba)._-_panoramio.jpg',
+    focus: '50% 50%',
+  },
 } as const satisfies Record<string, Photo>;
 
 export type PhotoKey = keyof typeof photos;
