@@ -1290,11 +1290,11 @@ export const concepts: Concept[] = [
     title: 'Neocolonialismo',
     question: 'O que é independência sem autonomia?',
     definition:
-      'Neocolonialismo é a situação em que um país tem independência política formal, mas sua economia, seus recursos e suas decisões estratégicas continuam subordinados a potências estrangeiras. O conceito foi popularizado por Kwame Nkrumah em 1965 para descrever Estados que se tornam clientes econômicos de antigos colonizadores.',
+      'Neocolonialismo é a situação em que um país tem independência política formal, mas seu sistema econômico e suas decisões estratégicas continuam dirigidos de fora. O conceito foi formulado por Kwame Nkrumah em 1965 para descrever países recém-independentes cuja política econômica continuava comandada por potências estrangeiras — não necessariamente as antigas metrópoles.',
     importance:
-      'Ajuda a ler a Cuba de 1902–1958: o país tinha bandeira, hino e governo próprio, mas a Emenda Platt autorizava intervenção dos EUA, a economia dependia do açúcar vendido a um só mercado e empresas americanas controlavam setores-chave. Soberania no papel não garantia soberania real.',
+      'Ajuda a ler a Cuba de 1902–1958: o país tinha bandeira, hino e governo próprio, mas a Emenda Platt autorizava a intervenção dos EUA e manteve a base de Guantánamo mesmo depois de 1934. A economia seguia dependente das exportações de açúcar e dos vínculos comerciais com os Estados Unidos. Soberania no papel não garantia soberania real.',
     interpretation:
-      'Diferencie colonialismo — domínio formal, tropas e administração estrangeira — de neocolonialismo, em que a subordinação passa pelo capital, pelo comércio, pela dívida, por bases militares e por pressão política. Nem todo investimento estrangeiro é neocolonial: o que define é a assimetria de poder para fixar termos, transferir riqueza e limitar decisões. A Emenda Platt (1901), revogada em 1934 mas mantendo a base de Guantánamo, combinou tutela jurídica e dependência econômica.',
+      'Diferencie colonialismo — domínio formal, tropas e administração estrangeira — de neocolonialismo, em que a subordinação passa pelo capital, pelo comércio, pela dívida, por bases militares e por pressão política. Nem todo investimento estrangeiro é neocolonial: o que define é a assimetria de poder para fixar termos, transferir riqueza e limitar decisões. Nkrumah escrevia sobre a África recém-independente; o conceito também ilumina a Cuba de 1902–1958, onde a Emenda Platt (1901), revogada em 1934 mas mantendo Guantánamo, combinou tutela jurídica e dependência econômica.',
     example:
       'Exemplo: um país independente cujas principais lavouras, bancos e serviços de telefonia pertencem a empresas estrangeiras e cuja exportação depende de um único comprador tem soberania formal, mas pouca margem para decidir seu próprio desenvolvimento.',
     pitfalls: [
@@ -1318,8 +1318,12 @@ export const concepts: Concept[] = [
         url: 'https://www.archives.gov/milestone-documents/platt-amendment',
       },
       {
-        name: 'Council on Foreign Relations — Timeline: U.S.-Cuba Relations',
-        url: 'https://www.cfr.org/articles/us-cuba-relations',
+        name: 'BBC News — Cuba profile: Timeline',
+        url: 'https://www.bbc.com/news/world-latin-america-19576144',
+      },
+      {
+        name: 'ASCE/Cuba Economy Database — Carmelo Mesa-Lago: Economic and Social Balance of 50 Years of Cuban Revolution',
+        url: 'https://ascecubadatabase.org/asce_proceedings/economic-and-social-balance-of-50-years-of-cuban-revolution/',
       },
     ],
   },
