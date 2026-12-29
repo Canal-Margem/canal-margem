@@ -361,6 +361,15 @@ export const photos = {
     creditUrl: 'https://commons.wikimedia.org/wiki/File:A_bus_stop_(Havana,_Cuba)._-_panoramio.jpg',
     focus: '50% 50%',
   },
+  'chavez-che-havana': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Hugo_Ch%C3%A1vez_homage_in_La_Habana%2C_Cuba.JPG/1280px-Hugo_Ch%C3%A1vez_homage_in_La_Habana%2C_Cuba.JPG',
+    alt: 'Mural em uma rua de Havana com um cartaz de Hugo Chávez ao lado de um cartaz de Che Guevara',
+    assuntos: ['cuba', 'venezuela', 'historia'],
+    credit: 'Eggenbergurbock23/Wikimedia Commons (CC BY-SA 3.0)',
+    creditUrl:
+      'https://commons.wikimedia.org/wiki/File:Hugo_Ch%C3%A1vez_homage_in_La_Habana,_Cuba.JPG',
+    focus: '50% 50%',
+  },
   'f-35-edwards': {
     src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/F-35_at_Edwards.jpg/1280px-F-35_at_Edwards.jpg',
     alt: 'Caça F-35 Lightning II em operação na base aérea de Edwards, nos Estados Unidos',
