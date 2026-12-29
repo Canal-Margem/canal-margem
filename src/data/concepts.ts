@@ -1486,4 +1486,42 @@ export const concepts: Concept[] = [
       },
     ],
   },
+  {
+    slug: 'desinformacao',
+    title: 'Desinformação',
+    question: 'Como informações falsas se espalham e por que enganam?',
+    definition:
+      'Desinformação é informação falsa ou enganosa criada e circulada com a intenção de enganar, manipular ou influenciar. Diferencia-se do erro honesto e da opinião: envolve produzir, apresentar fora de contexto ou amplificar conteúdo sabidamente falso.',
+    importance:
+      'Em crises políticas, guerras e eleições, a desinformação altera a percepção pública, estimula medo e ódio e atrapalha a apuração dos fatos. Saber reconhecer seus mecanismos é parte de qualquer leitura crítica da política.',
+    interpretation:
+      'A desinformação não é exclusividade de um grupo nem de uma época. O DW Fact Check mostrou vídeos antigos que voltaram a circular como se fossem do ataque dos EUA a Cuba em 2026; a EFE Verifica apontou indícios de imagens geradas por inteligência artificial no mesmo episódio. Em 2021, após os protestos de 11 de julho, a Newsweek registrou boatos sobre fuga de dirigentes e envio de tropas estrangeiras. Governos, partidos, redes de ativistas e empresas podem produzir ou amplificar conteúdo falso; verificar exige checar data, local, fonte primária, autoria e intenção.',
+    example:
+      'Exemplo: um vídeo de uma explosão ocorrida anos antes reaparece no dia de um bombardeio e é compartilhado como se fosse novo; sem conferir a data e a origem, o público toma uma imagem emprestada por prova.',
+    pitfalls: [
+      'Chamar de desinformação qualquer notícia de que você discorda.',
+      'Tratar erro jornalístico honesto como mentira deliberada.',
+      'Achar que só governos autoritários produzem ou espalham boatos.',
+      'Compartilhar conteúdo com aparência realista sem verificar data e fonte.',
+    ],
+    reviewedAt: '2026-12-29',
+    related: ['imperialismo', 'soberania', 'democracia'],
+    relatedArticles: ['fake-news-sobre-cuba', 'por-que-os-eua-entram-em-guerra'],
+    monitoring:
+      'Antes de compartilhar, confira data, local, fonte primária e autoria; acompanhe o trabalho de agências de checagem e pergunte a quem interessa a narrativa.',
+    sources: [
+      {
+        name: 'DW Fact Check — Old videos falsely linked to US attack on Cuba',
+        url: 'https://www.dw.com/en/fact-check-old-videos-falsely-linked-to-us-attack-on-cuba/a-80311775',
+      },
+      {
+        name: 'EFE Verifica — Desinformación tras el ataque de Estados Unidos a Cuba',
+        url: 'https://verifica.efe.com/desinformacion-ataque-estados-unidos-cuba',
+      },
+      {
+        name: 'Newsweek — Cuba Becomes Battlefield in Fake News War',
+        url: 'https://www.newsweek.com/cuba-becomes-battlefield-fake-news-war-twitter-facebook-1611433',
+      },
+    ],
+  },
 ];

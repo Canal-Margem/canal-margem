@@ -51,4 +51,5 @@ export const conceptAliases: Record<string, string[]> = {
     'contratistas militares',
   ],
   'guerra-fria': ['guerra fria', 'blocos', 'bipolaridade', 'contenção'],
+  desinformacao: ['fake news', 'notícias falsas', 'boatos', 'pós-verdade'],
 };
