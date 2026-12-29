@@ -361,6 +361,14 @@ export const photos = {
     creditUrl: 'https://commons.wikimedia.org/wiki/File:A_bus_stop_(Havana,_Cuba)._-_panoramio.jpg',
     focus: '50% 50%',
   },
+  'embaixada-eua-havana': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Ambasadejo_de_Usono_en_Kubo_01.jpg/1280px-Ambasadejo_de_Usono_en_Kubo_01.jpg',
+    alt: 'Fachada da embaixada dos Estados Unidos em Havana em reforma, com andaimes e mastro de bandeiras atrás do muro, vista da avenida',
+    assuntos: ['cuba', 'havana', 'estados-unidos'],
+    credit: 'RG72/Wikimedia Commons (CC BY-SA 4.0)',
+    creditUrl: 'https://commons.wikimedia.org/wiki/File:Ambasadejo_de_Usono_en_Kubo_01.jpg',
+    focus: '50% 50%',
+  },
 } as const satisfies Record<string, Photo>;
 
 export type PhotoKey = keyof typeof photos;
