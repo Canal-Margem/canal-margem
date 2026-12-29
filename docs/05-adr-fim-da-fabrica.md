@@ -57,6 +57,6 @@ A pendência operacional registrada na decisão 2 foi encerrada pelo responsáve
 `canal-margem-fabrica-sandbox`, o container, os Durable Objects, o D1, o R2, o cron e o
 domínio `fabrica.canalmargem.com.br`; o plano Workers Paid foi cancelado com término em
 2027-01-08. O Worker `canal-margem`, o domínio `canalmargem.com.br` e os demais recursos do
-site permanecem inalterados. A remoção das credenciais externas (GitHub App e Discord) é
-feita pelo responsável nos painéis de cada serviço. O texto acima registra a decisão da
-época e não descreve mais o estado da infraestrutura.
+site permanecem inalterados. A remoção das credenciais externas (GitHub App e Discord)
+ainda depende de ação manual do responsável nos painéis de cada serviço. O texto acima
+registra a decisão da época e não descreve mais o estado da infraestrutura.

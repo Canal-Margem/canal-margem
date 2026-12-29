@@ -12,9 +12,11 @@ gh auth status              # Acauhi99
 
 A fábrica remota foi encerrada em 2026-12-29: os Workers, o container, os Durable Objects,
 o D1, o R2, o cron e o domínio `fabrica.canalmargem.com.br` foram excluídos, e o plano
-Workers Paid foi cancelado. O código antigo permanece no histórico Git. O Worker
-`canal-margem` e o domínio `canalmargem.com.br` seguem sendo a publicação do site; não há
-procedimento operacional da fábrica.
+Workers Paid foi cancelado com término em 2027-01-08. O código antigo permanece no histórico
+Git. A remoção do GitHub App e dos webhooks do Discord ainda depende de ação manual do
+responsável nos painéis de cada serviço. O Worker `canal-margem` e o domínio
+`canalmargem.com.br` seguem sendo a publicação do site; não há procedimento operacional da
+fábrica.
 
 ## Ruleset da main
 

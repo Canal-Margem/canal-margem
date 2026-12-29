@@ -5,8 +5,9 @@ um pedido — da conversa inicial até a publicação em produção — e aponta
 regras detalhadas.
 
 O desenvolvimento acontece na sessão local do OpenCode do responsável. A fábrica remota
-está pausada e o código de orquestração foi retirado da `main`; a decisão está registrada
-em [ADR do fim da fábrica](05-adr-fim-da-fabrica.md).
+foi encerrada e seus recursos Cloudflare foram excluídos; o código de orquestração foi
+retirado da `main`; a decisão está registrada em
+[ADR do fim da fábrica](05-adr-fim-da-fabrica.md).
 
 Em uma frase: **o pedido nasce no chat, o agente investiga e implementa, a automação e um
 revisor independente verificam, e o responsável autoriza o que vem depois do merge — a
@@ -240,5 +241,5 @@ fluxo normal de autorização, PR, revisão independente e checks.
 ## Histórico da fábrica
 
 O código da antiga fábrica (Worker, Durable Objects, sandbox, Discord e automações) foi
-removido da `main` em PR dedicado. Em 2026-12-29 os recursos remotos foram excluídos e o
+removido da `main` em PR dedicado. Em 2026-12-29 os recursos Cloudflare foram excluídos e o
 plano Workers Paid foi cancelado. O histórico Git continua disponível para consulta.
