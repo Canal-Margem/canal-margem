@@ -1177,9 +1177,9 @@ export const concepts: Concept[] = [
     importance:
       'Nomear o imperialismo ajuda a distinguir troca comercial de coerção: quem decide as regras, quem controla a terra, os bancos, a energia e as rotas comerciais, e quem paga a conta quando a ordem é contestada.',
     interpretation:
-      'A análise clássica de Lenin (1917) liga o imperialismo à concentração do capital, aos monopólios, à exportação de capitais e à partilha do mundo. Outras leituras destacam dimensões jurídicas, militares, culturais e ecológicas. Nos casos concretos, confira quem lucra, quais instituições organizam a dependência e como a resistência é tratada: a dominação pode ser direta ou atravessar bancos, sanções e tratados.',
+      'A análise de Lenin (escrita em 1916, publicada em 1917) liga o imperialismo à concentração do capital, aos monopólios, ao capital financeiro (a fusão do capital bancário com o industrial), à exportação de capitais e à partilha do mundo — tanto a divisão econômica entre associações capitalistas quanto a partilha territorial entre potências. A Doutrina Monroe (1823) inscreveu a América Latina numa esfera de influência dos EUA; no século XX, seu corolário reivindicou para Washington o direito de intervir no continente. Nos casos concretos, confira quem lucra, quais instituições organizam a dependência e como a resistência é tratada: a dominação pode ser direta ou atravessar bancos, sanções e tratados.',
     example:
-      'Exemplo: quando uma potência impede um país de comprar combustível ou de negociar com terceiros para forçar mudanças internas, a disputa deixa de ser apenas comercial e passa a envolver soberania.',
+      'Exemplo: quando uma potência impede um país de comprar combustível ou de negociar com terceiros para forçar mudanças internas, a disputa deixa de ser apenas comercial e passa a envolver soberania — como nos bloqueios e nas bases mantidas pelos EUA no Caribe desde o século XX.',
     pitfalls: [
       'Chamar de imperialismo qualquer diferença de tamanho ou influência entre países.',
       'Reduzir o conceito a uma única explicação econômica, ignorando política e força.',
@@ -1192,7 +1192,7 @@ export const concepts: Concept[] = [
       'Acompanhe sanções, bases militares, dívida externa, controle de recursos e votos em organismos internacionais: o conceito se verifica nas relações concretas de poder.',
     sources: [
       {
-        name: 'V. I. Lenin — Imperialismo, fase superior do capitalismo (1916)',
+        name: 'V. I. Lenin — Imperialismo, fase superior do capitalismo (escrito em 1916, publicado em 1917)',
         url: 'https://www.marxists.org/portugues/lenin/1916/imperialismo/',
       },
       {
