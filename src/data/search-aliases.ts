@@ -50,4 +50,5 @@ export const conceptAliases: Record<string, string[]> = {
     'indústria de defesa',
     'contratistas militares',
   ],
+  'guerra-fria': ['guerra fria', 'blocos', 'bipolaridade', 'contenção'],
 };
