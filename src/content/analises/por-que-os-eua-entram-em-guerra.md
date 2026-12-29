@@ -1,6 +1,6 @@
 ---
 title: "Por que os EUA [entram em guerra?]"
-dek: "De 1798 até a intervenção contra Cuba em 2026, os Estados Unidos usaram força militar no exterior centenas de vezes. Da expansão continental ao controle do Caribe e às guerras pós-11 de Setembro, a guerra é uma prática recorrente — não uma exceção."
+dek: "Desde 1798, os Estados Unidos usaram força militar no exterior centenas de vezes; em 2026, bombardearam Cuba. Da expansão continental ao controle do Caribe e às guerras pós-11 de Setembro, a guerra é uma prática recorrente — não uma exceção."
 author: "Redação MARGEM"
 tema: guerra-e-soberania
 aprofundamento:
@@ -13,13 +13,14 @@ cover: pentagono-cerimonia
 coverAssunto: estados-unidos
 featured: false
 sources:
-  - { label: "Congressional Research Service — Instances of Use of United States Armed Forces Abroad, 1798–2024 (R42738)", url: "https://congress.gov/crs_external_products/R/HTML/R42738.html" }
-  - { label: "Brown University — Costs of War Project", url: "https://watson.brown.edu/costsofwar/" }
+  - { label: "Congressional Research Service — Instances of Use of United States Armed Forces Abroad, 1798–2023 (R42738, atualizado em 7/6/2023)", url: "https://congress.gov/crs_external_products/R/HTML/R42738.html" }
+  - { label: "Brown University — Costs of War Project: Human Costs", url: "https://watson.brown.edu/costsofwar/costs/human" }
+  - { label: "BBC News Brasil — Ataque dos EUA a Cuba: como foi a ofensiva, a resposta cubana e a repercussão pelo mundo", url: "https://www.bbc.com/portuguese/live/cqm22yw9m1jpt" }
   - { label: "Arquivo Nacional dos EUA — Monroe Doctrine (1823)", url: "https://www.archives.gov/milestone-documents/monroe-doctrine" }
   - { label: "Arquivo Nacional dos EUA — Platt Amendment", url: "https://www.archives.gov/milestone-documents/platt-amendment" }
 ---
 
-Em 2026, os Estados Unidos bombardearam o porto de Havana e romperam décadas de uma relação com Cuba marcada por bloqueio, hostilidade e tentativas de mudança de regime. O ataque não foi um acidente diplomático: faz parte de uma história longa. Um levantamento do Congressional Research Service (CRS), o serviço de estudos do Congresso americano, lista centenas de ocasiões em que as Forças Armadas dos EUA foram usadas no exterior desde 1798 — de operações curtas a guerras de larga escala.
+Em 2026, os Estados Unidos bombardearam o porto de Havana; Cuba anunciou o rompimento das relações com Washington. O ataque não foi um acidente diplomático: faz parte de uma história longa. Um levantamento do Congressional Research Service (CRS), o serviço de estudos do Congresso americano, lista centenas de ocasiões em que as Forças Armadas dos EUA foram usadas no exterior entre 1798 e 2023 — de operações curtas a guerras de larga escala.
 
 O número não significa que os EUA estejam sempre em guerra, nem que todas as intervenções tenham o mesmo peso. Mas ajuda a fazer a pergunta certa: por que a força militar é um instrumento tão recorrente da política externa americana?
 
@@ -31,9 +32,9 @@ Em 1898, a intervenção na guerra de independência de Cuba contra a Espanha te
 
 ## A Guerra Fria e as guerras permanentes
 
-Depois de 1945, a disputa com a União Soviética reorganizou a intervenção americana. Vieram a Coreia (1950–1953), o Vietnã (guerra que se estendeu até 1975), a Guerra do Golfo (1991) e, após os atentados de 11 de Setembro, as invasões do Afeganistão (2001) e do Iraque (2003). A chamada guerra ao terror espalhou bases, drones e operações especiais pelo Oriente Médio, pelo Sahel e por outras regiões.
+Depois de 1945, a disputa com a União Soviética reorganizou a intervenção americana. Vieram a Coreia (1950–1953), o Vietnã (1964–1973, no recorte do CRS), a Guerra do Golfo (1991) e, após os atentados de 11 de Setembro, as invasões do Afeganistão (2001) e do Iraque (2003). A chamada guerra ao terror espalhou bases, drones e operações especiais pelo Oriente Médio, pelo Sahel e por outras regiões.
 
-O projeto Costs of War, da Universidade Brown, estima que as guerras posteriores ao 11 de Setembro custaram trilhões de dólares e deixaram centenas de milhares de mortos diretos e indiretos. São números contestados e revisados constantemente, mas todos apontam na mesma direção: a guerra não é uma exceção orçamentária nem humana.
+O projeto Costs of War, da Universidade Brown, estima que as guerras posteriores ao 11 de Setembro custaram trilhões de dólares e deixaram cerca de 940 mil mortos diretos e milhões de mortos indiretos. São números contestados e revisados constantemente, mas todos apontam na mesma direção: a guerra não é uma exceção orçamentária nem humana.
 
 Em 2026, o repertório apareceu de novo em Cuba: alegação de ameaça, bombardeio “de precisão”, pressão para mudança política. A atualidade sobre o [ataque ao porto de Havana](/atualidades/ataque-dos-eua-a-cuba) registra a operação; a análise sobre o [bloqueio](/analises/por-que-os-eua-bloquearam-cuba) mostra que ela foi antecedida por décadas de coerção econômica.
 
