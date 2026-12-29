@@ -361,6 +361,14 @@ export const photos = {
     creditUrl: 'https://commons.wikimedia.org/wiki/File:A_bus_stop_(Havana,_Cuba)._-_panoramio.jpg',
     focus: '50% 50%',
   },
+  'pentagono-cerimonia': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/201112-Z-DZ751-1020.jpg/1280px-201112-Z-DZ751-1020.jpg',
+    alt: 'Militares e convidados durante cerimônia de promoção no Pentágono, em Arlington, Virgínia',
+    assuntos: ['estados-unidos', 'militar', 'pentagono'],
+    credit: 'Chief National Guard Bureau/Wikimedia Commons (CC BY 2.0)',
+    creditUrl: 'https://commons.wikimedia.org/wiki/File:201112-Z-DZ751-1020.jpg',
+    focus: '50% 50%',
+  },
   'embaixada-eua-havana': {
     src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Ambasadejo_de_Usono_en_Kubo_01.jpg/1280px-Ambasadejo_de_Usono_en_Kubo_01.jpg',
     alt: 'Fachada da embaixada dos Estados Unidos em Havana em reforma, com andaimes e mastro de bandeiras atrás do muro, vista da avenida',
