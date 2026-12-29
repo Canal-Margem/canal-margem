@@ -361,6 +361,15 @@ export const photos = {
     creditUrl: 'https://commons.wikimedia.org/wiki/File:A_bus_stop_(Havana,_Cuba)._-_panoramio.jpg',
     focus: '50% 50%',
   },
+  'smartphone-tela': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Blackview_A60_Smartphone_Android_mobile_phone_front_face_logged_in_screen.jpg/1280px-Blackview_A60_Smartphone_Android_mobile_phone_front_face_logged_in_screen.jpg',
+    alt: 'Smartphone Blackview com a tela inicial acesa após login, apoiado em uma superfície clara',
+    assuntos: ['desinformacao', 'tecnologia', 'redes'],
+    credit: 'Acabashi/Wikimedia Commons (CC BY-SA 4.0)',
+    creditUrl:
+      'https://commons.wikimedia.org/wiki/File:Blackview_A60_Smartphone_Android_mobile_phone_front_face_logged_in_screen.jpg',
+    focus: '50% 50%',
+  },
   'chavez-che-havana': {
     src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Hugo_Ch%C3%A1vez_homage_in_La_Habana%2C_Cuba.JPG/1280px-Hugo_Ch%C3%A1vez_homage_in_La_Habana%2C_Cuba.JPG',
     alt: 'Cartazes em uma rua de Havana com Hugo Chávez ao lado de Che Guevara',
