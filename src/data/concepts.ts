@@ -1374,13 +1374,13 @@ export const concepts: Concept[] = [
     importance:
       'A doutrina ajudou a construir a ideia de que o hemisfério ocidental era uma área de influência de Washington. No século XX, foi invocada para justificar intervenções no Caribe e na América Latina, incluindo a tutela sobre Cuba pela Emenda Platt e a base de Guantánamo.',
     interpretation:
-      'A frase “América para os americanos” resume uma política de esfera de influência, não um programa anti-imperialista: Washington reservava para si o direito de agir no continente e não reconhecia a mesma autonomia aos vizinhos. Em 1904, o Corolário Roosevelt reivindicou o direito de intervenção dos EUA para “manter a ordem” na região. A doutrina nunca foi lei internacional nem consenso latino-americano; foi contestada por governos que defendiam a não intervenção.',
+      'A frase “América para os americanos” resume uma política de esfera de influência, não um programa anti-imperialista: Washington reservava para si o direito de agir no continente e não reconhecia a mesma autonomia aos vizinhos. No início do século XX, governos dos EUA ampliaram essa lógica para justificar intervenções no Caribe e na América Latina, como a tutela sobre Cuba prevista na Emenda Platt (1901) e a manutenção da base de Guantánamo após 1934. A doutrina nunca foi lei internacional nem consenso latino-americano; foi contestada por governos que defendiam a não intervenção.',
     example:
       'Exemplo: quando um governo dos EUA justifica agir militarmente ou economicamente em um país latino-americano em nome da estabilidade do hemisfério, está acionando uma lógica que remonta à Doutrina Monroe.',
     pitfalls: [
       'Ler a doutrina como defesa da soberania dos países latino-americanos.',
       'Tratá-la como política isolacionista: ela combinava não intervenção europeia com expansão da influência americana.',
-      'Ignorar o Corolário Roosevelt e as práticas de intervenção do século XX.',
+      'Ignorar as práticas de intervenção do século XX que se apoiaram nessa lógica.',
       'Achar que a política externa dos EUA no continente foi sempre igual desde 1823.',
     ],
     reviewedAt: '2026-12-29',
@@ -1394,8 +1394,12 @@ export const concepts: Concept[] = [
         url: 'https://www.archives.gov/milestone-documents/monroe-doctrine',
       },
       {
-        name: 'Our Documents — Monroe Doctrine (1823)',
-        url: 'https://www.ourdocuments.gov/doc.php?flash=false&doc=23',
+        name: 'Office of the Historian (EUA) — Monroe Doctrine, 1823',
+        url: 'https://history.state.gov/milestones/1801-1829/monroe',
+      },
+      {
+        name: 'Arquivo Nacional dos EUA — Platt Amendment (1901/1903)',
+        url: 'https://www.archives.gov/milestone-documents/platt-amendment',
       },
     ],
   },
