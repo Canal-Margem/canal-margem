@@ -38,4 +38,5 @@ export const conceptAliases: Record<string, string[]> = {
   endividamento: ['dívidas', 'comprometimento de renda', 'serviço da dívida'],
   'tempo-livre': ['descanso', 'lazer', 'folga', 'repouso'],
   necessidade: ['necessidades', 'cesta de consumo', 'mínimo fisiológico'],
+  imperialismo: ['imperialista', 'imperialismos', 'império', 'dominação'],
 };

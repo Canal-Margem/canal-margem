@@ -1168,4 +1168,37 @@ export const concepts: Concept[] = [
       },
     ],
   },
+  {
+    slug: 'imperialismo',
+    title: 'Imperialismo',
+    question: 'Como centros de poder dominam economias e territórios?',
+    definition:
+      'Imperialismo é a dominação econômica, política e militar de um país ou conjunto de países sobre outros, combinando interesses de capital, controle de mercados e recursos e uso da força. Não é sinônimo de qualquer influência cultural nem se reduz à conquista territorial.',
+    importance:
+      'Nomear o imperialismo ajuda a distinguir troca comercial de coerção: quem decide as regras, quem controla a terra, os bancos, a energia e as rotas comerciais, e quem paga a conta quando a ordem é contestada.',
+    interpretation:
+      'A análise clássica de Lenin (1917) liga o imperialismo à concentração do capital, aos monopólios, à exportação de capitais e à partilha do mundo. Outras leituras destacam dimensões jurídicas, militares, culturais e ecológicas. Nos casos concretos, confira quem lucra, quais instituições organizam a dependência e como a resistência é tratada: a dominação pode ser direta ou atravessar bancos, sanções e tratados.',
+    example:
+      'Exemplo: quando uma potência impede um país de comprar combustível ou de negociar com terceiros para forçar mudanças internas, a disputa deixa de ser apenas comercial e passa a envolver soberania.',
+    pitfalls: [
+      'Chamar de imperialismo qualquer diferença de tamanho ou influência entre países.',
+      'Reduzir o conceito a uma única explicação econômica, ignorando política e força.',
+      'Ignorar a agência dos países periféricos e das elites locais que se beneficiam da dependência.',
+      'Tratar o termo como insulto em vez de categoria de análise.',
+    ],
+    related: ['estado', 'propriedade'],
+    relatedArticles: ['por-que-os-eua-bloquearam-cuba', 'o-que-era-cuba-antes-da-revolucao'],
+    monitoring:
+      'Acompanhe sanções, bases militares, dívida externa, controle de recursos e votos em organismos internacionais: o conceito se verifica nas relações concretas de poder.',
+    sources: [
+      {
+        name: 'V. I. Lenin — Imperialismo, fase superior do capitalismo (1916)',
+        url: 'https://www.marxists.org/portugues/lenin/1916/imperialismo/',
+      },
+      {
+        name: 'Arquivo Nacional dos EUA — Doutrina Monroe (1823)',
+        url: 'https://www.archives.gov/milestone-documents/monroe-doctrine',
+      },
+    ],
+  },
 ];
