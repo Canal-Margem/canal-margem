@@ -13,6 +13,11 @@ minimumReleaseAgeExclude:
 # O svgo@4.1.0 fixa css-what@^7.0.0, afetado por GHSA-9j36-46c5-8qff,
 # GHSA-2xp8-p559-r942 e GHSA-4x64-245j-54h4 (corrigidos em 8.1.0).
 # Remover quando svgo e css-select passarem a aceitar css-what 8.
+# O svgo@4.1.0 usa css-select@6.0.0, que fixa domutils@^3.2.2, afetado por
+# GHSA-67qx-9g9r-35qr, GHSA-42h4-gpjh-8xhf, GHSA-qx47-vpjg-465w,
+# GHSA-f3vc-4w2g-4762, GHSA-5pwf-qwq7-cwxj e GHSA-pvqx-4ghw-x6gp (corrigidos em 4.1.0).
+# Remover quando svgo e css-select passarem a aceitar domutils 4.
 overrides:
   ws: "^8.23.0"
   css-what: "^8.1.0"
+  domutils: "^4.1.0"

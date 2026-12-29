@@ -274,4 +274,25 @@ describe('invariantes de governança', () => {
       expect(corrigida([major, minor, patch]), `css-what@${major}.${minor}.${patch}`).toBe(true);
     }
   });
+
+  it('mantém domutils corrigido no override e no lockfile', () => {
+    const corrigida = ([major, minor, patch]: number[]) =>
+      major > 4 || (major === 4 && (minor > 1 || (minor === 1 && patch >= 0)));
+
+    const workspace = ler('pnpm-workspace.yaml');
+    const override = workspace.match(/^\s{2}domutils:\s*["']?\^?(\d+)\.(\d+)\.(\d+)/m);
+    if (!override) throw new Error('override de domutils ausente em pnpm-workspace.yaml');
+    const versaoOverride = override.slice(1).map(Number);
+    expect(corrigida(versaoOverride), 'override de domutils anterior a 4.1.0').toBe(true);
+
+    const lock = ler('pnpm-lock.yaml');
+    const versoes = [
+      ...lock.matchAll(/^\s{2}['"]?domutils@(\d+)\.(\d+)\.(\d+)[^\n:]*['"]?:\s*(?:\{\})?\s*$/gm),
+    ].map((match) => match.slice(1).map(Number));
+    expect(versoes.length, 'nenhuma versão de domutils reconhecida no lockfile').toBeGreaterThan(0);
+
+    for (const [major, minor, patch] of versoes) {
+      expect(corrigida([major, minor, patch]), `domutils@${major}.${minor}.${patch}`).toBe(true);
+    }
+  });
 });
