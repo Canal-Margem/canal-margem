@@ -150,7 +150,7 @@ export const concepts: Concept[] = [
       'Concluir que toda pessoa ganhou renda quando o PIB cresceu.',
       'Apresentar o PIB per capita como pagamento recebido por cada habitante.',
     ],
-    related: ['pib-per-capita', 'desigualdade'],
+    related: ['pib-per-capita', 'desigualdade', 'economia-planificada'],
     relatedArticles: ['economia-e-gente', 'quem-decide-a-politica-economica'],
     monitoring:
       'Separe o valor corrente do índice de volume, que procura medir a mudança na quantidade produzida. Confira o período e as revisões da série e observe os componentes do PIB, como consumo das famílias, investimento e gasto público. Depois compare crescimento com salários, emprego e distribuição.',
@@ -336,7 +336,7 @@ export const concepts: Concept[] = [
       'Comparar índices de rendas e universos diferentes.',
       'Reduzir desigualdade a diferenças individuais sem observar propriedade, remuneração do trabalho e concentração patrimonial.',
     ],
-    related: ['renda-real', 'pib-per-capita'],
+    related: ['renda-real', 'pib-per-capita', 'socialismo'],
     relatedArticles: ['a-inflacao-nao-pesa-igual', 'quem-paga-a-conta'],
     monitoring:
       'Leia o Gini junto com a renda por faixa, a participação dos grupos no total, a pobreza e a distribuição de patrimônio. Confira a população e o conceito de renda de cada pesquisa antes de comparar períodos. Uma medida agregada não mostra quem ganhou ou perdeu nem explica sozinha a origem da desigualdade.',
@@ -369,7 +369,7 @@ export const concepts: Concept[] = [
       'Ler só a LOA do ano e perder PPA e LDO, que amarram prioridades, metas e regras fiscais.',
       'Supor que o orçamento prova o resultado: ele programa e autoriza, mas não demonstra serviço entregue nem efeito da política.',
     ],
-    related: ['deficit', 'divida-publica'],
+    related: ['deficit', 'divida-publica', 'complexo-militar-industrial'],
     relatedArticles: ['como-o-orcamento-vira-politica', 'quem-decide-a-politica-economica'],
     monitoring:
       'Acompanhe a tramitação do PPA, da LDO e da LOA e a execução por função nos relatórios oficiais; compare aprovado, empenhado, liquidado e pago antes de concluir que um serviço recebeu o valor anunciado.',
@@ -492,7 +492,15 @@ export const concepts: Concept[] = [
       'Supor direito absoluto: função social, zoneamento e lei trabalhista limitam o exercício.',
       'Tratar posse como propriedade: ocupar não torna o bem seu de imediato — usucapião é exceção com prazo e condições.',
     ],
-    related: ['desigualdade'],
+    related: [
+      'desigualdade',
+      'imperialismo',
+      'neocolonialismo',
+      'nacionalizacao',
+      'revolucao-socialista',
+      'economia-planificada',
+      'socialismo',
+    ],
     relatedArticles: ['o-preco-do-aluguel', 'quem-paga-a-conta'],
     monitoring:
       'Acompanhe a concentração de terra e imóveis, o peso do aluguel na renda e as regras de função social (plano diretor, IPTU progressivo): quem decide os usos da cidade e do campo.',
@@ -591,7 +599,14 @@ export const concepts: Concept[] = [
       'Reduzir a prestador de serviços: além de serviços, tributa, legisla, regula e usa coerção.',
       'Misturar país, nação e Estado: território, identidade e instituição política não são sinônimos.',
     ],
-    related: ['divida-publica', 'deficit'],
+    related: [
+      'divida-publica',
+      'deficit',
+      'imperialismo',
+      'soberania',
+      'revolucao-socialista',
+      'economia-planificada',
+    ],
     relatedArticles: ['quem-decide-a-politica-economica', 'como-o-orcamento-vira-politica'],
     monitoring:
       'Diante de uma decisão pública, pergunte qual órgão decidiu, com que receita e sob qual lei — e siga o orçamento e a execução, não uma vontade única.',
@@ -632,7 +647,7 @@ export const concepts: Concept[] = [
       'Supor voto igual = influência igual: financiamento e informação distribuem a voz.',
       'Confundir maioria eleitoral com maioria em cada política: a representação filtra decisões.',
     ],
-    related: ['estado', 'desigualdade'],
+    related: ['estado', 'desigualdade', 'desinformacao', 'revolucao-socialista'],
     relatedArticles: ['quem-decide-a-politica-economica', 'como-o-orcamento-vira-politica'],
     monitoring:
       'Acompanhe regras, financiamento e contas eleitorais (TSE) e quem é eleito: o regime se mede nas garantias de contestar, não num pleito isolado.',
@@ -1187,7 +1202,18 @@ export const concepts: Concept[] = [
       'Ignorar a agência dos países periféricos e das elites locais que se beneficiam da dependência.',
       'Tratar o termo como insulto em vez de categoria de análise.',
     ],
-    related: ['estado', 'propriedade', 'bloqueio-economico', 'doutrina-monroe'],
+    related: [
+      'estado',
+      'propriedade',
+      'bloqueio-economico',
+      'doutrina-monroe',
+      'soberania',
+      'neocolonialismo',
+      'complexo-militar-industrial',
+      'guerra-fria',
+      'desinformacao',
+      'revolucao-socialista',
+    ],
     relatedArticles: [
       'por-que-os-eua-bloquearam-cuba',
       'o-que-era-cuba-antes-da-revolucao',
@@ -1225,11 +1251,21 @@ export const concepts: Concept[] = [
       'Achar que soberania autoriza qualquer uso da força contra outro Estado.',
       'Tratar intervenção econômica como se fosse simples cooperação.',
     ],
-    related: ['estado', 'imperialismo', 'bloqueio-economico', 'doutrina-monroe'],
+    related: [
+      'estado',
+      'imperialismo',
+      'bloqueio-economico',
+      'doutrina-monroe',
+      'nacionalizacao',
+      'complexo-militar-industrial',
+      'guerra-fria',
+      'desinformacao',
+    ],
     relatedArticles: [
       'por-que-os-eua-bloquearam-cuba',
       'do-que-cuba-sobrevive-hoje',
       'por-que-os-eua-entram-em-guerra',
+      'o-que-era-cuba-antes-da-revolucao',
     ],
     monitoring:
       'Acompanhe sanções, bases militares, votos em organismos internacionais e tratados: a soberania se mede nas decisões que um Estado pode tomar sem coerção.',
@@ -1267,7 +1303,7 @@ export const concepts: Concept[] = [
       'Ignorar o caráter extraterritorial das medidas americanas.',
     ],
     reviewedAt: '2026-12-29',
-    related: ['soberania', 'imperialismo'],
+    related: ['soberania', 'imperialismo', 'economia-planificada'],
     relatedArticles: [
       'por-que-os-eua-bloquearam-cuba',
       'do-que-cuba-sobrevive-hoje',
@@ -1318,11 +1354,7 @@ export const concepts: Concept[] = [
     ],
     reviewedAt: '2026-12-29',
     related: ['imperialismo', 'propriedade'],
-    relatedArticles: [
-      'o-que-era-cuba-antes-da-revolucao',
-      'por-que-os-eua-bloquearam-cuba',
-      'quem-foram-os-parceiros-de-cuba',
-    ],
+    relatedArticles: ['o-que-era-cuba-antes-da-revolucao', 'quem-foram-os-parceiros-de-cuba'],
     monitoring:
       'Acompanhe propriedade estrangeira dos setores-chave, concentração das exportações, dívida externa, bases militares e cláusulas de tratados: a autonomia se mede nessas relações.',
     sources: [
@@ -1366,7 +1398,6 @@ export const concepts: Concept[] = [
     related: ['propriedade', 'soberania'],
     relatedArticles: [
       'o-que-era-cuba-antes-da-revolucao',
-      'por-que-os-eua-bloquearam-cuba',
       'socialismo-e-mercado-o-que-cuba-revela',
     ],
     monitoring:
@@ -1451,7 +1482,6 @@ export const concepts: Concept[] = [
     relatedArticles: [
       'quanto-a-industria-militar-pesa-na-economia-dos-eua',
       'por-que-os-eua-entram-em-guerra',
-      'por-que-os-eua-bloquearam-cuba',
     ],
     monitoring:
       'Acompanhe o orçamento de defesa, contratos, fusões, lobbying e a lista SIPRI das maiores empresas de armas: o conceito se verifica nos números e nas decisões do Congresso.',
@@ -1533,11 +1563,7 @@ export const concepts: Concept[] = [
     ],
     reviewedAt: '2026-12-29',
     related: ['imperialismo', 'soberania', 'democracia'],
-    relatedArticles: [
-      'fake-news-sobre-cuba',
-      'por-que-os-eua-entram-em-guerra',
-      'por-que-os-eua-bloquearam-cuba',
-    ],
+    relatedArticles: ['fake-news-sobre-cuba', 'por-que-os-eua-entram-em-guerra'],
     monitoring:
       'Antes de compartilhar, confira data, local, fonte primária e autoria; acompanhe o trabalho de agências de checagem e pergunte a quem interessa a narrativa.',
     sources: [

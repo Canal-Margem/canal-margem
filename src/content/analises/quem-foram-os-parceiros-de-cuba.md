@@ -7,9 +7,10 @@ aprofundamento:
   - /conceitos/soberania
   - /conceitos/imperialismo
 relacionados:
-  - /analises/por-que-os-eua-bloquearam-cuba
   - /analises/do-que-cuba-sobrevive-hoje
   - /analises/por-que-os-eua-entram-em-guerra
+  - /analises/o-que-era-cuba-antes-da-revolucao
+  - /analises/socialismo-e-mercado-o-que-cuba-revela
 publishedAt: 2026-12-29
 cover: chavez-che-havana
 coverAssunto: cuba
