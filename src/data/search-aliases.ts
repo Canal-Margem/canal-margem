@@ -41,4 +41,5 @@ export const conceptAliases: Record<string, string[]> = {
   imperialismo: ['imperialista', 'imperialismos', 'império', 'dominação'],
   soberania: ['soberano', 'autodeterminação', 'não intervenção', 'integridade territorial'],
   'bloqueio-economico': ['bloqueio', 'embargo', 'sanções', 'bloqueio dos EUA', 'helms-burton'],
+  neocolonialismo: ['neocolonial', 'neocolônia', 'dependência econômica'],
 };

@@ -1285,4 +1285,42 @@ export const concepts: Concept[] = [
       },
     ],
   },
+  {
+    slug: 'neocolonialismo',
+    title: 'Neocolonialismo',
+    question: 'O que é independência sem autonomia?',
+    definition:
+      'Neocolonialismo é a situação em que um país tem independência política formal, mas sua economia, seus recursos e suas decisões estratégicas continuam subordinados a potências estrangeiras. O conceito foi popularizado por Kwame Nkrumah em 1965 para descrever Estados que se tornam clientes econômicos de antigos colonizadores.',
+    importance:
+      'Ajuda a ler a Cuba de 1902–1958: o país tinha bandeira, hino e governo próprio, mas a Emenda Platt autorizava intervenção dos EUA, a economia dependia do açúcar vendido a um só mercado e empresas americanas controlavam setores-chave. Soberania no papel não garantia soberania real.',
+    interpretation:
+      'Diferencie colonialismo — domínio formal, tropas e administração estrangeira — de neocolonialismo, em que a subordinação passa pelo capital, pelo comércio, pela dívida, por bases militares e por pressão política. Nem todo investimento estrangeiro é neocolonial: o que define é a assimetria de poder para fixar termos, transferir riqueza e limitar decisões. A Emenda Platt (1901), revogada em 1934 mas mantendo a base de Guantánamo, combinou tutela jurídica e dependência econômica.',
+    example:
+      'Exemplo: um país independente cujas principais lavouras, bancos e serviços de telefonia pertencem a empresas estrangeiras e cuja exportação depende de um único comprador tem soberania formal, mas pouca margem para decidir seu próprio desenvolvimento.',
+    pitfalls: [
+      'Confundir neocolonialismo com qualquer relação comercial internacional.',
+      'Tratar independência formal como sinônimo de autonomia real.',
+      'Ignorar elites locais que lucram com a dependência.',
+      'Usar o termo como rótulo moral em vez de analisar relações de poder.',
+    ],
+    reviewedAt: '2026-12-29',
+    related: ['imperialismo', 'propriedade'],
+    relatedArticles: ['o-que-era-cuba-antes-da-revolucao', 'por-que-os-eua-bloquearam-cuba'],
+    monitoring:
+      'Acompanhe propriedade estrangeira dos setores-chave, concentração das exportações, dívida externa, bases militares e cláusulas de tratados: a autonomia se mede nessas relações.',
+    sources: [
+      {
+        name: 'Kwame Nkrumah — Neocolonialism: The Last Stage of Imperialism (1965)',
+        url: 'https://www.marxists.org/subject/africa/nkrumah/neo-colonialism/',
+      },
+      {
+        name: 'Arquivo Nacional dos EUA — Platt Amendment (1901)',
+        url: 'https://www.archives.gov/milestone-documents/platt-amendment',
+      },
+      {
+        name: 'Council on Foreign Relations — Timeline: U.S.-Cuba Relations',
+        url: 'https://www.cfr.org/articles/us-cuba-relations',
+      },
+    ],
+  },
 ];
