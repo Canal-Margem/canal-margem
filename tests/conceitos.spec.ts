@@ -250,3 +250,10 @@ test('verbete da Selic preserva hierarquia e respiro do design system', async ({
   expect(metrics.headingFont).toContain('Bebas Neue');
   expect(metrics.relatedGap).toBeGreaterThanOrEqual(24);
 });
+
+test('conceito com data de revisão própria exibe datetime coerente', async ({ page }) => {
+  await page.goto('/conceitos/bloqueio-economico');
+  const time = page.locator('#fontes time');
+  await expect(time).toHaveAttribute('datetime', '2026-12-29');
+  await expect(time).toHaveText('29 de dezembro de 2026');
+});

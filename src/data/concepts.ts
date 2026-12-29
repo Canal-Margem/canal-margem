@@ -1237,14 +1237,6 @@ export const concepts: Concept[] = [
         name: 'Itamaraty — Nota à imprensa nº 400: Ataque dos Estados Unidos a Cuba',
         url: 'https://www.gov.br/mre/pt-br/canais_atendimento/imprensa/notas-a-imprensa/ataque-dos-estados-unidos-a-cuba',
       },
-      {
-        name: 'CEPAL — Evolución macroeconómica de Cuba en 2025 y perspectivas para 2026',
-        url: 'https://repositorio.cepal.org/server/api/core/bitstreams/a0a99768-5340-4661-86a6-e3340a877dba/content',
-      },
-      {
-        name: 'BBC News Brasil — Ataque dos EUA a Cuba: cobertura ao vivo',
-        url: 'https://www.bbc.com/portuguese/live/cqm22yw9m1jpt',
-      },
     ],
   },
   {
