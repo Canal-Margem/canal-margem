@@ -79,7 +79,18 @@ export const concepts: Concept[] = [
       'Concluir que a população ganhou poder de compra sem comparar preços, salários e transferências.',
     ],
     related: ['renda-real', 'renda-nominal', 'selic'],
-    relatedArticles: ['a-inflacao-nao-pesa-igual', 'quem-paga-a-conta'],
+    relatedArticles: [
+      'a-inflacao-nao-pesa-igual',
+      'quem-paga-a-conta',
+      'cesta-basica-quanto-custa-viver',
+      'energia-eletrica-quem-paga-a-luz',
+      'combustivel-quem-decide-o-preco',
+      'alimentacao-fora-quem-pode-almocar',
+      'celular-e-internet-essencial-ou-luxo',
+      'salario-real-o-reajuste-repoe-a-perda',
+      'divida-domestica-quanto-da-renda-vai-ao-banco',
+      'reforma-tributaria-do-consumo-quem-ganha-com-o-cashback',
+    ],
     monitoring:
       'Compare a variação mensal com a acumulada em 12 meses e veja quais grupos de produtos puxaram o resultado. Leia IPCA e INPC conforme a população de referência de cada índice. Para saber o efeito no orçamento, compare os preços com renda real e despesas por faixa de rendimento.',
     sources: [inflation, ipcaPanel],
@@ -103,7 +114,13 @@ export const concepts: Concept[] = [
       'Tratar poder de compra como medida suficiente de segurança no trabalho ou acesso a serviços.',
     ],
     related: ['renda-nominal', 'inflacao', 'desigualdade'],
-    relatedArticles: ['a-inflacao-nao-pesa-igual', 'duas-horas-por-dia'],
+    relatedArticles: [
+      'a-inflacao-nao-pesa-igual',
+      'duas-horas-por-dia',
+      'salario-real-o-reajuste-repoe-a-perda',
+      'bolsa-familia-quanto-pesa-na-renda',
+      'quanto-ganha-quem-roda-por-app',
+    ],
     monitoring:
       'Confira o período, a população e o índice usado para descontar a inflação. Compare rendimento habitual e efetivamente recebido, além de observar mediana e faixas de renda. Um ganho médio não mostra sozinho se trabalhadores de diferentes ocupações e regiões ganharam poder de compra.',
     sources: [income, inflation, pnadAnnual],
@@ -247,7 +264,12 @@ export const concepts: Concept[] = [
       'Falar de juros como se fossem somente um preço técnico, sem identificar devedor e credor.',
     ],
     related: ['selic', 'inflacao', 'divida-publica'],
-    relatedArticles: ['quem-decide-a-politica-economica', 'quem-paga-a-conta'],
+    relatedArticles: [
+      'quem-decide-a-politica-economica',
+      'quem-paga-a-conta',
+      'divida-domestica-quanto-da-renda-vai-ao-banco',
+      'financiamento-da-casa-propria-quem-paga-o-juro',
+    ],
     monitoring:
       'Compare taxas mensais e anuais da mesma modalidade e confira o Custo Efetivo Total, que reúne juros e outros encargos do contrato. Identifique quem toma crédito e quem recebe a remuneração. Taxas médias ajudam a comparar modalidades, mas variam conforme prazo, garantia e perfil de risco.',
     sources: [
@@ -307,7 +329,16 @@ export const concepts: Concept[] = [
       'Responsabilizar individualmente quem trabalha sem direitos sem examinar oferta de empregos, organização produtiva e fiscalização.',
     ],
     related: ['renda-real', 'desigualdade'],
-    relatedArticles: ['quem-controla-a-fila-do-app', 'duas-horas-por-dia'],
+    relatedArticles: [
+      'quem-controla-a-fila-do-app',
+      'duas-horas-por-dia',
+      'terceirizacao-quem-contrata-quem',
+      'rotatividade-por-que-a-porta-gira',
+      'corticos-e-aluguel-informal-a-moradia-fora-do-contrato',
+      'lixo-e-catadores-quem-cuida-da-cidade',
+      'motorista-e-entregador-empregado-ou-autonomo',
+      'sindicato-de-entregador-negociar-com-algoritmo',
+    ],
     monitoring:
       'Confira a definição de informalidade, o trabalho principal observado e o total de pessoas ocupadas que serve de denominador. Compare por atividade, posição na ocupação, região e perfil dos trabalhadores. Rendimento, contribuição previdenciária e jornada ajudam a descrever outras dimensões que a taxa não resume.',
     sources: [
@@ -337,7 +368,20 @@ export const concepts: Concept[] = [
       'Reduzir desigualdade a diferenças individuais sem observar propriedade, remuneração do trabalho e concentração patrimonial.',
     ],
     related: ['renda-real', 'pib-per-capita', 'socialismo'],
-    relatedArticles: ['a-inflacao-nao-pesa-igual', 'quem-paga-a-conta'],
+    relatedArticles: [
+      'a-inflacao-nao-pesa-igual',
+      'quem-paga-a-conta',
+      'imposto-de-renda-quem-paga-e-quem-deixa-de-pagar',
+      'heranca-e-patrimonio-quanto-o-estado-cobra',
+      'grandes-fortunas-por-que-o-imposto-nao-existe',
+      'quem-mora-onde-segregacao-e-distancia',
+      'acidentes-de-transito-quem-morre-nas-ruas',
+      'calor-e-sombra-quem-tem-arvore-na-rua',
+      'otan-quem-paga-a-conta-da-alianca-militar',
+      'bases-militares-quem-hospeda-a-forca-dos-eua',
+      'regularizacao-fundiaria-titulo-resolve',
+      'celular-e-internet-essencial-ou-luxo',
+    ],
     monitoring:
       'Leia o Gini junto com a renda por faixa, a participação dos grupos no total, a pobreza e a distribuição de patrimônio. Confira a população e o conceito de renda de cada pesquisa antes de comparar períodos. Uma medida agregada não mostra quem ganhou ou perdeu nem explica sozinha a origem da desigualdade.',
     sources: [
@@ -370,7 +414,14 @@ export const concepts: Concept[] = [
       'Supor que o orçamento prova o resultado: ele programa e autoriza, mas não demonstra serviço entregue nem efeito da política.',
     ],
     related: ['deficit', 'divida-publica', 'complexo-militar-industrial'],
-    relatedArticles: ['como-o-orcamento-vira-politica', 'quem-decide-a-politica-economica'],
+    relatedArticles: [
+      'como-o-orcamento-vira-politica',
+      'quem-decide-a-politica-economica',
+      'renuncia-fiscal-e-sonegacao-o-que-se-deixa-de-arrecadar',
+      'trilhos-e-periferia-onde-o-investimento-chega',
+      'otan-quem-paga-a-conta-da-alianca-militar',
+      'bolsa-familia-quanto-pesa-na-renda',
+    ],
     monitoring:
       'Acompanhe a tramitação do PPA, da LDO e da LOA e a execução por função nos relatórios oficiais; compare aprovado, empenhado, liquidado e pago antes de concluir que um serviço recebeu o valor anunciado.',
     sources: [
@@ -415,6 +466,8 @@ export const concepts: Concept[] = [
       'um-dia-de-descanso-nao-basta',
       'quem-controla-a-fila-do-app',
       'duas-horas-por-dia',
+      'tempo-logado-e-espera-quando-o-app-paga',
+      'teletrabalho-quem-paga-o-escritorio-em-casa',
     ],
     monitoring:
       'Compare jornada normal, horas habitualmente e efetivamente trabalhadas, pagas e extras, conferindo semana de referência, população ocupada e pausas. Redução negociada só é efetiva se as horas trabalhadas caem sem intensificação.',
@@ -456,7 +509,16 @@ export const concepts: Concept[] = [
       'Supor que quem recolhe é quem paga: no consumo, o custo recai sobre quem compra.',
     ],
     related: ['inflacao', 'desigualdade'],
-    relatedArticles: ['quem-paga-a-conta', 'como-o-orcamento-vira-politica'],
+    relatedArticles: [
+      'quem-paga-a-conta',
+      'como-o-orcamento-vira-politica',
+      'imposto-de-renda-quem-paga-e-quem-deixa-de-pagar',
+      'heranca-e-patrimonio-quanto-o-estado-cobra',
+      'renuncia-fiscal-e-sonegacao-o-que-se-deixa-de-arrecadar',
+      'reforma-tributaria-do-consumo-quem-ganha-com-o-cashback',
+      'icms-e-guerra-fiscal-quem-paga-o-incentivo',
+      'grandes-fortunas-por-que-o-imposto-nao-existe',
+    ],
     monitoring:
       'Acompanhe a carga efetiva por faixa de renda, separando consumo, renda e patrimônio, e compare alíquota legal com efetiva na transição da reforma — sem prever resultados antes de medidos.',
     sources: [
@@ -501,7 +563,15 @@ export const concepts: Concept[] = [
       'economia-planificada',
       'socialismo',
     ],
-    relatedArticles: ['o-preco-do-aluguel', 'quem-paga-a-conta'],
+    relatedArticles: [
+      'o-preco-do-aluguel',
+      'quem-paga-a-conta',
+      'ocupacoes-e-despejos-quem-tem-direito-de-ficar',
+      'regularizacao-fundiaria-titulo-resolve',
+      'heranca-e-patrimonio-quanto-o-estado-cobra',
+      'grandes-fortunas-por-que-o-imposto-nao-existe',
+      'imoveis-vazios-por-que-tantos',
+    ],
     monitoring:
       'Acompanhe a concentração de terra e imóveis, o peso do aluguel na renda e as regras de função social (plano diretor, IPTU progressivo): quem decide os usos da cidade e do campo.',
     sources: [
@@ -567,7 +637,12 @@ export const concepts: Concept[] = [
       'Supor que as Contas Nacionais a medem: o EOB agrega fontes que o conceito separa analiticamente.',
     ],
     related: ['propriedade', 'lucro'],
-    relatedArticles: ['economia-e-gente', 'um-dia-de-descanso-nao-basta'],
+    relatedArticles: [
+      'economia-e-gente',
+      'um-dia-de-descanso-nao-basta',
+      'terceirizacao-quem-contrata-quem',
+      'custos-do-trabalho-por-app-quem-paga',
+    ],
     monitoring:
       'Acompanhe remuneração, rendimento misto e EOB nas Contas Nacionais e salários frente à produtividade: o conceito se discute na repartição, não num índice oficial.',
     sources: [
@@ -607,7 +682,14 @@ export const concepts: Concept[] = [
       'revolucao-socialista',
       'economia-planificada',
     ],
-    relatedArticles: ['quem-decide-a-politica-economica', 'como-o-orcamento-vira-politica'],
+    relatedArticles: [
+      'quem-decide-a-politica-economica',
+      'como-o-orcamento-vira-politica',
+      'ocupacoes-e-despejos-quem-tem-direito-de-ficar',
+      'minha-casa-minha-vida-para-quem-funciona',
+      'locacao-social-quem-entra-na-fila',
+      'renuncia-fiscal-e-sonegacao-o-que-se-deixa-de-arrecadar',
+    ],
     monitoring:
       'Diante de uma decisão pública, pergunte qual órgão decidiu, com que receita e sob qual lei — e siga o orçamento e a execução, não uma vontade única.',
     sources: [
@@ -689,7 +771,17 @@ export const concepts: Concept[] = [
       'Ignorar quem paga: tributo dilui o custo; tarifa concentra em quem usa.',
     ],
     related: ['estado', 'tributos'],
-    relatedArticles: ['como-o-orcamento-vira-politica', 'quem-paga-a-conta'],
+    relatedArticles: [
+      'como-o-orcamento-vira-politica',
+      'quem-paga-a-conta',
+      'tarifa-zero-quem-paga-o-onibus',
+      'saneamento-agua-e-esgoto-como-fronteira',
+      'praca-parque-e-lazer-quem-acessa',
+      'minha-casa-minha-vida-para-quem-funciona',
+      'locacao-social-quem-entra-na-fila',
+      'renuncia-fiscal-e-sonegacao-o-que-se-deixa-de-arrecadar',
+      'favelas-como-o-estado-conta-e-intervem',
+    ],
     monitoring:
       'Acompanhe cobertura, continuidade, tarifas e subsídios por serviço: o princípio no papel só aparece no acesso real de cada grupo.',
     sources: [
@@ -726,7 +818,11 @@ export const concepts: Concept[] = [
       'Confundir abertura de capital com perda de controle: são operações distintas.',
     ],
     related: ['estado', 'servico-publico'],
-    relatedArticles: ['como-o-orcamento-vira-politica', 'quem-decide-a-politica-economica'],
+    relatedArticles: [
+      'como-o-orcamento-vira-politica',
+      'quem-decide-a-politica-economica',
+      'saneamento-agua-e-esgoto-como-fronteira',
+    ],
     monitoring:
       'Identifique o formato no ato oficial e acompanhe controle, tarifa, subsídio e empregos.',
     sources: [
@@ -763,7 +859,13 @@ export const concepts: Concept[] = [
       'Ler transferência como favor: FPE e FPM são repartição constitucional, não repasse discricionário.',
     ],
     related: ['estado', 'tributos'],
-    relatedArticles: ['como-o-orcamento-vira-politica', 'quem-paga-a-conta'],
+    relatedArticles: [
+      'como-o-orcamento-vira-politica',
+      'quem-paga-a-conta',
+      'tarifa-zero-quem-paga-o-onibus',
+      'trilhos-e-periferia-onde-o-investimento-chega',
+      'icms-e-guerra-fiscal-quem-paga-o-incentivo',
+    ],
     monitoring:
       'Acompanhe, por ente, receita própria, transferências recebidas e gasto executado em saúde e educação: autonomia se mede nos três.',
     sources: [
@@ -800,7 +902,18 @@ export const concepts: Concept[] = [
       'Supor uma forma por vez: a mesma pessoa combina emprego e trabalho não remunerado em casa.',
     ],
     related: ['informalidade', 'jornada-de-trabalho'],
-    relatedArticles: ['quem-controla-a-fila-do-app', 'duas-horas-por-dia'],
+    relatedArticles: [
+      'quem-controla-a-fila-do-app',
+      'duas-horas-por-dia',
+      'terceirizacao-quem-contrata-quem',
+      'rotatividade-por-que-a-porta-gira',
+      'motorista-e-entregador-empregado-ou-autonomo',
+      'custos-do-trabalho-por-app-quem-paga',
+      'ia-e-automacao-os-empregos-de-quem',
+      'sindicato-de-entregador-negociar-com-algoritmo',
+      'acidentes-de-transito-quem-morre-nas-ruas',
+      'quem-decide-a-nota-e-o-bloqueio',
+    ],
     monitoring:
       'Leia a ocupação junto das outras formas: horas de cuidado, afazeres e autoconsumo — o trabalho total é maior que o emprego.',
     sources: [
@@ -874,7 +987,12 @@ export const concepts: Concept[] = [
       'Ler "fora do PIB" como "sem valor": a fronteira descreve a medida, não a importância.',
     ],
     related: ['informalidade', 'jornada-de-trabalho'],
-    relatedArticles: ['por-que-o-cuidado-nao-aparece-no-pib', 'duas-horas-por-dia'],
+    relatedArticles: [
+      'por-que-o-cuidado-nao-aparece-no-pib',
+      'duas-horas-por-dia',
+      'corticos-e-aluguel-informal-a-moradia-fora-do-contrato',
+      'teletrabalho-quem-paga-o-escritorio-em-casa',
+    ],
     monitoring:
       'Acompanhe horas e taxas de cuidado não remunerado por sexo e cor na PNAD: sem isso, o tempo de quem cuida segue invisível.',
     sources: [
@@ -911,7 +1029,20 @@ export const concepts: Concept[] = [
       'Concluir que imóvel vazio resolve o déficit: pode estar em disputa, reforma ou fora do alcance da renda.',
     ],
     related: ['inflacao', 'renda-real', 'desigualdade'],
-    relatedArticles: ['o-preco-do-aluguel', 'a-inflacao-nao-pesa-igual'],
+    relatedArticles: [
+      'o-preco-do-aluguel',
+      'a-inflacao-nao-pesa-igual',
+      'deficit-habitacional-o-que-o-numero-mede',
+      'imoveis-vazios-por-que-tantos',
+      'favelas-como-o-estado-conta-e-intervem',
+      'ocupacoes-e-despejos-quem-tem-direito-de-ficar',
+      'minha-casa-minha-vida-para-quem-funciona',
+      'financiamento-da-casa-propria-quem-paga-o-juro',
+      'corticos-e-aluguel-informal-a-moradia-fora-do-contrato',
+      'locacao-social-quem-entra-na-fila',
+      'regularizacao-fundiaria-titulo-resolve',
+      'quem-mora-onde-segregacao-e-distancia',
+    ],
     monitoring:
       'Acompanhe déficit e ônus excessivo (FJP), vagos (Censo/PNAD) e o peso do aluguel por faixa de renda.',
     sources: [
@@ -920,7 +1051,7 @@ export const concepts: Concept[] = [
         url: 'https://fjp.mg.gov.br/deficit-habitacional-recua-34-no-brasil-e-soma-5-773-983-domicilios/',
       },
       {
-        name: 'IBGE — Censo Demográfico 2022: domicílios vagos e de uso ocasional',
+        name: 'IBGE — Censo Demográfico 2022: População e domicílios — primeiros resultados',
         url: 'https://www.ibge.gov.br/biblioteca/visualizacao/livros/liv102011.pdf',
       },
       {
@@ -948,7 +1079,19 @@ export const concepts: Concept[] = [
       'Confundir classificação estatística com vínculo jurídico: são perguntas diferentes.',
     ],
     related: ['informalidade', 'renda-real'],
-    relatedArticles: ['quem-controla-a-fila-do-app', 'um-dia-de-descanso-nao-basta'],
+    relatedArticles: [
+      'quem-controla-a-fila-do-app',
+      'um-dia-de-descanso-nao-basta',
+      'quanto-ganha-quem-roda-por-app',
+      'motorista-e-entregador-empregado-ou-autonomo',
+      'quem-decide-a-nota-e-o-bloqueio',
+      'custos-do-trabalho-por-app-quem-paga',
+      'tempo-logado-e-espera-quando-o-app-paga',
+      'dados-e-vigilancia-o-que-o-app-sabe',
+      'ia-e-automacao-os-empregos-de-quem',
+      'sindicato-de-entregador-negociar-com-algoritmo',
+      'teletrabalho-quem-paga-o-escritorio-em-casa',
+    ],
     monitoring:
       'Acompanhe jornada, rendimento por hora e custos do IBGE e as regras de distribuição e desativação das plataformas.',
     sources: [
@@ -985,7 +1128,14 @@ export const concepts: Concept[] = [
       'Ler participação no gasto como inflação do item: peso no orçamento não é taxa de variação de preço.',
     ],
     related: ['inflacao', 'renda-real', 'desigualdade'],
-    relatedArticles: ['a-inflacao-nao-pesa-igual', 'economia-e-gente', 'quem-paga-a-conta'],
+    relatedArticles: [
+      'a-inflacao-nao-pesa-igual',
+      'economia-e-gente',
+      'quem-paga-a-conta',
+      'cesta-basica-quanto-custa-viver',
+      'alimentacao-fora-quem-pode-almocar',
+      'bolsa-familia-quanto-pesa-na-renda',
+    ],
     monitoring:
       'Ao citar a POF, fixe edição, faixa de renda e se é participação ou valor — e cruze com o IPCA quando a pergunta for preço.',
     sources: [
@@ -1018,7 +1168,13 @@ export const concepts: Concept[] = [
       'Afirmar efeito único sobre o emprego: o piso interage com produtividade, demanda e informalidade.',
     ],
     related: ['renda-real', 'inflacao', 'informalidade'],
-    relatedArticles: ['a-inflacao-nao-pesa-igual', 'um-dia-de-descanso-nao-basta'],
+    relatedArticles: [
+      'a-inflacao-nao-pesa-igual',
+      'um-dia-de-descanso-nao-basta',
+      'cesta-basica-quanto-custa-viver',
+      'salario-real-o-reajuste-repoe-a-perda',
+      'quanto-ganha-quem-roda-por-app',
+    ],
     monitoring:
       'Acompanhe decreto anual, INPC, PIB de dois anos antes e o limite fiscal; e emprego e horas na PNAD após cada reajuste.',
     sources: [
@@ -1059,7 +1215,11 @@ export const concepts: Concept[] = [
       'Comparar horas de fontes distintas como se fossem uma só medida.',
     ],
     related: ['pib', 'renda-real'],
-    relatedArticles: ['economia-e-gente', 'quem-controla-a-fila-do-app'],
+    relatedArticles: [
+      'economia-e-gente',
+      'quem-controla-a-fila-do-app',
+      'ia-e-automacao-os-empregos-de-quem',
+    ],
     monitoring:
       'Leia produtividade por hora junto de jornada habitual, salário real e informalidade: a razão sozinha não conta a partilha.',
     sources: [
@@ -1096,7 +1256,12 @@ export const concepts: Concept[] = [
       'Tratar todo crédito como igual: habitacional longo não pesa no mês como rotativo curto.',
     ],
     related: ['juros', 'renda-real', 'inflacao'],
-    relatedArticles: ['a-inflacao-nao-pesa-igual', 'quem-decide-a-politica-economica'],
+    relatedArticles: [
+      'a-inflacao-nao-pesa-igual',
+      'quem-decide-a-politica-economica',
+      'divida-domestica-quanto-da-renda-vai-ao-banco',
+      'financiamento-da-casa-propria-quem-paga-o-juro',
+    ],
     monitoring:
       'Acompanhe endividamento e comprometimento do BCB por modalidade e a inadimplência das famílias: estoque, fluxo e atraso contam histórias diferentes.',
     sources: [
@@ -1129,7 +1294,14 @@ export const concepts: Concept[] = [
       'Ler a média como a vida de cada um: jornada, trajeto e cuidado variam.',
     ],
     related: ['jornada-de-trabalho', 'informalidade'],
-    relatedArticles: ['um-dia-de-descanso-nao-basta', 'duas-horas-por-dia'],
+    relatedArticles: [
+      'um-dia-de-descanso-nao-basta',
+      'duas-horas-por-dia',
+      'alimentacao-fora-quem-pode-almocar',
+      'praca-parque-e-lazer-quem-acessa',
+      'tempo-logado-e-espera-quando-o-app-paga',
+      'teletrabalho-quem-paga-o-escritorio-em-casa',
+    ],
     monitoring:
       'Acompanhe jornada habitual e efetiva, tempo de deslocamento e horas de cuidado não remunerado: o tempo livre se lê na soma, não numa variável só.',
     sources: [
@@ -1166,7 +1338,15 @@ export const concepts: Concept[] = [
       'Confundir necessidade com desejo: nem tudo que se quer é condição de participação social.',
     ],
     related: ['inflacao', 'renda-real', 'desigualdade'],
-    relatedArticles: ['a-inflacao-nao-pesa-igual', 'quem-paga-a-conta'],
+    relatedArticles: [
+      'a-inflacao-nao-pesa-igual',
+      'quem-paga-a-conta',
+      'cesta-basica-quanto-custa-viver',
+      'energia-eletrica-quem-paga-a-luz',
+      'alimentacao-fora-quem-pode-almocar',
+      'bolsa-familia-quanto-pesa-na-renda',
+      'celular-e-internet-essencial-ou-luxo',
+    ],
     monitoring:
       'Ao ler uma cesta ou linha de pobreza, pergunte: quais itens, de qual ano-base, para qual faixa de renda — e quem ficou fora.',
     sources: [
@@ -1219,6 +1399,8 @@ export const concepts: Concept[] = [
       'o-que-era-cuba-antes-da-revolucao',
       'por-que-os-eua-entram-em-guerra',
       'quanto-a-industria-militar-pesa-na-economia-dos-eua',
+      'otan-quem-paga-a-conta-da-alianca-militar',
+      'bases-militares-quem-hospeda-a-forca-dos-eua',
     ],
     monitoring:
       'Acompanhe sanções, bases militares, dívida externa, controle de recursos e votos em organismos internacionais: o conceito se verifica nas relações concretas de poder.',
@@ -1266,6 +1448,8 @@ export const concepts: Concept[] = [
       'do-que-cuba-sobrevive-hoje',
       'por-que-os-eua-entram-em-guerra',
       'o-que-era-cuba-antes-da-revolucao',
+      'otan-quem-paga-a-conta-da-alianca-militar',
+      'bases-militares-quem-hospeda-a-forca-dos-eua',
     ],
     monitoring:
       'Acompanhe sanções, bases militares, votos em organismos internacionais e tratados: a soberania se mede nas decisões que um Estado pode tomar sem coerção.',
@@ -1308,6 +1492,7 @@ export const concepts: Concept[] = [
       'por-que-os-eua-bloquearam-cuba',
       'do-que-cuba-sobrevive-hoje',
       'socialismo-e-mercado-o-que-cuba-revela',
+      'bases-militares-quem-hospeda-a-forca-dos-eua',
     ],
     monitoring:
       'Acompanhe votos na ONU, decisões do Tesouro americano, multas a empresas estrangeiras e dados de importação de alimentos, remédios e combustível.',
@@ -1482,6 +1667,7 @@ export const concepts: Concept[] = [
     relatedArticles: [
       'quanto-a-industria-militar-pesa-na-economia-dos-eua',
       'por-que-os-eua-entram-em-guerra',
+      'otan-quem-paga-a-conta-da-alianca-militar',
     ],
     monitoring:
       'Acompanhe o orçamento de defesa, contratos, fusões, lobbying e a lista SIPRI das maiores empresas de armas: o conceito se verifica nos números e nas decisões do Congresso.',
@@ -1704,6 +1890,431 @@ export const concepts: Concept[] = [
       {
         name: 'Council on Foreign Relations — Timeline: U.S.-Cuba Relations',
         url: 'https://www.cfr.org/articles/us-cuba-relations',
+      },
+    ],
+  },
+  {
+    slug: 'sindicalismo',
+    title: 'Sindicalismo',
+    question: 'Por que trabalhadores se organizam em sindicatos?',
+    definition:
+      'Sindicalismo é a organização coletiva de trabalhadores em entidades que representam a categoria diante do patronato e do Estado, com instrumentos como convenção coletiva, negociação e greve. No Brasil, a Constituição reconhece a liberdade de associação profissional e sindical e o direito de greve, mas mantém regras específicas de organização, como a unicidade por categoria e base territorial.',
+    importance:
+      'A ação sindical transforma força individual em poder coletivo: fica mais difícil demitir, pressionar ou rebaixar condições quando a categoria negocia em bloco. Também disputa salários, jornada, saúde e segurança, além de dar voz a quem não senta à mesa de negociação.',
+    interpretation:
+      'A liberdade sindical, como nas Convenções nº 87 e nº 98 da OIT, significa que trabalhadores podem criar e filiar-se a organizações sem controle do empregador ou do Estado e que a negociação coletiva deve ser voluntária e de boa-fé. No Brasil, o art. 8º da Constituição fixa a unicidade sindical e trata das contribuições, e o art. 9º garante o direito de greve. Esses arranjos, porém, não eliminam o problema da distância entre direção e base. Sindicatos também enfrentam desafios para alcançar trabalhadores informais, terceirizados e por aplicativo, cuja relação de trabalho não se encaixa facilmente no modelo de categoria.',
+    example:
+      'Exemplo: se cada entregador negocia sozinho com o aplicativo, uma mudança no valor por entrega parece imutável; organizados, eles podem discutir regras de pagamento e de bloqueio numa mesa de negociação, que ainda precisará ser reconhecida pela plataforma.',
+    pitfalls: [
+      'Reduzir sindicato a sindicalismo de Estado ou a um único partido.',
+      'Confundir liberdade sindical com filiação obrigatória.',
+      'Tratar a unicidade brasileira como regra universal.',
+      'Ignorar trabalhadores sem vínculo formal na negociação coletiva.',
+    ],
+    reviewedAt: '2026-12-30',
+    related: ['trabalho', 'informalidade', 'democracia'],
+    relatedArticles: [
+      'por-que-existe-sindicato',
+      'terceirizacao-quem-contrata-quem',
+      'sindicato-de-entregador-negociar-com-algoritmo',
+    ],
+    monitoring:
+      'Acompanhe taxa de sindicalização, convenções coletivas, acordos e greves, além de quem está fora da representação: terceirizados, informais e plataformizados. Verifique se a direção do sindicato presta contas e se as decisões passam pela base.',
+    sources: [
+      {
+        name: 'OIT — Convenção nº 87: liberdade sindical',
+        url: 'https://www.ilo.org/pt-pt/resource/c087-liberdade-sindical-e-protecao-ao-direito-de-sindicalizacao',
+      },
+      {
+        name: 'OIT — Convenção nº 98: negociação coletiva',
+        url: 'https://www.ilo.org/pt-pt/resource/c098-direito-de-sindicalizacao-e-de-negociacao-coletiva',
+      },
+      {
+        name: 'Constituição Federal — arts. 8º e 9º',
+        url: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm',
+      },
+    ],
+  },
+  {
+    slug: 'cesta-basica',
+    title: 'Cesta básica',
+    question: 'O que a cesta básica mede e o que deixa de fora?',
+    definition:
+      'Cesta básica é a lista de alimentos considerados necessários para a alimentação de uma pessoa por um período, calculada com base em uma referência populacional e em preços coletados em cidades. É a base do cálculo do salário mínimo necessário feito pelo DIEESE, que compara o custo desses itens com o mínimo vigente.',
+    importance:
+      'A cesta básica mostra quanto custa garantir o mínimo alimentar e ajuda a medir o abismo entre esse custo e o salário mínimo pago. Como a comparação é feita apenas com alimentos, ela revela só uma parte do orçamento familiar: moradia, transporte, saúde, educação e cuidado ficam de fora.',
+    interpretation:
+      'A metodologia do DIEESE acompanha a variação de preços de itens em cada cidade e estima o tempo de trabalho necessário para comprá-los. Já a POF do IBGE pesquisa o orçamento completo das famílias, incluindo habitação, alimentação, transporte e despesas diversas. Comparar cesta básica com salário mínimo é útil, mas exige lembrar que o salário também precisa cobrir outros gastos; por isso o mínimo necessário é bem maior que o custo alimentar. O conceito não substitui o orçamento completo nem deve ser lido como custo total de viver.',
+    example:
+      'Exemplo: se a cesta básica de uma cidade custa mais que o salário mínimo líquido, falta dinheiro só para comer; quanto mais alto o custo da cesta em relação ao salário, mais apertado o orçamento fica para moradia e transporte.',
+    pitfalls: [
+      'Tratar a cesta básica como orçamento completo.',
+      'Comparar cidades sem conferir a metodologia e a data.',
+      'Confundir salário mínimo vigente com salário mínimo necessário.',
+      'Usar a variação da cesta como inflação geral.',
+    ],
+    reviewedAt: '2026-12-30',
+    related: ['salario-minimo', 'pof', 'necessidade', 'inflacao'],
+    relatedArticles: [
+      'cesta-basica-quanto-custa-viver',
+      'salario-minimo-quem-paga-o-reajuste',
+      'bolsa-familia-quanto-pesa-na-renda',
+    ],
+    monitoring:
+      'Acompanhe custo da cesta por cidade, variação mensal e relação com o salário mínimo, além da POF e do salário mínimo necessário. Verifique metodologia, itens e período antes de comparar séries.',
+    sources: [
+      {
+        name: 'DIEESE — Salário mínimo nominal e necessário',
+        url: 'https://www.dieese.org.br/analisecestabasica/salarioMinimo.html',
+      },
+      {
+        name: 'IBGE — POF 2024–2025',
+        url: 'https://www.ibge.gov.br/pof2024/',
+      },
+      {
+        name: 'IBGE — POF 2017–2018: alimentação e habitação',
+        url: 'https://agenciadenoticias.ibge.gov.br/agencia-sala-de-imprensa/2013-agencia-de-noticias/releases/25598-pof-2017-2018-familias-com-ate-r-1-9-mil-destinam-61-2-de-seus-gastos-a-alimentacao-e-habitacao',
+      },
+    ],
+  },
+  {
+    slug: 'gestao-algoritmica',
+    title: 'Gestão algorítmica',
+    question: 'Quem decide a nota, a fila e o bloqueio no aplicativo?',
+    definition:
+      'Gestão algorítmica é a organização do trabalho por sistemas automatizados que distribuem tarefas, definem preços, avaliam desempenho e aplicam punições. Na prática, o algoritmo funciona como um gerente invisível, que mede, classifica e pune trabalhadores a partir de dados coletados pelo aplicativo.',
+    importance:
+      'Em aplicativos, a gestão algorítmica decide quem recebe corrida ou pedido, quanto paga e quem é bloqueado. Como essas decisões moldam renda e jornada, a falta de transparência vira exercício privado de poder: o trabalhador não sabe quem decidiu, com base em quê, nem como recorrer.',
+    interpretation:
+      'A OIT trata a gestão algorítmica como forma de controle que combina coleta de dados, pontuação e automação, com efeitos diferentes conforme o contexto. No Brasil, o IBGE pesquisou trabalho por plataformas digitais, mostrando sua importância e heterogeneidade. A ANPD é a autoridade de proteção de dados, tema central quando o app vigia localização, tempo e comportamento. Fiscalizar exige saber quem define regras, quais dados alimentam o sistema, se há explicabilidade e canais de contestação; sem isso, a punição algorítmica se confunde com a ordem natural do app.',
+    example:
+      'Exemplo: um entregador recebe notas baixas sem entender o critério; ao contestar, só obtém resposta automática. A punição parece técnica, mas foi decidida por regras comerciais.',
+    pitfalls: [
+      'Chamar o algoritmo de neutro ou objetivo.',
+      'Confundir transparência com publicar código-fonte.',
+      'Ignorar que dados e métricas foram escolhidos por alguém.',
+      'Tratar bloqueio e desligamento como decisão automática sem responsável.',
+    ],
+    reviewedAt: '2026-12-30',
+    related: ['trabalho-por-aplicativo', 'trabalho', 'jornada-de-trabalho'],
+    relatedArticles: [
+      'quem-controla-a-fila-do-app',
+      'quem-decide-a-nota-e-o-bloqueio',
+      'tempo-logado-e-espera-quando-o-app-paga',
+      'dados-e-vigilancia-o-que-o-app-sabe',
+    ],
+    monitoring:
+      'Acompanhe relatórios da OIT e da ANPD, pesquisas do IBGE sobre plataformas, termos de uso e mudanças nas métricas dos apps. Observe se existem canal de recurso, explicação de critérios e obrigação legal de revisão.',
+    sources: [
+      {
+        name: 'OIT — Gestão algorítmica do trabalho',
+        url: 'https://www.ilo.org/publications/algorithmic-management-work-and-its-implications-different-contexts',
+      },
+      {
+        name: 'IBGE — Trabalho por meio de plataformas digitais 2024',
+        url: 'https://agenciadenoticias.ibge.gov.br/media/com_mediaibge/arquivos/59722d4ac24bd853f52f54f12b9514f7.pdf',
+      },
+      {
+        name: 'ANPD',
+        url: 'https://www.gov.br/anpd/pt-br',
+      },
+    ],
+  },
+  {
+    slug: 'direito-a-cidade',
+    title: 'Direito à cidade',
+    question: 'Quem tem direito de acessar a cidade que produz?',
+    definition:
+      'Direito à cidade é o direito de todos os habitantes de acessar, usar e participar da cidade — moradia digna, transporte, serviços públicos, áreas verdes e lazer —, não apenas de circular por ela. Trata a distribuição do espaço urbano como questão de justiça, e não como favor do mercado.',
+    importance:
+      'A cidade é produzida por trabalho coletivo, mas seus frutos são desigualmente distribuídos. Quem vive longe do centro ou do emprego perde tempo e dinheiro no deslocamento, e quem tem menos renda enfrenta pior acesso a saúde, educação, saneamento e lazer. Reconhecer o direito à cidade permite cobrar política urbana que reduza essas distâncias.',
+    interpretation:
+      'O Estatuto da Cidade (Lei nº 10.257/2001) regulamenta a função social da propriedade urbana e prevê instrumentos como plano diretor, IPTU progressivo e regularização. A Política Nacional de Mobilidade Urbana (Lei nº 12.587/2012) inclui o transporte coletivo e não motorizado e a acessibilidade entre diretrizes. O Censo 2022 do IBGE investiga tempos de deslocamento para trabalho e estudo, indicando como a cidade distribui oportunidades. O conceito é disputado: pode servir tanto a projetos de inclusão popular quanto a discursos de revitalização que expulsam moradores pobres. Não se reduz a obras nem a melhores calçadas.',
+    example:
+      'Exemplo: duas famílias moram na mesma cidade; uma tem escola, posto de saúde e ônibus perto de casa; outra gasta horas e dinheiro para chegar ao trabalho. O problema não é falta de cidade, mas de acesso desigual a ela.',
+    pitfalls: [
+      'Reduzir o conceito a construir mais viadutos ou parques.',
+      'Ignorar quem é expulso quando a cidade passa por revitalização.',
+      'Separar moradia de transporte e de serviços públicos.',
+      'Tratar o direito à cidade como direito individual de consumo.',
+    ],
+    reviewedAt: '2026-12-30',
+    related: ['servico-publico', 'desigualdade', 'federalismo'],
+    relatedArticles: [
+      'duas-horas-por-dia',
+      'quem-mora-onde-segregacao-e-distancia',
+      'praca-parque-e-lazer-quem-acessa',
+      'caminhar-e-pedalar-a-cidade-para-quem',
+    ],
+    monitoring:
+      'Acompanhe planos diretores, licenciamento urbano, investimentos por região, tempos de deslocamento do Censo e déficit de serviços. Verifique quem participa das decisões e quem é afetado por remoções e valorização.',
+    sources: [
+      {
+        name: 'Estatuto da Cidade — Lei nº 10.257/2001',
+        url: 'https://www.planalto.gov.br/ccivil_03/leis/leis_2001/l10257.htm',
+      },
+      {
+        name: 'Lei nº 12.587/2012 — Política Nacional de Mobilidade Urbana',
+        url: 'https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12587.htm',
+      },
+      {
+        name: 'IBGE — Censo 2022: deslocamentos para trabalho e estudo',
+        url: 'https://www.ibge.gov.br/estatisticas/Sociais/populacao/22827-censo-demografico-2022.html?edicao=44665',
+      },
+    ],
+  },
+  {
+    slug: 'terceirizacao',
+    title: 'Terceirização',
+    question: 'Quem contrata e quem responde quando o trabalho é terceirizado?',
+    definition:
+      'Terceirização é a contratação de serviços por uma empresa tomadora junto a outra, prestadora, que fornece trabalhadores ou realiza parte de uma atividade. A relação de emprego passa a ser com a prestadora, enquanto o trabalho beneficia a tomadora.',
+    importance:
+      'A terceirização fragmenta a cadeia de comando e responsabilidade: quem define metas, fiscaliza e usa o serviço muitas vezes não é quem assina a carteira. Isso tende a rebaixar salários e direitos, dificultar a organização sindical e espalhar riscos entre empresas.',
+    interpretation:
+      'A Lei nº 13.429/2017 ampliou as possibilidades de terceirização, inclusive para atividades antes tratadas como fim da empresa, mudando o debate que distinguia atividade-meio e atividade-fim. Na prática, a responsabilidade da tomadora depende do contrato, da fiscalização e da interpretação da Justiça do Trabalho, e trabalhadores terceirizados convivem com diferentes salários e benefícios para funções semelhantes. A PNAD Contínua do IBGE acompanha o mercado de trabalho, mas a terceirização não aparece como categoria simples; por isso é preciso cuidado ao medir o fenômeno. Nem toda contratação de serviço é terceirização: comprar um produto ou contratar um profissional autônomo não é o mesmo que subcontratar mão de obra.',
+    example:
+      'Exemplo: uma empresa contrata uma prestadora para cuidadoras de idosos; as cuidadoras seguem a rotina da casa, mas o vínculo formal e parte dos direitos ficam na prestadora, que pode ganhar a disputa por ser mais barata.',
+    pitfalls: [
+      'Chamar toda compra de serviço de terceirização.',
+      'Supor que a tomadora nunca tem responsabilidade.',
+      'Achar que terceirização é apenas problema administrativo.',
+      'Ignorar a diferença de condições entre efetivos e terceirizados.',
+    ],
+    reviewedAt: '2026-12-30',
+    related: ['trabalho', 'informalidade', 'mais-valia'],
+    relatedArticles: [
+      'terceirizacao-quem-contrata-quem',
+      'rotatividade-por-que-a-porta-gira',
+      'lixo-e-catadores-quem-cuida-da-cidade',
+    ],
+    monitoring:
+      'Acompanhe contratos de prestação de serviços, decisões da Justiça do Trabalho, dados da PNAD Contínua sobre vínculos e o número de terceirizados em serviços públicos e privados. Verifique quem responde por salários e acidentes.',
+    sources: [
+      {
+        name: 'Lei nº 13.429/2017',
+        url: 'https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2017/lei/l13429.htm',
+      },
+      {
+        name: 'IBGE — PNAD Contínua: trabalho e rendimento',
+        url: 'https://www.ibge.gov.br/estatisticas/sociais/trabalho/17270-pnad-continua.html',
+      },
+    ],
+  },
+  {
+    slug: 'mobilidade-urbana',
+    title: 'Mobilidade urbana',
+    question: 'Quem paga e quem perde tempo para se deslocar?',
+    definition:
+      'Mobilidade urbana é o conjunto de deslocamentos de pessoas e cargas na cidade, por diferentes modos: a pé, bicicleta, ônibus, metrô, carro, moto e aplicativo. Envolve infraestrutura, tarifas, tempo de viagem, segurança e a distribuição desses custos entre a população.',
+    importance:
+      'O deslocamento condiciona acesso a emprego, escola, saúde e lazer. Quando o transporte é caro, lento ou inseguro, quem mora na periferia paga mais em tempo e dinheiro. A mobilidade também organiza a economia: define onde há comércio, serviços e valorização imobiliária.',
+    interpretation:
+      'A Lei nº 12.587/2012 institui a Política Nacional de Mobilidade Urbana, com diretrizes de inclusão social, sustentabilidade e prioridade ao transporte coletivo e não motorizado. O sistema da ANTP reúne dados de municípios sobre viagens, frota e modos, enquanto o Censo 2022 do IBGE investiga tempo de deslocamento para trabalho e estudo. Ler esses dados exige separar viagens por motivo, modo e região, e não projetar médias nacionais sobre todas as cidades. Investir em vias para carros pode aumentar o trânsito; priorizar ônibus, trilhos e ciclovias muda a distribuição de tempo e recursos. Tarifa zero é uma escolha de financiamento, não apenas de preço.',
+    example:
+      'Exemplo: uma trabalhadora que mora na periferia gasta parte de seu salário em condução e horas em baldeações; para ela, a cidade é menor do que para quem mora perto do centro e caminha até o trabalho.',
+    pitfalls: [
+      'Medir mobilidade só por velocidade média dos carros.',
+      'Tratar tempo de viagem como escolha individual.',
+      'Ignorar modos ativos e transporte coletivo no planejamento.',
+      'Comparar cidades sem olhar território, renda e tarifa.',
+    ],
+    reviewedAt: '2026-12-30',
+    related: ['servico-publico', 'desigualdade', 'tempo-livre'],
+    relatedArticles: [
+      'duas-horas-por-dia',
+      'tarifa-zero-quem-paga-o-onibus',
+      'trilhos-e-periferia-onde-o-investimento-chega',
+      'caminhar-e-pedalar-a-cidade-para-quem',
+    ],
+    monitoring:
+      'Acompanhe tempo médio de deslocamento, divisão por modo, tarifa, subsídio, investimento e acidentes. Verifique se os dados consideram periferia e trabalho informal, e se o planejamento prioriza transporte coletivo.',
+    sources: [
+      {
+        name: 'Lei nº 12.587/2012',
+        url: 'https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12587.htm',
+      },
+      {
+        name: 'ANTP — Sistema de Informações da Mobilidade Urbana',
+        url: 'https://antp.org.br/sistema-de-informacoes-da-mobilidade/apresentacao.html',
+      },
+      {
+        name: 'IBGE — Censo 2022: deslocamentos',
+        url: 'https://www.ibge.gov.br/estatisticas/Sociais/populacao/22827-censo-demografico-2022.html?edicao=44665',
+      },
+    ],
+  },
+  {
+    slug: 'especulacao-imobiliaria',
+    title: 'Especulação imobiliária',
+    question: 'Quando a moradia vira reserva de valor?',
+    definition:
+      'Especulação imobiliária é a retenção de terra ou imóvel como reserva de valor, esperando que a valorização futura — muitas vezes causada por investimento público e privado no entorno — gere lucro. O imóvel deixa de servir à moradia para funcionar como ativo financeiro.',
+    importance:
+      'Quando terrenos e casas ficam vazios à espera de preço maior, a cidade cresce para as bordas, o aluguel e a venda encarecem e aumenta o déficit habitacional. A especulação também privatiza a valorização produzida coletivamente e expulsa famílias pobres de áreas servidas.',
+    interpretation:
+      'O Estatuto da Cidade (Lei nº 10.257/2001) prevê instrumentos como o IPTU progressivo no tempo e a desapropriação com pagamento em títulos para fazer valer a função social da propriedade urbana. O Censo 2022 do IBGE registra domicílios vagos e de uso ocasional, enquanto a Fundação João Pinheiro estima o déficit habitacional: vazios e falta de moradia coexistem e precisam ser lidos com cuidado, pois nem todo imóvel vazio é especulativo — pode ser segunda moradia, imóvel em inventário ou em obra. Também não convém tratar todo proprietário como especulador: pequenos locadores e herdeiros não têm o mesmo poder de mercado que grandes incorporadoras. O problema central é o uso de imóveis como reserva de valor.',
+    example:
+      'Exemplo: um terreno vazio em bairro que recebeu metrô e asfalto fica décadas sem construção enquanto o dono espera uma incorporadora; famílias que precisam morar perto do trabalho pagam aluguel mais caro.',
+    pitfalls: [
+      'Igualar todo proprietário a especulador.',
+      'Contar imóvel vazio como déficit direto.',
+      'Achar que especulação é só terreno vazio, ignorando retenção de aluguéis.',
+      'Esquecer que investimento público valoriza o terreno sem retorno à coletividade.',
+    ],
+    reviewedAt: '2026-12-30',
+    related: ['aluguel', 'propriedade', 'tributos'],
+    relatedArticles: [
+      'o-preco-do-aluguel',
+      'imoveis-vazios-por-que-tantos',
+      'deficit-habitacional-o-que-o-numero-mede',
+      'regularizacao-fundiaria-titulo-resolve',
+    ],
+    monitoring:
+      'Acompanhe domicílios vagos e de uso ocasional, aluguel, déficit habitacional, IPTU progressivo e uso efetivo dos instrumentos do plano diretor. Verifique quem se beneficia da valorização urbana.',
+    sources: [
+      {
+        name: 'Estatuto da Cidade — Lei nº 10.257/2001',
+        url: 'https://www.planalto.gov.br/ccivil_03/leis/leis_2001/l10257.htm',
+      },
+      {
+        name: 'IBGE — Censo Demográfico 2022: População e domicílios — primeiros resultados',
+        url: 'https://www.ibge.gov.br/biblioteca/visualizacao/livros/liv102011.pdf',
+      },
+      {
+        name: 'Fundação João Pinheiro — Déficit Habitacional 2024',
+        url: 'https://fjp.mg.gov.br/deficit-habitacional-recua-34-no-brasil-e-soma-5-773-983-domicilios/',
+      },
+    ],
+  },
+  {
+    slug: 'reforma-tributaria',
+    title: 'Reforma tributária',
+    question: 'Quem paga a conta da reforma do consumo?',
+    definition:
+      'Reforma tributária é a mudança nas regras de arrecadação e distribuição de impostos. Na versão aprovada no Brasil, ela substitui tributos sobre o consumo por um Imposto sobre Bens e Serviços (IBS) e uma Contribuição sobre Bens e Serviços (CBS), com regras de transição e previsão de devolução a famílias de baixa renda, o cashback.',
+    importance:
+      'O consumo é a base de grande parte da arrecadação, e impostos sobre consumo pesam proporcionalmente mais para quem ganha menos. Por isso, a reforma levanta uma pergunta central: quem paga a conta e quem recebe o alívio? Regras de cashback e de alíquotas podem reduzir a regressividade, mas dependem de regulamentação e fiscalização.',
+    interpretation:
+      'A Emenda Constitucional nº 132/2023 criou IBS e CBS e determinou transição. A Lei Complementar nº 214/2025 e atos da Receita Federal regulamentam pontos como base de cálculo, alíquotas e cashback. Ainda há decisões em debate, como o desenho final das alíquotas e a extensão das exceções; portanto, não trate regras provisórias como definitivas. O Ipea discute a tributação indireta e sua distribuição, mostrando que a regressividade varia conforme a cesta consumida e o mecanismo de alívio. Avaliar a reforma exige olhar a arrecadação total, a cesta dos mais pobres, a cobrança sobre renda e patrimônio e a capacidade de administrar devoluções.',
+    example:
+      'Exemplo: se um imposto sobre alimentos encarece na mesma proporção o feijão e o produto importado, a mordida é maior para a família que gasta toda a renda em consumo do que para quem poupa ou investe.',
+    pitfalls: [
+      'Chamar qualquer mudança de alíquota de reforma.',
+      'Tratar cashback como renda ou garantia automática.',
+      'Ignorar a transição e os regimes diferenciados.',
+      'Avaliar a reforma só pelo consumo, sem olhar renda e patrimônio.',
+    ],
+    reviewedAt: '2026-12-30',
+    related: ['tributos', 'desigualdade', 'inflacao'],
+    relatedArticles: [
+      'reforma-tributaria-do-consumo-quem-ganha-com-o-cashback',
+      'quem-paga-a-conta',
+      'imposto-de-renda-quem-paga-e-quem-deixa-de-pagar',
+    ],
+    monitoring:
+      'Acompanhe a regulamentação da LC nº 214/2025, as alíquotas em transição, a arrecadação da Receita Federal e os estudos do Ipea e do IBGE. Verifique quem recebe o cashback e se os preços baixam de fato.',
+    sources: [
+      {
+        name: 'Emenda Constitucional nº 132/2023',
+        url: 'https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc132.htm',
+      },
+      {
+        name: 'Lei Complementar nº 214/2025',
+        url: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm',
+      },
+      {
+        name: 'Receita Federal — Reforma Tributária do Consumo: marcos regulatórios',
+        url: 'https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/reforma-tributaria-do-consumo/legislacao/principais-marcos-regulatorios/',
+      },
+      {
+        name: 'Ipea — Tributação indireta e distribuição da renda',
+        url: 'https://www.ipea.gov.br/cartadeconjuntura/wp-content/uploads/2023/07/230706_cc_60_nota_01_reforma_tributaria.pdf',
+      },
+    ],
+  },
+  {
+    slug: 'justica-fiscal',
+    title: 'Justiça fiscal',
+    question: 'Quem deve contribuir proporcionalmente mais?',
+    definition:
+      'Justiça fiscal é o princípio de que cada contribuinte deve pagar proporcionalmente à sua capacidade econômica, com impostos progressivos sobre renda e patrimônio e menor peso sobre o consumo. Discute não só quanto o Estado arrecada, mas de quem cobra e quem deixa de pagar.',
+    importance:
+      'A estrutura tributária define quem financia o Estado e seus serviços. Quando o consumo é a base principal, os mais pobres contribuem com uma parcela maior de sua renda; quando a cobrança recai sobre renda e patrimônio elevados, a distribuição fica menos desigual. A justiça fiscal também depende de combater a evasão e as renúncias fiscais.',
+    interpretation:
+      'A Constituição Federal prevê que, sempre que possível, os impostos sejam graduados conforme a capacidade econômica do contribuinte, princípio que orienta a progressividade. A progressividade significa alíquotas maiores em bases maiores; a regressividade é o oposto, quando o imposto pesa mais em quem ganha menos. Comparar bases exige cuidado: renda, patrimônio e consumo têm pontos de incidência diferentes e não se somam automaticamente. O Ipea analisa a progressividade do sistema brasileiro, e a Receita Federal divulga arrecadação, renúncias e dados sobre contribuintes. Eficiência e evasão também importam: um imposto desejável pode ser difícil de administrar, e benefícios fiscais reduzem a base efetiva. Justiça fiscal não é apenas cobrar mais, mas cobrar de forma coerente com a capacidade de cada um.',
+    example:
+      'Exemplo: se duas famílias gastam a mesma proporção da renda em comida e transporte, um imposto sobre o consumo pesa mais para a de menor renda; já um imposto progressivo sobre grandes patrimônios cobra mais de quem concentra riqueza.',
+    pitfalls: [
+      'Confundir justiça fiscal com aumento geral de impostos.',
+      'Olhar um tributo isolado e não o sistema inteiro.',
+      'Ignorar que evasão e renúncias reduzem a arrecadação efetiva.',
+      'Tratar toda sonegação como problema individual de moral.',
+    ],
+    reviewedAt: '2026-12-30',
+    related: ['tributos', 'desigualdade', 'estado'],
+    relatedArticles: [
+      'imposto-de-renda-quem-paga-e-quem-deixa-de-pagar',
+      'heranca-e-patrimonio-quanto-o-estado-cobra',
+      'grandes-fortunas-por-que-o-imposto-nao-existe',
+      'renuncia-fiscal-e-sonegacao-o-que-se-deixa-de-arrecadar',
+    ],
+    monitoring:
+      'Acompanhe arrecadação por base, alíquotas efetivas, renúncias fiscais, sonegação e dados da Receita Federal e do Ipea. Compare o peso dos tributos sobre consumo, renda e patrimônio e verifique quem paga.',
+    sources: [
+      {
+        name: 'Ipea — Progressividade tributária',
+        url: 'https://www.ipea.gov.br/cartadeconjuntura/index.php/2024/10/progressividade-tributaria-diagnostico-para-uma-proposta-de-reforma/',
+      },
+      {
+        name: 'Constituição Federal',
+        url: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm',
+      },
+      {
+        name: 'Receita Federal',
+        url: 'https://www.gov.br/receitafederal/pt-br',
+      },
+    ],
+  },
+  {
+    slug: 'otan',
+    title: 'Otan',
+    question: 'O que é a Otan e quem paga a conta da aliança militar?',
+    definition:
+      'A Organização do Tratado do Atlântico Norte (Otan) é uma aliança político-militar criada pelo Tratado de Washington, de 1949. Reúne países da América do Norte e da Europa e estabelece o princípio de defesa coletiva: um ataque armado contra um membro é considerado ataque contra todos.',
+    importance:
+      'A Otan é peça central da segurança europeia e da projeção de poder dos Estados Unidos. Seus gastos militares, padrões de contribuição e ampliações pressionam orçamentos públicos e reforçam o complexo militar-industrial. Cada país decide o que está disposto a pagar em defesa, o que afeta política social e soberania.',
+    interpretation:
+      'O artigo 5º do Tratado do Atlântico Norte define que um ataque armado contra uma ou mais partes na Europa ou América do Norte será considerado ataque contra todas, e que cada uma assistirá a parte atacada com os meios que julgar necessários, inclusive o uso da força. A aliança organiza gastos, comandos e padrões de investimento em defesa; a página da Otan sobre despesas militares reúne dados de cada membro, que variam conforme definição e moeda. O SIPRI estima gastos militares mundiais e mostra como os países da Otan têm peso no ranking global, mas comparações exigem cautela por causa de métodos e flutuações cambiais. A Otan não é um governo mundial nem um exército único: é uma aliança interestatal liderada pelos EUA, com dependência de armas, bases e logística. O debate sobre imperialismo e soberania passa por não confundir defesa coletiva com submissão automática.',
+    example:
+      'Exemplo: quando um país da Otan amplia o orçamento militar para cumprir metas da aliança, esse dinheiro disputa espaço com saúde, educação e transporte; quem decide essa prioridade é o parlamento nacional, sob pressão política e militar.',
+    pitfalls: [
+      'Achar que a Otan é um país ou exército próprio.',
+      'Tratar o artigo 5º como obrigação automática de guerra.',
+      'Comparar gastos militares entre países sem checar método e câmbio.',
+      'Confundir defesa coletiva declarada com o que a aliança faz na prática.',
+    ],
+    reviewedAt: '2026-12-30',
+    related: ['imperialismo', 'soberania', 'complexo-militar-industrial'],
+    relatedArticles: [
+      'otan-quem-paga-a-conta-da-alianca-militar',
+      'bases-militares-quem-hospeda-a-forca-dos-eua',
+      'por-que-os-eua-entram-em-guerra',
+    ],
+    monitoring:
+      'Acompanhe comunicados dos membros, dados de despesas militares da Otan, relatórios do SIPRI, decisões sobre ampliação e bases. Verifique o que é gasto em defesa e quem arca com essa conta.',
+    sources: [
+      {
+        name: 'Otan — Defence expenditure',
+        url: 'https://www.nato.int/cps/en/natohq/topics_49198.htm',
+      },
+      {
+        name: 'Tratado do Atlântico Norte (Washington, 1949)',
+        url: 'https://www.nato.int/cps/en/natohq/official_texts_17120.htm',
+      },
+      {
+        name: 'SIPRI — Trends in World Military Expenditure, 2025',
+        url: 'https://www.sipri.org/publications/2026/sipri-fact-sheets/trends-world-military-expenditure-2025',
       },
     ],
   },
