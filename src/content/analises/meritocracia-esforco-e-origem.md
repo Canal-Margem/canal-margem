@@ -9,6 +9,8 @@ aprofundamento:
   - /conceitos/renda-real
 relacionados:
   - /analises/economia-e-gente
+  - /analises/bolsa-familia-quanto-pesa-na-renda
+  - /analises/imposto-de-renda-quem-paga-e-quem-deixa-de-pagar
 publishedAt: 2026-12-23
 cover: fila-enem
 coverAssunto: educacao

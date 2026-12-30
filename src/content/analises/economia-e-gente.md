@@ -15,6 +15,10 @@ relacionados:
   - /analises/o-que-e-riqueza
   - /analises/meritocracia-esforco-e-origem
   - /analises/quanto-do-que-se-produz-vira-salario
+  - /analises/bolsa-familia-quanto-pesa-na-renda
+  - /analises/salario-real-o-reajuste-repoe-a-perda
+  - /analises/quanto-ganha-quem-roda-por-app
+  - /analises/celular-e-internet-essencial-ou-luxo
 publishedAt: 2026-10-03
 updatedAt: 2026-11-28
 cover: vendedor-rua
@@ -35,7 +39,7 @@ O verbete da MARGEM sobre [PIB detalha a pergunta que o indicador responde](/con
 
 ## Produzir não é distribuir
 
-Uma expansão da produção pode elevar vendas, emprego e arrecadação. Mas o resultado chega às pessoas por caminhos distintos: salários e benefícios, renda de autônomos, lucros, juros, aluguéis, impostos e serviços públicos. A força de cada caminho depende de como o trabalho é organizado, de quem controla os meios de produção e de quais grupos têm poder para negociar salários, preços e regras.
+Uma expansão da produção pode elevar vendas, emprego e arrecadação. Mas o resultado chega às pessoas por caminhos distintos: salários e benefícios, renda de autônomos, lucros, juros, aluguéis, impostos, serviços públicos e transferências como o [Bolsa Família](/analises/bolsa-familia-quanto-pesa-na-renda). A força de cada caminho depende de como o trabalho é organizado, de quem controla os meios de produção e de quais grupos têm poder para negociar salários, preços e regras.
 
 Por isso, crescimento agregado não é sinônimo de melhora compartilhada. O PIB pode aumentar sem que os rendimentos dos trabalhadores cresçam no mesmo ritmo. Uma média de renda também pode subir concentrada no topo. Para avaliar o que mudou, é preciso observar distribuição por faixas, mediana, emprego, jornada, renda real e acesso a serviços.
 

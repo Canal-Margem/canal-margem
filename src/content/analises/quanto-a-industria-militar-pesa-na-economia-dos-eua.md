@@ -10,6 +10,7 @@ aprofundamento:
 relacionados:
   - /analises/por-que-os-eua-entram-em-guerra
   - /analises/por-que-os-eua-bloquearam-cuba
+  - /analises/otan-quem-paga-a-conta-da-alianca-militar
 publishedAt: 2026-12-29
 cover: f-35-edwards
 coverAssunto: estados-unidos

@@ -9,6 +9,8 @@ aprofundamento:
   - /conceitos/renda-real
 relacionados:
   - /analises/economia-e-gente
+  - /analises/custos-do-trabalho-por-app-quem-paga
+  - /analises/terceirizacao-quem-contrata-quem
 publishedAt: 2026-12-23
 cover: carteira-trabalho
 coverAssunto: salario

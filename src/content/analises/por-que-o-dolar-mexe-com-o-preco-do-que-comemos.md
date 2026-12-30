@@ -8,6 +8,7 @@ aprofundamento:
   - /conceitos/renda-real
 relacionados:
   - /analises/a-inflacao-nao-pesa-igual
+  - /analises/combustivel-quem-decide-o-preco
 publishedAt: 2026-12-23
 cover: frutas-mercado
 coverAssunto: alimentos

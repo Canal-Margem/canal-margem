@@ -8,6 +8,9 @@ aprofundamento:
   - /conceitos/tempo-livre
 relacionados:
   - /analises/um-dia-de-descanso-nao-basta
+  - /analises/alimentacao-fora-quem-pode-almocar
+  - /analises/praca-parque-e-lazer-quem-acessa
+  - /analises/teletrabalho-quem-paga-o-escritorio-em-casa
 publishedAt: 2026-12-23
 cover: sombras-calcada
 coverAssunto: descanso

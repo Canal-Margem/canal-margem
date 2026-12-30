@@ -8,6 +8,12 @@ aprofundamento:
   - /conceitos/tributos
 relacionados:
   - /analises/quem-paga-a-conta
+  - /analises/saneamento-agua-e-esgoto-como-fronteira
+  - /analises/tarifa-zero-quem-paga-o-onibus
+  - /analises/locacao-social-quem-entra-na-fila
+  - /analises/praca-parque-e-lazer-quem-acessa
+  - /analises/renuncia-fiscal-e-sonegacao-o-que-se-deixa-de-arrecadar
+  - /analises/celular-e-internet-essencial-ou-luxo
 publishedAt: 2026-12-23
 cover: motorista-onibus
 coverAssunto: servico-publico

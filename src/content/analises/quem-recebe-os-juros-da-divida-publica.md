@@ -9,6 +9,8 @@ aprofundamento:
   - /conceitos/selic
 relacionados:
   - /analises/como-o-orcamento-vira-politica
+  - /analises/imposto-de-renda-quem-paga-e-quem-deixa-de-pagar
+  - /analises/grandes-fortunas-por-que-o-imposto-nao-existe
 publishedAt: 2026-12-23
 cover: ministerio-fazenda
 coverAssunto: divida

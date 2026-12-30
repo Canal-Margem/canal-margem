@@ -8,6 +8,7 @@ aprofundamento:
   - /conceitos/deficit
 relacionados:
   - /analises/como-o-orcamento-vira-politica
+  - /analises/renuncia-fiscal-e-sonegacao-o-que-se-deixa-de-arrecadar
 publishedAt: 2026-12-23
 cover: plenaria-camara
 coverAssunto: orcamento

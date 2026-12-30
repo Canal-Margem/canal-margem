@@ -10,6 +10,8 @@ aprofundamento:
 relacionados:
   - /analises/um-dia-de-descanso-nao-basta
   - /analises/duas-horas-por-dia
+  - /analises/corticos-e-aluguel-informal-a-moradia-fora-do-contrato
+  - /analises/teletrabalho-quem-paga-o-escritorio-em-casa
 publishedAt: 2026-12-23
 cover: maos
 coverAssunto: cuidado

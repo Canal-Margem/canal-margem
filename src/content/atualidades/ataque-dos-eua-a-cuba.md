@@ -32,6 +32,8 @@ relacionados:
   - /conceitos/doutrina-monroe
   - /conceitos/guerra-fria
   - /conceitos/desinformacao
+  - /analises/otan-quem-paga-a-conta-da-alianca-militar
+  - /analises/bases-militares-quem-hospeda-a-forca-dos-eua
 ---
 
 Na madrugada de 28 de dezembro, aviões militares dos Estados Unidos bombardearam instalações no porto de Havana, capital de Cuba. O governo de Donald Trump afirmou que o objetivo era destruir um suposto programa cubano de drones e mísseis ofensivos; o governo de Miguel Díaz-Canel negou a existência desse armamento, confirmou um ferido e classificou a operação como violação do direito internacional. Horas depois, Cuba anunciou o rompimento das relações diplomáticas com Washington. Segundo a BBC, foi o maior ataque militar dos EUA contra a ilha desde a fracassada invasão da Baía dos Porcos, em 1961.

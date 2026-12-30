@@ -17,6 +17,14 @@ relacionados:
   - /analises/o-que-se-vende-quando-se-privatiza
   - /analises/quem-recebe-os-juros-da-divida-publica
   - /analises/quem-decide-o-orcamento-na-pratica
+  - /analises/imposto-de-renda-quem-paga-e-quem-deixa-de-pagar
+  - /analises/heranca-e-patrimonio-quanto-o-estado-cobra
+  - /analises/renuncia-fiscal-e-sonegacao-o-que-se-deixa-de-arrecadar
+  - /analises/reforma-tributaria-do-consumo-quem-ganha-com-o-cashback
+  - /analises/icms-e-guerra-fiscal-quem-paga-o-incentivo
+  - /analises/grandes-fortunas-por-que-o-imposto-nao-existe
+  - /analises/trilhos-e-periferia-onde-o-investimento-chega
+  - /analises/otan-quem-paga-a-conta-da-alianca-militar
 publishedAt: 2026-12-03
 cover: tribuna-senado
 coverAssunto: orcamento
@@ -54,7 +62,7 @@ Por isso, falar em dívida pública não é o mesmo que dizer que todo gasto foi
 
 Regras fiscais estabelecem limites ou metas para a evolução das contas públicas. Elas influenciam o espaço disponível para ampliar programas, investimentos e serviços, mas não determinam sozinhas quais áreas serão priorizadas nem quem pagará o custo de uma mudança.
 
-Quando um governo busca melhorar o resultado fiscal, pode rever despesas, ampliar receitas ou combinar as duas medidas. O efeito depende de onde o ajuste ocorre. Reduzir uma despesa administrativa tem consequências diferentes de cortar equipes de saúde, transporte ou educação; elevar um tributo sobre consumo tem efeitos distintos de cobrar mais de rendas e patrimônios elevados.
+Quando um governo busca melhorar o resultado fiscal, pode rever despesas, ampliar receitas ou combinar as duas medidas. O efeito depende de onde o ajuste ocorre. Reduzir uma despesa administrativa tem consequências diferentes de cortar equipes de saúde, transporte ou educação; elevar um tributo sobre consumo tem efeitos distintos de cobrar mais de rendas e patrimônios elevados — diferença que a [reforma do consumo](/analises/reforma-tributaria-do-consumo-quem-ganha-com-o-cashback) e o [imposto de renda](/analises/imposto-de-renda-quem-paga-e-quem-deixa-de-pagar) tornam concreta.
 
 Assim, “responsabilidade fiscal” precisa ser avaliada com perguntas concretas: qual meta foi escolhida, como será cumprida, quais serviços serão preservados e como a arrecadação será distribuída? A regra e os números são importantes; a distribuição dos custos e benefícios também.
 

@@ -9,6 +9,9 @@ aprofundamento:
   - /conceitos/salario-minimo
 relacionados:
   - /analises/a-inflacao-nao-pesa-igual
+  - /analises/cesta-basica-quanto-custa-viver
+  - /analises/salario-real-o-reajuste-repoe-a-perda
+  - /analises/rotatividade-por-que-a-porta-gira
 publishedAt: 2026-12-23
 cover: obra
 coverAssunto: salario

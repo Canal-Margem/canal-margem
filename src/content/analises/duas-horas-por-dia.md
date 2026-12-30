@@ -8,6 +8,19 @@ aprofundamento:
 relacionados:
   - /analises/o-preco-do-aluguel
   - /analises/por-que-o-cuidado-nao-aparece-no-pib
+  - /analises/tarifa-zero-quem-paga-o-onibus
+  - /analises/trilhos-e-periferia-onde-o-investimento-chega
+  - /analises/quem-mora-onde-segregacao-e-distancia
+  - /analises/caminhar-e-pedalar-a-cidade-para-quem
+  - /analises/acidentes-de-transito-quem-morre-nas-ruas
+  - /analises/saneamento-agua-e-esgoto-como-fronteira
+  - /analises/lixo-e-catadores-quem-cuida-da-cidade
+  - /analises/calor-e-sombra-quem-tem-arvore-na-rua
+  - /analises/praca-parque-e-lazer-quem-acessa
+  - /analises/favelas-como-o-estado-conta-e-intervem
+  - /analises/tempo-logado-e-espera-quando-o-app-paga
+  - /analises/alimentacao-fora-quem-pode-almocar
+  - /analises/deficit-habitacional-o-que-o-numero-mede
 publishedAt: 2026-09-12
 updatedAt: 2026-11-28
 cover: metro-interior
@@ -33,7 +46,7 @@ Esse tempo também não está disponível para descanso, estudo, convívio e cui
 
 ## A geografia não é acidente
 
-O Censo registra milhões de pessoas que trabalham em município diferente daquele em que vivem. Moradia, emprego e transporte não se distribuem de maneira independente. Preço da terra e dos aluguéis, localização dos postos de trabalho, investimento público e decisões de zoneamento organizam quem consegue viver perto dos serviços e quem precisa cruzar a cidade.
+O Censo registra milhões de pessoas que trabalham em município diferente daquele em que vivem. Moradia, emprego e transporte não se distribuem de maneira independente. Preço da terra e dos aluguéis, localização dos postos de trabalho, investimento público e decisões de zoneamento organizam quem consegue viver perto dos serviços e quem precisa cruzar a cidade — processo examinado em [segregação e distância](/analises/quem-mora-onde-segregacao-e-distancia).
 
 Essa distância entre moradia e oportunidades é uma questão de [acesso à cidade](/temas/cidade). O custo do aluguel também empurra famílias para longe dos centros de emprego, como mostra a análise sobre [imóveis vazios e moradia inacessível](/analises/o-preco-do-aluguel).
 
@@ -41,7 +54,7 @@ Não é preciso supor que cada trajeto longo tenha uma única causa para reconhe
 
 ## Tarifa, frequência e controle público
 
-O deslocamento pode cobrar duas vezes: na tarifa e no tempo. A gratuidade reduz o desembolso por viagem, mas, sozinha, não encurta o percurso, não aumenta a frequência dos veículos e não garante cobertura em bairros pouco atendidos. Sem financiamento estável, frota, integração e planejamento, a tarifa zero não resolve a precariedade do serviço.
+O deslocamento pode cobrar duas vezes: na tarifa e no tempo. A [tarifa zero](/analises/tarifa-zero-quem-paga-o-onibus) reduz o desembolso por viagem, mas, sozinha, não encurta o percurso, não aumenta a frequência dos veículos e não garante cobertura em bairros pouco atendidos. Sem financiamento estável, frota, integração e planejamento, a tarifa zero não resolve a precariedade do serviço.
 
 Ao mesmo tempo, cobrar passagem de quem precisa viajar diariamente pesa mais sobre orçamentos apertados. O direito de circular não pode depender da capacidade individual de pagar cada embarque. Transporte público deve ser tratado como infraestrutura de acesso à cidade, com planejamento que priorize quem depende dele e prestação de contas sobre qualidade e recursos.
 

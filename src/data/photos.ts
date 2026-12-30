@@ -114,7 +114,7 @@ export const photos = {
   'mercado-paulista': {
     src: unsplash('photo-1774127421469-1bc575001f9c'),
     alt: 'Vista do alto de um mercado em São Paulo, com bancas e pessoas no corredor',
-    assuntos: ['comercio', 'alimentos', 'cidade'],
+    assuntos: ['comercio', 'alimentos', 'cidade', 'custo-de-vida'],
     credit: 'Willian Reis',
     creditUrl:
       'https://unsplash.com/photos/bustling-indoor-market-with-stalls-and-shoppers-j8deK7ZkIOU',
@@ -131,7 +131,7 @@ export const photos = {
   'morro-casas': {
     src: unsplash('photo-1545692770-f0029a91f3ba'),
     alt: 'Casas de alvenaria sem reboco empilhadas na encosta de um morro',
-    assuntos: ['moradia', 'cidade'],
+    assuntos: ['moradia', 'cidade', 'habitacao'],
     credit: 'Dee Sid',
     creditUrl: 'https://unsplash.com/@deesid',
   },
@@ -240,7 +240,7 @@ export const photos = {
   'greve-geral': {
     src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Greve_Geral_30_em_S%C3%A3o_Paulo_-_35252398840.jpg/1280px-Greve_Geral_30_em_S%C3%A3o_Paulo_-_35252398840.jpg',
     alt: 'Manifestantes com bandeiras durante ato de greve geral na avenida Paulista, em São Paulo',
-    assuntos: ['sindicato', 'trabalho'],
+    assuntos: ['sindicato', 'trabalho', 'tecnologia-e-trabalho'],
     credit: 'PT Brasil',
     creditUrl:
       'https://commons.wikimedia.org/wiki/File:Greve_Geral_30_em_S%C3%A3o_Paulo_-_35252398840.jpg',
@@ -287,7 +287,7 @@ export const photos = {
   'vendedores-rio': {
     src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Market_vendors_in_Rio_de_Janeiro%2C_Brazil.jpg/1280px-Market_vendors_in_Rio_de_Janeiro%2C_Brazil.jpg',
     alt: 'Vendedores em banca de queijos de um mercado no Rio de Janeiro atendem clientes',
-    assuntos: ['trabalho', 'comercio'],
+    assuntos: ['trabalho', 'comercio', 'custo-de-vida'],
     credit: 'Wilfredo Rodríguez (Wilfredor)',
     creditUrl:
       'https://commons.wikimedia.org/wiki/File:Market_vendors_in_Rio_de_Janeiro,_Brazil.jpg',
@@ -338,7 +338,7 @@ export const photos = {
   'guerra-e-soberania': {
     src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Anti-war_protest_and_march_-_6247060627.jpg/1280px-Anti-war_protest_and_march_-_6247060627.jpg',
     alt: 'Manifestantes caminham em uma marcha contra a guerra com faixas pedindo a saída das tropas do Afeganistão e empregos, não guerra',
-    assuntos: ['guerra', 'protesto', 'soberania'],
+    assuntos: ['guerra', 'protesto', 'soberania', 'guerra-e-soberania'],
     credit: 'Fibonacci Blue/Wikimedia Commons (CC BY 2.0)',
     creditUrl:
       'https://commons.wikimedia.org/wiki/File:Anti-war_protest_and_march_-_6247060627.jpg',
@@ -410,6 +410,254 @@ export const photos = {
     credit: 'RG72/Wikimedia Commons (CC BY-SA 4.0)',
     creditUrl: 'https://commons.wikimedia.org/wiki/File:Ambasadejo_de_Usono_en_Kubo_01.jpg',
     focus: '50% 50%',
+  },
+  'terceirizacao-quem-contrata-quem': {
+    src: 'https://upload.wikimedia.org/wikipedia/commons/9/92/Constru%C3%A7%C3%A3o_da_escadaria_da_Igreja.jpg',
+    alt: 'Fotografia histórica de trabalhadores na construção de uma escadaria de igreja, com pedras e andaimes',
+    assuntos: ['trabalho', 'construcao'],
+    credit: 'Cristiano Eluno/Wikimedia Commons (CC BY-SA 4.0)',
+    creditUrl:
+      'https://commons.wikimedia.org/wiki/File:Constru%C3%A7%C3%A3o_da_escadaria_da_Igreja.jpg',
+  },
+  'energia-eletrica-quem-paga-a-luz': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Electricity_meter_-_30_May_2026.jpg/1280px-Electricity_meter_-_30_May_2026.jpg',
+    alt: 'Medidor de energia elétrica fixado em uma parede, com mostrador e fios visíveis',
+    assuntos: ['custo-de-vida', 'energia'],
+    credit: 'Aethonatic/Wikimedia Commons (CC0)',
+    creditUrl: 'https://commons.wikimedia.org/wiki/File:Electricity_meter_-_30_May_2026.jpg',
+  },
+  'combustivel-quem-decide-o-preco': {
+    src: 'https://upload.wikimedia.org/wikipedia/commons/9/93/Alcohol_fuel_pump_in_Brazil.jpg',
+    alt: 'Bomba de combustível de etanol em um posto brasileiro',
+    assuntos: ['custo-de-vida', 'combustivel'],
+    credit: 'Wikimedia Commons (CC BY-SA 2.0)',
+    creditUrl: 'https://commons.wikimedia.org/wiki/File:Alcohol_fuel_pump_in_Brazil.jpg',
+  },
+  'alimentacao-fora-quem-pode-almocar': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Almoco_no_Sesc_Consolacao_%285107629539%29.jpg/1280px-Almoco_no_Sesc_Consolacao_%285107629539%29.jpg',
+    alt: 'Pessoas almoçam em mesas de um refeitório no Sesc Consolação, em São Paulo',
+    assuntos: ['custo-de-vida', 'alimentacao'],
+    credit: 'Monica Kaneko/Wikimedia Commons (CC BY-SA 2.0)',
+    creditUrl: 'https://commons.wikimedia.org/wiki/File:Almoco_no_Sesc_Consolacao_(5107629539).jpg',
+  },
+  'celular-e-internet-essencial-ou-luxo': {
+    src: 'https://upload.wikimedia.org/wikipedia/commons/c/c8/Celulares_%286765838907%29.jpg',
+    alt: 'Vários celulares de modelos diferentes alinhados lado a lado sobre uma superfície clara',
+    assuntos: ['custo-de-vida', 'tecnologia'],
+    credit: 'lubasi/Wikimedia Commons (CC BY-SA 2.0)',
+    creditUrl: 'https://commons.wikimedia.org/wiki/File:Celulares_(6765838907).jpg',
+  },
+  'divida-domestica-quanto-da-renda-vai-ao-banco': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/A_woman_sits_comfortably_at_her_laptop%2C_holding_her_credit_card_up_for_an_online_transaction.jpg/1280px-A_woman_sits_comfortably_at_her_laptop%2C_holding_her_credit_card_up_for_an_online_transaction.jpg',
+    alt: 'Mulher sentada diante de um notebook segura um cartão de crédito',
+    assuntos: ['custo-de-vida', 'credito'],
+    credit: 'Shixart1985/Wikimedia Commons (CC BY 2.0)',
+    creditUrl:
+      'https://commons.wikimedia.org/wiki/File:A_woman_sits_comfortably_at_her_laptop,_holding_her_credit_card_up_for_an_online_transaction.jpg',
+  },
+  'deficit-habitacional-o-que-o-numero-mede': {
+    src: 'https://upload.wikimedia.org/wikipedia/commons/a/ae/Conjunto_habitacional_em_Monte_Santo_%28Bahia%29.jpg',
+    alt: 'Conjunto de casas de um empreendimento habitacional em Monte Santo, na Bahia',
+    assuntos: ['habitacao', 'moradia'],
+    credit: 'Maria Hsu/Wikimedia Commons (CC BY 2.0)',
+    creditUrl:
+      'https://commons.wikimedia.org/wiki/File:Conjunto_habitacional_em_Monte_Santo_(Bahia).jpg',
+  },
+  'imoveis-vazios-por-que-tantos': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Casa_abandonada_do_horto.jpg/1280px-Casa_abandonada_do_horto.jpg',
+    alt: 'Casa abandonada com vegetação crescendo ao redor, em uma rua do Horto',
+    assuntos: ['habitacao', 'moradia'],
+    credit: 'Jayme Tosi Neto/Wikimedia Commons (CC BY-SA 4.0)',
+    creditUrl: 'https://commons.wikimedia.org/wiki/File:Casa_abandonada_do_horto.jpg',
+  },
+  'ocupacoes-e-despejos-quem-tem-direito-de-ficar': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Fam%C3%ADlia_na_ocupa%C3%A7%C3%A3o_Nova_Palestina%2C_do_Movimento_dos_Trabalhadores_Sem-Teto_%28MTST%29%2C_em_2018.jpg/1280px-Fam%C3%ADlia_na_ocupa%C3%A7%C3%A3o_Nova_Palestina%2C_do_Movimento_dos_Trabalhadores_Sem-Teto_%28MTST%29%2C_em_2018.jpg',
+    alt: 'Família posa em uma ocupação por moradia do MTST em São Paulo, com casas e barracos ao fundo',
+    assuntos: ['habitacao', 'moradia'],
+    credit: 'Tuane Fernandes/FARPA/CIDH/Wikimedia Commons (CC BY 2.0)',
+    creditUrl:
+      'https://commons.wikimedia.org/wiki/File:Fam%C3%ADlia_na_ocupa%C3%A7%C3%A3o_Nova_Palestina,_do_Movimento_dos_Trabalhadores_Sem-Teto_(MTST),_em_2018.jpg',
+  },
+  'minha-casa-minha-vida-para-quem-funciona': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Minha_Casa%2C_Minha_Vida_em_Eun%C3%A1polis_%28Bahia%29.jpg/1280px-Minha_Casa%2C_Minha_Vida_em_Eun%C3%A1polis_%28Bahia%29.jpg',
+    alt: 'Fileira de casas recém-entregues do Programa Minha Casa, Minha Vida em Eunápolis, na Bahia',
+    assuntos: ['habitacao', 'moradia'],
+    credit: 'Secom Bahia/Wikimedia Commons (CC BY 2.0)',
+    creditUrl:
+      'https://commons.wikimedia.org/wiki/File:Minha_Casa,_Minha_Vida_em_Eun%C3%A1polis_(Bahia).jpg',
+  },
+  'financiamento-da-casa-propria-quem-paga-o-juro': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Agencia_Banco_Santander_de_Telemaco_Borba.jpg/1280px-Agencia_Banco_Santander_de_Telemaco_Borba.jpg',
+    alt: 'Fachada de uma agência bancária do Santander em Telêmaco Borba, no Paraná',
+    assuntos: ['habitacao', 'credito'],
+    credit: 'Simplus Menegati/Wikimedia Commons (CC BY-SA 4.0)',
+    creditUrl:
+      'https://commons.wikimedia.org/wiki/File:Agencia_Banco_Santander_de_Telemaco_Borba.jpg',
+  },
+  'corticos-e-aluguel-informal-a-moradia-fora-do-contrato': {
+    src: 'https://upload.wikimedia.org/wikipedia/commons/b/b9/A_corti%C3%A7o_in_Bela_Vista_Centro%2C_S%C3%A3o_Paulo%2C_Brazil.jpg',
+    alt: 'Interior de um cortiço na Bela Vista, região central de São Paulo, com divisórias e objetos domésticos',
+    assuntos: ['habitacao', 'moradia'],
+    credit: 'Zé Carlos Barretta/Wikimedia Commons (CC BY 2.0)',
+    creditUrl:
+      'https://commons.wikimedia.org/wiki/File:A_corti%C3%A7o_in_Bela_Vista_Centro,_S%C3%A3o_Paulo,_Brazil.jpg',
+  },
+  'locacao-social-quem-entra-na-fila': {
+    src: 'https://upload.wikimedia.org/wikipedia/commons/2/2c/Conjunto_Residencial_Mendes_de_Moraes_%28Pedregulho%29.jpg',
+    alt: 'Vista do Conjunto Residencial Mendes de Moraes, o Pedregulho, no Rio de Janeiro, com blocos curvos e área aberta',
+    assuntos: ['habitacao', 'moradia'],
+    credit: 'Ann Chou/Wikimedia Commons (CC BY-SA 2.0)',
+    creditUrl:
+      'https://commons.wikimedia.org/wiki/File:Conjunto_Residencial_Mendes_de_Moraes_(Pedregulho).jpg',
+  },
+  'regularizacao-fundiaria-titulo-resolve': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Favela_Paraisopolis_Sao_Paulo_2014_A.jpg/1280px-Favela_Paraisopolis_Sao_Paulo_2014_A.jpg',
+    alt: 'Vista aérea da Favela Paraisópolis, em São Paulo, com casas de alvenaria e ruas estreitas',
+    assuntos: ['habitacao', 'moradia'],
+    credit: 'Roberto Rocco (TU Delft)/Wikimedia Commons (CC BY-SA 4.0)',
+    creditUrl: 'https://commons.wikimedia.org/wiki/File:Favela_Paraisopolis_Sao_Paulo_2014_A.jpg',
+  },
+  'saneamento-agua-e-esgoto-como-fronteira': {
+    src: 'https://upload.wikimedia.org/wikipedia/commons/2/20/Liga%C3%A7%C3%B5es_clandestinas_em_dutos_de_%C3%A1gua.jpg',
+    alt: 'Tubulação de água com ligações clandestinas em uma área de ocupação irregular',
+    assuntos: ['cidade', 'saneamento'],
+    credit: 'Bragascc/Wikimedia Commons (CC BY-SA 4.0)',
+    creditUrl:
+      'https://commons.wikimedia.org/wiki/File:Liga%C3%A7%C3%B5es_clandestinas_em_dutos_de_%C3%A1gua.jpg',
+  },
+  'lixo-e-catadores-quem-cuida-da-cidade': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Catador_de_papel.jpg/1280px-Catador_de_papel.jpg',
+    alt: 'Catador de papel empurra uma carroça carregada de material reciclável em Brasília',
+    assuntos: ['cidade', 'trabalho'],
+    credit: 'Antônio Cruz/Agência Brasil/Wikimedia Commons (CC BY 3.0 BR)',
+    creditUrl: 'https://commons.wikimedia.org/wiki/File:Catador_de_papel.jpg',
+  },
+  'calor-e-sombra-quem-tem-arvore-na-rua': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Avenida_Brasil_BeloHorizonte.JPG/1280px-Avenida_Brasil_BeloHorizonte.JPG',
+    alt: 'Avenida Brasil, em Belo Horizonte, com árvores formando sombra sobre as calçadas e a pista',
+    assuntos: ['cidade', 'clima'],
+    credit: 'Andrevruas/Wikimedia Commons (CC BY 3.0)',
+    creditUrl: 'https://commons.wikimedia.org/wiki/File:Avenida_Brasil_BeloHorizonte.JPG',
+  },
+  'quanto-ganha-quem-roda-por-app': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/A_man_carrying_takeaway_delivery_packages.jpg/1280px-A_man_carrying_takeaway_delivery_packages.jpg',
+    alt: 'Homem segura três caixas de pizza e um saco de entrega, olhando para a câmera',
+    assuntos: ['tecnologia-e-trabalho', 'entrega'],
+    credit: 'Meanwell Packaging/Wikimedia Commons (CC BY 2.0)',
+    creditUrl:
+      'https://commons.wikimedia.org/wiki/File:A_man_carrying_takeaway_delivery_packages.jpg',
+  },
+  'motorista-e-entregador-empregado-ou-autonomo': {
+    src: 'https://upload.wikimedia.org/wikipedia/commons/b/b6/Moto-t%C3%A1xis_em_Campina_grande.jpg',
+    alt: 'Motociclistas de moto-táxi aguardam passageiros em Campina Grande, na Paraíba',
+    assuntos: ['tecnologia-e-trabalho', 'transporte'],
+    credit: 'Bruno Coutinho Araújo/Wikimedia Commons (CC BY-SA 3.0)',
+    creditUrl: 'https://commons.wikimedia.org/wiki/File:Moto-t%C3%A1xis_em_Campina_grande.jpg',
+  },
+  'quem-decide-a-nota-e-o-bloqueio': {
+    src: 'https://upload.wikimedia.org/wikipedia/commons/7/75/A_Deliveroo_cyclist_in_London%2C_UK.jpg',
+    alt: 'Ciclista com mochila de entrega da Deliveroo pedala por uma rua de Londres',
+    assuntos: ['tecnologia-e-trabalho', 'aplicativos'],
+    credit: 'Môsieur J./Wikimedia Commons (CC BY 2.0)',
+    creditUrl: 'https://commons.wikimedia.org/wiki/File:A_Deliveroo_cyclist_in_London,_UK.jpg',
+  },
+  'custos-do-trabalho-por-app-quem-paga': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/2016_04_11_Bici_de_transport_DHL_a_Val%C3%A8ncia.jpg/1280px-2016_04_11_Bici_de_transport_DHL_a_Val%C3%A8ncia.jpg',
+    alt: 'Ciclista usa uma bicicleta de carga com caixa da DHL em Valência, na Espanha',
+    assuntos: ['tecnologia-e-trabalho', 'entrega'],
+    credit: 'Pacopac/Wikimedia Commons (CC BY-SA 4.0)',
+    creditUrl:
+      'https://commons.wikimedia.org/wiki/File:2016_04_11_Bici_de_transport_DHL_a_Val%C3%A8ncia.jpg',
+  },
+  'tempo-logado-e-espera-quando-o-app-paga': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/A_Takeaway_Bag_being_Delivered_through_a_Car_Window.jpg/1280px-A_Takeaway_Bag_being_Delivered_through_a_Car_Window.jpg',
+    alt: 'Sacola de comida entregue pela janela de um carro a um motorista de aplicativo',
+    assuntos: ['tecnologia-e-trabalho', 'entrega'],
+    credit: 'Meanwell Packaging/Wikimedia Commons (CC BY 2.0)',
+    creditUrl:
+      'https://commons.wikimedia.org/wiki/File:A_Takeaway_Bag_being_Delivered_through_a_Car_Window.jpg',
+  },
+  'dados-e-vigilancia-o-que-o-app-sabe': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/A_CCTV_security_camera_system_in_a_county_jail_in_the_United_States.jpg/1280px-A_CCTV_security_camera_system_in_a_county_jail_in_the_United_States.jpg',
+    alt: 'Sistema de câmeras de segurança em um corredor de uma prisão nos Estados Unidos',
+    assuntos: ['tecnologia-e-trabalho', 'vigilancia'],
+    credit: 'Harrison Keely/Wikimedia Commons (CC BY 4.0)',
+    creditUrl:
+      'https://commons.wikimedia.org/wiki/File:A_CCTV_security_camera_system_in_a_county_jail_in_the_United_States.jpg',
+  },
+  'ia-e-automacao-os-empregos-de-quem': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/FANUC_6-axis_welding_robots.jpg/1280px-FANUC_6-axis_welding_robots.jpg',
+    alt: 'Robôs industriais de solda de seis eixos da FANUC em uma linha de produção',
+    assuntos: ['tecnologia-e-trabalho', 'automacao'],
+    credit: 'Phasmatisnox/Wikimedia Commons (CC BY 3.0)',
+    creditUrl: 'https://commons.wikimedia.org/wiki/File:FANUC_6-axis_welding_robots.jpg',
+  },
+  'teletrabalho-quem-paga-o-escritorio-em-casa': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Business_woman_at_home_in_her_bedroom_working_on_her_laptop._%2851236863108%29.jpg/1280px-Business_woman_at_home_in_her_bedroom_working_on_her_laptop._%2851236863108%29.jpg',
+    alt: 'Mulher trabalha em um notebook sobre a cama em casa',
+    assuntos: ['tecnologia-e-trabalho', 'teletrabalho'],
+    credit: 'Nenad Stojkovic/Wikimedia Commons (CC BY 2.0)',
+    creditUrl:
+      'https://commons.wikimedia.org/wiki/File:Business_woman_at_home_in_her_bedroom_working_on_her_laptop._(51236863108).jpg',
+  },
+  'imposto-de-renda-quem-paga-e-quem-deixa-de-pagar': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Imposto_de_Renda%2C_Museu_do_Colono_%282022-368%29.jpg/1280px-Imposto_de_Renda%2C_Museu_do_Colono_%282022-368%29.jpg',
+    alt: 'Comprovante histórico de cálculo de imposto de renda datado de 1966, sobre uma mesa',
+    assuntos: ['tributacao', 'impostos'],
+    credit: 'Acervo Museu do Colono/Wikimedia Commons (CC BY-SA 4.0)',
+    creditUrl:
+      'https://commons.wikimedia.org/wiki/File:Imposto_de_Renda,_Museu_do_Colono_(2022-368).jpg',
+  },
+  'heranca-e-patrimonio-quanto-o-estado-cobra': {
+    src: 'https://upload.wikimedia.org/wikipedia/commons/9/94/1931_Title_Documents_%2817238362448%29.jpg',
+    alt: 'Documentos de títulos de propriedade de 1931 sobre uma mesa',
+    assuntos: ['tributacao', 'patrimonio'],
+    credit: 'Tony Webster/Wikimedia Commons (CC BY 2.0)',
+    creditUrl: 'https://commons.wikimedia.org/wiki/File:1931_Title_Documents_(17238362448).jpg',
+  },
+  'renuncia-fiscal-e-sonegacao-o-que-se-deixa-de-arrecadar': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Facturas.jpg/1280px-Facturas.jpg',
+    alt: 'Conjunto de faturas e documentos fiscais sobre uma superfície clara',
+    assuntos: ['tributacao', 'impostos'],
+    credit: 'Voiper2010/Wikimedia Commons (CC BY-SA 4.0)',
+    creditUrl: 'https://commons.wikimedia.org/wiki/File:Facturas.jpg',
+  },
+  'reforma-tributaria-do-consumo-quem-ganha-com-o-cashback': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Assa%C3%AD_Bangu_.jpg/1280px-Assa%C3%AD_Bangu_.jpg',
+    alt: 'Vista interna de um supermercado Assaí em Bangu, no Rio de Janeiro, com corredores e gôndolas',
+    assuntos: ['tributacao', 'consumo'],
+    credit: 'BielMaximo/Wikimedia Commons (CC BY-SA 3.0)',
+    creditUrl: 'https://commons.wikimedia.org/wiki/File:Assa%C3%AD_Bangu_.jpg',
+  },
+  'icms-e-guerra-fiscal-quem-paga-o-incentivo': {
+    src: 'https://upload.wikimedia.org/wikipedia/commons/4/40/Rodovia-dos-Bandeirantes-Santa-B%C3%A1rbara-d%27Oeste-SP.JPG',
+    alt: "Pista da Rodovia dos Bandeirantes em Santa Bárbara d'Oeste, interior de São Paulo",
+    assuntos: ['tributacao', 'transporte'],
+    credit: 'Felipeattilio/Wikimedia Commons (CC BY-SA 3.0)',
+    creditUrl:
+      "https://commons.wikimedia.org/wiki/File:Rodovia-dos-Bandeirantes-Santa-B%C3%A1rbara-d'Oeste-SP.JPG",
+  },
+  'grandes-fortunas-por-que-o-imposto-nao-existe': {
+    src: 'https://upload.wikimedia.org/wikipedia/commons/9/98/1991_Alloy_Yachts_106_Maxi_Yacht_by_Don_Ramey_Logan.jpg',
+    alt: 'Iate de luxo com velas erguidas no mar',
+    assuntos: ['tributacao', 'riqueza'],
+    credit: 'Don Ramey Logan/Wikimedia Commons (CC BY-SA 4.0)',
+    creditUrl:
+      'https://commons.wikimedia.org/wiki/File:1991_Alloy_Yachts_106_Maxi_Yacht_by_Don_Ramey_Logan.jpg',
+  },
+  'bolsa-familia-quanto-pesa-na-renda': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Bolsa_Fam%C3%ADlia_%2815227288778%29.jpg/1280px-Bolsa_Fam%C3%ADlia_%2815227288778%29.jpg',
+    alt: 'Pessoas em uma audiência pública sobre o Bolsa Família no Senado Federal',
+    assuntos: ['vida-cotidiana', 'renda'],
+    credit: 'Senado Federal/Wikimedia Commons (CC BY 2.0)',
+    creditUrl: 'https://commons.wikimedia.org/wiki/File:Bolsa_Fam%C3%ADlia_(15227288778).jpg',
+  },
+  'otan-quem-paga-a-conta-da-alianca-militar': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Heralds-50th-NATO_%284618941079%29.jpg/1280px-Heralds-50th-NATO_%284618941079%29.jpg',
+    alt: 'Militares em cerimônia dos 50 anos da Otan com bandeiras e uniformes de gala',
+    assuntos: ['guerra-e-soberania', 'militar'],
+    credit: 'The United States Army Band/Wikimedia Commons (CC BY 2.0)',
+    creditUrl: 'https://commons.wikimedia.org/wiki/File:Heralds-50th-NATO_(4618941079).jpg',
   },
 } as const satisfies Record<string, Photo>;
 

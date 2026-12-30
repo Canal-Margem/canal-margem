@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-const slugs = [
+const legacySlugs = [
   'inflacao',
   'renda-real',
   'renda-nominal',
@@ -50,12 +50,26 @@ const slugs = [
   'socialismo',
 ];
 
+const slugs = [
+  ...legacySlugs,
+  'sindicalismo',
+  'cesta-basica',
+  'gestao-algoritmica',
+  'direito-a-cidade',
+  'terceirizacao',
+  'mobilidade-urbana',
+  'especulacao-imobiliaria',
+  'reforma-tributaria',
+  'justica-fiscal',
+  'otan',
+];
+
 test('índice Conceitos lista conceitos e o guia sem JavaScript', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto('/conceitos');
   await expect(page.locator('h1')).toHaveText('Conceitos de política e economia');
-  await expect(page.locator('.concept-card')).toHaveCount(45);
+  await expect(page.locator('.concept-card')).toHaveCount(55);
   for (const slug of slugs)
     await expect(page.locator(`main a[href="/conceitos/${slug}"]`).first()).toBeVisible();
   await expect(page.locator('main a[href="/conceitos/como-ler-os-dados"]')).toBeVisible();
@@ -135,7 +149,7 @@ test('guia explica limites de leitura e declara o ponto de vista editorial', asy
 
 test('arquivo de redirects do Worker cobre todas as URLs antigas com 301', async () => {
   const redirects = await readFile('dist/_redirects', 'utf8');
-  for (const slug of ['', 'como-ler-os-dados', ...slugs]) {
+  for (const slug of ['', 'como-ler-os-dados', ...legacySlugs]) {
     const origem = slug ? `/entenda/${slug}` : '/entenda';
     const destino = slug ? `/conceitos/${slug}/` : '/conceitos/';
     expect(redirects).toContain(`${origem} ${destino} 301`);
