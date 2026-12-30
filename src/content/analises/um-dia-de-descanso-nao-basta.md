@@ -10,6 +10,8 @@ aprofundamento:
 relacionados:
   - /analises/tempo-livre-e-sobra-ou-direito
   - /analises/por-que-o-cuidado-nao-aparece-no-pib
+  - /analises/tempo-logado-e-espera-quando-o-app-paga
+  - /analises/teletrabalho-quem-paga-o-escritorio-em-casa
 publishedAt: 2026-11-17
 updatedAt: 2026-11-28
 cover: trabalhador-retrato

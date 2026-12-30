@@ -6,6 +6,13 @@ tema: custo-de-vida
 relacionados:
   - /analises/salario-minimo-quem-paga-o-reajuste
   - /analises/por-que-o-dolar-mexe-com-o-preco-do-que-comemos
+  - /analises/cesta-basica-quanto-custa-viver
+  - /analises/energia-eletrica-quem-paga-a-luz
+  - /analises/combustivel-quem-decide-o-preco
+  - /analises/alimentacao-fora-quem-pode-almocar
+  - /analises/celular-e-internet-essencial-ou-luxo
+  - /analises/salario-real-o-reajuste-repoe-a-perda
+  - /analises/divida-domestica-quanto-da-renda-vai-ao-banco
 aprofundamento:
   - /conceitos/necessidade
   - /conceitos/endividamento
@@ -26,7 +33,7 @@ sources:
   - { label: "IBGE — Entendendo a inflação", url: "https://www.ibge.gov.br/explica/inflacao.php" }
 ---
 
-Inflação é apresentada como uma taxa nacional, mas ninguém compra uma cesta abstrata. Cada família enfrenta preços a partir da renda que recebe, do lugar onde mora e da parte do orçamento já comprometida com necessidades básicas. A alta dos preços é comum; a capacidade de suportá-la, não.
+Inflação é apresentada como uma taxa nacional, mas ninguém compra uma cesta abstrata — como mostra a análise sobre a [cesta básica](/analises/cesta-basica-quanto-custa-viver). Cada família enfrenta preços a partir da renda que recebe, do lugar onde mora e da parte do orçamento já comprometida com necessidades básicas. A alta dos preços é comum; a capacidade de suportá-la, não.
 
 Os primeiros resultados da [POF 2024–2025](https://www.ibge.gov.br/pof2024/) ajudam a dimensionar essa diferença. Entre 2017–2018 e 2024–2025, a alimentação passou de 13,1% para 14% da despesa total das famílias; a assistência à saúde, de 8% para 9,6%. No grupo de menor rendimento, habitação e alimentação representavam, respectivamente, 36,2% e 20,9% das despesas. No de maior rendimento, 19,1% e 8,1%. São participações em despesas, não taxas de inflação nem retratos de cada domicílio.
 

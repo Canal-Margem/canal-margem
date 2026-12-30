@@ -8,6 +8,7 @@ aprofundamento:
   - /conceitos/selic
 relacionados:
   - /analises/quem-decide-a-politica-economica
+  - /analises/divida-domestica-quanto-da-renda-vai-ao-banco
 publishedAt: 2026-12-23
 cover: agencia-caixa
 coverAssunto: credito

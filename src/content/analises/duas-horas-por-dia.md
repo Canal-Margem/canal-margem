@@ -8,6 +8,8 @@ aprofundamento:
 relacionados:
   - /analises/o-preco-do-aluguel
   - /analises/por-que-o-cuidado-nao-aparece-no-pib
+  - /analises/tempo-logado-e-espera-quando-o-app-paga
+  - /analises/alimentacao-fora-quem-pode-almocar
 publishedAt: 2026-09-12
 updatedAt: 2026-11-28
 cover: metro-interior

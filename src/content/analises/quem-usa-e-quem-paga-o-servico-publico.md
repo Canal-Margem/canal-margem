@@ -8,6 +8,7 @@ aprofundamento:
   - /conceitos/tributos
 relacionados:
   - /analises/quem-paga-a-conta
+  - /analises/celular-e-internet-essencial-ou-luxo
 publishedAt: 2026-12-23
 cover: motorista-onibus
 coverAssunto: servico-publico

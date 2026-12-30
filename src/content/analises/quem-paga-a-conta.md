@@ -6,6 +6,8 @@ tema: tributacao
 relacionados:
   - /analises/quem-usa-e-quem-paga-o-servico-publico
   - /analises/o-que-os-dados-de-raca-mostram-sobre-trabalho-e-renda
+  - /analises/combustivel-quem-decide-o-preco
+  - /analises/energia-eletrica-quem-paga-a-luz
 aprofundamento:
   - /conceitos/tributos
   - /conceitos/deficit

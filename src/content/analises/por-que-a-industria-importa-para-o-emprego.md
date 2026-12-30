@@ -8,6 +8,7 @@ aprofundamento:
   - /conceitos/produtividade
 relacionados:
   - /analises/economia-e-gente
+  - /analises/ia-e-automacao-os-empregos-de-quem
 publishedAt: 2026-12-23
 cover: fabrica-goiana
 coverAssunto: industria
