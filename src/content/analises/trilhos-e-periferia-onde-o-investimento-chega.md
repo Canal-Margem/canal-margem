@@ -19,7 +19,7 @@ coverAssunto: cidade
 featured: false
 sources:
   - { label: "Senado Federal — Orçamento federal", url: "https://www12.senado.leg.br/orcamento" }
-  - { label: "BNDES — Mobilidade urbana", url: "https://www.bndes.gov.br/wps/portal/site/home/onde-atuamos/infraestrutura/mobilidade-urbana" }
+  - { label: "BNDES — Atuação em infraestrutura", url: "https://www.bndes.gov.br/wps/portal/site/home/onde-atuamos/infraestrutura" }
   - { label: "Lei nº 12.587/2012 — Política Nacional de Mobilidade Urbana", url: "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12587.htm" }
 ---
 
