@@ -661,7 +661,7 @@ export const photos = {
     creditUrl: 'https://commons.wikimedia.org/wiki/File:Heralds-50th-NATO_(4618941079).jpg',
   },
   'cesta-basica-quanto-custa-viver': {
-    src: 'https://upload.wikimedia.org/wikipedia/commons/9/90/Ala_Supermercado_S%C3%A3o_Crist%C3%B3v%C3%A3o.jpg',
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Ala_Supermercado_S%C3%A3o_Crist%C3%B3v%C3%A3o.jpg/1280px-Ala_Supermercado_S%C3%A3o_Crist%C3%B3v%C3%A3o.jpg',
     alt: 'Fachada amarela de um supermercado Ala com carros estacionados em frente',
     assuntos: ['custo-de-vida', 'alimentacao'],
     credit: 'KittyTeggie/Wikimedia Commons (CC0)',
@@ -669,7 +669,7 @@ export const photos = {
       'https://commons.wikimedia.org/wiki/File:Ala_Supermercado_S%C3%A3o_Crist%C3%B3v%C3%A3o.jpg',
   },
   'salario-real-o-reajuste-repoe-a-perda': {
-    src: 'https://upload.wikimedia.org/wikipedia/commons/d/d0/20_Brazilian_Real_banknote_featuring_a_Golden_Lion_Tamarin_monkey.jpg',
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/20_Brazilian_Real_banknote_featuring_a_Golden_Lion_Tamarin_monkey.jpg/1280px-20_Brazilian_Real_banknote_featuring_a_Golden_Lion_Tamarin_monkey.jpg',
     alt: 'Cédula de 20 reais brasileiros com a imagem de um mico-leão-dourado',
     assuntos: ['custo-de-vida', 'salario'],
     credit: 'Oleg Yunakov/Wikimedia Commons (CC BY-SA 4.0)',
@@ -677,14 +677,14 @@ export const photos = {
       'https://commons.wikimedia.org/wiki/File:20_Brazilian_Real_banknote_featuring_a_Golden_Lion_Tamarin_monkey.jpg',
   },
   'favelas-como-o-estado-conta-e-intervem': {
-    src: 'https://upload.wikimedia.org/wikipedia/commons/0/0e/Favela_at_Campo_Limpo%2C_Sao_Paulo.jpg',
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Favela_at_Campo_Limpo%2C_Sao_Paulo.jpg/1280px-Favela_at_Campo_Limpo%2C_Sao_Paulo.jpg',
     alt: 'Casas de uma favela em Campo Limpo, em São Paulo, vistas de uma rua movimentada',
     assuntos: ['habitacao', 'moradia'],
     credit: 'Slyronit/Wikimedia Commons (CC BY-SA 4.0)',
     creditUrl: 'https://commons.wikimedia.org/wiki/File:Favela_at_Campo_Limpo,_Sao_Paulo.jpg',
   },
   'sindicato-de-entregador-negociar-com-algoritmo': {
-    src: 'https://upload.wikimedia.org/wikipedia/commons/b/b1/Wolt-_%C3%A9s_Foodpanda-fut%C3%A1r_%28Budapest%2C_Harminckettesek_tere%29.jpg',
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Wolt-_%C3%A9s_Foodpanda-fut%C3%A1r_%28Budapest%2C_Harminckettesek_tere%29.jpg/1280px-Wolt-_%C3%A9s_Foodpanda-fut%C3%A1r_%28Budapest%2C_Harminckettesek_tere%29.jpg',
     alt: 'Dois entregadores de aplicativo com mochilas térmicas da Wolt e da Foodpanda em uma calçada',
     assuntos: ['tecnologia-e-trabalho', 'entrega'],
     credit: 'Sir Morosus/Wikimedia Commons (CC BY-SA 4.0)',
