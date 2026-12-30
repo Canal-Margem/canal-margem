@@ -11,6 +11,8 @@ relacionados:
   - /analises/a-inflacao-nao-pesa-igual
   - /analises/salario-minimo-quem-paga-o-reajuste
   - /analises/salario-real-o-reajuste-repoe-a-perda
+  - /analises/bolsa-familia-quanto-pesa-na-renda
+  - /analises/reforma-tributaria-do-consumo-quem-ganha-com-o-cashback
 publishedAt: 2026-12-30
 cover: mercado-paulista
 coverAssunto: custo-de-vida

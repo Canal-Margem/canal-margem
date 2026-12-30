@@ -10,6 +10,7 @@ aprofundamento:
 relacionados:
   - /analises/deficit-habitacional-o-que-o-numero-mede
   - /analises/trilhos-e-periferia-onde-o-investimento-chega
+  - /analises/bolsa-familia-quanto-pesa-na-renda
   - /analises/locacao-social-quem-entra-na-fila
   - /analises/o-preco-do-aluguel
 publishedAt: 2026-12-30

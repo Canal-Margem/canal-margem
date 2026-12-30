@@ -13,6 +13,7 @@ relacionados:
   - /analises/celular-e-internet-essencial-ou-luxo
   - /analises/salario-real-o-reajuste-repoe-a-perda
   - /analises/divida-domestica-quanto-da-renda-vai-ao-banco
+  - /analises/reforma-tributaria-do-consumo-quem-ganha-com-o-cashback
 aprofundamento:
   - /conceitos/necessidade
   - /conceitos/endividamento

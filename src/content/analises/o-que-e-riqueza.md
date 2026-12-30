@@ -8,6 +8,10 @@ aprofundamento:
   - /conceitos/pof
 relacionados:
   - /analises/economia-e-gente
+  - /analises/bolsa-familia-quanto-pesa-na-renda
+  - /analises/imposto-de-renda-quem-paga-e-quem-deixa-de-pagar
+  - /analises/grandes-fortunas-por-que-o-imposto-nao-existe
+  - /analises/heranca-e-patrimonio-quanto-o-estado-cobra
 publishedAt: 2026-12-23
 cover: condominios-barra
 coverAssunto: patrimonio

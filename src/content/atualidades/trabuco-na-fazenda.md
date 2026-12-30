@@ -15,6 +15,9 @@ relacionados:
   - /analises/quem-decide-a-politica-economica
   - /analises/como-o-orcamento-vira-politica
   - /conceitos/selic
+  - /analises/imposto-de-renda-quem-paga-e-quem-deixa-de-pagar
+  - /analises/renuncia-fiscal-e-sonegacao-o-que-se-deixa-de-arrecadar
+  - /analises/reforma-tributaria-do-consumo-quem-ganha-com-o-cashback
 ---
 
 Em 26 de novembro, o Palácio do Planalto confirmou que Luiz Carlos Trabuco Cappi aceitou o convite de Lula para comandar o Ministério da Fazenda a partir de janeiro de 2027. Presidente do conselho de administração do Bradesco, Trabuco assumirá a pasta no próximo mandato. [A confirmação foi divulgada pela Agência Brasil](https://agenciabrasil.ebc.com.br/economia/noticia/2026-11/trabuco-aceita-convite-de-lula-para-comandar-fazenda-diz-planalto). A escolha abriu um debate que atravessa a esquerda: o que significa entregar a área econômica a um executivo com longa trajetória no sistema financeiro?
