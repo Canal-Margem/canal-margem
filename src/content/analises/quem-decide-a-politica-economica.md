@@ -6,6 +6,7 @@ tema: vida-cotidiana
 relacionados:
   - /analises/quem-tem-voz-no-congresso
   - /analises/o-credito-e-caro-por-causa-do-risco
+  - /analises/otan-quem-paga-a-conta-da-alianca-militar
   - /analises/trilhos-e-periferia-onde-o-investimento-chega
   - /analises/icms-e-guerra-fiscal-quem-paga-o-incentivo
 aprofundamento:
