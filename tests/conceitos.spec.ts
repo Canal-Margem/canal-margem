@@ -149,7 +149,7 @@ test('guia explica limites de leitura e declara o ponto de vista editorial', asy
 
 test('arquivo de redirects do Worker cobre todas as URLs antigas com 301', async () => {
   const redirects = await readFile('dist/_redirects', 'utf8');
-  for (const slug of ['', 'como-ler-os-dados', ...legacySlugs]) {
+  for (const slug of ['', 'como-ler-os-dados', ...slugs]) {
     const origem = slug ? `/entenda/${slug}` : '/entenda';
     const destino = slug ? `/conceitos/${slug}/` : '/conceitos/';
     expect(redirects).toContain(`${origem} ${destino} 301`);
