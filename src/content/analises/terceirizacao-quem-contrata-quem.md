@@ -11,6 +11,8 @@ relacionados:
   - /analises/trabalho-ou-emprego
   - /analises/por-que-existe-sindicato
   - /analises/rotatividade-por-que-a-porta-gira
+  - /analises/corticos-e-aluguel-informal-a-moradia-fora-do-contrato
+  - /analises/lixo-e-catadores-quem-cuida-da-cidade
   - /analises/motorista-e-entregador-empregado-ou-autonomo
   - /analises/quanto-do-que-se-produz-vira-salario
   - /analises/quem-controla-a-fila-do-app

@@ -17,6 +17,7 @@ relacionados:
   - /analises/o-que-se-vende-quando-se-privatiza
   - /analises/quem-recebe-os-juros-da-divida-publica
   - /analises/quem-decide-o-orcamento-na-pratica
+  - /analises/trilhos-e-periferia-onde-o-investimento-chega
 publishedAt: 2026-12-03
 cover: tribuna-senado
 coverAssunto: orcamento

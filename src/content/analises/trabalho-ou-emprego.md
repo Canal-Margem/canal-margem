@@ -11,6 +11,7 @@ relacionados:
   - /analises/terceirizacao-quem-contrata-quem
   - /analises/rotatividade-por-que-a-porta-gira
   - /analises/motorista-e-entregador-empregado-ou-autonomo
+  - /analises/lixo-e-catadores-quem-cuida-da-cidade
 publishedAt: 2026-12-23
 cover: fachada-trabalho
 coverAssunto: trabalho
