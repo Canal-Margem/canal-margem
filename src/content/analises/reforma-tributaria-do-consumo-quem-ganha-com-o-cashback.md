@@ -42,7 +42,7 @@ Isso é alívio real para quem é alcançado, mas correção parcial. O cashback
 
 O debate público tende a se concentrar na alíquota de referência e na promessa de neutralidade. Neutralidade para a arrecadação não é neutralidade entre as classes. O que importa é a carga efetiva por faixa de renda depois de reduções, isenções, regimes específicos e devolução — e a destinação dos recursos, já que estados e municípios financiam serviços com o IBS. A reforma pode simplificar a cobrança e devolver imposto aos mais pobres sem tocar na estrutura que faz quem vive de salário pagar mais, proporcionalmente, ao longo da vida. Sem imposto de renda e patrimônio mais progressivos, o consumo continua sendo o principal financiador do Estado.
 
-Para saber se o ganho chega à mesa, acompanhe também [por que a inflação não pesa igual para todos](/conceitos/inflacao), como os preços de itens essenciais se formam na [cesta básica](/analises/cesta-basica-quanto-custa-viver) e quem decide o preço dos [combustíveis](/analises/combustivel-quem-decide-o-preco). A [desigualdade](/conceitos/desigualdade) tributária não se resolve com uma única alíquota.
+Para saber se o ganho chega à mesa, acompanhe também a [inflação](/conceitos/inflacao), que não pesa igual sobre todos os orçamentos, como os preços de itens essenciais se formam na [cesta básica](/analises/cesta-basica-quanto-custa-viver) e quem decide o preço dos [combustíveis](/analises/combustivel-quem-decide-o-preco). A [desigualdade](/conceitos/desigualdade) tributária não se resolve com uma única alíquota.
 
 ## A conclusão
 

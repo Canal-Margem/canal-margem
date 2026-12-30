@@ -16,8 +16,8 @@ cover: calor-e-sombra-quem-tem-arvore-na-rua
 coverAssunto: cidade
 featured: false
 sources:
-  - { label: "IBGE — Censo demográfico 2022", url: "https://www.ibge.gov.br/estatisticas/sociais/populacao/22827-censo-demografico-2022.html" }
-  - { label: "INPE — Instituto Nacional de Pesquisas Espaciais", url: "https://www.gov.br/inpe/pt-br" }
+  - { label: "IBGE — Censo 2022: características urbanísticas do entorno dos domicílios (arborização)", url: "https://agenciadenoticias.ibge.gov.br/agencia-noticias/2012-agencia-de-noticias/noticias/49089-ibge-passa-a-divulgar-dados-de-calcadas-iluminacao-e-arborizacao-por-trecho-de-rua.html" }
+  - { label: "INPE — Tempo e Clima: dados abertos", url: "https://www.gov.br/inpe/pt-br/acesso-a-informacao/dados-abertos/tempo-e-clima" }
 ---
 
 Em dias de calor extremo, a temperatura não é a mesma em todas as ruas da cidade. Uma avenida sem árvores e cercada de asfalto pode esquentar muito mais do que um bairro arborizado a poucos quilômetros. A pergunta é quem tem sombra para esperar o ônibus, caminhar até o trabalho ou dormir à noite — e por que a arborização segue o valor do endereço, não a necessidade de quem vive nele.

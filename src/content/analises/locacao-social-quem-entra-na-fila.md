@@ -18,7 +18,7 @@ coverAssunto: habitacao
 featured: false
 sources:
   - { label: "Ipea — Estudos para o Plano Nacional de Habitação: locação social", url: "https://ipea.gov.br/portal/categorias/45-todas-as-noticias/noticias/15630-ipea-desenvolve-estudos-para-subsidiar-a-elaboracao-do-plano-nacional-de-habitacao" }
-  - { label: "Ministério das Cidades", url: "https://www.gov.br/cidades/pt-br" }
+  - { label: "Ipea — Serviço de Moradia Social ou Locação Social (Texto para Discussão 2134)", url: "https://repositorio.ipea.gov.br/bitstream/11058/5787/1/td_2134.pdf" }
 ---
 
 A política habitacional brasileira foi construída em torno de um ideal: a casa própria financiada. Quem tem emprego formal, renda comprovada e capacidade de assumir uma dívida longa entra no crédito; quem não tem fica com o aluguel privado, o cortiço ou a rua. A locação social propõe outro caminho: moradia alugada por preço acessível, gerida ou subsidiada pelo poder público, com contrato e proteção. O Ipea desenvolve estudos para subsidiar a elaboração do Plano Nacional de Habitação, e a locação social aparece nesse debate como alternativa à centralidade do financiamento. A pergunta é quem entra na fila — e o que essa fila revela sobre a quem o Estado reconhece o direito de morar.

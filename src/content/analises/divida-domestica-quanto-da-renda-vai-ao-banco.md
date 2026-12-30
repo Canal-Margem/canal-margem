@@ -35,7 +35,7 @@ O custo do empréstimo é a taxa de [juros](/conceitos/juros), que varia conform
 
 ## O orçamento já prometido
 
-A [POF 2024–2025](/analises/a-inflacao-nao-pesa-igual) mostra como as famílias distribuem seus gastos: alimentação, habitação, saúde e transporte ocupam a maior parte do orçamento, especialmente entre os de menor renda. Quando uma parcela do salário já está reservada para o banco, sobra menos para o resto. A dívida de longo prazo, como o [financiamento da casa própria](/analises/financiamento-da-casa-propria-quem-paga-o-juro), tem prazo maior e parcela menor; a dívida curta do cartão e do crédito pessoal comprime o orçamento imediato. Uma emergência — desemprego, doença, conserto — empurra a família para a rolagem, e a rolagem transforma juros em nova dívida. É assim que o crédito, que poderia ser uma ferramenta de planejamento, vira parte fixa do custo de vida.
+A análise sobre [a inflação que não pesa igual](/analises/a-inflacao-nao-pesa-igual) mostra como as famílias distribuem seus gastos: alimentação, habitação, saúde e transporte ocupam a maior parte do orçamento, especialmente entre os de menor renda. Quando uma parcela do salário já está reservada para o banco, sobra menos para o resto. A dívida de longo prazo, como o [financiamento da casa própria](/analises/financiamento-da-casa-propria-quem-paga-o-juro), tem prazo maior e parcela menor; a dívida curta do cartão e do crédito pessoal comprime o orçamento imediato. Uma emergência — desemprego, doença, conserto — empurra a família para a rolagem, e a rolagem transforma juros em nova dívida. É assim que o crédito, que poderia ser uma ferramenta de planejamento, vira parte fixa do custo de vida.
 
 ## Quem ganha com a rolagem
 

@@ -21,6 +21,7 @@ sources:
   - { label: "IBGE — Trabalho por meio de plataformas digitais 2024", url: "https://agenciadenoticias.ibge.gov.br/media/com_mediaibge/arquivos/59722d4ac24bd853f52f54f12b9514f7.pdf" }
   - { label: "Brasil — Consolidação das Leis do Trabalho (CLT)", url: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm" }
   - { label: "OIT — Gestão algorítmica do trabalho", url: "https://www.ilo.org/publications/algorithmic-management-work-and-its-implications-different-contexts" }
+  - { label: "Emenda Constitucional nº 141/2026", url: "https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc141.htm" }
 ---
 
 O aplicativo paga a hora ou a corrida? Para a maioria de quem trabalha em transporte e entrega, o pagamento chega por tarefa concluída. O tempo de espera entre uma chamada e outra, o deslocamento até o ponto de coleta e os períodos em que a pessoa fica conectada sem receber pedido não entram como horas remuneradas. Mas esse tempo está preso à rotina de trabalho: o trabalhador não está de folga, está aguardando o próximo pagamento chegar.

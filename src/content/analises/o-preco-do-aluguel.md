@@ -25,7 +25,7 @@ cover: predio-bretagne
 coverAssunto: moradia
 sources:
   - { label: "Fundação João Pinheiro — Déficit Habitacional no Brasil 2024", url: "https://fjp.mg.gov.br/deficit-habitacional-recua-34-no-brasil-e-soma-5-773-983-domicilios/" }
-  - { label: "IBGE — Censo Demográfico 2022: domicílios vagos e de uso ocasional", url: "https://www.ibge.gov.br/biblioteca/visualizacao/livros/liv102011.pdf" }
+  - { label: "IBGE — Censo Demográfico 2022: População e domicílios — primeiros resultados", url: "https://www.ibge.gov.br/biblioteca/visualizacao/livros/liv102011.pdf" }
   - { label: "Estatuto da Cidade — Lei nº 10.257/2001", url: "https://www.planalto.gov.br/ccivil_03/leis/leis_2001/l10257.htm" }
 ---
 

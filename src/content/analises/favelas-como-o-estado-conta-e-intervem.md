@@ -19,8 +19,8 @@ cover: morro-casas
 coverAssunto: habitacao
 featured: false
 sources:
-  - { label: "IBGE — Censo Demográfico 2022", url: "https://www.ibge.gov.br/estatisticas/Sociais/populacao/22827-censo-demografico-2022.html?edicao=44665" }
-  - { label: "Ministério das Cidades", url: "https://www.gov.br/cidades/pt-br" }
+  - { label: "IBGE — Favelas e Comunidades Urbanas (Censo 2022)", url: "https://www.ibge.gov.br/geociencias/organizacao-do-territorio/tipologias-do-territorio/15788-aglomerados-subnormais.html" }
+  - { label: "Constituição Federal — arts. 6º e 182", url: "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm" }
 ---
 
 A favela não nasceu de um acidente. Ela foi construída por famílias que, sem acesso ao financiamento formal e ao solo urbano bem localizado, resolveram por conta própria o problema de onde morar — ao mesmo tempo em que o poder público olhava para o território sobretudo como problema de ordem. A pergunta é como o Estado conta e intervém nesses espaços: quando mede, quando urbaniza, quando remove e quando regulariza. A forma de contar e intervir define se moradores passam a ser reconhecidos como sujeitos de direitos ou continuam tratados como ocupantes tolerados.

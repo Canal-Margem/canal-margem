@@ -17,8 +17,7 @@ coverAssunto: habitacao
 featured: false
 sources:
   - { label: "Lei nº 13.465/2017 — Regularização Fundiária Urbana (REURB)", url: "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2017/lei/l13465.htm" }
-  - { label: "Ministério das Cidades", url: "https://www.gov.br/cidades/pt-br" }
-  - { label: "Constituição Federal", url: "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm" }
+  - { label: "Constituição Federal — função social da propriedade e direito à moradia", url: "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm" }
 ---
 
 Para milhares de famílias que construíram a própria casa em áreas sem título, o papel do registro aparece como a promessa de sair da informalidade. A Lei nº 13.465/2017 organizou a Regularização Fundiária Urbana, a REURB, e transformou o tema em política nacional. A questão, porém, não se encerra no documento: o título traz segurança jurídica, mas não traz água encanada, esgoto, transporte, escola nem renda. E pode, sem outras políticas, abrir a porta para que a valorização produzida coletivamente seja apropriada pelo mercado e empurre os moradores para fora. A pergunta é se o título resolve — e para quem.

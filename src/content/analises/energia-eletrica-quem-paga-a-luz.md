@@ -17,7 +17,7 @@ cover: energia-eletrica-quem-paga-a-luz
 coverAssunto: custo-de-vida
 featured: false
 sources:
-  - { label: "ANEEL — Agência Nacional de Energia Elétrica", url: "https://www.gov.br/aneel/pt-br" }
+  - { label: "ANEEL — Tarifas de energia elétrica", url: "https://www.gov.br/aneel/pt-br/assuntos/tarifas" }
   - { label: "IBGE — IPCA: indicador e painel", url: "https://www.ibge.gov.br/indicadores/indices-precos/ipca.html" }
   - { label: "IBGE — POF 2017–2018: despesas com alimentação e habitação", url: "https://agenciadenoticias.ibge.gov.br/agencia-sala-de-imprensa/2013-agencia-de-noticias/releases/25598-pof-2017-2018-familias-com-ate-r-1-9-mil-destinam-61-2-de-seus-gastos-a-alimentacao-e-habitacao" }
 ---
@@ -30,7 +30,7 @@ Demanda inelástica não significa que ninguém economize energia; significa que
 
 ## Como se forma a tarifa
 
-A [ANEEL](https://www.gov.br/aneel/pt-br) regula a distribuição e aprova os reajustes tarifários das concessionárias. A tarifa que chega à casa reúne custos diferentes: a compra de energia das geradoras, o transporte pelas linhas de transmissão, a distribuição local, encargos setoriais e tributos. Em termos simples, há uma tarifa pelo consumo de energia (TE) e uma tarifa pelo uso do sistema de distribuição (TUSD) — a primeira acompanha a quantidade consumida, a segunda remunera a rede que leva a luz até o endereço. Além disso, as bandeiras tarifárias (verde, amarela, vermelha) funcionam como sinal de custo: quando a geração fica mais cara, por exemplo com menos água nos reservatórios e mais uso de termelétricas, a bandeira indica a pressão e o valor cobrado sobe. Os reajustes passam por consulta pública e aprovação da agência, mas o consumidor só vê o resultado na fatura, sem escolher a matriz energética nem o contrato de distribuição. A bandeira não é um imposto novo nem uma fatalidade climática: é um mecanismo regulatório que repassa custos de decisões sobre matriz energética e operação do sistema.
+A [ANEEL](https://www.gov.br/aneel/pt-br/assuntos/tarifas) regula a distribuição e aprova os reajustes tarifários das concessionárias. A tarifa que chega à casa reúne custos diferentes: a compra de energia das geradoras, o transporte pelas linhas de transmissão, a distribuição local, encargos setoriais e tributos. Em termos simples, há uma tarifa pelo consumo de energia (TE) e uma tarifa pelo uso do sistema de distribuição (TUSD) — a primeira acompanha a quantidade consumida, a segunda remunera a rede que leva a luz até o endereço. Além disso, as bandeiras tarifárias (verde, amarela, vermelha) funcionam como sinal de custo: quando a geração fica mais cara, por exemplo com menos água nos reservatórios e mais uso de termelétricas, a bandeira indica a pressão e o valor cobrado sobe. Os reajustes passam por consulta pública e aprovação da agência, mas o consumidor só vê o resultado na fatura, sem escolher a matriz energética nem o contrato de distribuição. A bandeira não é um imposto novo nem uma fatalidade climática: é um mecanismo regulatório que repassa custos de decisões sobre matriz energética e operação do sistema.
 
 ## Tributos e regressividade
 

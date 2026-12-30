@@ -19,7 +19,7 @@ coverAssunto: cidade
 featured: false
 sources:
   - { label: "IBGE — Pesquisa de Informações Básicas Municipais (Munic)", url: "https://www.ibge.gov.br/estatisticas/sociais/populacao/10586-pesquisa-de-informacoes-basicas-municipais.html" }
-  - { label: "Ministério da Cultura", url: "https://www.gov.br/cultura/pt-br" }
+  - { label: "Constituição Federal — art. 6º (lazer como direito social)", url: "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm" }
   - { label: "Ipea — Acesso a Oportunidades", url: "https://inclua.ipea.gov.br/recurso/projeto-acesso-a-oportunidades/" }
 ---
 
@@ -33,7 +33,7 @@ A Pesquisa de Informações Básicas Municipais, do IBGE, investiga a existênci
 
 Além disso, a Munic é realizada em ciclos com periodicidade e escopo que mudam, e só alcança estabelecimentos públicos ou registrados pelo poder local. Muitas vezes, a oferta efetivamente disponível à população inclui espaços privados, clubes, igrejas e associações, que não aparecem no levantamento. A leitura precisa comparar a edição mais recente com as anteriores e desconfiar da simples presença do equipamento: existir não é o mesmo que ser acessível.
 
-O Ministério da Cultura e o Sistema Nacional de Cultura articulam políticas e equipamentos culturais em todo o país, mas a execução depende de orçamentos municipais e estaduais. O [Ipea Acesso a Oportunidades](https://inclua.ipea.gov.br/recurso/projeto-acesso-a-oportunidades/) ajuda a medir o tempo necessário para alcançar oportunidades urbanas, incluindo serviços e espaços de convivência.
+A Constituição inclui o lazer entre os direitos sociais, mas a oferta de equipamentos e atividades depende de orçamentos municipais e estaduais e de decisão política. O [Ipea Acesso a Oportunidades](https://inclua.ipea.gov.br/recurso/projeto-acesso-a-oportunidades/) ajuda a medir o tempo necessário para alcançar oportunidades urbanas, incluindo serviços e espaços de convivência.
 
 ## Tempo livre sem espaço
 

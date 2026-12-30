@@ -17,7 +17,7 @@ cover: corticos-e-aluguel-informal-a-moradia-fora-do-contrato
 coverAssunto: habitacao
 featured: false
 sources:
-  - { label: "IBGE — Censo Demográfico 2022: domicílios vagos e de uso ocasional", url: "https://www.ibge.gov.br/biblioteca/visualizacao/livros/liv102011.pdf" }
+  - { label: "IBGE — Censo Demográfico 2022: População e domicílios — primeiros resultados", url: "https://www.ibge.gov.br/biblioteca/visualizacao/livros/liv102011.pdf" }
   - { label: "Fundação João Pinheiro — Déficit Habitacional 2024", url: "https://fjp.mg.gov.br/deficit-habitacional-recua-34-no-brasil-e-soma-5-773-983-domicilios/" }
 ---
 
@@ -27,7 +27,7 @@ Um quarto alugado em uma casa antiga do centro, banheiro e cozinha divididos com
 
 O IBGE tem categorias para domicílios improvisados e para cômodos, e a Fundação João Pinheiro trabalha com componentes como coabitação e adensamento excessivo. Mas cada uma dessas categorias captura apenas uma parte do fenômeno. Um cortiço pode aparecer como domicílio improvisado, quando o quarto é contado como moradia separada; pode aparecer como coabitação, quando o morador divide a unidade com outra família; ou pode desaparecer da estatística, quando o espaço não é reconhecido como domicílio autônomo ou quando o morador não é a pessoa de referência do domicílio. A fronteira entre cortiço, pensão, casa compartilhada e favela é vaga, e a classificação oficial depende de decisões metodológicas.
 
-Há ainda um limite de escala. O Censo 2022 oferece um retrato dos domicílios vagos e de uso ocasional, mas a identificação de cortiços exige olhar para dentro de imóveis aparentemente comuns. Um sobrado abandonado no centro pode abrigar dezenas de pessoas em condições precárias sem que isso apareça na fachada ou na contagem por endereço. Por isso, os números oficiais precisam ser lidos como piso, não como fotografia completa. A própria noção de [informalidade](/conceitos/informalidade) ajuda a entender: não é ausência de regra, é regra precária, invisível aos cadastros.
+Há ainda um limite de escala. O Censo 2022 oferece um retrato das condições dos domicílios, mas a identificação de cortiços exige olhar para dentro de imóveis aparentemente comuns. Um sobrado abandonado no centro pode abrigar dezenas de pessoas em condições precárias sem que isso apareça na fachada ou na contagem por endereço. Por isso, os números oficiais precisam ser lidos como piso, não como fotografia completa. A própria noção de [informalidade](/conceitos/informalidade) ajuda a entender: não é ausência de regra, é regra precária, invisível aos cadastros.
 
 ## Paga-se em dinheiro e em insegurança
 

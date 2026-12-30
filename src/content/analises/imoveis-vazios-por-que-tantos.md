@@ -16,7 +16,7 @@ cover: imoveis-vazios-por-que-tantos
 coverAssunto: habitacao
 featured: false
 sources:
-  - { label: "IBGE — Censo Demográfico 2022: domicílios vagos e de uso ocasional", url: "https://www.ibge.gov.br/biblioteca/visualizacao/livros/liv102011.pdf" }
+  - { label: "IBGE — Censo Demográfico 2022: População e domicílios — primeiros resultados", url: "https://www.ibge.gov.br/biblioteca/visualizacao/livros/liv102011.pdf" }
   - { label: "Estatuto da Cidade — Lei nº 10.257/2001", url: "https://www.planalto.gov.br/ccivil_03/leis/leis_2001/l10257.htm" }
   - { label: "Constituição Federal", url: "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm" }
 ---

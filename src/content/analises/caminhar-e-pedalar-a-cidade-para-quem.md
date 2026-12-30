@@ -16,7 +16,7 @@ cover: faixa-pedestre
 coverAssunto: cidade
 featured: false
 sources:
-  - { label: "Ministério da Saúde — DataSUS", url: "https://datasus.saude.gov.br/" }
+  - { label: "DataSUS — Transferência de arquivos: microdados do SIM", url: "https://datasus.saude.gov.br/transferencia-de-arquivos/" }
   - { label: "Senatran — estatísticas de trânsito", url: "https://www.gov.br/transportes/pt-br/assuntos/transito/arquivos-senatran/estatisticas" }
   - { label: "ANTP — Sistema de Informações da Mobilidade Urbana", url: "https://antp.org.br/sistema-de-informacoes-da-mobilidade/apresentacao.html" }
 ---

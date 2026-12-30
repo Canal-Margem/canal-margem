@@ -16,7 +16,7 @@ cover: transito
 coverAssunto: cidade
 featured: false
 sources:
-  - { label: "Ministério da Saúde — DataSUS", url: "https://datasus.saude.gov.br/" }
+  - { label: "DataSUS — Transferência de arquivos: microdados do SIM", url: "https://datasus.saude.gov.br/transferencia-de-arquivos/" }
   - { label: "Senatran — estatísticas de trânsito", url: "https://www.gov.br/transportes/pt-br/assuntos/transito/arquivos-senatran/estatisticas" }
   - { label: "PRF — dados abertos", url: "https://www.gov.br/prf/pt-br/acesso-a-informacao/dados-abertos/dados-abertos-da-prf" }
 ---

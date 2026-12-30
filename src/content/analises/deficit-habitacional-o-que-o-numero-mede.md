@@ -21,14 +21,14 @@ coverAssunto: habitacao
 featured: false
 sources:
   - { label: "Fundação João Pinheiro — Déficit Habitacional 2024", url: "https://fjp.mg.gov.br/deficit-habitacional-recua-34-no-brasil-e-soma-5-773-983-domicilios/" }
-  - { label: "IBGE — Censo Demográfico 2022: domicílios vagos e de uso ocasional", url: "https://www.ibge.gov.br/biblioteca/visualizacao/livros/liv102011.pdf" }
+  - { label: "IBGE — Censo Demográfico 2022: População e domicílios — primeiros resultados", url: "https://www.ibge.gov.br/biblioteca/visualizacao/livros/liv102011.pdf" }
 ---
 
 Quando se fala em déficit habitacional, a imagem que vem à cabeça é a de famílias na fila de casas que ainda não foram construídas. O número divulgado pela Fundação João Pinheiro para 2024 — 5.773.983 domicílios — parece confirmar a leitura: faltariam imóveis. Mas a pergunta que o indicador responde é outra. Ele estima quantos domicílios vivem em condições inadequadas de moradia, e essas condições têm causas distintas. Tratar o déficit como uma conta de casas a construir leva a uma política só de construção, que pode não alcançar quem compromete parcela insustentável da renda com aluguel ou divide o imóvel com outra família porque não há alternativa.
 
 ## Um indicador composto, não uma conta de casas
 
-O déficit habitacional reúne situações que pedem respostas diferentes. A habitação precária abrange moradias rústicas ou improvisadas, sem condições mínimas de salubridade. A coabitação involuntária ocorre quando duas ou mais famílias dividem o mesmo domicílio porque não conseguem pagar outro. O adensamento excessivo aparece quando há pessoas demais por cômodo, situação comum em imóveis alugados. E o ônus excessivo com aluguel mede famílias urbanas de baixa renda que gastam mais de 30% do orçamento com moradia, conforme o recorte da Fundação João Pinheiro.
+O déficit habitacional reúne situações que pedem respostas diferentes. A habitação precária abrange moradias rústicas ou improvisadas, sem condições mínimas de salubridade. A coabitação involuntária ocorre quando duas ou mais famílias dividem o mesmo domicílio porque não conseguem pagar outro. O adensamento excessivo aparece quando há mais de duas pessoas por dormitório, situação comum em imóveis alugados. E o ônus excessivo com aluguel mede domicílios urbanos com até três salários mínimos de renda familiar e cujo gasto com o aluguel supera 30% dessa renda, conforme o recorte da Fundação João Pinheiro.
 
 Esse último componente é o mais numeroso em 2024: 3.587.777 domicílios, segundo a série do déficit. O dado desloca a pergunta: o problema não é apenas ausência de teto, mas o preço de usar o teto de outra pessoa. O conceito de [aluguel](/conceitos/aluguel) ajuda a separar as coisas. Aluguel é preço de uso, pago mês a mês; ônus excessivo é a proporção que esse preço ocupa na renda. São fenômenos ligados, mas não idênticos, e exigem instrumentos distintos: moradia pública e regulação do aluguel, no segundo caso; produção e melhoria habitacional, no primeiro.
 

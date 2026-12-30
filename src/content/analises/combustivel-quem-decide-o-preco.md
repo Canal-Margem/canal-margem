@@ -18,7 +18,7 @@ cover: combustivel-quem-decide-o-preco
 coverAssunto: custo-de-vida
 featured: false
 sources:
-  - { label: "ANP — Agência Nacional do Petróleo, Gás Natural e Biocombustíveis", url: "https://www.gov.br/anp/pt-br" }
+  - { label: "ANP — Levantamento de Preços de Combustíveis (LPC)", url: "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/precos-revenda-e-de-distribuicao-combustiveis" }
   - { label: "Banco Central — Taxas de câmbio (PTAX)", url: "https://www.bcb.gov.br/estabilidadefinanceira/todasmoedas" }
   - { label: "IBGE — IPCA: indicador e painel", url: "https://www.ibge.gov.br/indicadores/indices-precos/ipca.html" }
 ---
@@ -27,7 +27,7 @@ No posto, o preço aparece na bomba como se fosse uma constante da natureza. Ele
 
 ## Petróleo, dólar e política de preços
 
-O petróleo bruto é uma mercadoria negociada no mercado internacional e cotada em dólar. Quando o real desvaloriza, o custo em reais sobe — é o canal que a [PTAX](https://www.bcb.gov.br/estabilidadefinanceira/todasmoedas) ajuda a acompanhar e que a análise sobre [por que o dólar mexe com o preço do que comemos](/analises/por-que-o-dolar-mexe-com-o-preco-do-que-comemos) detalha para os alimentos. A Petrobras refina parte desse petróleo e define o preço dos derivados nas refinarias segundo sua política comercial; como empresa de economia mista controlada pela União, essa política é uma decisão de gestão e de governo, não uma lei da física. A decisão de alinhar ou não o preço interno ao custo de importação, e com que frequência, muda o repasse. A gasolina também recebe etanol anidro em proporção definida pela política de combustíveis, e a [ANP](https://www.gov.br/anp/pt-br) regula e acompanha o mercado, fiscalizando qualidade e divulgação de preços.
+O petróleo bruto é uma mercadoria negociada no mercado internacional e cotada em dólar. Quando o real desvaloriza, o custo em reais sobe — é o canal que a [PTAX](https://www.bcb.gov.br/estabilidadefinanceira/todasmoedas) ajuda a acompanhar e que a análise sobre [por que o dólar mexe com o preço do que comemos](/analises/por-que-o-dolar-mexe-com-o-preco-do-que-comemos) detalha para os alimentos. A Petrobras refina parte desse petróleo e define o preço dos derivados nas refinarias segundo sua política comercial; como empresa de economia mista controlada pela União, essa política é uma decisão de gestão e de governo, não uma lei da física. A decisão de alinhar ou não o preço interno ao custo de importação, e com que frequência, muda o repasse. A gasolina também recebe etanol anidro em proporção definida pela política de combustíveis, e a [ANP](https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/precos-revenda-e-de-distribuicao-combustiveis) regula e acompanha o mercado, fiscalizando qualidade e divulgação de preços.
 
 ## Impostos e margens
 

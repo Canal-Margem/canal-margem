@@ -15,7 +15,7 @@ cover: dados-e-vigilancia-o-que-o-app-sabe
 coverAssunto: tecnologia-e-trabalho
 featured: false
 sources:
-  - { label: "ANPD — Agência Nacional de Proteção de Dados", url: "https://www.gov.br/anpd/pt-br" }
+  - { label: "ANPD — Fiscalização", url: "https://www.gov.br/anpd/pt-br/assuntos/fiscalizacao" }
   - { label: "Brasil — Lei Geral de Proteção de Dados (Lei 13.709/2018)", url: "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm" }
   - { label: "OIT — Gestão algorítmica do trabalho", url: "https://www.ilo.org/publications/algorithmic-management-work-and-its-implications-different-contexts" }
 ---

@@ -18,7 +18,7 @@ coverAssunto: habitacao
 featured: false
 sources:
   - { label: "Constituição Federal", url: "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm" }
-  - { label: "Conselho Nacional de Justiça (CNJ)", url: "https://www.cnj.jus.br/" }
+  - { label: "CNJ — Resolução sobre comissões de soluções fundiárias e despejos", url: "https://atos.cnj.jus.br/atos/detalhar/5172" }
   - { label: "Estatuto da Cidade — Lei nº 10.257/2001", url: "https://www.planalto.gov.br/ccivil_03/leis/leis_2001/l10257.htm" }
 ---
 

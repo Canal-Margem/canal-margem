@@ -18,9 +18,9 @@ cover: minha-casa-minha-vida-para-quem-funciona
 coverAssunto: habitacao
 featured: false
 sources:
-  - { label: "Ministério das Cidades", url: "https://www.gov.br/cidades/pt-br" }
-  - { label: "Tribunal de Contas da União (TCU)", url: "https://portal.tcu.gov.br/" }
-  - { label: "IBGE — Censo Demográfico 2022: domicílios vagos e de uso ocasional", url: "https://www.ibge.gov.br/biblioteca/visualizacao/livros/liv102011.pdf" }
+  - { label: "Lei nº 14.620/2023 — Programa Minha Casa, Minha Vida", url: "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14620.htm" }
+  - { label: "IBGE — Censo Demográfico 2022: População e domicílios — primeiros resultados", url: "https://www.ibge.gov.br/biblioteca/visualizacao/livros/liv102011.pdf" }
+  - { label: "Constituição Federal — arts. 70 e 71 (controle externo)", url: "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm" }
 ---
 
 O Minha Casa, Minha Vida é o programa habitacional mais conhecido do país. Criado em 2009 e reformulado pela Lei nº 14.620/2023, ele financia a construção de unidades e o crédito para famílias de menor renda comprarem a casa própria, com subsídio do governo e recursos do FGTS e de fundos públicos. A pergunta que interessa não é se o programa existe, mas para quem ele funciona: quem consegue entrar, onde a casa é construída e o que acontece depois que a chave é entregue. A resposta depende menos do anúncio e mais de três coisas pouco visíveis — localização, faixa de renda e custo de vida.

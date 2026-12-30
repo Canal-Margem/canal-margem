@@ -18,8 +18,8 @@ coverAssunto: habitacao
 featured: false
 sources:
   - { label: "Banco Central — Estatísticas monetárias e de crédito", url: "https://www.bcb.gov.br/estatisticas/estatisticasmonetariascredito" }
-  - { label: "FGTS — Fundo de Garantia do Tempo de Serviço", url: "https://www.fgts.gov.br/" }
-  - { label: "IBGE — Censo Demográfico 2022: domicílios vagos e de uso ocasional", url: "https://www.ibge.gov.br/biblioteca/visualizacao/livros/liv102011.pdf" }
+  - { label: "Lei nº 8.036/1990 — Fundo de Garantia do Tempo de Serviço (FGTS)", url: "https://www.planalto.gov.br/ccivil_03/leis/l8036consol.htm" }
+  - { label: "IBGE — Censo Demográfico 2022: População e domicílios — primeiros resultados", url: "https://www.ibge.gov.br/biblioteca/visualizacao/livros/liv102011.pdf" }
 ---
 
 A casa própria costuma ser apresentada como o triunfo de quem consegue sair do aluguel. Pouco se fala da parte que vem depois: o financiamento é uma dívida longa, em geral de vinte a trinta anos, na qual a maior parte das primeiras parcelas pode ir para [juros](/conceitos/juros) e não para o valor do imóvel. A pergunta que organiza este texto é direta: quem paga o juro? A resposta envolve o trabalhador, o fundo de garantia, a caderneta de poupança e o orçamento público — e mostra que a casa própria não é apenas um direito, mas um contrato de crédito.

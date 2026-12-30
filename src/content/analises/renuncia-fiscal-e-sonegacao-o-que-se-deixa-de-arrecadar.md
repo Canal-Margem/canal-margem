@@ -17,8 +17,7 @@ cover: renuncia-fiscal-e-sonegacao-o-que-se-deixa-de-arrecadar
 coverAssunto: tributacao
 featured: false
 sources:
-  - { label: "Receita Federal — portal", url: "https://www.gov.br/receitafederal/pt-br" }
-  - { label: "TCU — Tribunal de Contas da União", url: "https://portal.tcu.gov.br/" }
+  - { label: "Receita Federal — Demonstrativo dos Gastos Tributários (PLOA 2026): base conceitual", url: "https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/relatorios/renuncia/gastos-tributarios-ploa/dgt-previsao-ploa-2026-base-conceitual.pdf" }
   - { label: "Portal da Transparência — Orçamento Nacional", url: "https://www.gov.br/pt-br/temas/transparencia-fiscal-orcamento-nacional" }
 ---
 
@@ -40,7 +39,7 @@ Quem paga a conta é o contribuinte em dia — trabalhador, consumidor e empresa
 
 Renúncias são decididas no Congresso e nos governos, sob pressão de setores organizados. Benefícios concentrados em empresas ou atividades têm beneficiários que conhecem o valor e lutam por ele; os custos aparecem diluídos em serviços que não chegaram ou impostos que outros pagam. Por isso o desenho importa: prazo de validade, limite, contrapartida de geração de emprego ou investimento, avaliação pública e transparência sobre quem recebe. Sem essas travas, o incentivo vira privilégio duradouro.
 
-As escolhas de renúncia entram no mesmo orçamento que financia o [serviço público](/conceitos/servico-publico): é uma escolha de prioridade, mesmo quando não aparece na peça orçamentária. O [orçamento público](/conceitos/orcamento-publico) só mostra uma parte dessa disputa; o restante está no Demonstrativo de Gastos Tributários e nos relatórios de fiscalização do TCU, que acompanham renúncias e contas. O Portal da Transparência permite ver a execução orçamentária, e a Receita mantém o cadastro de benefícios e publica os gastos tributários. A leitura conjunta desses dados é o que permite cobrar a conta; a análise [Como o orçamento vira política?](/analises/como-o-orcamento-vira-politica) mostra como essas escolhas viram prioridades de gasto.
+As escolhas de renúncia entram no mesmo orçamento que financia o [serviço público](/conceitos/servico-publico): é uma escolha de prioridade, mesmo quando não aparece na peça orçamentária. O [orçamento público](/conceitos/orcamento-publico) só mostra uma parte dessa disputa; o restante está no Demonstrativo de Gastos Tributários, que acompanha renúncias e custos. O Portal da Transparência permite ver a execução orçamentária, e a Receita Federal publica o demonstrativo. A leitura conjunta desses dados é o que permite cobrar a conta; a análise [Como o orçamento vira política?](/analises/como-o-orcamento-vira-politica) mostra como essas escolhas viram prioridades de gasto.
 
 ## A conclusão
 

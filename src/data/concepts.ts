@@ -1051,7 +1051,7 @@ export const concepts: Concept[] = [
         url: 'https://fjp.mg.gov.br/deficit-habitacional-recua-34-no-brasil-e-soma-5-773-983-domicilios/',
       },
       {
-        name: 'IBGE — Censo Demográfico 2022: domicílios vagos e de uso ocasional',
+        name: 'IBGE — Censo Demográfico 2022: População e domicílios — primeiros resultados',
         url: 'https://www.ibge.gov.br/biblioteca/visualizacao/livros/liv102011.pdf',
       },
       {
@@ -2178,8 +2178,8 @@ export const concepts: Concept[] = [
         url: 'https://www.planalto.gov.br/ccivil_03/leis/leis_2001/l10257.htm',
       },
       {
-        name: 'IBGE — Censo 2022: domicílios vagos e de uso ocasional',
-        url: 'https://www.ibge.gov.br/biblioteca/visualizacao/livros/l102011.pdf',
+        name: 'IBGE — Censo Demográfico 2022: População e domicílios — primeiros resultados',
+        url: 'https://www.ibge.gov.br/biblioteca/visualizacao/livros/liv102011.pdf',
       },
       {
         name: 'Fundação João Pinheiro — Déficit Habitacional 2024',

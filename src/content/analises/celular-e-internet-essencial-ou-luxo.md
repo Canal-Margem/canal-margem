@@ -17,7 +17,7 @@ cover: celular-e-internet-essencial-ou-luxo
 coverAssunto: custo-de-vida
 featured: false
 sources:
-  - { label: "Anatel — Agência Nacional de Telecomunicações", url: "https://www.gov.br/anatel/pt-br" }
+  - { label: "Lei nº 9.472/1997 — Lei Geral de Telecomunicações (Anatel)", url: "https://www.planalto.gov.br/ccivil_03/leis/l9472.htm" }
   - { label: "Cetic.br — TIC Domicílios", url: "https://cetic.br/pt/pesquisa/domicilios/" }
   - { label: "IBGE — POF 2017–2018: despesas com alimentação e habitação", url: "https://agenciadenoticias.ibge.gov.br/agencia-sala-de-imprensa/2013-agencia-de-noticias/releases/25598-pof-2017-2018-familias-com-ate-r-1-9-mil-destinam-61-2-de-seus-gastos-a-alimentacao-e-habitacao" }
 ---
@@ -30,7 +30,7 @@ Durante muito tempo, telefone foi tratado como conforto doméstico. A populariza
 
 ## Quem acessa e com que qualidade
 
-O Cetic.br acompanha a presença de internet nos domicílios na pesquisa [TIC Domicílios](https://cetic.br/pt/pesquisa/domicilios/), considerando tipo de conexão, dispositivo e uso. Os dados mostram que ter aparelho não significa ter conexão de qualidade: existem diferenças por renda, região e entre cidade e campo, e o acesso pode depender de dados móveis com limite, sinal instável ou conexão compartilhada. A qualidade também é desigual: quem pode pagar tem fibra e plano pós-pago; quem tem menos renda usa pré-pago, recarga e muitas vezes divide o aparelho com a família. A [Anatel](https://www.gov.br/anatel/pt-br) regula e fiscaliza a prestação dos serviços, mas a cobertura e a qualidade efetivas continuam a variar pelo território. A análise sobre [quem usa e quem paga o serviço público](/analises/quem-usa-e-quem-paga-o-servico-publico) lembra que acesso não é favor: é a forma como o direito chega às pessoas.
+O Cetic.br acompanha a presença de internet nos domicílios na pesquisa [TIC Domicílios](https://cetic.br/pt/pesquisa/domicilios/), considerando tipo de conexão, dispositivo e uso. Os dados mostram que ter aparelho não significa ter conexão de qualidade: existem diferenças por renda, região e entre cidade e campo, e o acesso pode depender de dados móveis com limite, sinal instável ou conexão compartilhada. A qualidade também é desigual: quem pode pagar tem fibra e plano pós-pago; quem tem menos renda usa pré-pago, recarga e muitas vezes divide o aparelho com a família. A [Lei Geral de Telecomunicações](https://www.planalto.gov.br/ccivil_03/leis/l9472.htm) criou a Anatel, que regula e fiscaliza a prestação dos serviços, mas a cobertura e a qualidade efetivas continuam a variar pelo território. A análise sobre [quem usa e quem paga o serviço público](/analises/quem-usa-e-quem-paga-o-servico-publico) lembra que acesso não é favor: é a forma como o direito chega às pessoas.
 
 ## O peso no orçamento
 
