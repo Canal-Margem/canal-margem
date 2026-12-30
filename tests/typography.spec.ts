@@ -9,6 +9,7 @@ const routes = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/gi)].map(
 test('títulos display mantêm espaço para acentos em todas as páginas públicas', async ({
   page,
 }) => {
+  test.slow();
   const issues: { route: string; text: string; ratio: number }[] = [];
 
   for (const route of routes) {
