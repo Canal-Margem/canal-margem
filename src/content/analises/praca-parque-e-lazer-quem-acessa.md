@@ -33,7 +33,7 @@ A Pesquisa de Informações Básicas Municipais, do IBGE, investiga a existênci
 
 Além disso, a Munic é realizada em ciclos com periodicidade e escopo que mudam, e só alcança estabelecimentos públicos ou registrados pelo poder local. Muitas vezes, a oferta efetivamente disponível à população inclui espaços privados, clubes, igrejas e associações, que não aparecem no levantamento. A leitura precisa comparar a edição mais recente com as anteriores e desconfiar da simples presença do equipamento: existir não é o mesmo que ser acessível.
 
-A Constituição inclui o lazer entre os direitos sociais, mas a oferta de equipamentos e atividades depende de orçamentos municipais e estaduais e de decisão política. O [Ipea Acesso a Oportunidades](https://inclua.ipea.gov.br/recurso/projeto-acesso-a-oportunidades/) ajuda a medir o tempo necessário para alcançar oportunidades urbanas, incluindo serviços e espaços de convivência.
+A Constituição inclui o lazer entre os direitos sociais, mas a oferta de equipamentos e atividades depende de orçamentos municipais e estaduais e de decisão política. O [Ipea Acesso a Oportunidades](https://inclua.ipea.gov.br/recurso/projeto-acesso-a-oportunidades/) ajuda a medir o tempo necessário para alcançar oportunidades urbanas como emprego, saúde e educação.
 
 ## Tempo livre sem espaço
 
