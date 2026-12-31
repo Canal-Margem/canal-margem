@@ -12,6 +12,8 @@ relacionados:
   - /analises/quanto-a-industria-militar-pesa-na-economia-dos-eua
   - /analises/fake-news-sobre-cuba
   - /analises/quem-foram-os-parceiros-de-cuba
+  - /analises/otan-quem-paga-a-conta-da-alianca-militar
+  - /analises/bases-militares-quem-hospeda-a-forca-dos-eua
 publishedAt: 2026-12-29
 cover: pentagono-cerimonia
 coverAssunto: estados-unidos

@@ -11,6 +11,7 @@ relacionados:
   - /analises/do-que-cuba-sobrevive-hoje
   - /analises/por-que-os-eua-entram-em-guerra
   - /analises/quanto-a-industria-militar-pesa-na-economia-dos-eua
+  - /analises/bases-militares-quem-hospeda-a-forca-dos-eua
 publishedAt: 2026-12-29
 cover: embaixada-eua-havana
 coverAssunto: cuba

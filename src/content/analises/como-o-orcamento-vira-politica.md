@@ -24,6 +24,7 @@ relacionados:
   - /analises/icms-e-guerra-fiscal-quem-paga-o-incentivo
   - /analises/grandes-fortunas-por-que-o-imposto-nao-existe
   - /analises/trilhos-e-periferia-onde-o-investimento-chega
+  - /analises/otan-quem-paga-a-conta-da-alianca-militar
 publishedAt: 2026-12-03
 cover: tribuna-senado
 coverAssunto: orcamento
