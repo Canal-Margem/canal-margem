@@ -13,7 +13,7 @@ relacionados:
   - /analises/favelas-como-o-estado-conta-e-intervem
   - /analises/trilhos-e-periferia-onde-o-investimento-chega
 publishedAt: 2026-12-30
-cover: avenida-paulista
+cover: quem-mora-onde-segregacao-e-distancia
 coverAssunto: cidade
 featured: false
 sources:

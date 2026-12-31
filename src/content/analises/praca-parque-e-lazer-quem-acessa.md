@@ -14,7 +14,7 @@ relacionados:
   - /analises/duas-horas-por-dia
   - /analises/quem-usa-e-quem-paga-o-servico-publico
 publishedAt: 2026-12-30
-cover: multidao-rua
+cover: praca-parque-e-lazer-quem-acessa
 coverAssunto: cidade
 featured: false
 sources:

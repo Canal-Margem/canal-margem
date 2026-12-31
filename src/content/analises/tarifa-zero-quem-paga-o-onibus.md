@@ -11,7 +11,7 @@ relacionados:
   - /analises/duas-horas-por-dia
   - /analises/quem-usa-e-quem-paga-o-servico-publico
 publishedAt: 2026-12-30
-cover: ponto-onibus-chuva
+cover: tarifa-zero-quem-paga-o-onibus
 coverAssunto: cidade
 featured: false
 sources:

@@ -15,7 +15,7 @@ relacionados:
   - /analises/duas-horas-por-dia
   - /analises/regularizacao-fundiaria-titulo-resolve
 publishedAt: 2026-12-30
-cover: morro-casas
+cover: favelas-como-o-estado-conta-e-intervem
 coverAssunto: habitacao
 featured: false
 sources:

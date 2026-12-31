@@ -12,7 +12,7 @@ relacionados:
   - /analises/calor-e-sombra-quem-tem-arvore-na-rua
   - /analises/praca-parque-e-lazer-quem-acessa
 publishedAt: 2026-12-30
-cover: faixa-pedestre
+cover: caminhar-e-pedalar-a-cidade-para-quem
 coverAssunto: cidade
 featured: false
 sources:

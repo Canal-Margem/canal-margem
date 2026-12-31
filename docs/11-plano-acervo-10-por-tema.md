@@ -2,7 +2,7 @@
 
 - **Data:** 2026-12-30.
 - **Objetivo:** igualar os oito temas em **10 análises permanentes cada**, sem contar atualidades como parte da cota.
-- **Resultado:** 45 análises novas publicadas em `src/content/analises/`, 80 análises no total, 10 por tema. As duas atualidades existentes permanecem como portas de entrada e bônus editorial.
+- **Meta:** 45 análises novas em `src/content/analises/`, chegando a 80 análises no total, 10 por tema. As duas atualidades existentes permanecem como portas de entrada e bônus editorial.
 
 ## Critério editorial
 
@@ -37,10 +37,10 @@
 
 ## Grafo e conceitos
 
-- Os 45 textos foram ligados a conceitos existentes via `aprofundamento` e a análises existentes e novas via `relacionados`; os textos anteriores receberam os backlinks correspondentes, e as atualidades foram conectadas aos novos nós de análise.
-- Quatro conceitos novos (sindicalismo, cesta básica, gestão algorítmica, direito à cidade) e seis conceitos de apoio (terceirização, mobilidade urbana, especulação imobiliária, reforma tributária, justiça fiscal, Otan) foram adicionados a `src/data/concepts.ts`.
-- O grafo é validado pelo build (`src/lib/editorial-graph.ts`): nenhum alvo inexistente, nenhum ciclo em `aprofundamento` e nenhum texto órfão.
-- Cada análise nova recebeu capa única no banco `src/data/photos.ts`, com `assuntos` contendo o `coverAssunto` declarado.
+- Os 45 textos serão ligados a conceitos existentes via `aprofundamento` e a análises existentes e novas via `relacionados`; os textos anteriores receberão os backlinks correspondentes, e as atualidades serão conectadas aos novos nós de análise.
+- Quatro conceitos novos (sindicalismo, cesta básica, gestão algorítmica, direito à cidade) e seis conceitos de apoio (terceirização, mobilidade urbana, especulação imobiliária, reforma tributária, justiça fiscal, Otan) serão adicionados a `src/data/concepts.ts`.
+- O grafo é validado pelo build (`src/lib/content.ts` e `src/lib/editorial-graph.ts`): alvos inexistentes e ciclos em `aprofundamento` derrubam o build; textos órfãos são reportados como aviso.
+- Cada análise nova deve receber capa única no banco `src/data/photos.ts`, com `assuntos` contendo o `coverAssunto` declarado.
 
 ## Verificação
 
