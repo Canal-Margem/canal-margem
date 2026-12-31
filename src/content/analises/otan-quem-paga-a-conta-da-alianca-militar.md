@@ -19,7 +19,7 @@ cover: otan-quem-paga-a-conta-da-alianca-militar
 coverAssunto: guerra-e-soberania
 featured: false
 sources:
-  - { label: "Otan — Defence expenditure and NATO’s 5% commitment", url: "https://www.nato.int/cps/en/natohq/topics_49198.htm" }
+  - { label: "Otan — Defence investment and NATO’s 5% commitment", url: "https://www.nato.int/cps/en/natohq/topics_49198.htm" }
   - { label: "SIPRI — Trends in World Military Expenditure, 2025 (fact sheet, 2026)", url: "https://www.sipri.org/publications/2026/sipri-fact-sheets/trends-world-military-expenditure-2025" }
   - { label: "Otan — The North Atlantic Treaty (Washington, 1949)", url: "https://www.nato.int/cps/en/natohq/official_texts_17120.htm" }
 ---
@@ -34,7 +34,7 @@ Essa arquitetura transforma a segurança em compromisso político e em obrigaç�
 
 ## Quem paga a conta
 
-O compromisso de gasto tem história. Em 2014, na cúpula de Gales, os aliados fixaram a meta de destinar 2% do PIB à defesa. Em 2025, na cúpula de Haia, subiram a meta para 5% do PIB até 2035 — sendo ao menos 3,5% em gasto militar central e até 1,5% em despesas “relacionadas à defesa e segurança”, como infraestrutura crítica, ciberdefesa e base industrial. Pelo SIPRI, os 32 membros da Otan gastaram US$ 1,581 trilhão em 2025, ou 55% do total mundial. Só os Estados Unidos puseram US$ 954 bilhões, enquanto os europeus somaram US$ 559 bilhões. Vinte e três dos 32 membros cumpriram a meta antiga de 2% pelos critérios do instituto. A maior parte da conta é americana, e a europeia cresce depressa: aliados europeus e Canadá elevaram o gasto combinado em quase 20% em termos reais em 2025.
+O compromisso de gasto tem história. Em 2014, na cúpula de Gales, os aliados fixaram a meta de destinar 2% do PIB à defesa. Em 2025, na cúpula de Haia, subiram a meta para 5% do PIB até 2035 — sendo ao menos 3,5% em gasto militar central e até 1,5% em despesas “relacionadas à defesa e segurança”, como infraestrutura crítica, ciberdefesa e base industrial. Pelo SIPRI, os 32 membros da Otan gastaram US$ 1,581 trilhão em 2025, ou 55% do total mundial. Só os Estados Unidos puseram US$ 954 bilhões, enquanto os europeus somaram US$ 559 bilhões. Vinte e três dos 32 membros cumpriram a meta antiga de 2% pelos critérios do instituto. A maior parte da conta é americana, e a europeia cresce depressa: segundo a Otan, aliados europeus e Canadá elevaram o gasto combinado em quase 20% em termos reais em 2025.
 
 Os números pedem cautela. O próprio SIPRI registra divergências entre suas contas e as da Otan, que não publica dados desagregados de como calcula seus totais. A categoria desses 1,5% “relacionados” tem limites pouco definidos, o que abre espaço para reclassificar projetos civis como militares e inflar o cumprimento da meta. Acompanhar a contabilidade faz parte de entender quem realmente paga.
 
