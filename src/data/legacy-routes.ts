@@ -7,7 +7,7 @@ export const retiredIndicatorRoutes = [
   { slug: 'inflacao', destination: '/conceitos/inflacao/' },
   { slug: 'inflacao-alimentacao', destination: '/conceitos/inflacao/' },
   { slug: 'gasolina', destination: '/conceitos/inflacao/' },
-  { slug: 'cesta-basica', destination: '/temas/custo-de-vida' },
+  { slug: 'cesta-basica', destination: '/conceitos/cesta-basica/' },
   { slug: 'tempo-por-cesta', destination: '/conceitos/renda-real/' },
   { slug: 'onus-aluguel', destination: '/temas/habitacao' },
   { slug: 'comprometimento-renda', destination: '/conceitos/juros/' },

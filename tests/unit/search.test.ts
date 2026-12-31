@@ -51,6 +51,11 @@ const urls = (query: string) => searchItems(index, query).map((item) => item.url
 afterEach(() => vi.unstubAllGlobals());
 
 describe('busca editorial em linguagem cotidiana', () => {
+  it('todo conceito possui ao menos um alias de busca', () => {
+    for (const concept of concepts)
+      expect(conceptAliases[concept.slug]?.length, concept.slug).toBeGreaterThan(0);
+  });
+
   it('usa aliases nos conceitos e texto nos artigos e temas', () => {
     expect(urls('carestia')).toContain('/conceitos/inflacao');
     expect(urls('salário')).toContain('/conceitos/renda-real');
