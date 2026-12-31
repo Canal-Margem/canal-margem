@@ -37,7 +37,7 @@ Quando o piso legal não cobre o custo de vida, a diferença não desaparece: é
 
 ## Limites do indicador
 
-A cesta básica é um termômetro do custo da comida, não um retrato completo da inflação nem do bem-estar. Ela acompanha preços em capitais, não todo o território; mede uma composição de itens, não o consumo de cada família; e não captura qualidade, acesso nem tempo de preparo. Por isso, deve ser lida junto com o [IPCA](/analises/a-inflacao-nao-pesa-igual), que mede a variação média de preços, e com a POF, que mostra como as famílias distribuem gastos. A comparação entre o mínimo necessário e o piso legal é uma pergunta sobre distribuição de renda e prioridade pública, não sobre estatística.
+A cesta básica é um termômetro do custo da comida, não um retrato completo da inflação nem do bem-estar. Ela acompanha preços em capitais, não todo o território; mede uma composição de itens, não o consumo de cada família; e não captura qualidade, acesso nem tempo de preparo. Por isso, deve ser lida junto com o [IPCA](/conceitos/inflacao), que mede a variação média de preços, e com a POF, que mostra como as famílias distribuem gastos. A comparação entre o mínimo necessário e o piso legal é uma pergunta sobre distribuição de renda e prioridade pública, não sobre estatística.
 
 ## A conclusão
 

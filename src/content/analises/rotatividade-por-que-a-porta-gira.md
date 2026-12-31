@@ -29,13 +29,13 @@ Uma pessoa é desligada numa sexta, devolve o crachá, recebe o aviso e, semanas
 
 Na dispensa sem justa causa, o empregador decide sozinho encerrar o contrato. O trabalhador não pode recusar. A lei não garante estabilidade geral no emprego; garante indenização por tempo trabalhado e poupança compulsória. É o que faz o Fundo de Garantia do Tempo de Serviço (FGTS): todo mês o empregador deposita 8% da remuneração numa conta vinculada em nome do trabalhador (Lei nº 8.036/1990, art. 15). Na despedida sem justa causa, paga ainda multa de 40% sobre o total depositado, e o trabalhador pode sacar o saldo (art. 18, § 1º, e art. 20, I).
 
-Esse desenho tem consequência prática. O depósito mensal é salário diferido, não é liberalidade da empresa; a multa é o principal custo direto da demissão. Quando o gasto de dispensar é menor do que a economia obtida ao substituir alguém por outro com salário menor, demitir passa a ser decisão de cálculo. Quem pede para sair não recebe a multa de 40% nem o seguro-desemprego, o que muitas vezes transforma uma demissão patronal em "pedido de demissão" na porta da empresa.
+Esse desenho tem consequência prática. O depósito mensal é salário diferido, não é liberalidade da empresa; a multa é o principal custo direto da demissão. Quando o gasto de dispensar é menor do que a economia obtida ao substituir alguém por outro com salário menor, demitir passa a ser decisão de cálculo. Quem pede para sair não recebe a multa de 40% nem o seguro-desemprego, o que pode transformar uma demissão patronal em "pedido de demissão" na porta da empresa.
 
 ## O custo que sai da folha
 
 O seguro-desemprego existe sobretudo para a dispensa sem justa causa. A Lei nº 7.998/1990 garante de três a cinco parcelas, condicionadas ao tempo de trabalho e ao histórico de pedidos, e o benefício é custeado pelo Fundo de Amparo ao Trabalhador (FAT), cujos recursos vêm principalmente das contribuições ao PIS e ao Pasep. O fundo também financia qualificação profissional e intermediação de mão de obra. A empresa que demite não paga diretamente essas parcelas: repassa o custo para um fundo alimentado por tributos recolhidos pelo conjunto das empresas e entidades públicas.
 
-O trabalhador, por sua vez, paga com tempo e renda. Fica meses sem salário enquanto procura emprego, entra na próxima vaga com remuneração menor e perde antiguidade, que costuma significar progressão e mais direitos. Quem está fora da carteira assinada não tem FGTS nem seguro-desemprego: a [informalidade](/conceitos/informalidade) é o limite inferior desse sistema, em que a rotatividade nem proteção garante.
+O trabalhador, por sua vez, paga com tempo e renda. Fica meses sem salário enquanto procura emprego, entra na próxima vaga com remuneração menor e perde antiguidade, que costuma significar progressão e mais direitos. Quem está fora da carteira assinada não tem FGTS nem seguro-desemprego: a [informalidade](/conceitos/informalidade) é o limite inferior desse sistema, em que a rotatividade também não garante proteção.
 
 ## Por que o giro comprime salário e negociação
 
