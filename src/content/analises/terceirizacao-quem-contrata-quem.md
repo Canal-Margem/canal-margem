@@ -22,7 +22,7 @@ sources:
   - { label: "Lei nº 13.429/2017 — terceirização de serviços", url: "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2017/lei/l13429.htm" }
   - { label: "Lei nº 13.467/2017 — reforma trabalhista", url: "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2017/lei/l13467.htm" }
   - { label: "Lei nº 6.019/1974 — trabalho temporário e terceirização (consolidada)", url: "https://www.planalto.gov.br/ccivil_03/leis/l6019.htm" }
-  - { label: "STF — ADPF 324 (terceirização da atividade-fim)", url: "https://portal.stf.jus.br/processos/detalhe.asp?incidente=4890378" }
+  - { label: "STF — ADPF 324 (terceirização da atividade-fim)", url: "https://portal.stf.jus.br/processos/detalhe.asp?incidente=4620584" }
   - { label: "IBGE — PNAD Contínua: trabalho e rendimento", url: "https://www.ibge.gov.br/estatisticas/sociais/trabalho/17270-pnad-continua.html" }
 ---
 
