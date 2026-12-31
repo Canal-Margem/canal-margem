@@ -8,13 +8,23 @@ aprofundamento:
   - /conceitos/propriedade
 relacionados:
   - /analises/duas-horas-por-dia
+  - /analises/deficit-habitacional-o-que-o-numero-mede
+  - /analises/imoveis-vazios-por-que-tantos
+  - /analises/favelas-como-o-estado-conta-e-intervem
+  - /analises/ocupacoes-e-despejos-quem-tem-direito-de-ficar
+  - /analises/minha-casa-minha-vida-para-quem-funciona
+  - /analises/financiamento-da-casa-propria-quem-paga-o-juro
+  - /analises/corticos-e-aluguel-informal-a-moradia-fora-do-contrato
+  - /analises/locacao-social-quem-entra-na-fila
+  - /analises/regularizacao-fundiaria-titulo-resolve
+  - /analises/quem-mora-onde-segregacao-e-distancia
 publishedAt: 2026-09-26
 updatedAt: 2026-11-28
 cover: predio-bretagne
 coverAssunto: moradia
 sources:
   - { label: "Fundação João Pinheiro — Déficit Habitacional no Brasil 2024", url: "https://fjp.mg.gov.br/deficit-habitacional-recua-34-no-brasil-e-soma-5-773-983-domicilios/" }
-  - { label: "IBGE — Censo Demográfico 2022: domicílios vagos e de uso ocasional", url: "https://www.ibge.gov.br/biblioteca/visualizacao/livros/liv102011.pdf" }
+  - { label: "IBGE — Censo Demográfico 2022: População e domicílios — primeiros resultados", url: "https://www.ibge.gov.br/biblioteca/visualizacao/livros/liv102011.pdf" }
   - { label: "Estatuto da Cidade — Lei nº 10.257/2001", url: "https://www.planalto.gov.br/ccivil_03/leis/leis_2001/l10257.htm" }
 ---
 
@@ -24,9 +34,9 @@ Em 2024, a Fundação João Pinheiro estimou déficit habitacional de 5.773.983 
 
 ## O que o déficit mede
 
-O déficit habitacional é composto por situações distintas, como habitações precárias, coabitação involuntária e famílias que gastam parcela excessiva da renda com aluguel. Uma política só de construção não resolve todas elas: casas sem infraestrutura ou longe do trabalho e dos serviços podem manter a população afastada da cidade; subsídio ao aluguel pode aliviar a despesa imediata, mas não substitui moradia pública e regulação do mercado.
+O [déficit habitacional](/analises/deficit-habitacional-o-que-o-numero-mede) é composto por situações distintas, como habitações precárias, coabitação involuntária e famílias que gastam parcela excessiva da renda com aluguel. Uma política só de construção não resolve todas elas: casas sem infraestrutura ou longe do trabalho e dos serviços podem manter a população afastada da cidade; subsídio ao aluguel pode aliviar a despesa imediata, mas não substitui moradia pública e regulação do mercado.
 
-O Censo, por sua vez, classifica domicílios particulares permanentes como ocupados, vagos ou de uso ocasional. Um imóvel pode estar vazio por obra, disputa judicial, inventário, uso sazonal, abandono ou decisão de manter a propriedade sem ocupação. A categoria censitária não informa sozinha estado de conservação, preço, titularidade, localização em relação ao emprego nem disponibilidade para locação. Somar casas vazias como se fossem unidades imediatamente habitáveis produziria uma conclusão falsa.
+O Censo, por sua vez, classifica domicílios particulares permanentes como ocupados, vagos ou de uso ocasional — distinção examinada na análise sobre [imóveis vazios](/analises/imoveis-vazios-por-que-tantos). Um imóvel pode estar vazio por obra, disputa judicial, inventário, uso sazonal, abandono ou decisão de manter a propriedade sem ocupação. A categoria censitária não informa sozinha estado de conservação, preço, titularidade, localização em relação ao emprego nem disponibilidade para locação. Somar casas vazias como se fossem unidades imediatamente habitáveis produziria uma conclusão falsa.
 
 ## O aluguel organiza o acesso
 

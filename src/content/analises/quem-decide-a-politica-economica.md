@@ -6,6 +6,7 @@ tema: vida-cotidiana
 relacionados:
   - /analises/quem-tem-voz-no-congresso
   - /analises/o-credito-e-caro-por-causa-do-risco
+  - /analises/trilhos-e-periferia-onde-o-investimento-chega
 aprofundamento:
   - /conceitos/democracia
   - /conceitos/estado

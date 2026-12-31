@@ -11,6 +11,7 @@ relacionados:
   - /analises/quem-controla-a-fila-do-app
   - /analises/trabalho-ou-emprego
   - /analises/terceirizacao-quem-contrata-quem
+  - /analises/acidentes-de-transito-quem-morre-nas-ruas
   - /analises/quem-decide-a-nota-e-o-bloqueio
   - /analises/sindicato-de-entregador-negociar-com-algoritmo
 publishedAt: 2026-12-30

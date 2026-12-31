@@ -8,6 +8,7 @@ aprofundamento:
   - /conceitos/servico-publico
 relacionados:
   - /analises/como-o-orcamento-vira-politica
+  - /analises/saneamento-agua-e-esgoto-como-fronteira
   - /analises/dados-e-vigilancia-o-que-o-app-sabe
 publishedAt: 2026-12-23
 cover: pedagio-dutra

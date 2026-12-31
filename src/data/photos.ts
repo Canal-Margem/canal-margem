@@ -706,6 +706,53 @@ export const photos = {
     credit: 'Cícero R. C. Omena/Wikimedia Commons (CC BY 2.0)',
     creditUrl: 'https://commons.wikimedia.org/wiki/File:Homens_de_azul_(14238000951).jpg',
   },
+  'acidentes-de-transito-quem-morre-nas-ruas': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Traffic_Accident_in_Avenue_Los_Teques-Caracas.jpg/1280px-Traffic_Accident_in_Avenue_Los_Teques-Caracas.jpg',
+    alt: 'Motocicleta caída na pista após acidente de trânsito em uma avenida de Caracas, com pessoas e veículos ao redor',
+    assuntos: ['cidade', 'transito'],
+    credit: 'Wilfredo Rodríguez (Wilfredor)/Wikimedia Commons (CC0)',
+    creditUrl:
+      'https://commons.wikimedia.org/wiki/File:Traffic_Accident_in_Avenue_Los_Teques-Caracas.jpg',
+  },
+  'caminhar-e-pedalar-a-cidade-para-quem': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Avenida_Paulista%2C_S%C3%A3o_Paulo_%283243_16%29.jpg/1280px-Avenida_Paulista%2C_S%C3%A3o_Paulo_%283243_16%29.jpg',
+    alt: 'Multidão espera para atravessar na faixa de pedestres da Avenida Paulista, em São Paulo, ao anoitecer',
+    assuntos: ['cidade', 'mobilidade'],
+    credit: 'Wilfredo Rodríguez (Wilfredor)/Wikimedia Commons (CC0)',
+    creditUrl:
+      'https://commons.wikimedia.org/wiki/File:Avenida_Paulista,_S%C3%A3o_Paulo_(3243_16).jpg',
+  },
+  'praca-parque-e-lazer-quem-acessa': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/A_park_at_Sao_Paulo.jpg/1280px-A_park_at_Sao_Paulo.jpg',
+    alt: 'Parque arborizado cercado por edifícios e avenidas em São Paulo',
+    assuntos: ['cidade', 'lazer'],
+    credit: 'Slyronit/Wikimedia Commons (CC BY-SA 4.0)',
+    creditUrl: 'https://commons.wikimedia.org/wiki/File:A_park_at_Sao_Paulo.jpg',
+  },
+  'quem-mora-onde-segregacao-e-distancia': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Hillside_neighbourhood_near_the_Serra_da_Cantareira%2C_north_of_S%C3%A3o_Paulo.jpg/1280px-Hillside_neighbourhood_near_the_Serra_da_Cantareira%2C_north_of_S%C3%A3o_Paulo.jpg',
+    alt: 'Casas de um bairro na encosta da Serra da Cantareira, na zona norte de São Paulo',
+    assuntos: ['cidade', 'moradia'],
+    credit: 'Wilfredo Rodríguez (Wilfredor)/Wikimedia Commons (CC0)',
+    creditUrl:
+      'https://commons.wikimedia.org/wiki/File:Hillside_neighbourhood_near_the_Serra_da_Cantareira,_north_of_S%C3%A3o_Paulo.jpg',
+  },
+  'tarifa-zero-quem-paga-o-onibus': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/%C3%94nibus_do_transporte_coletivo_urbano_de_Coronel_Fabriciano_MG.JPG/1280px-%C3%94nibus_do_transporte_coletivo_urbano_de_Coronel_Fabriciano_MG.JPG',
+    alt: 'Ônibus do transporte coletivo urbano parado em um ponto de Coronel Fabriciano, em Minas Gerais',
+    assuntos: ['cidade', 'transporte'],
+    credit: 'HVL/Wikimedia Commons (CC BY 4.0)',
+    creditUrl:
+      'https://commons.wikimedia.org/wiki/File:%C3%94nibus_do_transporte_coletivo_urbano_de_Coronel_Fabriciano_MG.JPG',
+  },
+  'trilhos-e-periferia-onde-o-investimento-chega': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Trem_estacionado_na_Esta%C3%A7%C3%A3o_Estudantes.jpg/1280px-Trem_estacionado_na_Esta%C3%A7%C3%A3o_Estudantes.jpg',
+    alt: 'Trem da CPTM com portas abertas na plataforma da Estação Estudantes',
+    assuntos: ['cidade', 'transporte'],
+    credit: 'Tetizeraz/Wikimedia Commons (CC0)',
+    creditUrl:
+      'https://commons.wikimedia.org/wiki/File:Trem_estacionado_na_Esta%C3%A7%C3%A3o_Estudantes.jpg',
+  },
 } as const satisfies Record<string, Photo>;
 
 export type PhotoKey = keyof typeof photos;

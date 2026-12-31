@@ -10,6 +10,7 @@ aprofundamento:
 relacionados:
   - /analises/um-dia-de-descanso-nao-basta
   - /analises/quem-controla-a-fila-do-app
+  - /analises/acidentes-de-transito-quem-morre-nas-ruas
   - /analises/duas-horas-por-dia
   - /analises/sindicato-de-entregador-negociar-com-algoritmo
 publishedAt: 2026-12-30
