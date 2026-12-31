@@ -1902,7 +1902,7 @@ export const concepts: Concept[] = [
     importance:
       'A ação sindical transforma força individual em poder coletivo: fica mais difícil demitir, pressionar ou rebaixar condições quando a categoria negocia em bloco. Também disputa salários, jornada, saúde e segurança, além de dar voz a quem não senta à mesa de negociação.',
     interpretation:
-      'A liberdade sindical, como nas Convenções nº 87 e nº 98 da OIT, significa que trabalhadores podem criar e filiar-se a organizações sem controle do empregador ou do Estado e que a negociação coletiva deve ser voluntária e de boa-fé. No Brasil, o art. 8º da Constituição fixa a unicidade sindical e trata das contribuições, e o art. 9º garante o direito de greve. Esses arranjos, porém, não eliminam o problema da distância entre direção e base. Sindicatos também enfrentam desafios para alcançar trabalhadores informais, terceirizados e por aplicativo, cuja relação de trabalho não se encaixa facilmente no modelo de categoria.',
+      'A liberdade sindical, como nas Convenções nº 87 e nº 98 da OIT, significa que trabalhadores podem criar e filiar-se a organizações sem controle do empregador ou do Estado e que a negociação coletiva deve ser voluntária. No Brasil, o art. 8º da Constituição fixa a unicidade sindical e trata das contribuições, e o art. 9º garante o direito de greve. Esses arranjos, porém, não eliminam o problema da distância entre direção e base. Sindicatos também enfrentam desafios para alcançar trabalhadores informais, terceirizados e por aplicativo, cuja relação de trabalho não se encaixa facilmente no modelo de categoria.',
     example:
       'Exemplo: se cada entregador negocia sozinho com o aplicativo, uma mudança no valor por entrega parece imutável; organizados, eles podem discutir regras de pagamento e de bloqueio numa mesa de negociação, que ainda precisará ser reconhecida pela plataforma.',
     pitfalls: [
@@ -2023,7 +2023,7 @@ export const concepts: Concept[] = [
   {
     slug: 'direito-a-cidade',
     title: 'Direito à cidade',
-    question: 'Quem tem direito de acessar a cidade que produz?',
+    question: 'Quem tem direito de acessar a cidade produzida coletivamente?',
     definition:
       'Direito à cidade é o direito de todos os habitantes de acessar, usar e participar da cidade — moradia digna, transporte, serviços públicos, áreas verdes e lazer —, não apenas de circular por ela. Trata a distribuição do espaço urbano como questão de justiça, e não como favor do mercado.',
     importance:
@@ -2072,7 +2072,7 @@ export const concepts: Concept[] = [
     importance:
       'A terceirização fragmenta a cadeia de comando e responsabilidade: quem define metas, fiscaliza e usa o serviço muitas vezes não é quem assina a carteira. Isso tende a rebaixar salários e direitos, dificultar a organização sindical e espalhar riscos entre empresas.',
     interpretation:
-      'A Lei nº 13.429/2017 ampliou as possibilidades de terceirização, inclusive para atividades antes tratadas como fim da empresa, mudando o debate que distinguia atividade-meio e atividade-fim. Na prática, a responsabilidade da tomadora depende do contrato, da fiscalização e da interpretação da Justiça do Trabalho, e trabalhadores terceirizados convivem com diferentes salários e benefícios para funções semelhantes. A PNAD Contínua do IBGE acompanha o mercado de trabalho, mas a terceirização não aparece como categoria simples; por isso é preciso cuidado ao medir o fenômeno. Nem toda contratação de serviço é terceirização: comprar um produto ou contratar um profissional autônomo não é o mesmo que subcontratar mão de obra.',
+      'A Lei nº 13.429/2017 reescreveu a Lei nº 6.019/1974 e passou a admitir a contratação de serviços determinados e específicos; a Lei nº 13.467/2017 incluiu no art. 4º-A a execução de quaisquer atividades, inclusive a principal, e o STF validou a terceirização da atividade-fim na ADPF 324, mudando o debate que distinguia atividade-meio e atividade-fim. Na prática, a responsabilidade da tomadora depende do contrato, da fiscalização e da interpretação da Justiça do Trabalho, e trabalhadores terceirizados convivem com diferentes salários e benefícios para funções semelhantes. A PNAD Contínua do IBGE acompanha o mercado de trabalho, mas a terceirização não aparece como categoria simples; por isso é preciso cuidado ao medir o fenômeno. Nem toda contratação de serviço é terceirização: comprar um produto ou contratar um profissional autônomo não é o mesmo que subcontratar mão de obra.',
     example:
       'Exemplo: uma empresa contrata uma prestadora para cuidadoras de idosos; as cuidadoras seguem a rotina da casa, mas o vínculo formal e parte dos direitos ficam na prestadora, que pode ganhar a disputa por ser mais barata.',
     pitfalls: [
@@ -2094,6 +2094,18 @@ export const concepts: Concept[] = [
       {
         name: 'Lei nº 13.429/2017',
         url: 'https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2017/lei/l13429.htm',
+      },
+      {
+        name: 'Lei nº 13.467/2017 — reforma trabalhista',
+        url: 'https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2017/lei/l13467.htm',
+      },
+      {
+        name: 'Lei nº 6.019/1974 — trabalho temporário e terceirização (consolidada)',
+        url: 'https://www.planalto.gov.br/ccivil_03/leis/l6019.htm',
+      },
+      {
+        name: 'STF — ADPF 324 (terceirização da atividade-fim)',
+        url: 'https://portal.stf.jus.br/processos/detalhe.asp?incidente=4620584',
       },
       {
         name: 'IBGE — PNAD Contínua: trabalho e rendimento',
@@ -2242,9 +2254,9 @@ export const concepts: Concept[] = [
     importance:
       'A estrutura tributária define quem financia o Estado e seus serviços. Quando o consumo é a base principal, os mais pobres contribuem com uma parcela maior de sua renda; quando a cobrança recai sobre renda e patrimônio elevados, a distribuição fica menos desigual. A justiça fiscal também depende de combater a evasão e as renúncias fiscais.',
     interpretation:
-      'A Constituição Federal prevê que, sempre que possível, os impostos sejam graduados conforme a capacidade econômica do contribuinte, princípio que orienta a progressividade. A progressividade significa alíquotas maiores em bases maiores; a regressividade é o oposto, quando o imposto pesa mais em quem ganha menos. Comparar bases exige cuidado: renda, patrimônio e consumo têm pontos de incidência diferentes e não se somam automaticamente. O Ipea analisa a progressividade do sistema brasileiro, e a Receita Federal divulga arrecadação, renúncias e dados sobre contribuintes. Eficiência e evasão também importam: um imposto desejável pode ser difícil de administrar, e benefícios fiscais reduzem a base efetiva. Justiça fiscal não é apenas cobrar mais, mas cobrar de forma coerente com a capacidade de cada um.',
+      'A Constituição Federal, no art. 145, § 1º, prevê que, sempre que possível, os impostos sejam graduados conforme a capacidade econômica do contribuinte, princípio que orienta a progressividade. A progressividade significa alíquotas maiores em bases maiores; a regressividade é o oposto, quando o imposto pesa mais em quem ganha menos. Comparar bases exige cuidado: renda, patrimônio e consumo têm pontos de incidência diferentes e não se somam automaticamente. O Ipea analisa a progressividade do sistema brasileiro, e a Receita Federal divulga arrecadação, renúncias e dados sobre contribuintes. Eficiência e evasão também importam: um imposto desejável pode ser difícil de administrar, e benefícios fiscais reduzem a base efetiva. Justiça fiscal não é apenas cobrar mais, mas cobrar de forma coerente com a capacidade de cada um.',
     example:
-      'Exemplo: se duas famílias gastam a mesma proporção da renda em comida e transporte, um imposto sobre o consumo pesa mais para a de menor renda; já um imposto progressivo sobre grandes patrimônios cobra mais de quem concentra riqueza.',
+      'Exemplo: duas famílias compram a mesma cesta de comida e transporte, mas uma tem renda menor e a outra, maior; um imposto sobre o consumo pesa mais sobre a renda da família mais pobre. Já um imposto progressivo sobre grandes patrimônios cobra mais de quem concentra riqueza.',
     pitfalls: [
       'Confundir justiça fiscal com aumento geral de impostos.',
       'Olhar um tributo isolado e não o sistema inteiro.',
@@ -2267,12 +2279,8 @@ export const concepts: Concept[] = [
         url: 'https://www.ipea.gov.br/cartadeconjuntura/index.php/2024/10/progressividade-tributaria-diagnostico-para-uma-proposta-de-reforma/',
       },
       {
-        name: 'Constituição Federal',
+        name: 'Constituição Federal — art. 145, § 1º (capacidade contributiva)',
         url: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm',
-      },
-      {
-        name: 'Receita Federal',
-        url: 'https://www.gov.br/receitafederal/pt-br',
       },
     ],
   },

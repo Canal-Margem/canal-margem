@@ -182,6 +182,7 @@ test('rotas antigas de Entenda redirecionam para Conceitos sem cadeia', async ({
     ['/entenda/como-ler-os-dados', '/conceitos/como-ler-os-dados/'],
     ['/calculadora', '/conceitos/'],
     ['/indicador/inflacao', '/conceitos/inflacao/'],
+    ['/indicador/cesta-basica', '/conceitos/cesta-basica/'],
   ] as const) {
     const resposta = await request.get(origem);
     const html = await resposta.text();
