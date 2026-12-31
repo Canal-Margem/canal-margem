@@ -13,7 +13,7 @@ relacionados:
   - /analises/otan-quem-paga-a-conta-da-alianca-militar
   - /atualidades/ataque-dos-eua-a-cuba
 publishedAt: 2026-12-30
-cover: guerra-e-soberania
+cover: bases-militares-quem-hospeda-a-forca-dos-eua
 coverAssunto: guerra-e-soberania
 featured: false
 sources:
@@ -32,7 +32,7 @@ O levantamento do Congressional Research Service (CRS) sobre usos das Forças Ar
 
 ## A doutrina Monroe e o “quintal”
 
-A base militar é uma das formas pelas quais uma potência transforma influência em infraestrutura. Para os Estados Unidos, a América Latina ocupa lugar especial nessa história. Em 2 de dezembro de 1823, o presidente James Monroe afirmou em mensagem ao Congresso que as potências europeias deveriam respeitar o hemisfério ocidental como área de interesse dos EUA. O documento do [Arquivo Nacional americano sobre a Doutrina Monroe](https://www.archives.gov/milestone-documents/monroe-doctrine) mostra como a doutrina virou justificativa para intervenções: em 1904, com o chamado corolário Roosevelt, os EUA reivindicaram um “poder de polícia internacional” e enviaram fuzileiros para Santo Domingo, na República Dominicana, além de Nicarágua em 1911 e Haiti em 1915. Em 1962, invocaram a doutrina na crise dos mísseis em Cuba.
+A base militar é uma das formas pelas quais uma potência transforma influência em infraestrutura. Para os Estados Unidos, a América Latina ocupa lugar especial nessa história. Em 2 de dezembro de 1823, o presidente James Monroe afirmou em mensagem ao Congresso que as potências europeias deveriam respeitar o hemisfério ocidental como área de interesse dos EUA. O documento do [Arquivo Nacional americano sobre a Doutrina Monroe](https://www.archives.gov/milestone-documents/monroe-doctrine) mostra como a doutrina virou justificativa para intervenções: no início do século XX, os EUA reivindicaram um “poder de polícia internacional” no chamado corolário Roosevelt e enviaram forças para o Caribe e a América Central, incluindo República Dominicana, Nicarágua e Haiti. Em 1962, invocaram a doutrina na crise dos mísseis em Cuba.
 
 O padrão desenha uma hierarquia de [soberania](/conceitos/soberania): vizinhos podem ter Estado e governo próprios, mas a segurança da região é tratada como assunto de Washington. A [Doutrina Monroe](/conceitos/doutrina-monroe) e o [imperialismo](/conceitos/imperialismo) explicam por que bases e intervenções aparecem juntas: a presença física garante a influência que a doutrina proclama. Os episódios listados pelo CRS — de intervenções no Caribe e na América Central a ocupações longas — não foram acidentes isolados, mas parte de uma prática recorrente de projetar força para além das fronteiras.
 
