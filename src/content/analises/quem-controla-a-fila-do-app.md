@@ -10,6 +10,16 @@ aprofundamento:
   - /conceitos/informalidade
 relacionados:
   - /analises/trabalho-ou-emprego
+  - /analises/quanto-ganha-quem-roda-por-app
+  - /analises/motorista-e-entregador-empregado-ou-autonomo
+  - /analises/quem-decide-a-nota-e-o-bloqueio
+  - /analises/custos-do-trabalho-por-app-quem-paga
+  - /analises/tempo-logado-e-espera-quando-o-app-paga
+  - /analises/dados-e-vigilancia-o-que-o-app-sabe
+  - /analises/ia-e-automacao-os-empregos-de-quem
+  - /analises/sindicato-de-entregador-negociar-com-algoritmo
+  - /analises/teletrabalho-quem-paga-o-escritorio-em-casa
+  - /analises/terceirizacao-quem-contrata-quem
 publishedAt: 2026-11-17
 updatedAt: 2026-11-28
 cover: entregador-app
@@ -35,11 +45,11 @@ Essas médias não descrevem todos os motoristas, entregadores ou prestadores de
 
 Para algumas pessoas, poder escolher quando se conectar ajuda a conciliar trabalho e outras responsabilidades. Mas a flexibilidade não elimina a dependência de uma plataforma quando ela concentra clientes, distribui as chamadas e define critérios que afetam pagamento ou acesso à próxima tarefa. O trabalhador pode escolher o horário e, ao mesmo tempo, ter pouco controle sobre o preço do serviço, o prazo, a avaliação ou a desativação da conta.
 
-É essa organização mediada por sistemas digitais que estudos do trabalho chamam de gestão algorítmica. O algoritmo não é uma força sem dono: a empresa define objetivos, variáveis e consequências. Quando as regras são opacas, trabalhadores têm dificuldade para prever a renda, corrigir erros e negociar em condições de igualdade. O relatório Fairwork também avalia transparência, condições, contratos, gestão e representação coletiva; suas avaliações complementam, mas não substituem, as estatísticas oficiais.
+É essa organização mediada por sistemas digitais que estudos do trabalho chamam de gestão algorítmica, também explicada em [quem decide a nota e o bloqueio](/analises/quem-decide-a-nota-e-o-bloqueio). O algoritmo não é uma força sem dono: a empresa define objetivos, variáveis e consequências. Quando as regras são opacas, trabalhadores têm dificuldade para prever a renda, corrigir erros e negociar em condições de igualdade. O relatório Fairwork também avalia transparência, condições, contratos, gestão e representação coletiva; suas avaliações complementam, mas não substituem, as estatísticas oficiais.
 
 ## Quem assume os riscos
 
-Uma corrida ou entrega pode exigir veículo, combustível, manutenção, telefone, internet e tempo de espera. Esses custos ficam com a pessoa que trabalha, enquanto a plataforma controla partes decisivas do encontro entre serviço, cliente e pagamento. O valor recebido precisa ser lido depois desses custos e junto com as horas conectadas e não conectadas que são necessárias para completar a jornada.
+Uma corrida ou entrega pode exigir veículo, combustível, manutenção, telefone, internet e tempo de espera — custos detalhados em [custos do trabalho por app](/analises/custos-do-trabalho-por-app-quem-paga). Esses custos ficam com a pessoa que trabalha, enquanto a plataforma controla partes decisivas do encontro entre serviço, cliente e pagamento. O valor recebido precisa ser lido depois desses custos e junto com as horas conectadas e não conectadas que são necessárias para completar a jornada.
 
 A classificação estatística do IBGE identifica trabalho realizado por meio de plataformas; ela não decide se há vínculo de emprego em cada relação. Essa questão depende das condições concretas e da legislação aplicável. Separar a definição estatística da discussão jurídica evita que a empresa use o rótulo “autônomo” como resposta automática sobre direitos.
 

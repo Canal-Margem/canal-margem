@@ -5,6 +5,10 @@ author: "Redação MARGEM"
 tema: trabalho
 aprofundamento:
   - /conceitos/informalidade
+relacionados:
+  - /analises/terceirizacao-quem-contrata-quem
+  - /analises/rotatividade-por-que-a-porta-gira
+  - /analises/sindicato-de-entregador-negociar-com-algoritmo
 publishedAt: 2026-12-23
 cover: marcha-sindical
 coverAssunto: sindicato
@@ -29,7 +33,7 @@ O mecanismo é conhecido: a categoria se organiza, aprova uma pauta — reajuste
 
 ## Por que a negociação individual não basta
 
-O argumento de que cada um negociaria melhor sozinho pressupõe lados simétricos — e eles não são. Quem depende do salário para viver tem custo alto de recusar e sair; a empresa tem informação sobre margens, custos e substituições. Sozinho, o trabalhador troca condições por necessidade imediata; organizado, ele troca por uma regra comum. A diferença aparece também onde o patrão parece um aplicativo: em [quem controla a fila do app](/analises/quem-controla-a-fila-do-app), a plataforma distribui tarefas e avaliações — e negociar isso sozinho, corrida a corrida, não muda a regra. A organização coletiva não garante vitória: depende de mobilização, conjuntura e lei. Mas muda o ponto de partida.
+O argumento de que cada um negociaria melhor sozinho pressupõe lados simétricos — e eles não são. Quem depende do salário para viver tem custo alto de recusar e sair; a empresa tem informação sobre margens, custos e substituições. Sozinho, o trabalhador troca condições por necessidade imediata; organizado, ele troca por uma regra comum. A diferença aparece também onde o patrão parece um aplicativo: em [quem controla a fila do app](/analises/quem-controla-a-fila-do-app), a plataforma distribui tarefas e avaliações — e negociar isso sozinho, corrida a corrida, não muda a regra. A organização coletiva não garante vitória: depende de mobilização, conjuntura e lei. Mas muda o ponto de partida. A [terceirização](/analises/terceirizacao-quem-contrata-quem) e a [rotatividade](/analises/rotatividade-por-que-a-porta-gira) mostram outras formas pelas quais o poder patronal age sobre o contrato sem negociar regras comuns.
 
 ## Limites e críticas
 

@@ -699,6 +699,13 @@ export const photos = {
     creditUrl:
       'https://commons.wikimedia.org/wiki/File:A_U.S._Air_Force_C-17_Globemaster_III_aircraft_assigned_to_the_37th_Airlift_Squadron_takes_off_from_Ramstein_Air_Base_in_Germany_Sept_140905-F-IM476-003.jpg',
   },
+  'rotatividade-por-que-a-porta-gira': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Homens_de_azul_%2814238000951%29.jpg/1280px-Homens_de_azul_%2814238000951%29.jpg',
+    alt: 'Três trabalhadores de uniforme azul e capacete em um canteiro de obras',
+    assuntos: ['trabalho', 'construcao'],
+    credit: 'Cícero R. C. Omena/Wikimedia Commons (CC BY 2.0)',
+    creditUrl: 'https://commons.wikimedia.org/wiki/File:Homens_de_azul_(14238000951).jpg',
+  },
 } as const satisfies Record<string, Photo>;
 
 export type PhotoKey = keyof typeof photos;

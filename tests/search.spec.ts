@@ -95,7 +95,7 @@ test.describe('catálogo sem JavaScript', () => {
     const catalog = page.locator('[data-search-suggest]');
     await expect(catalog.locator('a[href^="/temas/"]')).toHaveCount(8);
     await expect(catalog.locator('a[href^="/atualidades/"]')).toHaveCount(2);
-    await expect(catalog.locator('a[href^="/analises/"]')).toHaveCount(35);
+    await expect(catalog.locator('a[href^="/analises/"]')).toHaveCount(53);
     await expect(catalog.locator('a[href^="/conceitos/"]')).toHaveCount(46);
     await expect(catalog.locator('a[href^="/videos/"]')).toHaveCount(0);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
@@ -108,7 +108,7 @@ test.describe('catálogo sem JavaScript', () => {
     expect(sitemap).toContain('https://canalmargem.com.br/atualidades/trabuco-na-fazenda/');
     expect(sitemap).toContain('https://canalmargem.com.br/atualidades/ataque-dos-eua-a-cuba/');
     expect(sitemap).toContain('https://canalmargem.com.br/temas/guerra-e-soberania/');
-    expect(sitemap).not.toContain('/dados');
+    expect(sitemap).not.toContain('https://canalmargem.com.br/dados');
     expect(sitemap).not.toContain('/videos/');
     expect(await readFile('dist/robots.txt', 'utf8')).toContain(
       'Sitemap: https://canalmargem.com.br/sitemap-index.xml',

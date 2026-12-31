@@ -8,6 +8,9 @@ aprofundamento:
   - /conceitos/informalidade
 relacionados:
   - /analises/quem-controla-a-fila-do-app
+  - /analises/terceirizacao-quem-contrata-quem
+  - /analises/rotatividade-por-que-a-porta-gira
+  - /analises/motorista-e-entregador-empregado-ou-autonomo
 publishedAt: 2026-12-23
 cover: fachada-trabalho
 coverAssunto: trabalho

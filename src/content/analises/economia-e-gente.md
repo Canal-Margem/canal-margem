@@ -15,6 +15,9 @@ relacionados:
   - /analises/o-que-e-riqueza
   - /analises/meritocracia-esforco-e-origem
   - /analises/quanto-do-que-se-produz-vira-salario
+  - /analises/salario-real-o-reajuste-repoe-a-perda
+  - /analises/quanto-ganha-quem-roda-por-app
+  - /analises/celular-e-internet-essencial-ou-luxo
 publishedAt: 2026-10-03
 updatedAt: 2026-11-28
 cover: vendedor-rua
