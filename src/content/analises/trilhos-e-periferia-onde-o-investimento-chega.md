@@ -14,7 +14,7 @@ relacionados:
   - /analises/minha-casa-minha-vida-para-quem-funciona
   - /analises/quem-decide-a-politica-economica
 publishedAt: 2026-12-30
-cover: escada-metro
+cover: trilhos-e-periferia-onde-o-investimento-chega
 coverAssunto: cidade
 featured: false
 sources:

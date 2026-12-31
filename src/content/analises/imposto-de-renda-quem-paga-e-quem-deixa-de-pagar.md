@@ -21,6 +21,7 @@ coverAssunto: tributacao
 featured: false
 sources:
   - { label: "Receita Federal — Meu Imposto de Renda", url: "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda" }
+  - { label: "Lei nº 15.270/2025 — tributação de lucros e dividendos e imposto mínimo", url: "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15270.htm" }
   - { label: "Ipea — Progressividade tributária: diagnóstico para uma proposta de reforma", url: "https://www.ipea.gov.br/cartadeconjuntura/index.php/2024/10/progressividade-tributaria-diagnostico-para-uma-proposta-de-reforma/" }
 ---
 
@@ -34,7 +35,7 @@ Alíquota nominal é o percentual previsto na tabela; alíquota efetiva é o qua
 
 Um estudo do Ipea publicado em 2024 estimou que, mesmo incluindo o imposto sobre o lucro das empresas, a alíquota efetiva média do imposto de renda atinge um máximo em torno de 14% e cai para rendas anuais acima de R$ 1 milhão. A queda tem explicação: durante décadas, lucros e dividendos distribuídos a pessoas físicas ficaram isentos, e boa parte dessa renda vinha de empresas do Simples e do lucro presumido, cuja tributação efetiva sobre o lucro fica abaixo da alíquota nominal. O dado é uma estimativa do estudo, com as regras daquele período; não é a alíquota de cada contribuinte nem descreve sozinho o sistema depois das mudanças de 2026.
 
-Essas mudanças vieram com a Lei nº 15.270/2025. A partir de 2026, lucros e dividendos pagos por uma mesma empresa a uma mesma pessoa física acima de R$ 50 mil no mês passaram a sofrer retenção de 10%, e quem soma mais de R$ 600 mil de rendimentos no ano entra em um imposto mínimo anual, cobrado a partir da declaração de 2027. A mesma lei ampliou a faixa de isenção para quem recebe menos. É uma alteração real, mas com limites altos, regras de transição e regulamentação ainda em curso — a Receita Federal abriu consulta pública sobre o tema em novembro de 2026. Se ela torna o sistema de fato mais progressivo é algo que só a carga efetiva por faixa de renda, medida depois, poderá dizer. O verbete sobre [tributos](/conceitos/tributos) ajuda a separar alíquota legal de carga efetiva.
+Essas mudanças vieram com a Lei nº 15.270/2025. A partir de 2026, lucros e dividendos pagos por uma mesma empresa a uma mesma pessoa física acima de R$ 50 mil no mês passaram a sofrer retenção de 10%, e quem soma mais de R$ 600 mil de rendimentos no ano entra em um imposto mínimo anual, cobrado a partir da declaração de 2027. A mesma lei ampliou a faixa de isenção para quem recebe menos. É uma alteração real, mas com limites altos, regras de transição e regulamentação ainda em curso. Se ela torna o sistema de fato mais progressivo é algo que só a carga efetiva por faixa de renda, medida depois, poderá dizer. O verbete sobre [tributos](/conceitos/tributos) ajuda a separar alíquota legal de carga efetiva.
 
 ## Quem deixa de pagar — e quem decide
 

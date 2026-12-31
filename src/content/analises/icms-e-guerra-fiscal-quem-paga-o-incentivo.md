@@ -19,6 +19,7 @@ featured: false
 sources:
   - { label: "Constituição Federal", url: "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm" }
   - { label: "Lei Complementar nº 87/1996 (Lei Kandir)", url: "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp87.htm" }
+  - { label: "Lei Complementar nº 24/1975 — normas para concessão de incentivos do ICMS", url: "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp24.htm" }
   - { label: "Câmara dos Deputados — Orçamento", url: "https://www2.camara.leg.br/comunicacao/assessoria-de-imprensa/guia-para-jornalistas/orcamento" }
 ---
 
@@ -28,7 +29,7 @@ Quando um estado anuncia a chegada de uma grande empresa, a notícia quase nunca
 
 O Imposto sobre Circulação de Mercadorias e Serviços (ICMS) é de competência dos estados e do Distrito Federal e incide sobre operações com mercadorias, prestações de serviços de transporte interestadual e intermunicipal e serviços de comunicação (art. 155, II, da Constituição). A Lei Complementar 87/1996, a Lei Kandir, fixou normas gerais: contribuinte, base de cálculo, local da operação, creditamento do imposto pago nas etapas anteriores e desoneração de exportações. O ICMS é não cumulativo e incide sobre o consumo, ou seja, é pago por quem compra, ainda que recolhido pelo vendedor.
 
-Com esse desenho, cada estado pode mexer em alíquotas e benefícios dentro das regras constitucionais. A Constituição exige que incentivos e isenções sejam decididos em conjunto pelo Conselho Nacional de Política Fazendária (Confaz) — mas a exigência de unanimidade fez com que muitos governos concedessem benefícios por lei própria, depois questionados e, em parte, invalidados no Judiciário. A lógica competitiva permanece: estados e municípios dependem do ICMS para financiar saúde, educação, transporte e custeio, e cada ponto percentual de renúncia é receita que falta. O desenho federativo explica por que a disputa tende a pressionar justamente os entes com base própria menor, que precisam oferecer mais para atrair investimento. É o que se entende em [federalismo](/conceitos/federalismo).
+Com esse desenho, cada estado pode mexer em alíquotas e benefícios dentro das regras constitucionais. A Lei Complementar nº 24/1975 exige que incentivos e isenções do ICMS sejam decididos em conjunto pelo Conselho Nacional de Política Fazendária (Confaz) — mas a exigência de unanimidade fez com que muitos governos concedessem benefícios por lei própria, depois questionados e, em parte, invalidados no Judiciário. A lógica competitiva permanece: estados e municípios dependem do ICMS para financiar saúde, educação, transporte e custeio, e cada ponto percentual de renúncia é receita que falta. O desenho federativo explica por que a disputa tende a pressionar justamente os entes com base própria menor, que precisam oferecer mais para atrair investimento. É o que se entende em [federalismo](/conceitos/federalismo).
 
 ## Quem paga o incentivo
 
