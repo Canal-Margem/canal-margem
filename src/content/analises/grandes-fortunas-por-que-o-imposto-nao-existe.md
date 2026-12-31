@@ -19,6 +19,9 @@ coverAssunto: tributacao
 featured: false
 sources:
   - { label: "Constituição Federal", url: "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm" }
+  - { label: "Senado Federal — Resolução nº 9/1992 (alíquota máxima do ITCMD)", url: "https://legis.senado.leg.br/norma/590017/publicacao/15785996" }
+  - { label: "STF — ADO 55: omissão do Congresso na criação do IGF (2025)", url: "https://noticias.stf.jus.br/postsnoticias/stf-reconhece-omissao-do-congresso-na-criacao-do-imposto-sobre-grandes-fortunas" }
+  - { label: "Câmara dos Deputados — PLP 297/2026 (Imposto sobre Grandes Fortunas)", url: "https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=2652867" }
   - { label: "Ipea — Progressividade tributária: diagnóstico para uma proposta de reforma", url: "https://www.ipea.gov.br/cartadeconjuntura/index.php/2024/10/progressividade-tributaria-diagnostico-para-uma-proposta-de-reforma/" }
 ---
 
@@ -40,7 +43,7 @@ O outro lado da balança lembra que a fortuna não é salário: o patrimônio cr
 
 Na ausência do imposto, a riqueza acumulada continua atravessando gerações com tributação baixa, enquanto o Estado busca receita no consumo, na folha e em tributos que pesam proporcionalmente mais em quem ganha menos. Isso não significa que o país não arrecade nada dos ricos: há imposto de renda, contribuições, IPTU, ITR, ITCMD. Significa que a parcela mais alta do estoque patrimonial fica fora de uma tributação específica — e que a ausência de uma lei é uma escolha que favorece quem tem.
 
-O debate voltou ao Congresso em 2026: novos projetos de lei complementar foram apresentados. Em 2025, o Supremo Tribunal Federal reconheceu, na ADO 55, a omissão do Legislativo em regulamentar o imposto, mas não fixou prazo para suprir a falta. O reconhecimento judicial não cria imposto; a decisão política continua no Congresso. E o custo de não decidir aparece na qualidade dos serviços e na distribuição da carga tributária, como mostram [Quem paga a conta?](/analises/quem-paga-a-conta) e os dados sobre [desigualdade](/conceitos/desigualdade).
+O debate voltou ao Congresso em 2026, com propostas como o PLP 297/2026. Em 2025, o Supremo Tribunal Federal reconheceu, na ADO 55, a omissão do Legislativo em regulamentar o imposto, mas não fixou prazo para suprir a falta. O reconhecimento judicial não cria imposto; a decisão política continua no Congresso. E o custo de não decidir aparece na qualidade dos serviços e na distribuição da carga tributária, como mostram [Quem paga a conta?](/analises/quem-paga-a-conta) e os dados sobre [desigualdade](/conceitos/desigualdade).
 
 ## A conclusão
 

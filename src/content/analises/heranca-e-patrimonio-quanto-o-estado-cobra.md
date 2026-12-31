@@ -18,6 +18,8 @@ coverAssunto: tributacao
 featured: false
 sources:
   - { label: "Constituição Federal", url: "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm" }
+  - { label: "Senado Federal — Resolução nº 9/1992 (alíquota máxima do ITCMD)", url: "https://legis.senado.leg.br/norma/590017/publicacao/15785996" }
+  - { label: "Emenda Constitucional nº 132/2023", url: "https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc132.htm" }
   - { label: "Ipea — Progressividade tributária: diagnóstico para uma proposta de reforma", url: "https://www.ipea.gov.br/cartadeconjuntura/index.php/2024/10/progressividade-tributaria-diagnostico-para-uma-proposta-de-reforma/" }
 ---
 
@@ -25,9 +27,9 @@ Herança parece assunto de família, mas é uma das engrenagens mais eficientes 
 
 ## Um imposto estadual, com teto
 
-O imposto sobre transmissão causa mortis e doação, o ITCMD, é de competência dos estados e do Distrito Federal (art. 155, I, da Constituição). A Constituição também reserva ao Senado Federal a fixação da alíquota máxima (art. 155, § 1º, IV), hoje limitada a 8% pela Resolução nº 9, de 1992. A Emenda Constitucional 132/2023 determinou que o imposto seja progressivo em razão do valor do quinhão, do legado ou da doação — antes, a progressividade não era exigida e ficava a critério de cada estado — e abriu imunidade para transmissões a instituições sem fins lucrativos com finalidade de relevância pública e social.
+O imposto sobre transmissão causa mortis e doação, o ITCMD, é de competência dos estados e do Distrito Federal (art. 155, I, da Constituição). A Constituição também reserva ao Senado Federal a fixação da alíquota máxima (art. 155, § 1º, III), hoje limitada a 8% pela Resolução nº 9, de 1992. A Emenda Constitucional 132/2023 determinou que o imposto seja progressivo em razão do valor do quinhão, do legado ou da doação — antes, a progressividade não era exigida e ficava a critério de cada estado — e abriu imunidade para transmissões a instituições sem fins lucrativos com finalidade de relevância pública e social.
 
-Progressividade no papel, porém, não é progressividade efetiva. Cada estado define faixas, isenções e forma de cálculo em lei própria; vários ainda cobram alíquota única, e outros aplicam a alíquota da faixa sobre o valor inteiro, e não por faixas sucessivas, o que muda bastante o resultado. Mesmo onde há progressão, o teto de 8% limita o quanto o Estado consegue cobrar de um patrimônio grande. O [federalismo](/conceitos/federalismo) tributário distribui competências, mas não garante que a carga sobre grandes heranças seja parecida em todo o país. E o conceito de [propriedade](/conceitos/propriedade) não se confunde com posse: a Constituição garante o direito, mas também prevê que ele atenda à função social.
+Progressividade no papel, porém, não é progressividade efetiva. Cada estado define faixas, isenções e forma de cálculo em lei própria, e a exigência constitucional precisa ser regulamentada e aplicada em cada unidade. Mesmo onde há progressão, o teto de 8% limita o quanto o Estado consegue cobrar de um patrimônio grande. O [federalismo](/conceitos/federalismo) tributário distribui competências, mas não garante que a carga sobre grandes heranças seja parecida em todo o país. E o conceito de [propriedade](/conceitos/propriedade) não se confunde com posse: a Constituição garante o direito, mas também prevê que ele atenda à função social.
 
 ## O que escapa da conta
 
