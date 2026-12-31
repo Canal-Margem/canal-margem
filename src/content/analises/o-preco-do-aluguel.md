@@ -18,6 +18,7 @@ relacionados:
   - /analises/locacao-social-quem-entra-na-fila
   - /analises/regularizacao-fundiaria-titulo-resolve
   - /analises/quem-mora-onde-segregacao-e-distancia
+  - /analises/heranca-e-patrimonio-quanto-o-estado-cobra
 publishedAt: 2026-09-26
 updatedAt: 2026-11-28
 cover: predio-bretagne

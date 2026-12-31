@@ -10,6 +10,7 @@ aprofundamento:
 relacionados:
   - /analises/por-que-o-dolar-mexe-com-o-preco-do-que-comemos
   - /analises/quem-paga-a-conta
+  - /analises/reforma-tributaria-do-consumo-quem-ganha-com-o-cashback
   - /analises/a-inflacao-nao-pesa-igual
   - /analises/energia-eletrica-quem-paga-a-luz
 publishedAt: 2026-12-30
@@ -38,7 +39,7 @@ O combustível é insumo de quase tudo. O diesel move caminhões que levam comid
 
 ## Escolhas sobre a conta
 
-Se o preço não é fatalidade, quais decisões o alteram? A política de preços da Petrobras, a estrutura de tributos, a transparência da composição de preços, o estímulo à concorrência na distribuição e a oferta de transporte público são alavancas públicas. Nenhuma delas age sozinha: baixar imposto alivia a bomba sem mudar o custo do barril, e mudar a política de preços pode segurar a alta por algum tempo, mas desloca custos para a empresa ou para o contribuinte. Mudanças na estrutura do consumo e mecanismos de devolução parcial de imposto podem aliviar o peso sobre famílias de baixa renda — mas não mudam o preço internacional do barril nem substituem política de transporte e de renda. Prometer que "o mercado resolve" esconde que a política de preços, a carga tributária e as margens são escolhas com vencedores e perdedores.
+Se o preço não é fatalidade, quais decisões o alteram? A política de preços da Petrobras, a estrutura de tributos, a transparência da composição de preços, o estímulo à concorrência na distribuição e a oferta de transporte público são alavancas públicas. Nenhuma delas age sozinha: baixar imposto alivia a bomba sem mudar o custo do barril, e mudar a política de preços pode segurar a alta por algum tempo, mas desloca custos para a empresa ou para o contribuinte. A reforma do consumo e mecanismos de devolução parcial de imposto, como o cashback discutido na [análise sobre a reforma tributária](/analises/reforma-tributaria-do-consumo-quem-ganha-com-o-cashback), podem aliviar o peso sobre famílias de baixa renda — mas não mudam o preço internacional do barril nem substituem política de transporte e de renda. Prometer que "o mercado resolve" esconde que a política de preços, a carga tributária e as margens são escolhas com vencedores e perdedores.
 
 ## A conclusão
 

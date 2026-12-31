@@ -7,6 +7,7 @@ relacionados:
   - /analises/quem-tem-voz-no-congresso
   - /analises/o-credito-e-caro-por-causa-do-risco
   - /analises/trilhos-e-periferia-onde-o-investimento-chega
+  - /analises/icms-e-guerra-fiscal-quem-paga-o-incentivo
 aprofundamento:
   - /conceitos/democracia
   - /conceitos/estado

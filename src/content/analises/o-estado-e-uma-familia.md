@@ -9,6 +9,7 @@ aprofundamento:
   - /conceitos/estado
 relacionados:
   - /analises/como-o-orcamento-vira-politica
+  - /analises/icms-e-guerra-fiscal-quem-paga-o-incentivo
 publishedAt: 2026-12-23
 cover: familia-mesa
 coverAssunto: familia

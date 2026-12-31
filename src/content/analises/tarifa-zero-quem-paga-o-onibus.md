@@ -10,6 +10,7 @@ aprofundamento:
 relacionados:
   - /analises/duas-horas-por-dia
   - /analises/quem-usa-e-quem-paga-o-servico-publico
+  - /analises/icms-e-guerra-fiscal-quem-paga-o-incentivo
 publishedAt: 2026-12-30
 cover: tarifa-zero-quem-paga-o-onibus
 coverAssunto: cidade

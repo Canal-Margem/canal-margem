@@ -6,8 +6,11 @@ tema: tributacao
 relacionados:
   - /analises/quem-usa-e-quem-paga-o-servico-publico
   - /analises/o-que-os-dados-de-raca-mostram-sobre-trabalho-e-renda
+  - /analises/bolsa-familia-quanto-pesa-na-renda
   - /analises/combustivel-quem-decide-o-preco
   - /analises/energia-eletrica-quem-paga-a-luz
+  - /analises/imposto-de-renda-quem-paga-e-quem-deixa-de-pagar
+  - /analises/reforma-tributaria-do-consumo-quem-ganha-com-o-cashback
 aprofundamento:
   - /conceitos/tributos
   - /conceitos/deficit
