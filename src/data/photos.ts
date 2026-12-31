@@ -114,7 +114,7 @@ export const photos = {
   'mercado-paulista': {
     src: unsplash('photo-1774127421469-1bc575001f9c'),
     alt: 'Vista do alto de um mercado em São Paulo, com bancas e pessoas no corredor',
-    assuntos: ['comercio', 'alimentos', 'cidade', 'custo-de-vida'],
+    assuntos: ['comercio', 'alimentos', 'cidade'],
     credit: 'Willian Reis',
     creditUrl:
       'https://unsplash.com/photos/bustling-indoor-market-with-stalls-and-shoppers-j8deK7ZkIOU',
@@ -131,7 +131,7 @@ export const photos = {
   'morro-casas': {
     src: unsplash('photo-1545692770-f0029a91f3ba'),
     alt: 'Casas de alvenaria sem reboco empilhadas na encosta de um morro',
-    assuntos: ['moradia', 'cidade', 'habitacao'],
+    assuntos: ['moradia', 'cidade'],
     credit: 'Dee Sid',
     creditUrl: 'https://unsplash.com/@deesid',
   },
@@ -240,7 +240,7 @@ export const photos = {
   'greve-geral': {
     src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Greve_Geral_30_em_S%C3%A3o_Paulo_-_35252398840.jpg/1280px-Greve_Geral_30_em_S%C3%A3o_Paulo_-_35252398840.jpg',
     alt: 'Manifestantes com bandeiras durante ato de greve geral na avenida Paulista, em São Paulo',
-    assuntos: ['sindicato', 'trabalho', 'tecnologia-e-trabalho'],
+    assuntos: ['sindicato', 'trabalho'],
     credit: 'PT Brasil',
     creditUrl:
       'https://commons.wikimedia.org/wiki/File:Greve_Geral_30_em_S%C3%A3o_Paulo_-_35252398840.jpg',
@@ -287,7 +287,7 @@ export const photos = {
   'vendedores-rio': {
     src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Market_vendors_in_Rio_de_Janeiro%2C_Brazil.jpg/1280px-Market_vendors_in_Rio_de_Janeiro%2C_Brazil.jpg',
     alt: 'Vendedores em banca de queijos de um mercado no Rio de Janeiro atendem clientes',
-    assuntos: ['trabalho', 'comercio', 'custo-de-vida'],
+    assuntos: ['trabalho', 'comercio'],
     credit: 'Wilfredo Rodríguez (Wilfredor)',
     creditUrl:
       'https://commons.wikimedia.org/wiki/File:Market_vendors_in_Rio_de_Janeiro,_Brazil.jpg',
@@ -338,7 +338,7 @@ export const photos = {
   'guerra-e-soberania': {
     src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Anti-war_protest_and_march_-_6247060627.jpg/1280px-Anti-war_protest_and_march_-_6247060627.jpg',
     alt: 'Manifestantes caminham em uma marcha contra a guerra com faixas pedindo a saída das tropas do Afeganistão e empregos, não guerra',
-    assuntos: ['guerra', 'protesto', 'soberania', 'guerra-e-soberania'],
+    assuntos: ['guerra', 'protesto', 'soberania'],
     credit: 'Fibonacci Blue/Wikimedia Commons (CC BY 2.0)',
     creditUrl:
       'https://commons.wikimedia.org/wiki/File:Anti-war_protest_and_march_-_6247060627.jpg',
@@ -430,7 +430,7 @@ export const photos = {
     src: 'https://upload.wikimedia.org/wikipedia/commons/9/93/Alcohol_fuel_pump_in_Brazil.jpg',
     alt: 'Bomba de combustível de etanol em um posto brasileiro',
     assuntos: ['custo-de-vida', 'combustivel'],
-    credit: 'Wikimedia Commons (CC BY-SA 2.0)',
+    credit: 'Natecull/Wikimedia Commons (CC BY-SA 2.0)',
     creditUrl: 'https://commons.wikimedia.org/wiki/File:Alcohol_fuel_pump_in_Brazil.jpg',
   },
   'alimentacao-fora-quem-pode-almocar': {
@@ -519,7 +519,7 @@ export const photos = {
   },
   'saneamento-agua-e-esgoto-como-fronteira': {
     src: 'https://upload.wikimedia.org/wikipedia/commons/2/20/Liga%C3%A7%C3%B5es_clandestinas_em_dutos_de_%C3%A1gua.jpg',
-    alt: 'Tubulação de água com ligações clandestinas em uma área de ocupação irregular',
+    alt: "Tubulação de água com ligações clandestinas e poça d'água sobre o solo úmido",
     assuntos: ['cidade', 'saneamento'],
     credit: 'Bragascc/Wikimedia Commons (CC BY-SA 4.0)',
     creditUrl:
@@ -571,19 +571,19 @@ export const photos = {
   },
   'tempo-logado-e-espera-quando-o-app-paga': {
     src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/A_Takeaway_Bag_being_Delivered_through_a_Car_Window.jpg/1280px-A_Takeaway_Bag_being_Delivered_through_a_Car_Window.jpg',
-    alt: 'Sacola de comida entregue pela janela de um carro a um motorista de aplicativo',
+    alt: 'Mão segura uma sacola de papel de comida pela janela de um carro',
     assuntos: ['tecnologia-e-trabalho', 'entrega'],
     credit: 'Meanwell Packaging/Wikimedia Commons (CC BY 2.0)',
     creditUrl:
       'https://commons.wikimedia.org/wiki/File:A_Takeaway_Bag_being_Delivered_through_a_Car_Window.jpg',
   },
   'dados-e-vigilancia-o-que-o-app-sabe': {
-    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/A_CCTV_security_camera_system_in_a_county_jail_in_the_United_States.jpg/1280px-A_CCTV_security_camera_system_in_a_county_jail_in_the_United_States.jpg',
-    alt: 'Sistema de câmeras de segurança em um corredor de uma prisão nos Estados Unidos',
+    src: 'https://upload.wikimedia.org/wikipedia/commons/e/e5/Closed-circuit_television_%28CCTV%29_cameras.jpg',
+    alt: 'Câmeras de segurança instaladas na borda do telhado de um prédio',
     assuntos: ['tecnologia-e-trabalho', 'vigilancia'],
-    credit: 'Harrison Keely/Wikimedia Commons (CC BY 4.0)',
+    credit: 'Fourhazzy/Wikimedia Commons (CC0)',
     creditUrl:
-      'https://commons.wikimedia.org/wiki/File:A_CCTV_security_camera_system_in_a_county_jail_in_the_United_States.jpg',
+      'https://commons.wikimedia.org/wiki/File:Closed-circuit_television_(CCTV)_cameras.jpg',
   },
   'ia-e-automacao-os-empregos-de-quem': {
     src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/FANUC_6-axis_welding_robots.jpg/1280px-FANUC_6-axis_welding_robots.jpg',
@@ -604,7 +604,7 @@ export const photos = {
     src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Imposto_de_Renda%2C_Museu_do_Colono_%282022-368%29.jpg/1280px-Imposto_de_Renda%2C_Museu_do_Colono_%282022-368%29.jpg',
     alt: 'Comprovante histórico de cálculo de imposto de renda datado de 1966, sobre uma mesa',
     assuntos: ['tributacao', 'impostos'],
-    credit: 'Acervo Museu do Colono/Wikimedia Commons (CC BY-SA 4.0)',
+    credit: 'Ana Motta/Museu do Colono (Midiateca Capixaba)/Wikimedia Commons (CC BY-SA 4.0)',
     creditUrl:
       'https://commons.wikimedia.org/wiki/File:Imposto_de_Renda,_Museu_do_Colono_(2022-368).jpg',
   },
@@ -624,7 +624,7 @@ export const photos = {
   },
   'reforma-tributaria-do-consumo-quem-ganha-com-o-cashback': {
     src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Assa%C3%AD_Bangu_.jpg/1280px-Assa%C3%AD_Bangu_.jpg',
-    alt: 'Vista interna de um supermercado Assaí em Bangu, no Rio de Janeiro, com corredores e gôndolas',
+    alt: 'Bandeira do Brasil hasteada em frente ao supermercado Assaí em Bangu, no Rio de Janeiro',
     assuntos: ['tributacao', 'consumo'],
     credit: 'BielMaximo/Wikimedia Commons (CC BY-SA 3.0)',
     creditUrl: 'https://commons.wikimedia.org/wiki/File:Assa%C3%AD_Bangu_.jpg',
@@ -641,15 +641,16 @@ export const photos = {
     src: 'https://upload.wikimedia.org/wikipedia/commons/9/98/1991_Alloy_Yachts_106_Maxi_Yacht_by_Don_Ramey_Logan.jpg',
     alt: 'Iate de luxo com velas erguidas no mar',
     assuntos: ['tributacao', 'riqueza'],
-    credit: 'Don Ramey Logan/Wikimedia Commons (CC BY-SA 4.0)',
+    credit:
+      'Don Ramey Logan/Wikimedia Commons (CC BY-SA 4.0) — 1991 Alloy Yachts 106 Maxi Yacht by Don Ramey Logan.jpg',
     creditUrl:
       'https://commons.wikimedia.org/wiki/File:1991_Alloy_Yachts_106_Maxi_Yacht_by_Don_Ramey_Logan.jpg',
   },
   'bolsa-familia-quanto-pesa-na-renda': {
     src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Bolsa_Fam%C3%ADlia_%2815227288778%29.jpg/1280px-Bolsa_Fam%C3%ADlia_%2815227288778%29.jpg',
-    alt: 'Pessoas em uma audiência pública sobre o Bolsa Família no Senado Federal',
+    alt: 'Mulher segura um cartão do programa Bolsa Família diante do rosto',
     assuntos: ['vida-cotidiana', 'renda'],
-    credit: 'Senado Federal/Wikimedia Commons (CC BY 2.0)',
+    credit: 'Jefferson Rudy/Agência Senado/Wikimedia Commons (CC BY 2.0)',
     creditUrl: 'https://commons.wikimedia.org/wiki/File:Bolsa_Fam%C3%ADlia_(15227288778).jpg',
   },
   'otan-quem-paga-a-conta-da-alianca-militar': {
@@ -658,6 +659,45 @@ export const photos = {
     assuntos: ['guerra-e-soberania', 'militar'],
     credit: 'The United States Army Band/Wikimedia Commons (CC BY 2.0)',
     creditUrl: 'https://commons.wikimedia.org/wiki/File:Heralds-50th-NATO_(4618941079).jpg',
+  },
+  'cesta-basica-quanto-custa-viver': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Ala_Supermercado_S%C3%A3o_Crist%C3%B3v%C3%A3o.jpg/1280px-Ala_Supermercado_S%C3%A3o_Crist%C3%B3v%C3%A3o.jpg',
+    alt: 'Fachada amarela de um supermercado Ala com carros estacionados em frente',
+    assuntos: ['custo-de-vida', 'alimentacao'],
+    credit: 'KittyTeggie/Wikimedia Commons (CC0)',
+    creditUrl:
+      'https://commons.wikimedia.org/wiki/File:Ala_Supermercado_S%C3%A3o_Crist%C3%B3v%C3%A3o.jpg',
+  },
+  'salario-real-o-reajuste-repoe-a-perda': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/20_Brazilian_Real_banknote_featuring_a_Golden_Lion_Tamarin_monkey.jpg/1280px-20_Brazilian_Real_banknote_featuring_a_Golden_Lion_Tamarin_monkey.jpg',
+    alt: 'Cédula de 20 reais brasileiros com a imagem de um mico-leão-dourado',
+    assuntos: ['custo-de-vida', 'salario'],
+    credit: 'Oleg Yunakov/Wikimedia Commons (CC BY-SA 4.0)',
+    creditUrl:
+      'https://commons.wikimedia.org/wiki/File:20_Brazilian_Real_banknote_featuring_a_Golden_Lion_Tamarin_monkey.jpg',
+  },
+  'favelas-como-o-estado-conta-e-intervem': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Favela_at_Campo_Limpo%2C_Sao_Paulo.jpg/1280px-Favela_at_Campo_Limpo%2C_Sao_Paulo.jpg',
+    alt: 'Casas de uma favela em Campo Limpo, em São Paulo, vistas de uma rua movimentada',
+    assuntos: ['habitacao', 'moradia'],
+    credit: 'Slyronit/Wikimedia Commons (CC BY-SA 4.0)',
+    creditUrl: 'https://commons.wikimedia.org/wiki/File:Favela_at_Campo_Limpo,_Sao_Paulo.jpg',
+  },
+  'sindicato-de-entregador-negociar-com-algoritmo': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Wolt-_%C3%A9s_Foodpanda-fut%C3%A1r_%28Budapest%2C_Harminckettesek_tere%29.jpg/1280px-Wolt-_%C3%A9s_Foodpanda-fut%C3%A1r_%28Budapest%2C_Harminckettesek_tere%29.jpg',
+    alt: 'Dois entregadores de aplicativo com mochilas térmicas da Wolt e da Foodpanda em uma calçada',
+    assuntos: ['tecnologia-e-trabalho', 'entrega'],
+    credit: 'Sir Morosus/Wikimedia Commons (CC BY-SA 4.0)',
+    creditUrl:
+      'https://commons.wikimedia.org/wiki/File:Wolt-_%C3%A9s_Foodpanda-fut%C3%A1r_(Budapest,_Harminckettesek_tere).jpg',
+  },
+  'bases-militares-quem-hospeda-a-forca-dos-eua': {
+    src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/A_U.S._Air_Force_C-17_Globemaster_III_aircraft_assigned_to_the_37th_Airlift_Squadron_takes_off_from_Ramstein_Air_Base_in_Germany_Sept_140905-F-IM476-003.jpg/1280px-A_U.S._Air_Force_C-17_Globemaster_III_aircraft_assigned_to_the_37th_Airlift_Squadron_takes_off_from_Ramstein_Air_Base_in_Germany_Sept_140905-F-IM476-003.jpg',
+    alt: 'Avião militar C-17 Globemaster III decola de uma pista ao entardecer',
+    assuntos: ['guerra-e-soberania', 'militar'],
+    credit: 'SrA Damon Kasberg/U.S. Air Force/Wikimedia Commons (Public domain)',
+    creditUrl:
+      'https://commons.wikimedia.org/wiki/File:A_U.S._Air_Force_C-17_Globemaster_III_aircraft_assigned_to_the_37th_Airlift_Squadron_takes_off_from_Ramstein_Air_Base_in_Germany_Sept_140905-F-IM476-003.jpg',
   },
 } as const satisfies Record<string, Photo>;
 
