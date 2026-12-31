@@ -12,7 +12,7 @@ relacionados:
   - /analises/tempo-logado-e-espera-quando-o-app-paga
   - /analises/caminhar-e-pedalar-a-cidade-para-quem
 publishedAt: 2026-12-30
-cover: transito
+cover: acidentes-de-transito-quem-morre-nas-ruas
 coverAssunto: cidade
 featured: false
 sources:

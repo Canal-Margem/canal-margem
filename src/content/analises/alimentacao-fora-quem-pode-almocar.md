@@ -40,4 +40,4 @@ Almoçar com calma, sentado, com comida variada, depende de renda e de tempo ao 
 
 ## A conclusão
 
-Comer fora é comprar tempo, e o preço desse tempo é pago por quem trabalha. Quando a comida fica mais cara e a jornada segue longa, a saída individual é comer pior ou trabalhar mais. A pergunta que fica não é "quem não sabe cozinhar?", mas que condições de renda, jornada, transporte e cuidado permitiriam que todas as pessoas pudessem almoçar sem escolher entre tempo e dignidade. Refeição não é luxo: é necessidade, e o direito de comer bem não pode depender de quem pode pagar por ele.
+Comer fora é comprar tempo, e o preço desse tempo é pago por quem trabalha. Quando a comida fica mais cara e a jornada segue longa, a saída individual é comer pior ou trabalhar mais. A pergunta que fica não é "quem não sabe cozinhar?", mas que condições de renda, jornada, transporte e cuidado permitiriam que todas as pessoas almoçassem sem escolher entre tempo e dignidade. Refeição não é luxo: é necessidade, e o direito de comer bem não pode depender de quem pode pagar por ele.

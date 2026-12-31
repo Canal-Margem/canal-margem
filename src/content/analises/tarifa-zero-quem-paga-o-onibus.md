@@ -12,7 +12,7 @@ relacionados:
   - /analises/quem-usa-e-quem-paga-o-servico-publico
   - /analises/icms-e-guerra-fiscal-quem-paga-o-incentivo
 publishedAt: 2026-12-30
-cover: ponto-onibus-chuva
+cover: tarifa-zero-quem-paga-o-onibus
 coverAssunto: cidade
 featured: false
 sources:

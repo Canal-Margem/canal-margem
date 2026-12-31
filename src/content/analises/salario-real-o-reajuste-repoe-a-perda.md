@@ -15,7 +15,7 @@ relacionados:
   - /analises/cesta-basica-quanto-custa-viver
   - /analises/economia-e-gente
 publishedAt: 2026-12-30
-cover: vendedores-rio
+cover: salario-real-o-reajuste-repoe-a-perda
 coverAssunto: custo-de-vida
 featured: false
 sources:

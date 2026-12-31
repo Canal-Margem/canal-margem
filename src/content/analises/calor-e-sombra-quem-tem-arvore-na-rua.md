@@ -1,6 +1,6 @@
 ---
 title: "Calor e sombra: quem tem [árvore na rua?]"
-dek: "Conforto térmico é infraestrutura distribuída de forma desigual: arborização e sombra seguem o valor do endereço, não a necessidade de quem vive nele."
+dek: "Conforto térmico é infraestrutura distribuída de forma desigual: arborização e sombra são desigualmente distribuídas e nem sempre chegam a quem mais precisa."
 author: "Redação MARGEM"
 tema: cidade
 aprofundamento:
@@ -20,7 +20,7 @@ sources:
   - { label: "INPE — Tempo e Clima: dados abertos", url: "https://www.gov.br/inpe/pt-br/acesso-a-informacao/dados-abertos/tempo-e-clima" }
 ---
 
-Em dias de calor extremo, a temperatura não é a mesma em todas as ruas da cidade. Uma avenida sem árvores e cercada de asfalto pode esquentar muito mais do que um bairro arborizado a poucos quilômetros. A pergunta é quem tem sombra para esperar o ônibus, caminhar até o trabalho ou dormir à noite — e por que a arborização segue o valor do endereço, não a necessidade de quem vive nele.
+Em dias de calor extremo, a temperatura não é a mesma em todas as ruas da cidade. Uma avenida sem árvores e cercada de asfalto pode esquentar muito mais do que um bairro arborizado a poucos quilômetros. A pergunta é quem tem sombra para esperar o ônibus, caminhar até o trabalho ou dormir à noite — e por que a arborização chega de forma desigual, faltando justamente onde a necessidade é maior.
 
 Conforto térmico é [serviço público](/conceitos/servico-publico) e infraestrutura urbana. Árvores, sombra, superfícies permeáveis e abrigos não são enfeite: fazem parte do direito à cidade. Quando são tratados como detalhe paisagístico, a conta do calor recai sobre quem já está mais exposto. A [desigualdade](/conceitos/desigualdade) urbana também se mede em graus.
 
@@ -28,11 +28,11 @@ Conforto térmico é [serviço público](/conceitos/servico-publico) e infraestr
 
 É preciso distinguir três coisas. O clima é a média de longos períodos e varia entre regiões. A ilha de calor urbana é um fenômeno local: superfícies impermeáveis, edifícios, tráfego e ausência de vegetação fazem a cidade reter mais calor e criar focos mais quentes do que a área rural ao redor. A vulnerabilidade é a capacidade de uma pessoa ou família enfrentar esse calor — depende de moradia ventilada, acesso a água, energia elétrica, trabalho ao ar livre e condição de saúde.
 
-O INPE produz monitoramento climático, dados meteorológicos e informações sobre uso da terra, que ajudam a medir ondas de calor e mudanças no território. O Censo do IBGE permite cruzar características dos domicílios e da população com a distribuição territorial. Nenhuma dessas fontes, sozinha, diz quem sofre mais: é o cruzamento entre exposição ao calor, condições de moradia e capacidade de resposta que revela a desigualdade.
+O INPE disponibiliza dados abertos de clima e radiação solar, que ajudam a caracterizar a exposição. O Censo do IBGE permite cruzar características dos domicílios e da população com a distribuição territorial. Nenhuma dessas fontes, sozinha, diz quem sofre mais: é o cruzamento entre exposição ao calor, condições de moradia e capacidade de resposta que revela a desigualdade.
 
 ## A sombra segue o endereço
 
-Bairros de maior renda costumam ter calçadas largas, árvores cuidadas e praças arborizadas. Periferias e ocupações irregulares convivem com ruas de terra, calçadas estreitas, ausência de drenagem e pouca vegetação. A arborização urbana depende de escolha pública: plantar exige planejamento, espaço adequado, manutenção e orçamento permanente. Quando só chega a bairros com mais pressão política ou maior valor imobiliário, a sombra se torna privilégio.
+Bairros de maior renda costumam ter calçadas largas, árvores cuidadas e praças arborizadas. Periferias e ocupações irregulares convivem com ruas de terra, calçadas estreitas, ausência de drenagem e pouca vegetação. O Censo 2022 passou a divulgar arborização, calçadas e iluminação por trecho de rua, o que permite localizar essa diferença; a correlação direta com renda exige cruzar outros indicadores. A arborização urbana depende de escolha pública: plantar exige planejamento, espaço adequado, manutenção e orçamento permanente. Quando só chega a bairros com mais pressão política ou maior valor imobiliário, a sombra se torna privilégio.
 
 Em [favelas: como o Estado conta e intervém](/analises/favelas-como-o-estado-conta-e-intervem), a precariedade da moradia e a ausência de obras públicas se combinam com a exposição ao calor. Nas periferias, o asfalto e o concreto também avançam sobre terrenos que antes eram permeáveis, sem que a arborização acompanhe. Quem caminha ou pedala depende de calçada e sombra, como mostra a análise sobre [caminhar e pedalar](/analises/caminhar-e-pedalar-a-cidade-para-quem); sem árvore e sem abrigo, a viagem se torna mais penosa e perigosa.
 
@@ -44,7 +44,7 @@ A adaptação às mudanças climáticas não pode ser responsabilidade individua
 
 ## Como medir e cobrar
 
-Medir a desigualdade térmica exige cruzar dados climáticos, cobertura vegetal e condições de moradia. O INPE fornece imagens de satélite, dados meteorológicos e estudos de uso do solo; prefeituras podem combinar essas informações com o cadastro de ruas, praças e pontos de ônibus para identificar os bairros mais expostos. O Censo e os registros municipais ajudam a localizar moradias precárias e população vulnerável. Sem indicadores públicos, o plantio vira ação pontual e a sombra continua ausente onde é mais necessária.
+Medir a desigualdade térmica exige cruzar dados climáticos, cobertura vegetal e condições de moradia. O INPE disponibiliza dados abertos de clima e radiação solar; prefeituras podem combinar essas informações com o cadastro de ruas, praças e pontos de ônibus para identificar os bairros mais expostos. O Censo e os registros municipais ajudam a localizar moradias precárias e população vulnerável. Sem indicadores públicos, o plantio vira ação pontual e a sombra continua ausente onde é mais necessária.
 
 ## A conclusão
 
