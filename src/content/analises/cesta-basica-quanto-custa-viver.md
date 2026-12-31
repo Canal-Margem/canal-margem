@@ -12,7 +12,7 @@ relacionados:
   - /analises/salario-minimo-quem-paga-o-reajuste
   - /analises/salario-real-o-reajuste-repoe-a-perda
 publishedAt: 2026-12-30
-cover: mercado-paulista
+cover: cesta-basica-quanto-custa-viver
 coverAssunto: custo-de-vida
 featured: false
 sources:

@@ -14,7 +14,7 @@ relacionados:
   - /analises/salario-real-o-reajuste-repoe-a-perda
   - /analises/por-que-existe-sindicato
 publishedAt: 2026-12-30
-cover: retrato-chapeu
+cover: rotatividade-por-que-a-porta-gira
 coverAssunto: trabalho
 featured: false
 sources:

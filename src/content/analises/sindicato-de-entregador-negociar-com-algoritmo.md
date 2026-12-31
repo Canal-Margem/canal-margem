@@ -13,7 +13,7 @@ relacionados:
   - /analises/ia-e-automacao-os-empregos-de-quem
   - /analises/quem-controla-a-fila-do-app
 publishedAt: 2026-12-30
-cover: greve-geral
+cover: sindicato-de-entregador-negociar-com-algoritmo
 coverAssunto: tecnologia-e-trabalho
 featured: false
 sources:
